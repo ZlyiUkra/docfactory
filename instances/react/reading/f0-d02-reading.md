@@ -43,6 +43,8 @@ MDN — це довідник із вебтехнологій, який пишу
 Є важлива тонкість. Рядок `"02"` не є номером елемента. Запис `arr["02"]` створює звичайне поле, яке методи масиву не
 бачать. Те саме стосується запису `arr.note`:
 
+Файл `drills/f0-d02/array-extra-fields.js`, запуск `node drills/f0-d02/array-extra-fields.js`:
+
 ```js
 const arr = [1, 2];
 arr["02"] = "рядок";
@@ -65,6 +67,8 @@ console.log(arr.map((x) => x));
 - Якщо записати елемент за номером поза межами масиву, `length` зростає. Між старими елементами й новим лишаються
   **порожні місця** (англійською empty slots), у яких немає навіть `undefined`.
 - Якщо зменшити `length`, елементи з більшими номерами видаляються.
+
+Файл `drills/f0-d02/length-and-holes.js`, запуск `node drills/f0-d02/length-and-holes.js`:
 
 ```js
 const sizes = ["S", "M"];
@@ -135,6 +139,8 @@ console.log(sizes);
 `this.constructor[Symbol.species]` означає таке: метод бере конструктор масиву, на якому його викликали, і питає в
 нього, чим створити результат. Для підкласу відповіддю є сам підклас. Ось як це виглядає в запуску:
 
+Файл `drills/f0-d02/species-subclass.js`, запуск `node drills/f0-d02/species-subclass.js`:
+
 ```js
 class MyArray extends Array {}
 const list = MyArray.from([3, 1, 2]);
@@ -176,6 +182,8 @@ false
 того самого масиву. Виклик `copyWithin(0, 1, 2)` бере елементи з номера 1 до номера 2, не включаючи номер 2, тобто
 лише елемент із номером 1, і записує його на місце з номером 0. Ось код сторінки:
 
+Уривок, окремо не запускається:
+
 ```js
 arr.copyWithin(0, 1, 2); // mutates arr
 const arr2 = arr.slice().copyWithin(0, 1, 2); // does not mutate arr
@@ -184,6 +192,8 @@ const arr3 = [...arr].copyWithin(0, 1, 2); // does not mutate arr
 
 Змінної `arr` у цьому коді не оголошено, тому як є він не запускається. Ми оголосили `arr` і переставили рядки:
 спершу йдуть два виклики на копіях, а мутуючий виклик стоїть останнім. Так видно, що копії не зачіпають `arr`:
+
+Файл `drills/f0-d02/copywithin-copies.js`, запуск `node drills/f0-d02/copywithin-copies.js`:
 
 ```js
 const arr = [1, 2, 3];
@@ -216,6 +226,8 @@ console.log(arr);
 
 Сторінка наводить спрощену схему роботи таких методів. Автори сторінки попереджають, що багато технічних подробиць у
 ній пропущено:
+
+Уривок, окремо не запускається:
 
 ```js
 function method(callbackFn, thisArg) {
@@ -263,6 +275,8 @@ function method(callbackFn, thisArg) {
 
 **Загальними** (generic) методи названо тому, що вони не потребують справжнього масиву. Вони читають лише `length` і
 елементи за номерами, тому працюють з будь-яким об'єктом, у якого це є:
+
+Файл `drills/f0-d02/generic-methods.js`, запуск `node drills/f0-d02/generic-methods.js`:
 
 ```js
 console.log(Array.prototype.join.call({ 0: "a", 1: "b", length: 2 }, "+"));
@@ -348,6 +362,8 @@ a+b
   рядок є масивом із восьми клітинок. Фігуру в клітинці позначає літера, а порожню клітинку позначає пробіл. Ось код
   сторінки:
 
+Файл `drills/f0-d02/chess-board.js`, запуск `node drills/f0-d02/chess-board.js`:
+
 ```js
 const board = [
   ["R", "N", "B", "Q", "K", "B", "N", "R"],
@@ -397,6 +413,8 @@ r,n,b,q,k,b,n,r
 `[...board]`, копія мала б ті самі масиви рядків, і хід було б видно в обох дошках. Наша перевірка показує ще одну
 типову пастку з таким масивом:
 
+Файл `drills/f0-d02/fill-shared-row.js`, запуск `node drills/f0-d02/fill-shared-row.js`:
+
 ```js
 const grid = Array(2).fill([]);
 grid[0].push("x");
@@ -431,6 +449,8 @@ console.log(grid2);
 поточний елемент, а потім викликає функцію `effect`, яку їй передали. Саме `effect` і змінює масив. Наприкінці
 `testSideEffect` друкує, яким став масив:
 
+Файл `drills/f0-d02/test-side-effect.js`, запуск `node drills/f0-d02/test-side-effect.js`:
+
 ```js
 function testSideEffect(effect) {
   const arr = ["e1", "e2", "e3", "e4"];
@@ -443,6 +463,8 @@ function testSideEffect(effect) {
 ```
 
 Перший приклад сторінки на кожному кроці дописує зірочку до наступного, ще не обробленого елемента:
+
+Частина файла `drills/f0-d02/test-side-effect.js`, окремо не запускається:
 
 ```js
 testSideEffect((arr, index) => {
@@ -463,6 +485,8 @@ Final array: [e1, e2*, e3*, e4*]
 мить і тому передав функції вже `e2*`. Так видно третій наслідок: зміну ще не обробленого елемента функція бачить.
 Інші приклади сторінки тим самим способом перевіряють додавання через `push` і вставку та видалення через `splice`.
 Два такі випадки ми перевірили на коротшому власному коді:
+
+Файл `drills/f0-d02/mutate-during-iteration.js`, запуск `node drills/f0-d02/mutate-during-iteration.js`:
 
 ```js
 const queue = [1, 2, 3];
@@ -525,6 +549,8 @@ x` завжди дає `true`. Якщо передати просте значе
 звичайним полям ще й `writable: false`. Звичайним тут названо поле, яке просто зберігає значення. Сторінка
 протиставляє йому геттери й сетери, про які йдеться нижче. Це легко побачити:
 
+Файл `drills/f0-d02/freeze-descriptor.js`, запуск `node drills/f0-d02/freeze-descriptor.js`:
+
 ```js
 const fr = Object.freeze({ a: 1 });
 console.log(Object.getOwnPropertyDescriptor(fr, "a"));
@@ -559,6 +585,8 @@ console.log(Object.getOwnPropertyDescriptor(fr, "a"));
 Ось перший запуск. Сетер записує нове значення не в поле об'єкта, а в змінну `stored`, яка лежить поза об'єктом, а
 геттер читає його звідти. Код працює в суворому режимі:
 
+Файл `drills/f0-d02/getter-setter-freeze.js`, запуск `node drills/f0-d02/getter-setter-freeze.js`:
+
 ```js
 "use strict";
 let stored = 1;
@@ -584,6 +612,8 @@ console.log(box.value, stored);
 
 Ось другий запуск, теж у суворому режимі. Клас `Counter` має приватне поле `#count` і метод `increment`, який збільшує
 це поле на 1 і повертає нове значення:
+
+Файл `drills/f0-d02/private-field-freeze.js`, запуск `node drills/f0-d02/private-field-freeze.js`:
 
 ```js
 "use strict";
@@ -612,6 +642,8 @@ console.log(counter.increment(), Object.isFrozen(counter));
 трьох функцій у змінну `lock`. Для кожної функції код створює новий об'єкт `{ a: 1 }` і передає його цій функції.
 Потім код замінює значення `a`, додає поле `b` і видаляє `a`, а наприкінці друкує назву функції й те, що лишилося від
 об'єкта:
+
+Файл `drills/f0-d02/three-lock-levels.js`, запуск `node drills/f0-d02/three-lock-levels.js`:
 
 ```js
 for (const lock of [Object.preventExtensions, Object.seal, Object.freeze]) {
@@ -645,6 +677,8 @@ freeze { a: 1 }
 `Object.defineProperty` і заміну прототипу. Метод `Object.defineProperty` створює нове поле або змінює наявне разом із
 його дескриптором. Метод `Object.setPrototypeOf` замінює прототип об'єкта, а запис `obj.__proto__ = ...` робить те
 саме через особливе поле `__proto__`. Ось код сторінки:
+
+Файл `drills/f0-d02/freezing-objects-mdn.js`, запуск `node drills/f0-d02/freezing-objects-mdn.js`:
 
 ```js
 const obj = {
@@ -706,6 +740,8 @@ assign to read only property 'foo' of object '#<Object>'`. Цю помилку �
 виконається. Щоб побачити, що робить кожен рядок, ми виконали їх по одному. Допоміжна функція `attempt` викликає
 передану їй дію в блоці `try` і друкує або результат дії, або назву й текст помилки:
 
+Файл `drills/f0-d02/freezing-objects-steps.js`, запуск `node drills/f0-d02/freezing-objects-steps.js`:
+
 ```js
 const obj = Object.freeze({ foo: "baz" });
 
@@ -751,6 +787,8 @@ __proto__ -> TypeError: #<Object> is not extensible
 **`Freezing arrays`.** Поза суворим режимом присвоєння елементу мовчить, а `push` кидає помилку в будь-якому режимі.
 Лекція показує ту саму різницю в таблиці. Ось код сторінки:
 
+Файл `drills/f0-d02/freezing-arrays-mdn.js`, запуск `node drills/f0-d02/freezing-arrays-mdn.js`:
+
 ```js
 const a = [0];
 Object.freeze(a); // The array cannot be modified now.
@@ -776,6 +814,8 @@ read only property '0' of object '[object Array]'`, і до `push` черга н
 замороженому масиві `[0]` дав `TypeError: Cannot add property 1, object is not extensible`.
 
 **`Deep freezing`.** Спершу приклад показує, що вкладений об'єкт можна змінити:
+
+Файл `drills/f0-d02/deep-freeze-employee.js`, запуск `node drills/f0-d02/deep-freeze-employee.js`:
 
 ```js
 const employee = {
@@ -804,6 +844,8 @@ Noida
 
 Далі приклад наводить функцію `deepFreeze`, яка заморожує об'єкт на всіх рівнях. Ось код сторінки. Його останній
 рядок сам нічого не друкує, тому для запуску ми обгорнули цей рядок у `console.log`:
+
+Файл `drills/f0-d02/deep-freeze.js`, запуск `node drills/f0-d02/deep-freeze.js`:
 
 ```js
 function deepFreeze(object) {
@@ -849,6 +891,8 @@ null
 прямо чи через інші об'єкти. На такому об'єкті `deepFreeze` ходитиме по колу без кінця. Сторінка наводить приклад
 такого кола: функція, оголошена словом `function`, має поле `prototype`, а в ньому лежить поле `constructor`, яке веде
 назад до самої функції. Ми перевірили це кодом, який продовжує попередній і використовує ту саму `deepFreeze`:
+
+Частина файла `drills/f0-d02/deep-freeze.js`, окремо не запускається:
 
 ```js
 function greet() {}

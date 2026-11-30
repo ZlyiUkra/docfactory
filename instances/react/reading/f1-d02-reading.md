@@ -18,6 +18,8 @@ CC BY 4.0, а фрагменти зі сторінок Testing Library наве�
 `src/reading.test.tsx` і запускали командою `npx vitest run src/reading.test.tsx --disable-console-intercept`, як і
 вчора. Файл починається такими рядками:
 
+Файл `spa/src/reading.test.tsx`:
+
 ```tsx
 import { render, screen } from '@testing-library/react'
 import { test } from 'vitest'
@@ -64,6 +66,8 @@ React запущено на Node 24. Дві речі, яких jsdom показ�
 запрацює, бо JSX суворіший за HTML і має більше правил. Самі повідомлення компілятора сторінка показує лише у
 вбудованому вікні з кодом. Ми повторили цей дослід компілятором вашого проєкту, тією самою функцією
 `transformWithOxc`, що й лекція, і виправляли розмітку по одному кроку:
+
+Файл `spa/src/lab/f1-d02/todo-steps.mjs`:
 
 ```js
 // файл todo-steps.mjs: HTML зі сторінки, виправлене крок за кроком
@@ -195,6 +199,8 @@ React надрукує в консоль браузера повідомленн
 Значення атрибута в лапках передає рядок. Сторінка показує компонент `Avatar`, у якого всі три атрибути записано
 рядками в лапках. Потім вона виносить адресу картинки й підпис у змінні:
 
+Уривок, окремо не запускається:
+
 ```js
 export default function Avatar() {
   const avatar = 'https://react.dev/images/docs/scientists/7vQD0fPs.jpg';
@@ -233,6 +239,8 @@ export default function Avatar() {
 мови. Налаштування `{ weekday: 'long' }` просить лише повну назву дня тижня. Ось ця функція в Node з датою, яку
 задали ми:
 
+Файл `drills/f1-d02/format-date.mjs`:
+
 ```js
 // файл format-date.mjs: функція formatDate зі сторінки і та сама функція з українською мовою
 function formatDate(date) {
@@ -266,6 +274,8 @@ Monday
 значенням атрибута одразу після знака `=`, наприклад `src={avatar}`. Запис `<{tag}>…</{tag}>` не працює, бо дужки не
 можуть бути назвою тега. Запис `src="{avatar}"` передає рядок із самими цими знаками. Ось наш дослід з `alt`:
 
+Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+
 ```tsx
 const name = 'Зерно'
 console.log(render(<img alt="{name}" />).container.innerHTML)
@@ -287,6 +297,8 @@ braces`, побудована саме на ній: там адресу карт
 `person={{ name: 'Hedy Lamarr', inventions: 5 }}`. Сторінка наголошує, що `{{` і `}}` не є особливим записом. Це
 звичайний об'єкт усередині дужок JSX. Найчастіше такий запис трапляється в `style`. Ось приклад сторінки, скорочений
 нами до одного пункту списку:
+
+Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
 
 ```tsx
 function TodoList() {
@@ -318,6 +330,8 @@ CSS and other objects in JSX`.
 ### `More fun with JavaScript objects and curly braces`
 
 Сторінка збирає дані в один об'єкт `person` із вкладеним об'єктом `theme` і читає їх через крапку:
+
+Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
 
 ```tsx
 const person = {
@@ -358,6 +372,8 @@ JavaScript objects and curly braces`. Картинку й список ми пр
 
 Перша вправа дає помилку, яку ви запам'ятаєте. У її коді в заголовок потрапляє цілий об'єкт `person` замість його
 поля. Ми додали цей рядок у той самий тест, де вище створили `person`:
+
+Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
 
 ```tsx
 try {
@@ -417,6 +433,8 @@ set one of `children` or `props.dangerouslySetInnerHTML`.``. Другий пун
 Цей підрозділ стоїть у `Usage`. Він каже, що `className` працює як атрибут `class` в HTML, а `style` потрібен, коли
 значення залежить від даних. Ось його компонент `Avatar`, у якого розмір картинки береться з даних користувача:
 
+Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+
 ```tsx
 function Avatar({ user }: { user: { name: string; imageUrl: string; imageSize: number } }) {
   return (
@@ -454,6 +472,8 @@ multiple CSS classes conditionally`. Він показує, як скласти 
 
 Цей підрозділ теж стоїть у `Usage`. Він починає з найкоротшого запису:
 
+Уривок, окремо не запускається:
+
 ```js
 const markup = { __html: '<p>some raw html</p>' };
 return <div dangerouslySetInnerHTML={markup} />;
@@ -468,6 +488,8 @@ return <div dangerouslySetInnerHTML={markup} />;
 його як HTML. **Markdown** є простим форматом розмітки тексту, у якому, наприклад, `**слово**` означає жирне слово.
 **Remarkable** є бібліотекою, яка перетворює Markdown на HTML. Чому цей випадок законний, пояснює коментар у самому
 коді:
+
+Уривок, окремо не запускається:
 
 ```js
 function renderMarkdownToHTML(markdown) {
@@ -497,6 +519,8 @@ function renderMarkdownToHTML(markdown) {
 обробник помилки. Під jsdom цього не видно, бо jsdom картинок не завантажує. Тому ми зібрали той самий компонент
 командою `vite build` і відкрили сторінку в Chrome без вікна. Сторінка `chk/index.html` містить порожні блоки
 `<div id="root">` і `<pre id="log">` і підключає такий файл:
+
+Файл `spa/chk/main.tsx`:
 
 ```tsx
 // файл chk/main.tsx
@@ -570,6 +594,8 @@ React](https://legacy.reactjs.org/blog/2019/08/08/react-v16.9.0.html#deprecating
 пояснює, що адреси, які починаються з `javascript:`, є зручним місцем для атаки. Дані, яких ніхто не перевірив, легко
 потрапляють в атрибут `href`, а браузер, перейшовши за такою адресою, виконує написаний у ній код. Ось приклад статті:
 
+Уривок, окремо не запускається:
+
 ```jsx
 const userProfile = {
   website: "javascript: alert('you got hacked')",
@@ -615,6 +641,8 @@ const userProfile = {
 Сторінка прямо каже, що `queryBy` корисний для перевірки того, що елемента немає. З цього випливає пастка, яку легко
 написати. Ось файл `src/nolink.test.tsx` із двома тестами, які хочуть перевірити одне й те саме:
 
+Файл `spa/src/nolink.test.tsx`:
+
 ```tsx
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
@@ -653,6 +681,8 @@ TestingLibraryElementError: Unable to find an accessible element with the role "
 Учорашній розбір у розділі `TextMatch` пояснив, що рядок має збігтися з текстом елемента повністю. Сьогодні з цього
 випливає зручна перевірка захисту. Ось два досліди з тим самим рядком. У першому рядок вставлено через фігурні дужки:
 
+Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+
 ```tsx
 const bio = '<b>Сашко</b> був тут'
 render(<p>{bio}</p>)
@@ -665,6 +695,8 @@ console.log('через {}:', screen.getByText('<b>Сашко</b> був тут'
 
 У другому той самий рядок вставлено через `dangerouslySetInnerHTML`. Об'єкт записано просто в атрибуті лише для
 стислості досліду:
+
+Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
 
 ```tsx
 const bio = '<b>Сашко</b> був тут'

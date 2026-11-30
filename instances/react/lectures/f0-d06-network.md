@@ -76,6 +76,8 @@
 надсилає шматок тіла, `end` надсилає останній шматок і закриває відповідь, а `destroy` обриває з'єднання, не
 закінчивши відповідь.
 
+Файл `drills/f0-d06/weather-server.mjs`:
+
 ```js
 // weather-server.mjs: вигаданий сервер прогнозу погоди
 import { createServer } from "node:http";
@@ -134,6 +136,8 @@ export function start() {
 Перший приклад збережіть поруч у файл `example.mjs` і запустіть командою `node example.mjs`. Він просить адресу
 `/slow-body`, яка одразу надсилає статус і заголовки, а тіло дописує через 200 мс.
 
+Файл `drills/f0-d06/example.mjs`:
+
 ```js
 import { start } from "./weather-server.mjs";
 const { server, base } = await start();
@@ -172,6 +176,8 @@ server.close();
 файла стоять рядки з `import` і `await start()`, а в кінці `server.close()`. Щоб не повторювати їх, ми показуємо лише
 середину.
 
+Частина файла `drills/f0-d06/cut-body.mjs`, окремо не запускається:
+
 ```js
 const cut = await fetch(base + "/cut");
 console.log("перший await: ok =", cut.ok);
@@ -201,6 +207,8 @@ try {
 скасування, про яке йдеться далі в лекції, відхиляє проміс власною помилкою.
 
 Ось два такі випадки. Сервер тут не потрібен, тому цей приклад запускайте окремим файлом, без рядків із `start()`:
+
+Файл `drills/f0-d06/fetch-rejects.mjs`, запуск `node drills/f0-d06/fetch-rejects.mjs`:
 
 ```js
 try {
@@ -235,6 +243,8 @@ try {
 | Викликано `abort()` | відхиляється | `AbortError`, якщо не задано іншої причини |
 
 Запустимо крайні випадки, які найчастіше дивують:
+
+Частина файла `drills/f0-d06/no-content-redirect.mjs`, окремо не запускається:
 
 ```js
 const empty = await fetch(base + "/no-content");
@@ -305,6 +315,8 @@ Sharing, спільний доступ до ресурсів з різних д�
 дозволено `await`, тобто в функції з `async` або на верхньому рівні модуля. Адреса `/chunks` надсилає три шматки
 тексту з паузами:
 
+Частина файла `drills/f0-d06/read-chunks.mjs`, окремо не запускається:
+
 ```js
 const res = await fetch(base + "/chunks");
 const decoder = new TextDecoder();
@@ -343,6 +355,8 @@ clone() після читання → TypeError: Response.clone: Body has alread
 і тоді половина її байтів прийде в одному шматку, а половина в наступному. Подивімося, що тоді зробить декодер. Об'єкт
 `TextEncoder` робить зворотну роботу: перетворює текст на байти UTF-8. Метод `slice` вирізає частину масиву байтів.
 
+Файл `drills/f0-d06/split-letter.mjs`, запуск `node drills/f0-d06/split-letter.mjs`:
+
 ```js
 const bytes = new TextEncoder().encode("Київ");  // текст → байти UTF-8
 console.log(bytes.length, "байтів:", bytes.join(" "));
@@ -378,6 +392,8 @@ console.log("зі stream:", streaming.decode(head, { stream: true }) + streaming
 Ще одна деталь: `json()` не дивиться ні на статус, ні на заголовок `Content-Type`. Він читає всі байти й намагається
 розібрати їх як JSON. Адреса `/busy` нашого сервера поводиться як перевантажений сервер із початку лекції: відповідає
 статусом 503 і сторінкою HTML.
+
+Частина файла `drills/f0-d06/busy-json.mjs`, окремо не запускається:
 
 ```js
 const res = await fetch(base + "/busy");
@@ -431,6 +447,8 @@ json() → SyntaxError: Unexpected token '<', "<!doctype "... is not valid JSON
 Ще одна дрібниця: у першому рядку стоїть `return reject(...)`. Слово `return` тут потрібне, щоб функція одразу
 вийшла й не запускала таймера для роботи, яку вже скасовано.
 
+Файл `drills/f0-d06/abort-wait.mjs`, запуск `node drills/f0-d06/abort-wait.mjs`:
+
 ```js
 function wait(ms, signal) {
   return new Promise((resolve, reject) => {
@@ -479,6 +497,8 @@ await wait(1000, second.signal).catch((e) => console.log("новий викли�
 важливо, бо скасування діє й після того, як проміс від `fetch` уже виконався. Якщо заголовки вже прийшли, а тіло ще
 ні, то читання тіла відхилиться:
 
+Частина файла `drills/f0-d06/abort-body.mjs`, окремо не запускається:
+
 ```js
 const controller = new AbortController();
 const res = await fetch(base + "/slow-body", { signal: controller.signal });
@@ -503,6 +523,8 @@ fetch уже виконався, статус 200
 відкочує того, що сервер уже зробив. Ми написали вигаданий сервер оплати, який працює 100 мс, а наприкінці збільшує
 лічильник платежів. Клієнт надсилає `POST` і викликає `abort()` через 20 мс. Цей приклад має власний сервер, тому його
 код показано цілком.
+
+Файл `drills/f0-d06/abort-payment.mjs`, запуск `node drills/f0-d06/abort-payment.mjs`:
 
 ```js
 import { createServer } from "node:http";
@@ -560,6 +582,8 @@ server.close();
 
 Запустимо обидва на адресі `/weather?city=lviv`, яка відповідає через 400 мс:
 
+Частина файла `drills/f0-d06/timeout-any.mjs`, окремо не запускається:
+
 ```js
 async function load(signal) {
   try {
@@ -613,6 +637,8 @@ await load(AbortSignal.timeout(1000));           // часу досить
 інша функція, яка робить запит і показує відповідь. Далі ми запустимо ті самі дії людини ще раз з іншою функцією
 `show`.
 
+Частина файла `drills/f0-d06/race.mjs`, окремо не запускається:
+
 ```js
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let screen = "порожньо";                     // те, що зараз бачить людина
@@ -658,6 +684,8 @@ await userPicksTwoCities(showAny);
 **Спосіб другий: викинути застарілу відповідь.** Запити йдуть до кінця, але код порівнює, чи відповідь ще актуальна.
 Це номер запиту з лекції дня 5, тепер зі справжнім `fetch`. Допишіть цей код у той самий файл, після попереднього
 досліду:
+
+Частина файла `drills/f0-d06/race.mjs`, окремо не запускається:
 
 ```js
 let lastId = 0;
@@ -738,6 +766,8 @@ await userPicksTwoCities(showLatest);
 запустили цей код у React 19 в імітації браузера jsdom. Тест запускає програма Vitest командою `npx vitest run`. Для
 цього в проєкті мають стояти пакети `react`, `@testing-library/react`, `vitest` і `jsdom`, а файл тесту має лежати
 поруч із `weather-server.mjs`. Ці пакети ви поставите в день 11, тому сьогодні досить прочитати код і вивід.
+
+Файл `spa/src/lab/f0-d06/forecast.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f0-d06/forecast.test.jsx`:
 
 ```jsx
 // @vitest-environment jsdom

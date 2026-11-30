@@ -84,6 +84,8 @@ JavaScript від цього стає рядком `[object Object]`, тому �
 `JSON.stringify`. Ось які тіла виходять в обох випадках. Метод `request.text()` читає тіло запиту так само, як
 `res.text()` читає тіло відповіді:
 
+Файл `drills/f0-d06/request-body.mjs`, запуск `node drills/f0-d06/request-body.mjs`:
+
 ```js
 const wrong = new Request("https://example.org/orders", { method: "POST", body: { item: "чай" } });
 console.log("об'єкт:", await wrong.text());
@@ -98,6 +100,8 @@ JSON.stringify: {"item":"чай"}
 ```
 
 У запиту `GET` тіла бути не може. Конструктор `Request` кидає виняток, якщо тіло все ж передати:
+
+Файл `drills/f0-d06/get-with-body.mjs`, запуск `node drills/f0-d06/get-with-body.mjs`:
 
 ```js
 try {
@@ -114,6 +118,8 @@ TypeError: Request with GET/HEAD method cannot have body.
 Останній приклад розділу несподівано важливий для сьогоднішньої теми. Тіло **запиту** теж є потоком, як і тіло
 відповіді, і `fetch`, надсилаючи запит, прочитує цей потік. Тому той самий об'єкт `Request` з тілом не можна надіслати
 двічі. Ось код статті:
+
+Уривок, окремо не запускається:
 
 ```js
 const request = new Request("https://example.org/post", {
@@ -146,6 +152,8 @@ console.log(response2.status);
 
 Щоб надіслати те саме двічі, стаття робить копію до першого надсилання:
 
+Уривок, окремо не запускається:
+
 ```js
 const request1 = new Request("https://example.org/post", {
   method: "POST",
@@ -175,6 +183,8 @@ console.log(response2.status);
 заголовки додають методом `append`. Об'єкт `Headers` ще й упорядковує те, що в нього кладуть: переводить назви в
 нижній регістр і обрізає пробіли на початку й у кінці значення. Перевірка в Node 24:
 
+Файл `drills/f0-d06/headers-normalize.mjs`, запуск `node drills/f0-d06/headers-normalize.mjs`:
+
 ```js
 const headers = new Headers({ "Content-TYPE": "application/json" });
 headers.append("X-Trace", "  abc  ");
@@ -197,6 +207,8 @@ console.log([...headers.entries()]);
 Параметри `GET` записують в адресу після знака питання. Об'єкт `URLSearchParams` складає цей рядок і кодує символи,
 які не можна писати в адресі напряму. Українські літери теж кодуються:
 
+Файл `drills/f0-d06/url-search-params.mjs`, запуск `node drills/f0-d06/url-search-params.mjs`:
+
 ```js
 const params = new URLSearchParams({ city: "Івано-Франківськ", days: 3 });
 console.log(params.toString());
@@ -210,6 +222,8 @@ city=%D0%86%D0%B2%D0%B0%D0%BD%D0%BE-%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%96%D0%B2%D
 цей текст до адреси, то сервер побачить зовсім не те, що людина шукала. Код нижче складає адресу обома способами, а
 потім розбирає її назад так, як розбере сервер. Поле `searchParams` об'єкта `URL` дає параметри адреси парами «назва й
 значення»:
+
+Файл `drills/f0-d06/query-encoding.mjs`, запуск `node drills/f0-d06/query-encoding.mjs`:
 
 ```js
 const query = "кава & чай";
@@ -290,6 +304,8 @@ CORS: запит піде, але відповідь буде **непрозор
 
 Перший приклад статті прив'язує запит і скасування до двох кнопок сторінки:
 
+Частина файла `drills/f0-d06/cancel-buttons.mjs`, окремо не запускається:
+
 ```js
 const controller = new AbortController();
 
@@ -317,6 +333,8 @@ cancelButton.addEventListener("click", () => {
 можна вішати обробники подій і на яких можна запустити подію методом `dispatchEvent`. Адресу ми замінили на адресу
 сервера, що відповідає через 500 мс. Решту коду статті лишили без змін. Ось що ми дописали до нього: на початку
 файла стоять «кнопки», а в кінці стоїть людина, яка натискає «Запит», за 100 мс «Скасувати», а потім ще раз «Запит»:
+
+Частина файла `drills/f0-d06/cancel-buttons.mjs`, окремо не запускається:
 
 ```js
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -352,6 +370,8 @@ Error: AbortError: This operation was aborted
 Друге, що додає стаття, легко не помітити. Якщо скасування сталося вже після того, як `fetch` виконався, але до
 читання тіла, то відхилиться саме читання тіла:
 
+Частина файла `drills/f0-d06/abort-after-headers.mjs`, окремо не запускається:
+
 ```js
 async function get() {
   const controller = new AbortController();
@@ -369,6 +389,8 @@ async function get() {
 
 Ми підставили адресу сервера, який надсилає статус і заголовки одразу, а тіло через 300 мс, і викликали функцію так,
 щоб надрукувати помилку:
+
+Частина файла `drills/f0-d06/abort-after-headers.mjs`, окремо не запускається:
 
 ```js
 try {
@@ -395,6 +417,8 @@ AbortError: This operation was aborted
 
 Стаття наголошує, що `fetch` не вважає статус 404 помилкою, тому статус треба перевірити самому. Ось її зразок:
 
+Частина файла `drills/f0-d06/check-status.mjs`, окремо не запускається:
+
 ```js
 async function getData() {
   const url = "https://example.org/products.json";
@@ -412,6 +436,8 @@ async function getData() {
 
 Щоб побачити, як зразок спрацьовує, ми зробили `url` параметром функції й викликали її двічі. Перший виклик пішов на
 адресу, якої на сервері немає, тому сервер відповів 404. Другий пішов на адресу, яка відповідає статусом 500:
+
+Частина файла `drills/f0-d06/check-status.mjs`, окремо не запускається:
 
 ```js
 await getData(base + "/no-such-page");
@@ -440,6 +466,8 @@ Response status: 500
 
 Стаття показує, як перевірити `Content-Type` перед розбором, щоб не читати HTML як JSON:
 
+Частина файла `drills/f0-d06/check-content-type.mjs`, окремо не запускається:
+
 ```js
 async function fetchJSON(request) {
   try {
@@ -457,6 +485,8 @@ async function fetchJSON(request) {
 
 Ми викликали функцію двічі. Перший раз пішов на адресу, яка відповідає статусом 200 і сторінкою HTML. Другий раз
 пішов на адресу, яка відповідає статусом 200 і справжнім JSON:
+
+Частина файла `drills/f0-d06/check-content-type.mjs`, окремо не запускається:
 
 ```js
 await fetchJSON(base + "/html");
@@ -489,6 +519,8 @@ Error: TypeError: Oops, we haven't got JSON!
 Поле `Response.body` дає потік `ReadableStream`, який можна читати частинами, не чекаючи кінця. Це потрібно для
 великих файлів і для відповідей, які приходять поступово, наприклад коли сервер друкує довгу відповідь частинами.
 Приклад статті читає такий потік і одразу отримує текст:
+
+Уривок, окремо не запускається:
 
 ```js
 const url = "https://www.example.org/a-large-file.txt";
@@ -540,6 +572,8 @@ async function fetchTextAsStream(url) {
 
 Стаття показує це на двох викликах `json()` поспіль:
 
+Уривок, окремо не запускається:
+
 ```js
 async function getData() {
   const url = "https://example.org/products.json";
@@ -567,6 +601,8 @@ Body is unusable: Body has already been read
 `unusable` у тексті Node — те саме слово, яким стандарт Fetch називає такий стан тіла (див. підрозділ `5.3` нижче).
 
 Заблокований потік від потривоженого відрізняється. Це видно, якщо взяти читача й нічого не прочитати:
+
+Файл `drills/f0-d06/locked-stream.mjs`, запуск `node drills/f0-d06/locked-stream.mjs`:
 
 ```js
 const response = new Response("тіло відповіді");
@@ -598,6 +634,8 @@ text() → тіло відповіді
 
 Щоб прочитати тіло двічі, стаття робить копію через `Response.clone()` до першого читання:
 
+Уривок, окремо не запускається:
+
 ```js
 async function getData() {
   const url = "https://example.org/products.json";
@@ -628,6 +666,8 @@ async function getData() {
 Останній приклад розділу взято з роботи **сервіс-воркера**. Це скрипт, що працює між сторінкою й мережею: він бачить
 кожен запит сторінки й може відповісти на нього сам, наприклад збереженою раніше відповіддю. Так сайти працюють без
 інтернету.
+
+Уривок, окремо не запускається:
 
 ```js
 async function cacheFirst(request) {
@@ -665,6 +705,8 @@ self.addEventListener("fetch", (event) => {
 прийшло. Ось ланцюжок, схожий на той, що стоїть у компоненті `Forecast` з лекції (розділ «Як це проявиться в React»).
 Функція `setData` тут лише друкує, що отримала, замість того щоб записати це в стан компонента. Ми додали один рядок
 для налагодження, який читає тіло як текст, щоб надрукувати його:
+
+Частина файла `drills/f0-d06/debug-read-twice.mjs`, окремо не запускається:
 
 ```js
 const setData = (data) => console.log("setData отримав:", data);   // замість стану компонента
@@ -725,6 +767,8 @@ catch: TypeError: Body is unusable: Body has already been read
 Поле `ok` доступне лише для читання і містить логічне значення. Воно дорівнює `true`, коли статус лежить у діапазоні
 від 200 до 299. Більше тут нічого немає. Перевірка на межах у Node 24 дає таке:
 
+Файл `drills/f0-d06/ok-range.mjs`, запуск `node drills/f0-d06/ok-range.mjs`:
+
 ```js
 for (const status of [200, 299, 300, 404, 500]) {
   console.log(status, new Response(null, { status }).ok);
@@ -744,6 +788,8 @@ for (const status of [200, 299, 300, 404, 500]) {
 ### `Examples`
 
 Приклад сторінки завантажує картинку й друкує `response.ok`:
+
+Уривок, окремо не запускається:
 
 ```js
 const myImage = document.querySelector("img");
@@ -770,6 +816,8 @@ fetch(myRequest).then((response) => {
 лекції такої перевірки немає, там стоїть ланцюжок `fetch(...).then((res) => res.json()).then(setData)`. Ми запустили
 той самий ланцюжок без React на адресі, яка відповідає статусом 404 і JSON з описом помилки. Так відповідають багато
 API. Функція `setData` знову лише друкує те, що отримала:
+
+Частина файла `drills/f0-d06/not-found-json.mjs`, окремо не запускається:
 
 ```js
 const setData = (data) => console.log("setData отримав:", data);   // замість стану компонента
@@ -807,6 +855,8 @@ setData отримав: { error: 'Немає такого міста' }
 
 **Приклад `Aborting a fetch operation using an explicit signal`.** Він схожий на приклад із кнопками в статті вище,
 але з однією важливою відмінністю: новий контролер створюється на кожне натискання кнопки «Завантажити».
+
+Уривок, окремо не запускається:
 
 ```js
 let controller;
@@ -856,6 +906,8 @@ Download complete 200
 
 **Приклад `Aborting a fetch operation with a timeout`.** Тут сигнал створює сам таймер:
 
+Уривок, окремо не запускається:
+
 ```js
 const url = "video.mp4";
 
@@ -892,6 +944,8 @@ Timeout: It took more than 5 seconds to get the result!
 гілки `catch` містять лише коментарі, а `url` і момент, коли людина натискає «Скасувати», не задано. Тому ми запустили
 трохи змінений код. Ми загорнули приклад у функцію `run`, підставили адресу сервера, замінили 5000 на 100, поставили в
 гілки `console.log` і додали рядок із `setTimeout`, який скасовує запит через заданий час:
+
+Частина файла `drills/f0-d06/timeout-or-abort.mjs`, окремо не запускається:
 
 ```js
 async function run(cancelAfter) {
@@ -934,6 +988,8 @@ await run(1000);    // людина не встигає, таймер спрац
 **Приклад `Removing the abort event listener`.** Він пояснює, навіщо прибирати власного слухача події `abort`, коли
 робота скінчилася. Перший варіант функції покладається на `{ once: true }`:
 
+Частина файла `drills/f0-d06/abort-listeners.mjs`, окремо не запускається:
+
 ```js
 const globalController = new AbortController();
 
@@ -954,6 +1010,8 @@ async function doOperation(url, localSignal) {
 новий виклик додає ще один. Тому другий варіант прибирає слухача сам, у блоці `finally`, який виконується і після
 успіху, і після помилки:
 
+Частина файла `drills/f0-d06/abort-listeners.mjs`, окремо не запускається:
+
 ```js
 async function doOperation(url, localSignal) {
   const signal = AbortSignal.any([globalController.signal, localSignal]);
@@ -972,6 +1030,8 @@ async function doOperation(url, localSignal) {
 Щоб побачити різницю, ми назвали перший варіант `doOperationOnce` і змінили обидва варіанти так, щоб вони повертали
 сам поєднаний сигнал: після `await response.text()` стоїть `return signal`. Слухачів ми порахували функцією
 `getEventListeners` з модуля `node:events`. Вона повертає масив слухачів, які висять на об'єкті:
+
+Частина файла `drills/f0-d06/abort-listeners.mjs`, окремо не запускається:
 
 ```js
 import { getEventListeners } from "node:events";
@@ -994,6 +1054,8 @@ finally, запит скінчився, слухачів abort: 1
 
 **Приклад `Implementing an abortable API`.** Він показує, як написати власну функцію зі скасуванням. Функція
 `myCoolPromiseAPI` лише чекає секунду, а замість справжньої роботи стоїть таймер:
+
+Частина файла `drills/f0-d06/abortable-api.mjs`, окремо не запускається:
 
 ```js
 function myCoolPromiseAPI(/* …, */ { signal }) {
@@ -1019,6 +1081,8 @@ function myCoolPromiseAPI(/* …, */ { signal }) {
 ```
 
 Друга частина прикладу викликає цю функцію й одразу скасовує її:
+
+Частина файла `drills/f0-d06/abortable-api.mjs`, окремо не запускається:
 
 ```js
 const controller = new AbortController();
@@ -1057,6 +1121,8 @@ abort() викликано
 викликає її перед новим запуском ефекту й тоді, коли компонент зникає з екрана. У компоненті `Forecast` з лекції
 цього дня ефект на кожному запуску створює новий контролер, а функція очищення скасовує саме його:
 
+Частина файла `spa/src/lab/f0-d06/forecast.test.jsx`, окремо не запускається:
+
 ```js
 useEffect(() => {
   const controller = new AbortController();          // новий контролер на кожен запуск ефекту
@@ -1089,6 +1155,8 @@ React: кожна нова літера отримує новий контрол
 Стандарт показує вигадану функцію `doAmazingness` («зробити щось чудове»), яку може зупинити зовнішній код. Спершу він
 показує код того, хто її викликає:
 
+Уривок, окремо не запускається:
+
 ```js
 const controller = new AbortController();
 const signal = controller.signal;
@@ -1115,6 +1183,8 @@ controller.abort();
 
 Потім стандарт показує саму функцію:
 
+Уривок, окремо не запускається:
+
 ```js
 function doAmazingness({signal}) {
   return new Promise((resolve, reject) => {
@@ -1135,6 +1205,8 @@ function doAmazingness({signal}) {
 «чудової роботи» таймер на секунду, а замість крутилки й повідомлення написали заглушки, які лише друкують, що їх
 викликали. Викликач лишився таким, як у стандарті, лише тепер він отримує функцію `cancel`, яка вирішує, як і коли
 скасувати роботу:
+
+Файл `drills/f0-d06/do-amazingness.mjs`, запуск `node drills/f0-d06/do-amazingness.mjs`:
 
 ```js
 const startSpinner = () => console.log("  крутилку показано");
@@ -1223,6 +1295,8 @@ await caller((c) => setTimeout(() => c.abort(new Error("людина пішла"
 
 Перевірка в Node 24:
 
+Файл `drills/f0-d06/abort-signal-static.mjs`, запуск `node drills/f0-d06/abort-signal-static.mjs`:
+
 ```js
 const signal = AbortSignal.abort();
 console.log(signal.aborted, signal.reason.name);
@@ -1251,6 +1325,8 @@ throwIfAborted → AbortError
    залежними сигналами.
 
 Кроки 3 і 4 видно в такому досліді. Сигнал `both` залежить від двох контролерів, `user` і `page`:
+
+Файл `drills/f0-d06/dependent-signal.mjs`, запуск `node drills/f0-d06/dependent-signal.mjs`:
 
 ```js
 const user = new AbortController();
@@ -1304,6 +1380,8 @@ Fetch дізнається про скасування. Код сторінки 
 скасування просто прибирає слухача. У Node 24 це виглядає так. Об'єкт `EventTarget` стоїть замість кнопки на
 сторінці:
 
+Файл `drills/f0-d06/listener-signal.mjs`, запуск `node drills/f0-d06/listener-signal.mjs`:
+
 ```js
 const button = new EventTarget();              // замість кнопки на сторінці
 const controller = new AbortController();
@@ -1328,6 +1406,8 @@ console.log("кінець");
 
 **Навіщо це в React.** Якщо ваша функція завантаження приймає сигнал і передає його в `fetch`, ефект може скасувати її
 так само, як сам `fetch`. Наприклад, винесемо запит із компонента `Forecast` в окрему функцію `loadForecast`:
+
+Частина файла `spa/src/lab/f0-d06/forecast.test.jsx`, окремо не запускається:
 
 ```js
 function loadForecast(city, { signal }) {
@@ -1385,6 +1465,8 @@ useEffect(() => {
 («незмінний»), і змінювати їх не можна. Заголовки відповіді, яку ви створили самі через `new Response`, мають
 запобіжник `response`, і їх змінювати можна:
 
+Частина файла `drills/f0-d06/immutable-headers.mjs`, окремо не запускається:
+
 ```js
 const res = await fetch(base + "/products.json");
 try {
@@ -1410,6 +1492,8 @@ Node у тексті помилки прямо назвав запобіжник
 Перелік типів, які можна передати як тіло: `Blob`, `BufferSource`, `FormData`, `URLSearchParams`, потік і рядок.
 `BufferSource` — це спільна назва для сирих байтів у пам'яті: `ArrayBuffer` чи масиву байтів на зразок `Uint8Array`,
 який ви бачили в лекції. Тут же описано, який заголовок `Content-Type` браузер поставить сам:
+
+Файл `drills/f0-d06/body-content-type.mjs`, запуск `node drills/f0-d06/body-content-type.mjs`:
 
 ```js
 const url = "https://example.org/post";
@@ -1457,6 +1541,8 @@ cross-origin requests` вище).
 порожнього тексту. По-третє, статус і заголовок `Content-Type` в алгоритмі не згадано, тому `json()` на них не
 дивиться. Перевірка в Node 24:
 
+Файл `drills/f0-d06/consume-body.mjs`, запуск `node drills/f0-d06/consume-body.mjs`:
+
 ```js
 const empty = new Response(null);
 console.log("text() без тіла:", JSON.stringify(await empty.text()), "| bodyUsed:", empty.bodyUsed);
@@ -1490,6 +1576,8 @@ json() на сторінці зі статусом 500 → SyntaxError: Unexpect
 сигнал: кожен `Request` має власний сигнал, який стежить за переданим у налаштуваннях. Це залежний сигнал з розділу
 `3.2` стандарту DOM:
 
+Файл `drills/f0-d06/request-signal.mjs`, запуск `node drills/f0-d06/request-signal.mjs`:
+
 ```js
 const controller = new AbortController();
 const request = new Request("https://example.org/", { signal: controller.signal });
@@ -1514,6 +1602,8 @@ console.log("після abort:", request.signal.aborted, request.signal.reason.n
 відповіді без мережі. `Response.error()` створює відповідь, що зображає мережеву помилку: тип `error` і статус 0.
 `Response.redirect()` створює перенаправлення на іншу адресу. `Response.json()` створює відповідь із тілом JSON і
 правильним заголовком. Перевірка в Node 24:
+
+Файл `drills/f0-d06/response-static.mjs`, запуск `node drills/f0-d06/response-static.mjs`:
 
 ```js
 const error = Response.error();
@@ -1548,6 +1638,8 @@ json(): 200 application/json { city: 'lviv' }
 5. Інакше створюється об'єкт `Response`, і проміс виконується ним.
 
 Другий крок легко перевірити. Сервер нижче записує кожен запит, який отримав, у масив `seen`:
+
+Частина файла `drills/f0-d06/aborted-before-send.mjs`, окремо не запускається:
 
 ```js
 const controller = new AbortController();
@@ -1638,6 +1730,8 @@ Programs, розділ 3». Як він змінюється для функці
 скасування. Сигнатура показує сигнал так само, як будь-який інший параметр. Ось сигнатура й призначення для функції
 `wait` з лекції цього дня:
 
+Уривок, окремо не запускається:
+
 ```js
 // number, AbortSignal -> Promise<string>
 // Проміс, який через ms мілісекунд виконується рядком "дочекалися",
@@ -1667,6 +1761,8 @@ function wait(ms, signal) {
 
 **Навіщо це в React.** Стан завантаження компонента майже завжди є таким переліком: «завантажуємо», «є дані»,
 «помилка». Його можна записати двома способами:
+
+Файл `drills/f0-d06/loading-state.mjs`, запуск `node drills/f0-d06/loading-state.mjs`:
 
 ```js
 // Три незалежні поля: ніщо не забороняє заповнити кілька з них водночас.

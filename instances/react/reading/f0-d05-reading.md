@@ -16,6 +16,8 @@
 об'єкт, що представляє результат незавершеної роботи. Сторінка починає з вигаданої функції `createAudioFileAsync`, яка
 створює звуковий файл. Спершу MDN показує, як цю функцію викликали б без промісів:
 
+Уривок, окремо не запускається:
+
 ```js
 function successCallback(result) {
   console.log(`Audio file ready at URL: ${result}`);
@@ -31,6 +33,8 @@ createAudioFileAsync(audioSettings, successCallback, failureCallback);
 Тут ви самі пишете дві функції й передаєте їх у `createAudioFileAsync` разом із налаштуваннями `audioSettings`.
 Функцію `successCallback` вона викличе, коли файл буде готовий, а функцію `failureCallback` викличе, якщо станеться
 помилка. Далі MDN показує ту саму дію з промісом:
+
+Уривок, окремо не запускається:
 
 ```js
 createAudioFileAsync(audioSettings).then(successCallback, failureCallback);
@@ -49,6 +53,8 @@ createAudioFileAsync(audioSettings).then(successCallback, failureCallback);
 кожен наступний крок доводиться передавати зворотним викликом усередину попереднього. MDN показує, який вигляд має
 такий код:
 
+Уривок, окремо не запускається:
+
 ```js
 doSomething(function (result) {
   doSomethingElse(result, function (newResult) {
@@ -66,6 +72,8 @@ doSomething(function (result) {
 
 Головна думка розділу: `then` повертає новий проміс, а не той самий. MDN показує це двома рядками:
 
+Уривок, окремо не запускається:
+
 ```js
 const promise = doSomething();
 const promise2 = promise.then(successCallback, failureCallback);
@@ -74,6 +82,8 @@ const promise2 = promise.then(successCallback, failureCallback);
 Проміс `promise2` стане виконаним не тоді, коли закінчиться `doSomething`, а тоді, коли закінчиться ще й функція,
 передана в `then`. Якщо ця функція сама повертає проміс, `promise2` чекає ще й на нього. Тому до `promise2` можна
 приєднати наступний `then`, і так утворюється ланцюжок. Той самий триступеневий код із промісами MDN записує так:
+
+Уривок, окремо не запускається:
 
 ```js
 doSomething()
@@ -91,6 +101,8 @@ doSomething()
 
 Важливе застереження стосується **забутих промісів** (floating promises), про які розповідала лекція. Забутим
 називають проміс, який хтось запустив, але не повернув, тому за ним ніхто не стежить. MDN показує таку помилку:
+
+Уривок, окремо не запускається:
 
 ```js
 doSomething()
@@ -112,6 +124,8 @@ doSomething()
 
 Наприкінці розділу той самий ланцюжок переписано через `async` і `await`:
 
+Уривок, окремо не запускається:
+
 ```js
 async function logIngredients() {
   const url = await doSomething();
@@ -131,6 +145,8 @@ async function logIngredients() {
 Відхилення, тобто стан проміса, коли робота закінчилася помилкою, проходить ланцюжком униз до найближчого `catch`.
 Так само виняток у звичайному коді йде до найближчого `try…catch`. MDN показує цю схожість синхронним варіантом того
 самого ланцюжка з розділу `Chaining`:
+
+Уривок, окремо не запускається:
 
 ```js
 try {
@@ -155,6 +171,8 @@ try {
 дію `catch`: зовнішній `catch` не побачить помилок, які перехопив внутрішній. Це корисно для необов'язкових кроків,
 бо збій необов'язкового кроку тоді не зупиняє головну роботу. Ось приклад MDN:
 
+Частина файла `drills/f0-d05/nest.mjs`, окремо не запускається:
+
 ```js
 doSomethingCritical()
   .then((result) =>
@@ -176,6 +194,8 @@ doSomethingCritical()
 й повертає виконаний проміс. Лише та заглушка, чию назву передали під час запуску, повертає відхилений проміс. Нижче
 весь файл `nest.mjs`: спершу наші заглушки, а після них без змін код MDN із прикладу вище. Без коду MDN заглушок ніхто
 не викликає, і файл нічого не надрукує.
+
+Файл `drills/f0-d05/nest.mjs`, запуск `node drills/f0-d05/nest.mjs`:
 
 ```js
 // Наші заглушки. Аргумент запуску вибирає, який крок зламається.
@@ -236,6 +256,8 @@ Critical failure: critical зламався
 
 Після `catch` можна поставити ще `then`. MDN показує це на такому прикладі:
 
+Частина файла `drills/f0-d05/after-catch.mjs`, окремо не запускається:
+
 ```js
 doSomething()
   .then(() => {
@@ -254,6 +276,8 @@ doSomething()
 Щоб запустити його, ми поставили перед ним функцію `doSomething` із шаблону, який MDN дає в розділі `Chaining`. Ця
 функція через 200 мс друкує `Did something` і виконує свій проміс. Нижче код шаблону, а під ним вивід Node 24 для
 обох фрагментів разом:
+
+Частина файла `drills/f0-d05/after-catch.mjs`, окремо не запускається:
 
 ```js
 function doSomething() {
@@ -294,6 +318,8 @@ Do this, no matter what happened before
 У Node замість цього ставлять **слухача**, тобто функцію, яку Node викличе, коли станеться подія. MDN наводить такий
 запис:
 
+Уривок, окремо не запускається:
+
 ```js
 process.on("unhandledRejection", (reason, promise) => {
   // Add code here to examine the "promise" and "reason" values
@@ -308,6 +334,8 @@ process.on("unhandledRejection", (reason, promise) => {
 
 Тут названо чотири методи, що працюють з кількома промісами одночасно: `Promise.all()`, `Promise.allSettled()`,
 `Promise.any()` і `Promise.race()`. Лекція розбирає кожен із них. Сторінка показує перший так:
+
+Уривок, окремо не запускається:
 
 ```js
 Promise.all([func1(), func2(), func3()]).then(([result1, result2, result3]) => {
@@ -324,6 +352,8 @@ Promise.all([func1(), func2(), func3()]).then(([result1, result2, result3]) => {
 його через метод масиву `reduce`, знайомий з лекції дня 2. Цей метод проходить масив і щоразу поєднує вже накопичене
 значення з наступним елементом:
 
+Уривок, окремо не запускається:
+
 ```js
 [func1, func2, func3]
   .reduce((p, f) => p.then(f), Promise.resolve())
@@ -335,6 +365,8 @@ Promise.all([func1(), func2(), func3()]).then(([result1, result2, result3]) => {
 Накопичене значення тут є промісом `p`. Спочатку це готовий проміс `Promise.resolve()`. На кожному кроці `reduce`
 дописує до нього ще один `then` із наступною функцією `f`. Після трьох кроків виходить ланцюжок, який MDN виписує
 окремо:
+
+Уривок, окремо не запускається:
 
 ```js
 Promise.resolve()
@@ -349,6 +381,8 @@ Promise.resolve()
 Функції `func1`, `func2` і `func3` на сторінці вигадані. Щоб побачити порядок, ми написали заглушки й поставили їх
 перед кодом MDN із `reduce`. Кожна заглушка чекає 100 мс, друкує, що отримала, і повертає наступне число. У порожній
 функції з останнього `then` ми додали лише рядок `console.log`:
+
+Файл `drills/f0-d05/reduce-chain.mjs`, запуск `node drills/f0-d05/reduce-chain.mjs`:
 
 ```js
 // Наші заглушки: кожна функція чекає 100 мс, друкує, що отримала, і повертає наступне число.
@@ -378,6 +412,8 @@ result3 = 3
 
 Потім MDN загортає цей прийом у функцію `composeAsync`, яку можна використати повторно:
 
+Частина файла `drills/f0-d05/compose-async.mjs`, окремо не запускається:
+
 ```js
 const applyAsync = (acc, val) => acc.then(val);
 const composeAsync =
@@ -390,6 +426,8 @@ const composeAsync =
 значення `x` і пропускає його через усі функції по черзі тим самим `reduce`. Функцію `applyAsync` винесено окремо, і
 вона робить те саме, що й `(p, f) => p.then(f)` вище. Сторінка показує виклик:
 
+Уривок, окремо не запускається:
+
 ```js
 const transformData = composeAsync(func1, func2, func3);
 const result3 = transformData(data);
@@ -397,6 +435,8 @@ const result3 = transformData(data);
 
 Ми запустили цей код із заглушками, які додають 1, множать на 2 і віднімають 3, і з початковим значенням 10. Окремо
 ми надрукували змінну `result3` і значення, яке вона дасть:
+
+Файл `drills/f0-d05/compose-async.mjs`, запуск `node drills/f0-d05/compose-async.mjs`:
 
 ```js
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -428,6 +468,8 @@ func3 отримала 22
 друку він ще очікує. Саме значення 19 можна отримати лише через `then` або `await`.
 
 Наостанок MDN показує те саме послідовне поєднання через цикл:
+
+Уривок, окремо не запускається:
 
 ```js
 let result;
@@ -465,6 +507,8 @@ for (const f of [func1, func2, func3]) {
 `{ promise: promise, cancel: cancel }`. Функцію `clearTimeout` ми ще не зустрічали: вона скасовує таймер, який створив
 `setTimeout`, і функція цього таймера вже не виконається. Допоміжні функції `refuseLater` і `later` ті самі, що в
 лекції дня 5, розділ «`Promise.race`: перший, що завершився».
+
+Файл `drills/f0-d05/cancel-cooking.mjs`, запуск `node drills/f0-d05/cancel-cooking.mjs`:
 
 ```js
 // Операція: кухня готує замовлення ms мілісекунд і пише про це сама.
@@ -541,6 +585,8 @@ console.log("спосіб 2, кухня так нічого й не написа
 Старі функції приймають зворотний виклик і нічого не повертають, а `new Promise` дозволяє загорнути їх у проміс.
 Найвідоміша така функція — `setTimeout`. MDN показує, у чому з нею проблема:
 
+Частина файла `drills/f0-d05/timeout-throw.mjs`, окремо не запускається:
+
 ```js
 setTimeout(() => saySomething("10 seconds passed"), 10 * 1000);
 ```
@@ -549,6 +595,8 @@ setTimeout(() => saySomething("10 seconds passed"), 10 * 1000);
 перехопить, бо так влаштовано `setTimeout`. Ми перевірили це в Node 24: поставили перед цим рядком свою заглушку
 `saySomething`, яка завжди кидає виняток. Через 10 секунд Node надрукував помилку й завершив процес із кодом 1. У
 виводі нижче ми прибрали рядки зі шляхом до файла й переліком викликів:
+
+Частина файла `drills/f0-d05/timeout-throw.mjs`, окремо не запускається:
 
 ```js
 // Наша заглушка: функція, яка завжди кидає виняток.
@@ -565,6 +613,8 @@ Node.js v24.22.0
 
 Далі MDN загортає `setTimeout` у проміс:
 
+Частина файла `drills/f0-d05/wait-wrapper.mjs`, окремо не запускається:
+
 ```js
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -579,6 +629,8 @@ wait(10 * 1000)
 виконавець її не бере. MDN пояснює чому: `setTimeout` насправді не може зламатися. Тепер `saySomething` викликається
 всередині `then`, тому її виняток стає відхиленням і потрапляє в `catch`. Ми запустили цей код із тією самою заглушкою
 `saySomething` і з такою функцією `failureCallback`:
+
+Частина файла `drills/f0-d05/wait-wrapper.mjs`, окремо не запускається:
 
 ```js
 // Наш обробник помилки.
@@ -603,6 +655,8 @@ Node 24.
 **Підрозділ `Guarantees`, тобто «гарантії».** Він починає з проблеми, яку мали старі функції без промісів. Така
 функція приймала зворотний виклик, тобто функцію, яку вона мала викликати, коли закінчить роботу. Коли саме його
 викликати, вирішував автор такої функції. MDN показує невдалий приклад, де автор вирішує це навмання:
+
+Файл `drills/f0-d05/zalgo.mjs`, запуск `node drills/f0-d05/zalgo.mjs`:
 
 ```js
 function doSomething(callback) {
@@ -639,6 +693,8 @@ console.log(value);
 
 Першу гарантію MDN показує двома рядками коду:
 
+Файл `drills/f0-d05/then-later.mjs`, запуск `node drills/f0-d05/then-later.mjs`:
+
 ```js
 Promise.resolve().then(() => console.log(2));
 console.log(1);
@@ -654,6 +710,8 @@ console.log(1);
 `1`, хоча рядок `console.log(1)` стоїть нижче, а `2` друкується після нього.
 
 Другий фрагмент додає до цього таймер:
+
+Файл `drills/f0-d05/then-vs-timer.mjs`, запуск `node drills/f0-d05/then-vs-timer.mjs`:
 
 ```js
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -680,6 +738,8 @@ console.log(1);
 **Підрозділ `Task queues vs. microtasks`, тобто «черги задач і мікрозадачі».** Він повторює те саме правило: функції з
 `then` виконуються як мікрозадачі, а функція з `setTimeout` виконується як окрема задача. Фрагмент коду цього
 підрозділу показує ще й стан проміса до того, як виконалася функція з `then`, і після цього:
+
+Файл `drills/f0-d05/promise-states.mjs`, запуск `node drills/f0-d05/promise-states.mjs`:
 
 ```js
 const promise = new Promise((resolve, reject) => {
@@ -781,6 +841,8 @@ function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Stat
 
 Другу думку сторінка показує прикладом. Проміс `p` створено заздалегідь, і дві функції повертають його по-різному:
 
+Файл `drills/f0-d05/async-return.mjs`, запуск `node drills/f0-d05/async-return.mjs`:
+
 ```js
 const p = new Promise((res, rej) => {
   res(1);
@@ -809,6 +871,8 @@ false
 порівняння дає `false`.
 
 **Застереження про масив.** Сторінка показує запис `[await p1, await p2]` і прямо каже його не використовувати:
+
+Файл `drills/f0-d05/await-array.mjs`, запуск `node drills/f0-d05/await-array.mjs`:
 
 ```js
 async function foo() {
@@ -853,6 +917,8 @@ Node.js v24.22.0
 | `concurrent2` | кожна функція всередині `Promise.all` сама друкує результат | швидка друкується через 1 с, повільна через 2 с |
 
 Ось увесь код прикладу. Останні рядки запускають чотири варіанти по черзі, з паузами, щоб вони не змішувалися:
+
+Файл `drills/f0-d05/execution-order.mjs`, запуск `node drills/f0-d05/execution-order.mjs`:
 
 ```js
 function resolveAfter2Seconds() {
@@ -1002,6 +1068,8 @@ setTimeout(concurrent2, 10000); // after 1 second, logs "fast", then after 1 mor
 місці. Щоб побачити, що відбувається, візьмемо той самий порядок дій, але зробимо швидкий проміс таким, що
 відхиляється:
 
+Файл `drills/f0-d05/wait.mjs`, запуск `node drills/f0-d05/wait.mjs`:
+
 ```js
 const started = performance.now();
 const at = () => (Math.round((performance.now() - started) / 100) / 10).toFixed(1) + " с";
@@ -1056,6 +1124,8 @@ Node.js v24.22.0
 `fast` відхиляється, на нього вже є кому чекати. `Promise.all` відразу відхиляється з тією самою причиною, `await`
 кидає виняток усередині `try`, і `catch` його перехоплює. Ось той самий приклад через `Promise.all`:
 
+Файл `drills/f0-d05/wait-all.mjs`, запуск `node drills/f0-d05/wait-all.mjs`:
+
 ```js
 const started = performance.now();
 const at = () => (Math.round((performance.now() - started) / 100) / 10).toFixed(1) + " с";
@@ -1085,6 +1155,8 @@ try {
 Сторінка бере ланцюжок завантаження із **запасним варіантом**, тобто з другим джерелом даних на випадок, якщо перше
 не відповіло:
 
+Уривок, окремо не запускається:
+
 ```js
 function getProcessedData(url) {
   return downloadData(url) // returns a promise
@@ -1099,6 +1171,8 @@ function getProcessedData(url) {
 
 Цей ланцюжок переписано двома способами. Перший спосіб використовує `try…catch`:
 
+Уривок, окремо не запускається:
+
 ```js
 async function getProcessedData(url) {
   let v;
@@ -1112,6 +1186,8 @@ async function getProcessedData(url) {
 ```
 
 Другий спосіб ставить `.catch()` просто після виклику, в одному рядку з `await`:
+
+Уривок, окремо не запускається:
 
 ```js
 async function getProcessedData(url) {
@@ -1139,6 +1215,8 @@ async function getProcessedData(url) {
 `return`. Тому якщо позначити словом `async` саму функцію ефекту, вона поверне React проміс. Проміс не є функцією, тож
 React не може викликати його як функцію очищення. Ось як писати не треба:
 
+Уривок, окремо не запускається:
+
 ```js
 // Так не пишуть: функція ефекту позначена async, тому вона повертає React проміс.
 useEffect(async () => {
@@ -1149,6 +1227,8 @@ useEffect(async () => {
 
 Документація React пише інакше. Функція ефекту лишається звичайною і нічого не повертає, а `async`-функцію оголошують
 усередині неї й одразу викликають:
+
+Уривок, окремо не запускається:
 
 ```js
 useEffect(() => {
@@ -1213,6 +1293,8 @@ useEffect(() => {
 **Приклад `Using Promise.all()`.** Перший фрагмент передає в метод готовий проміс, звичайне число й проміс, який
 виконається через 100 мс:
 
+Файл `drills/f0-d05/all-values.mjs`, запуск `node drills/f0-d05/all-values.mjs`:
+
 ```js
 const p1 = Promise.resolve(3);
 const p2 = 1337;
@@ -1236,6 +1318,8 @@ Promise.all([p1, p2, p3]).then((values) => {
 
 Наступний фрагмент того самого прикладу створює три виклики `Promise.all`, серед них `p3` з відхиленим промісом, і
 друкує їхні стани через таймер, тобто вже після всіх мікрозадач:
+
+Файл `drills/f0-d05/all-states.mjs`, запуск `node drills/f0-d05/all-states.mjs`:
 
 ```js
 // All values are non-promises, so the returned promise gets fulfilled
@@ -1267,6 +1351,8 @@ setTimeout(() => {
 
 **Приклад `Destructuring the result`.** Він показує, як одразу розкласти масив результатів по змінних:
 
+Частина файла `drills/f0-d05/all-values.mjs`, окремо не запускається:
+
 ```js
 // With then()
 Promise.all([p1, p2, p3]).then(([a, b, c]) => {
@@ -1284,6 +1370,8 @@ const [a, b, c] = await Promise.all([p1, p2, p3]);
 
 **Приклад `Asynchronicity or synchronicity of Promise.all`.** Перший фрагмент передає в метод два вже виконані проміси
 й одразу друкує результат:
+
+Файл `drills/f0-d05/all-async-timing.mjs`, запуск `node drills/f0-d05/all-async-timing.mjs`:
 
 ```js
 // Passing an array of promises that are already resolved,
@@ -1319,6 +1407,8 @@ Promise { [ 33, 44 ] }
 
 Далі сторінка перевіряє те саме з відхиленим промісом. У масиві `mixedPromisesArray` перший проміс виконано числом
 `33`, а другий відхилено помилкою `bad`:
+
+Файл `drills/f0-d05/all-mixed.mjs`, запуск `node drills/f0-d05/all-mixed.mjs`:
 
 ```js
 const mixedPromisesArray = [
@@ -1361,6 +1451,8 @@ Node.js v24.22.0
 
 Останній фрагмент цього прикладу показує єдиний виняток із правила, порожній масив:
 
+Файл `drills/f0-d05/all-empty.mjs`, запуск `node drills/f0-d05/all-empty.mjs`:
+
 ```js
 const p = Promise.all([]); // Will be immediately resolved
 const p2 = Promise.all([1337, "hi"]); // Non-promise values are ignored, but the evaluation is done asynchronously
@@ -1392,6 +1484,8 @@ Promise { [ 1337, 'hi' ] }
 страви, тому ми його не запускали. Функція `promptForDishChoice` повертає проміс, який виконується назвою страви, коли
 користувач її вибрав. Функція `fetchPrices` завантажує ціни. Спершу MDN показує повільний варіант:
 
+Уривок, окремо не запускається:
+
 ```js
 async function getPrice() {
   const choice = await promptForDishChoice();
@@ -1402,6 +1496,8 @@ async function getPrice() {
 
 Перший `await` чекає, поки користувач вибере страву, і лише після цього починається завантаження цін. Але ці дві
 роботи одна від одної не залежать, тому MDN переписує функцію так:
+
+Уривок, окремо не запускається:
 
 ```js
 async function getPrice() {
@@ -1415,6 +1511,8 @@ async function getPrice() {
 
 Тепер обидві функції викликано одразу, і ціни завантажуються, поки користувач вибирає. Далі сторінка застерігає від
 помилки, коли в масив кладуть самі функції замість їхніх викликів:
+
+Уривок, окремо не запускається:
 
 ```js
 async function getPrice() {
@@ -1432,6 +1530,8 @@ async function getPrice() {
 
 **Приклад `Promise.all fail-fast behavior`.** Чотири проміси виконуються через 1, 2, 3 і 4 секунди, а п'ятий
 відхиляється одразу:
+
+Файл `drills/f0-d05/fail-fast.mjs`, запуск `node drills/f0-d05/fail-fast.mjs`:
 
 ```js
 const p1 = new Promise((resolve, reject) => {
@@ -1470,6 +1570,8 @@ reject
 Рядок `reject` з'явився одразу після запуску, бо `Promise.all` відхилився разом із п'ятим промісом і не чекав на
 решту. Проте процес Node завершився лише через 4 секунди: таймери інших промісів працювали далі. Це й означає речення
 сторінки, що відхилення не скасовує інших операцій. Другий фрагмент показує, як отримати всі результати попри помилку:
+
+Файл `drills/f0-d05/fail-fast-catch.mjs`, запуск `node drills/f0-d05/fail-fast-catch.mjs`:
 
 ```js
 const p1 = new Promise((resolve, reject) => {
@@ -1533,6 +1635,8 @@ Error: p2_immediate_rejection
 Приклад передає виконаний проміс, проміс із таймером, звичайне значення `99` і відхилений проміс, а отримує чотири
 об'єкти:
 
+Файл `drills/f0-d05/all-settled.mjs`, запуск `node drills/f0-d05/all-settled.mjs`:
+
 ```js
 Promise.allSettled([
   Promise.resolve(33),
@@ -1564,6 +1668,8 @@ Promise.allSettled([
 `Promise.allSettled` не відхилився.
 
 Другий фрагмент сторінки показує, як розкласти результат по змінних:
+
+Файл `drills/f0-d05/all-settled-destructure.mjs`, запуск `node drills/f0-d05/all-settled-destructure.mjs`:
 
 ```js
 const [status1, status2] = Promise.allSettled([
@@ -1688,6 +1794,8 @@ script](https://html.spec.whatwg.org/multipage/webappapis.html#clean-up-after-ru
 запускає подію з коду, як і `button.click()`. Він викликає всіх слухачів цієї події синхронно, тобто одразу й по
 черзі, ще до того, як сам закінчиться. Код такий:
 
+Файл `drills/f0-d05/dispatch-event.mjs`, запуск `node drills/f0-d05/dispatch-event.mjs`:
+
 ```js
 const button = new EventTarget();
 button.addEventListener("click", () => {
@@ -1762,6 +1870,8 @@ Programs. Текст книжки не можна поширювати, тому
 
 Приклад на іншому об'єкті:
 
+Частина файла `drills/f0-d05/rate-of.mjs`, окремо не запускається:
+
 ```js
 // string -> Promise<number>
 // Проміс, який через 20 мс виконується курсом валюти code.
@@ -1773,6 +1883,8 @@ export function rateOf(code) {
 Тест записано так: `assert.strictEqual(await rateOf("USD"), 41.5)`. Функція `assert.strictEqual` з модуля
 `node:assert` порівнює два значення й кидає виняток, якщо вони різні. Ми поставили тест після заглушки в одному файлі
 й запустили його в Node 24:
+
+Файл `drills/f0-d05/rate-of.mjs`, запуск `node drills/f0-d05/rate-of.mjs`:
 
 ```js
 import assert from "node:assert";
@@ -1806,6 +1918,8 @@ AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 правильно: тіла функції ще немає. Без `await` тест порівнював би число із самим промісом і падав би завжди, навіть зі
 справжнім тілом. Ми перевірили й це: написали справжнє тіло, яке через 20 мс виконує проміс числом 41.5, і прибрали
 `await` із тесту:
+
+Файл `drills/f0-d05/rate-of.mjs`, новий вміст:
 
 ```js
 import assert from "node:assert";

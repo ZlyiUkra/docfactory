@@ -36,6 +36,8 @@ react.dev наведено з підписом, звідки вони, за лі
 дозволяє об'єднати розмітку, стилі й код у власні блоки, які називаються компонентами, і вживати їх як нові теги. Ось
 великий приклад сторінки: так, за її словами, побудовано саму документацію.
 
+Уривок, окремо не запускається:
+
 ```js
 <PageLayout>
   <NavigationHeader>
@@ -72,6 +74,8 @@ react.dev наведено з підписом, звідки вони, за лі
 
 Сторінка дає таке визначення: компонент React — це функція JavaScript, у яку можна вписати розмітку. Ось її приклад:
 
+Уривок, окремо не запускається:
+
 ```js
 export default function Profile() {
   return (
@@ -102,9 +106,13 @@ JSX перетворює на рядок із назвою тега, а не н�
 пишуть одразу після слова `return`. Розмітку в кілька рядків беруть у круглі дужки, і відкривна дужка стоїть у тому
 самому рядку, що й `return`:
 
+Уривок, окремо не запускається:
+
 ```js
 return <img src="https://react.dev/images/docs/scientists/MK3eW3As.jpg" alt="Katherine Johnson" />;
 ```
+
+Уривок, окремо не запускається:
 
 ```js
 return (
@@ -123,6 +131,8 @@ return (
 `return` правило суворе: між словом `return` і значенням, яке він повертає, не можна переносити рядок. Тому коли після
 `return` стоїть кінець рядка, мова ставить крапку з комою одразу після `return`. Функція завершується й повертає
 `undefined`, а розмітка в наступному рядку вже ніколи не виконується. Перевіримо це файлом `src/broken.test.tsx`:
+
+Файл `spa/src/broken.test.tsx`, запуск з теки `spa`: `npx vitest run src/broken.test.tsx --disable-console-intercept`:
 
 ```tsx
 import { render } from '@testing-library/react'
@@ -175,6 +185,8 @@ src/broken.test.tsx(11,33): error TS2786: 'Broken' cannot be used as a JSX compo
 Сторінка показує компонент `Gallery`, який уживає `Profile` тричі. Для цього вона вперше кладе два компоненти в один
 файл:
 
+Уривок, окремо не запускається:
+
 ```js
 function Profile() {
   return (
@@ -222,6 +234,8 @@ export default function Gallery() {
 стоїть застереження: компоненти можуть показувати інші компоненти, але їхні оголошення вкладати не можна. Сторінка дає
 два короткі фрагменти. Перший неправильний, бо функцію `Profile` оголошено всередині `Gallery`:
 
+Уривок, окремо не запускається:
+
 ```js
 export default function Gallery() {
   // 🔴 Never define a component inside another component!
@@ -233,6 +247,8 @@ export default function Gallery() {
 ```
 
 Другий правильний, бо обидві функції стоять на верхньому рівні файла:
+
+Уривок, окремо не запускається:
 
 ```js
 export default function Gallery() {
@@ -310,6 +326,8 @@ function Profile() {
 Сторінка описує три кроки: створити новий файл, експортувати з нього компонент і імпортувати його там, де він
 потрібен. Приклад переносить `Profile` і `Gallery` у файл `Gallery.js`, а в `App.js` лишається лише імпорт:
 
+Уривок, окремо не запускається:
+
 ```js
 import Gallery from './Gallery.js';
 
@@ -347,6 +365,8 @@ export default function App() {
   кілька, беруть іменовані.
 - **Не залишайте компонент без імені.** Сторінка не радить запис `export default () => {}`, бо він ускладнює пошук
   помилок, але не пояснює чому. Причину видно в такому досліді на Node.
+
+Файли `drills/f1-d01/anonymous-default/anonymous.mjs`, `drills/f1-d01/anonymous-default/named.mjs` і `drills/f1-d01/anonymous-default/main.mjs` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f1-d01/anonymous-default/main.mjs`:
 
 ```js
 // файл anonymous.mjs
@@ -399,6 +419,8 @@ Vitest помилку кидає React. Зворотний напрямок ст
 Коли файл має віддати ще один компонент, він уже не може бути типовим, бо типовий експорт один. Сторінка робить
 `Profile` іменованим експортом поруч із типовим `Gallery`, а потім імпортує обидва двома рядками:
 
+Уривок, окремо не запускається:
+
 ```js
 import Gallery from './Gallery.js';
 import { Profile } from './Gallery.js';
@@ -438,6 +460,8 @@ import { Profile } from './Gallery.js';
 
 Приклади нижче працюють на маленькому екрані погоди. Ось файл `src/queries.test.tsx`, у тіло тесту якого ми по черзі
 вставляли рядки дослідів:
+
+Файл `spa/src/queries.test.tsx`, запуск з теки `spa`: `npx vitest run src/queries.test.tsx --disable-console-intercept`:
 
 ```tsx
 import { render, screen, within } from '@testing-library/react'
@@ -495,6 +519,8 @@ test('запити', () => {
 `queryBy`, лише коли перевіряєте, що елемента **немає**, бо він не кидає помилки. Варіант `findBy` потрібен тоді, коли
 елемент з'явиться пізніше, наприклад після запиту до сервера, і це тема наступних днів. Ось дослід на нашому екрані:
 
+Частина файла `spa/src/queries.test.tsx`, окремо не запускається:
+
 ```tsx
 console.log(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent))
 console.log(screen.queryByRole('heading', { name: 'Київ' }))
@@ -512,6 +538,8 @@ null
 Вітер», і знайшов два абзаци, по одному в кожному місті.
 
 А ось дві типові помилки `getBy`. Перший запит знаходить два абзаци, а другий не знаходить жодного заголовка:
+
+Частина файла `spa/src/queries.test.tsx`, окремо не запускається:
 
 ```tsx
 console.log(firstLine(() => screen.getByText(/^Вітер/)))
@@ -563,6 +591,8 @@ Unable to find an accessible element with the role "heading" and name "Київ"
 Ми запустили цей фрагмент у тілі тесту Vitest, у файлі `src/container.test.ts`. Перед ним ми поставили в документ
 розмітку, яку сторінка дає трохи вище, а після нього дописали рядок із `console.log`:
 
+Частина файла `spa/src/container.test.ts`, окремо не запускається:
+
 ```ts
 import { getByLabelText, screen } from '@testing-library/dom'
 
@@ -605,6 +635,8 @@ tree). У ньому кожен вузол має роль та ім'я, і са
 жодного атрибута, і таку роль називають неявною (implicit). Ось дослід, який друкує ролі, які Testing Library обчислює
 в jsdom. Функція `getRoles` із пакета `@testing-library/dom` повертає об'єкт, у якому кожній ролі відповідає масив
 вузлів із цією роллю. Тест друкує роль і перші 40 символів розмітки кожного вузла:
+
+Файл `spa/src/lab/f1-d01/roles.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/roles.test.tsx --disable-console-intercept`:
 
 ```tsx
 import { getRoles } from '@testing-library/dom'
@@ -670,6 +702,8 @@ region    <section aria-label="Одеса">з підписом</
 - **`name`** шукає за **доступним іменем** (accessible name), тобто текстом, яким елемент називає себе в дереві
   доступності. У простому випадку це текст усередині кнопки чи заголовка, значення `aria-label` або підпис поля.
 
+Частина файла `spa/src/queries.test.tsx`, окремо не запускається:
+
 ```tsx
 console.log(screen.getByRole('heading', { level: 1 }).textContent)
 console.log(screen.getByRole('heading', { name: 'Одеса' }).nodeName)
@@ -692,6 +726,8 @@ Role "region" cannot have "level" property.
 вузол і повертає ті самі запити, але обмежені цим вузлом. Вона потрібна тоді, коли той самий текст є в кількох місцях
 і важливо, у якому саме.
 
+Частина файла `spa/src/queries.test.tsx`, окремо не запускається:
+
 ```tsx
 const odesa = screen.getByRole('region', { name: 'Одеса' })
 console.log(within(odesa).getByText(/^Вітер/).textContent)
@@ -709,6 +745,8 @@ console.log(within(odesa).getByText(/^Вітер/).textContent)
 Більшість запитів приймають рядок, регулярний вираз або функцію. Таке значення сторінка називає `TextMatch`. Рядок за
 замовчуванням має збігтися **повністю** й з урахуванням регістру. Підрозділ `Precision` описує налаштування
 `exact: false`, яке дозволяє шукати частину рядка без урахування регістру:
+
+Частина файла `spa/src/queries.test.tsx`, окремо не запускається:
 
 ```tsx
 console.log(firstLine(() => screen.getByText('Вітер')))
@@ -729,6 +767,8 @@ Unable to find an element with the text: Вітер. This could be because the t
 
 Є важлива межа: `getByText` порівнює лише той текст, що лежить безпосередньо в елементі, без тексту вкладених тегів.
 Якщо частину тексту обгорнуто в окремий тег, рядок не знайдеться:
+
+Файл `spa/src/lab/f1-d01/split-text.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/split-text.test.tsx --disable-console-intercept`:
 
 ```tsx
 import { render, screen } from '@testing-library/react'
@@ -751,6 +791,8 @@ Unable to find an element with the text: Вітер: 5 м/с. This could be beca
 Безпосередньо в `<p>` лежить лише текст ` 5 м/с`, а `Вітер:` належить тегу `<b>`. Тому ні `<p>`, ні `<b>` не має
 повного рядка, і тут підказка про розбитий текст якраз влучна. Чому ж тоді компонент `Reading` знаходиться? Запис
 `<p>{label}: {value}</p>` теж створює кілька шматків тексту. Ось що лежить в абзаці Львова:
+
+Частина файла `spa/src/queries.test.tsx`, окремо не запускається:
 
 ```tsx
 const paragraph = screen.getByText('Вітер: 5 м/с')

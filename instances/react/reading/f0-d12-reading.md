@@ -74,6 +74,8 @@ Pre-Bundling`. Друга група — це ваш код. Він змінює
 Маленький сервер на Node віддає кожен файл `.js` із затримкою 100 мс, ніби сервер стоїть далеко. Друга сторінка,
 `bundle.html`, має той самий код, уже склеєний в один файл:
 
+Частина файла `drills/f0-d12/cascade-vs-bundle.mjs`, окремо не запускається:
+
 ```js
 // файл cascade.mjs, перша половина: сторінки й сервер
 const FILES = {
@@ -158,6 +160,8 @@ const server = createServer(async (req, res) => {
 **Навіщо це в React.** Склеєні залежності видно у водоспаді прямо. Ось найменший застосунок React у режимі розробки,
 Vite 8.3 і React 19.3:
 
+Файл `drills/f0-d12/app/src/main.jsx`:
+
 ```jsx
 // файл src/main.jsx
 import { StrictMode } from "react"
@@ -170,6 +174,8 @@ createRoot(document.getElementById("root")).render(
   </StrictMode>,
 )
 ```
+
+Файл `drills/f0-d12/app/src/App.jsx`:
 
 ```jsx
 // файл src/App.jsx
@@ -299,6 +305,8 @@ extension URLs`. Другий прибирає запити розширень �
   вікна й друкувала кожне повідомлення, яке сторінка отримала через WebSocket. Тим часом вона дописала коментар у
   `App.jsx`, потім повернула файл, а далі зробила те саме з `main.jsx`:
 
+  Частина файла `drills/f0-d12/wsframes.mjs`, окремо не запускається:
+
   ```js
   // файл wsframes.mjs, головні рядки
   chrome.on("Network.webSocketFrameReceived", (p) => console.log("отримано:", p.response.payloadData))
@@ -343,6 +351,8 @@ extension URLs`. Другий прибирає запити розширень �
   HTTP/1.1: програма відкрила застосунок React вище й надрукувала протокол усіх відповідей, і Chrome 158 без вікна
   показав лише `http/1.1`. Ось що буває, коли `main.js` імпортує дванадцять файлів одразу, а сервер віддає кожен
   файл за 100 мс:
+
+  Частина файла `drills/f0-d12/six.mjs`, окремо не запускається:
 
   ```js
   // файл six.mjs, перша половина: сторінки й сервер
@@ -490,6 +500,8 @@ CLS та INP. LCP пояснює лекція, розділ «Lighthouse і да
 комп'ютера, тому справді відтворити процесор телефона інструмент не може. Перевіримо це. Програма дала Chrome без
 вікна ту саму обчислювальну задачу при уповільненні 1x, 4x і 20x, по три рази для кожного:
 
+Файл `drills/f0-d12/throttle.mjs`, запуск `node drills/f0-d12/throttle.mjs`:
+
 ```js
 // файл throttle.mjs
 import { launch } from "./cdp.mjs"
@@ -546,6 +558,8 @@ await chrome.close()
 
   Ось як ці числа отримує браузер. Функція `outer` 30 мс працює сама, а потім викликає `inner`, яка працює ще 70 мс:
 
+  Частина файла `drills/f0-d12/selftime.mjs`, окремо не запускається:
+
   ```js
   // код сторінки з файла selftime.mjs
   function inner() {                      // 70 мс власної роботи
@@ -584,6 +598,8 @@ await chrome.close()
   назвою в момент виклику, а `performance.measure()` рахує час між двома мітками. Ось приклад зі сторінки MDN
   `Performance: measure() method` (код MDN має ліцензію CC0). Рядки з позначкою «Дописано» ми додали, щоб між мітками
   минув час:
+
+  Файл `drills/f0-d12/login-measure.js`, запуск `node drills/f0-d12/login-measure.js`:
 
   ```js
   performance.mark("login-started")                 // Дописано: початок умовного входу

@@ -23,6 +23,8 @@ JavaScript поза браузером, на комп'ютері чи серве
 Уявіть сторінку замовлення в інтернет-крамниці. У коді є об'єкт `order`, а на екрані написано «Статус: новий».
 Покупець натискає кнопку «Оплатити», і запускається такий код:
 
+Уривок, окремо не запускається:
+
 ```js
 order.status = "оплачений";
 setOrder(order);
@@ -51,6 +53,8 @@ JavaScript ділить усі значення на дві групи. Перш
 вибраним іншим кодом.
 
 Просте значення неможливо змінити. Можна лише записати в змінну інше значення:
+
+Файл `drills/f0-d01/primitives.js`, запуск `node drills/f0-d01/primitives.js`:
 
 ```js
 let price = 100;
@@ -82,6 +86,8 @@ console.log(word, word.toUpperCase(), word);
 кажуть, що під час присвоєння просте значення копіюється.
 
 Об'єкт поводиться інакше. Він складається з **полів**, які ще називають **властивостями**, і ці поля можна змінювати:
+
+Файл `drills/f0-d01/shared-object.js`, запуск `node drills/f0-d01/shared-object.js`:
 
 ```js
 const order = { status: "новий", total: 500 };
@@ -131,6 +137,8 @@ Identity](https://tc39.es/ecma262/#sec-identity) сказано, що посил
 
 Це добре видно в такому коді:
 
+Файл `drills/f0-d01/const-vs-field.js`, запуск `node drills/f0-d01/const-vs-field.js`:
+
 ```js
 const cart = { count: 1 };
 cart.count = 2;
@@ -159,6 +167,8 @@ TypeError: Assignment to constant variable.
 Те саме правило діє на виклик функції. **Параметром** називають змінну, яку названо в дужках оголошення функції, а
 **аргументом** називають значення, яке передають у дужках під час виклику. Коли ви викликаєте функцію, значення
 аргумента копіюється в її параметр. Для об'єкта таким значенням є посилання:
+
+Файл `drills/f0-d01/function-arguments.js`, запуск `node drills/f0-d01/function-arguments.js`:
 
 ```js
 function changeField(item) {
@@ -204,6 +214,8 @@ console.log(pen.price);
 Функція `Object.is` робить те саме, але обробляє числа інакше: для неї `NaN` дорівнює `NaN`, а `0` не дорівнює `-0`.
 Більше відмінностей немає. Перевірмо це запуском. Кожен рядок коду друкує дві відповіді: спершу `===`, потім
 `Object.is`:
+
+Файл `drills/f0-d01/strict-equality.js`, запуск `node drills/f0-d01/strict-equality.js`:
 
 ```js
 const box = { n: 1 };
@@ -268,6 +280,8 @@ false false
 той самий об'єкт», а `deepStrictEqual` порівнює вміст усіх рівнів. Тому `assert.strictEqual` кидає `AssertionError`
 навіть для двох однакових на вигляд об'єктів:
 
+Файл `drills/f0-d01/assert-equal.mjs`, запуск `node drills/f0-d01/assert-equal.mjs`:
+
 ```js
 import assert from "node:assert";
 
@@ -297,6 +311,8 @@ strictEqual: AssertionError
 
 **Розгортання** (англійською spread) — це запис `{ ...order }`. Він створює новий об'єкт і переписує в нього поля
 старого. Простежимо за ним на замовленні, у якому є вкладений об'єкт і масив:
+
+Файл `drills/f0-d01/spread-shallow.js`, запуск `node drills/f0-d01/spread-shallow.js`:
 
 ```js
 const order = {
@@ -341,6 +357,8 @@ false true true
 об'єкта, тобто тоді, коли код проходить по всіх його полях одне за одним. Звідси випливає кілька наслідків, які легко
 перевірити:
 
+Файл `drills/f0-d01/spread-rules.js`, запуск `node drills/f0-d01/spread-rules.js`:
+
 ```js
 console.log({ ...{ a: 1, b: 2 }, a: 9 });
 console.log({ a: 9, ...{ a: 1, b: 2 } });
@@ -384,6 +402,8 @@ console.log(cart.total(), cartCopy.count, typeof cartCopy.total, cartCopy instan
 Як тоді змінити поле на глибині кількох рівнів і не зачепити оригінал? Треба створити новий об'єкт на кожному рівні
 шляху до цього поля. Ось крамниця, у якої потрібно змінити широту:
 
+Файл `drills/f0-d01/nested-update.js`, запуск `node drills/f0-d01/nested-update.js`:
+
 ```js
 const shop = {
   title: "Чайна",
@@ -425,6 +445,8 @@ HTML](https://html.spec.whatwg.org/multipage/structured-data.html#safe-passing-o
 лекції ще не траплялися. Об'єкт **`Set`** зберігає набір значень, у якому кожне значення трапляється лише один раз.
 Об'єкт **`Map`** зберігає пари з ключа й значення, а його метод `get` повертає значення за ключем:
 
+Файл `drills/f0-d01/structured-clone.js`, запуск `node drills/f0-d01/structured-clone.js`:
+
 ```js
 const shared = { tag: "спільний" };
 const source = {
@@ -459,6 +481,8 @@ true false
 
 Функція копіює дані, а не все підряд. Перевірмо це в Node на різних значеннях. Допоміжна функція `tryClone` друкує
 копію, а якщо копіювати не вдалося, друкує назву й текст помилки:
+
+Файл `drills/f0-d01/clone-limits.js`, запуск `node drills/f0-d01/clone-limits.js`:
 
 ```js
 function tryClone(label, value) {
@@ -546,6 +570,8 @@ MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured
 на рядок JSON, а функція `JSON.parse` робить зворотне: читає такий рядок і будує за ним нові об'єкти. Цей прийом
 втрачає більше, ніж `structuredClone`:
 
+Файл `drills/f0-d01/json-copy.js`, запуск `node drills/f0-d01/json-copy.js`:
+
 ```js
 const data = { when: new Date(0), nothing: undefined, price: NaN, labels: new Set(["a"]) };
 console.log(JSON.parse(JSON.stringify(data)));
@@ -570,6 +596,8 @@ TypeError
 
 Глибока копія зручна, але для оновлення даних вона часто шкодить. Порівняємо два способи змінити один товар у каталозі
 з 1000 товарів:
+
+Файл `drills/f0-d01/catalog-update.js`, запуск `node drills/f0-d01/catalog-update.js`:
 
 ```js
 const catalog = {
@@ -649,6 +677,8 @@ HTML, який стоїть просто в коді JavaScript. У фігурн
 застереження](https://react.dev/reference/react/useState#setstate-caveats)). Перевірмо це на замовленні зі вступу.
 Компонент показує `order.status`, а ми виконуємо чотири дії одну за одною, кожну як окреме оновлення:
 
+Уривок, окремо не запускається:
+
 ```js
 order.status = "оплачений";
 setOrder(order);
@@ -671,6 +701,8 @@ Vitest друкувати рядки `console.log` без додаткових �
 Код тесту написано мовою **TypeScript**. Це JavaScript, до якого додано позначки типів: наприклад, запис
 `action: string` каже, що в параметрі `action` лежить рядок. Розширення `.tsx` означає файл TypeScript, у якому є
 розмітка JSX.
+
+Файл `spa/src/lab/f0-d01/order-page.test.tsx`, запуск з теки `spa`: `npx vitest run --disable-console-intercept src/lab/f0-d01/order-page.test.tsx`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -756,6 +788,8 @@ test("чотири дії", () => {
 в стан під час клацання. Тест лежить в окремому файлі, який починається з тих самих перших рядків: коментаря про jsdom
 та рядків `import`:
 
+Частина файла `spa/src/lab/f0-d01/number-box.test.tsx`, окремо не запускається:
+
 ```tsx
 let calls = 0;
 
@@ -803,6 +837,8 @@ NaN -> NaN викликів: 1
 Обидва досліди лежать в окремих файлах із тими самими першими рядками, а з модуля `react` кожен бере ще одну функцію.
 Спершу подивимося на ефект. Об'єкт `options` створюється всередині компонента, тому під час кожного показу він новий:
 
+Частина файла `spa/src/lab/f0-d01/effect-deps.test.tsx`, окремо не запускається:
+
 ```tsx
 import { useEffect, useState } from "react";
 
@@ -834,6 +870,8 @@ test("ефект", () => {
 
 Тепер подивимося на `memo`. Список має три рядки, а тест по черзі змінює другий рядок двома способами. Масив `called`
 запам'ятовує номери рядків, які React викликав. Запис `key` каже React, який саме це рядок списку.
+
+Частина файла `spa/src/lab/f0-d01/memo-list.test.tsx`, окремо не запускається:
 
 ```tsx
 import { memo, useState } from "react";
@@ -913,6 +951,8 @@ Objects in State](https://react.dev/learn/updating-objects-in-state)). Є важ
 
 **1. Що надрукує цей код і чому?**
 
+Файл `drills/f0-d01/quiz-reassign.js`, запуск `node drills/f0-d01/quiz-reassign.js`:
+
 ```js
 let a = { n: 1 };
 let b = a;
@@ -929,6 +969,8 @@ console.log(a.n);
 
 **2. Масив `xs` містить два елементи. Яка довжина масиву після виклику кожної функції?**
 
+Файл `drills/f0-d01/quiz-reset-clear.js`, запуск `node drills/f0-d01/quiz-reset-clear.js`:
+
 ```js
 function reset(list) { list = []; }
 function clear(list) { list.length = 0; }
@@ -942,6 +984,8 @@ function clear(list) { list.length = 0; }
 </details>
 
 **3. Скільки нових об'єктів створює цей запис і які поля лишаються спільними з `shop`?**
+
+Уривок, окремо не запускається:
 
 ```js
 const next = { ...shop, owner: { ...shop.owner, name: "Ія" } };

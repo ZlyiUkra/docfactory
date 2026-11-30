@@ -48,6 +48,8 @@ Parameters in Generic Constraints`.
 ім'я, замість якого компілятор підставляє справжній тип. Далі показано два способи викликати таку функцію. Обидва
 виклики стоять у файлі нижче, а третій виклик ми додали самі. Файл `identity.ts`:
 
+Файл `drills/f0-d10/identity.ts`:
+
 ```ts
 function identity<Type>(arg: Type): Type {
   return arg;
@@ -89,6 +91,8 @@ myString myString myString
 
 Тут автори показують помилку, яку робить кожен новачок. Файл `logging.ts` містить три функції з цього розділу, а два
 виклики наприкінці ми додали самі:
+
+Файл `drills/f0-d10/logging.ts`:
 
 ```ts
 function loggingIdentity<Type>(arg: Type): Type {
@@ -135,6 +139,8 @@ $ node logging.ts
 Тут автори записують **тип** самої дженерик-функції, тобто опис, який можна дати змінній, у якій лежить така функція.
 Вони показують кілька записів одного й того самого типу, а потім переносять його в інтерфейс. Ось усі ці записи в
 одному файлі, `generic-types.ts`:
+
+Файл `drills/f0-d10/generic-types.ts`:
 
 ```ts
 function identity<Type>(arg: Type): Type {
@@ -199,6 +205,8 @@ $ node generic-types.ts
 методами. Клас теж може мати параметр типу. Приклад розділу описує клас `GenericNumber` і створює за ним об'єкт для
 рядків. Файл `classes.ts`:
 
+Файл `drills/f0-d10/classes.ts`:
+
 ```ts
 class GenericNumber<NumType> {
   zeroValue: NumType;
@@ -244,6 +252,8 @@ test
 `extends` у такому записі, пояснює лекція в розділі «Обмеження: `extends`». Файл `lengthwise.ts` містить код розділу,
 а виклики з рядком і масивом ми додали самі:
 
+Файл `drills/f0-d10/lengthwise.ts`:
+
 ```ts
 interface Lengthwise {
   length: number;
@@ -284,6 +294,8 @@ undefined
 поле об'єкта за назвою, і хочуть, щоб компілятор не пропускав назв, яких в об'єкті немає. Файл `get-property.ts`
 містить приклад розділу, а `console.log` ми додали, щоб запустити його:
 
+Файл `drills/f0-d10/get-property.ts`:
+
 ```ts
 function getProperty<Type, Key extends keyof Type>(obj: Type, key: Key) {
   return obj[key];
@@ -314,6 +326,8 @@ undefined
 
 Розділ показує, як передати у функцію сам клас, щоб функція створила за ним об'єкт. Перший приклад розділу — функція
 `create`. Ми додали до неї невеликий клас `Cart`, схожий на кошик із лекції дня 1, і два виклики. Файл `create.ts`:
+
+Файл `drills/f0-d10/create.ts`:
 
 ```ts
 function create<Type>(c: { new (): Type }): Type {
@@ -356,6 +370,8 @@ Cart { count: 1 }
 розбір згадував їх в абзаці «Службові рядки в прикладах посібника». Файл `overloads.ts` містить код посібника, а два
 виклики й рядки з `never` ми додали самі:
 
+Файл `drills/f0-d10/overloads.ts`:
+
 ```ts
 type Container<T, U> = {
   element: T;
@@ -384,6 +400,8 @@ overloads.ts(17,7): error TS2322: Type 'Container<HTMLParagraphElement, HTMLPara
 
 Потім автори замінюють три оголошення одним, у якому обидва параметри типу мають значення за замовчуванням. Файл
 `defaults.ts`:
+
+Файл `drills/f0-d10/defaults.ts`:
 
 ```ts
 type Container<T, U> = {
@@ -421,6 +439,8 @@ defaults.ts(15,7): error TS2322: Type 'Container<HTMLParagraphElement, HTMLParag
 створюють викликом `document.createElement("p")`. Посібникові цей запис потрібен лише для того, щоб показати тип.
 
 Далі автори перелічують правила. Перевіримо чотири з них. Файл `default-rules.ts`:
+
+Файл `drills/f0-d10/default-rules.ts`:
 
 ```ts
 function pair<A, B = unknown>(a: A, b: B): [A, B] {
@@ -466,6 +486,8 @@ $ node default-rules.ts
 У React цей прийом теж є. Пакет `@types/react` версії 19.3.0 описує `useState` двома оголошеннями, тобто через
 перевантаження:
 
+Уривок, окремо не запускається:
+
 ```ts
 function useState<S>(initialState: S | (() => S)): [S, Dispatch<SetStateAction<S>>];
 function useState<S = undefined>(): [S | undefined, Dispatch<SetStateAction<S | undefined>>];
@@ -473,6 +495,8 @@ function useState<S = undefined>(): [S | undefined, Dispatch<SetStateAction<S | 
 
 Друге оголошення спрацьовує, коли `useState` викликають без аргументу. Ось що з цього виходить. Файл
 `state-default.ts`:
+
+Файл `drills/f0-d10/state-default.ts`:
 
 ```ts
 import { useState } from "react";
@@ -507,6 +531,8 @@ state-default.ts(8,9): error TS2322: Type 'string | undefined' is not assignable
 для іншого. Вони беруть два інтерфейси:
 `Producer<T>` має метод, який створює значення типу `T`, а `Consumer<T>` має метод, який приймає значення типу `T`.
 Типи `Animal` і `Cat` посібник не описує, тому ми описали їх самі. Файл `variance.ts`:
+
+Файл `drills/f0-d10/variance.ts`:
 
 ```ts
 type Animal = { name: string };
@@ -573,6 +599,8 @@ TypeError: c.meow is not a function
 Сторінка має два приклади. Ось обидва в одному файлі, а рядки з присвоєнням ми додали, щоб побачити типи. Файл
 `keyof.ts`:
 
+Файл `drills/f0-d10/keyof.ts`:
+
 ```ts
 type Point = { x: number; y: number };
 type P = keyof Point;
@@ -607,6 +635,8 @@ keyof.ts(12,7): error TS2322: Type 'boolean' is not assignable to type 'string |
 об'єкта завжди перетворюються на рядки, тому `obj[0]` і `obj["0"]` означають те саме поле. Перевіримо це в Node. Файл
 `mapish.ts`:
 
+Файл `drills/f0-d10/mapish.ts`:
+
 ```ts
 const flags: { [k: string]: boolean } = {};
 flags[0] = true;
@@ -627,6 +657,8 @@ $ node mapish.ts
 типи» розбирає один: так оголошено `Partial`.
 
 Ще два випадки сторінка не розбирає, а вони корисні для читання повідомлень компілятора. Файл `union-keys.ts`:
+
+Файл `drills/f0-d10/union-keys.ts`:
 
 ```ts
 type Product = { id: number; name: string };
@@ -677,6 +709,8 @@ TypeScript 7 цей файл лежить не в пакеті `typescript`, а 
 Оголошення `Partial`, `Pick` і `Omit` із цього файла наводить і розбирає лекція в розділі «Службові типи». Там же
 пояснено, що таке зіставлений тип. Ось ще чотири оголошення з того самого файла у версії 7.0.2:
 
+Уривок, окремо не запускається:
+
 ```ts
 type Required<T> = { [P in keyof T]-?: T[P]; };
 type Readonly<T> = { readonly [P in keyof T]: T[P]; };
@@ -702,6 +736,8 @@ types). Так `Exclude` викидає з об'єднання ті варіан
 Цей тип описує те, що дасть `await`. Автори кажуть, що він розгортає проміси так само, як `await` і метод `then`:
 якщо в промісі лежить ще один проміс, розгортається й він. Файл `awaited.ts` містить три типи з прикладу довідника, а
 функцію `load` ми додали самі:
+
+Файл `drills/f0-d10/awaited.ts`:
 
 ```ts
 const a: Awaited<Promise<string>> = 1;
@@ -736,6 +772,8 @@ awaited.ts(12,9): error TS2322: Type 'number' is not assignable to type 'never'.
 
 Усі поля стають необов'язковими. Приклад довідника показує типове застосування. Файл `partial.ts` містить код
 довідника, а два рядки з `console.log` ми додали:
+
+Файл `drills/f0-d10/partial.ts`:
 
 ```ts
 interface Todo {
@@ -777,6 +815,8 @@ $ node partial.ts
 
 Це протилежне до `Partial`: усі поля стають обов'язковими. Файл `required.ts` містить приклад довідника:
 
+Файл `drills/f0-d10/required.ts`:
+
 ```ts
 interface Props {
   a?: number;
@@ -800,6 +840,8 @@ required.ts(8,7): error TS2741: Property 'b' is missing in type '{ a: number; }'
 
 Поля нового типу не можна переприсвоїти. Файл `readonly.ts` містить приклад довідника, а рядки з `Object.freeze` ми
 додали самі:
+
+Файл `drills/f0-d10/readonly.ts`:
 
 ```ts
 interface Todo {
@@ -841,6 +883,8 @@ Hello | Delete inactive users
 Цей тип описує об'єкт із ключами `Keys` і значеннями `Type`. Файл `record.ts` містить приклад довідника, а об'єкт
 `fewer` без третього ключа ми додали:
 
+Файл `drills/f0-d10/record.ts`:
+
 ```ts
 type CatName = "miffy" | "boris" | "mordred";
 
@@ -878,6 +922,8 @@ $ node record.ts
 
 `Pick` лишає лише названі поля, а `Omit` прибирає названі поля. Файл `pick-omit.ts` містить типи з прикладів
 довідника, а об'єкти з помилками ми написали самі:
+
+Файл `drills/f0-d10/pick-omit.ts`:
 
 ```ts
 interface Todo {
@@ -926,6 +972,8 @@ pick-omit.ts(18,7): error TS2741: Property 'description' is missing in type '{ t
 другий параметр. `Extract` робить протилежне: лишає лише такі варіанти. `NonNullable` прибирає `null` і `undefined`.
 Файл `unions.ts` містить типи з прикладів довідника, а значення з помилками ми підібрали самі:
 
+Файл `drills/f0-d10/unions.ts`:
+
 ```ts
 type Shape =
   | { kind: "circle"; radius: number }
@@ -963,6 +1011,8 @@ unions.ts(10,7): error TS2322: Type 'null' is not assignable to type 'string[]'.
 тип. Кортеж пояснює вчорашній розбір у розділі `Arrays`. `ReturnType` дає тип результату функції. Він зручний, коли
 функцію написав хтось інший, а окремої назви для її результату немає. Приклади довідника для цих типів довгі й містять
 багато особливих випадків, тому ми взяли власний приклад. Файл `functions.ts`:
+
+Файл `drills/f0-d10/functions.ts`:
 
 ```ts
 function total(price: number, count: number): string {
@@ -1002,6 +1052,8 @@ $ node functions.ts
 `NoInfer<C>` означає те саме, що й `C`. Файл `noinfer.ts` містить приклад довідника, а функцію `createLoose` без
 `NoInfer` ми додали для порівняння:
 
+Файл `drills/f0-d10/noinfer.ts`:
+
 ```ts
 function createStreetLight<C extends string>(
   colors: C[],
@@ -1036,6 +1088,8 @@ noinfer.ts(9,47): error TS2345: Argument of type '"blue"' is not assignable to p
 
 `Uppercase`, `Lowercase`, `Capitalize` і `Uncapitalize` змінюють літеральні рядки на рівні типів. Довідник лише
 називає їх і відсилає до сторінки Template Literal Types. Файл `strings.ts`:
+
+Файл `drills/f0-d10/strings.ts`:
 
 ```ts
 const loud: Uppercase<"чай"> = "чай";
@@ -1075,6 +1129,8 @@ strings.ts(1,7): error TS2322: Type '"чай"' is not assignable to type '"ЧА�
 неправильною назвою поля. Над кожним таким рядком пишуть коментар `// @ts-expect-error`. Він каже компілятору, що в
 наступному рядку очікується помилка. Якщо помилка є, компілятор мовчить. Якщо помилки немає, компілятор сам повідомляє
 про це. Файл `expect.ts`:
+
+Файл `drills/f0-d10/expect.ts`:
 
 ```ts
 function last<T>(list: T[]): T | undefined {
@@ -1130,6 +1186,8 @@ Functions](https://www.typescriptlang.org/docs/handbook/2/functions.html). Йо�
 **Push Type Parameters Down.** Назву правила можна перекласти як «опускайте параметри типу нижче». Автори порівнюють
 дві схожі функції. Файл `first.ts`:
 
+Файл `drills/f0-d10/first.ts`:
+
 ```ts
 function firstElement1<Type>(arr: Type[]) {
   return arr[0];
@@ -1159,6 +1217,8 @@ first.ts(13,7): error TS2322: Type 'any' is not assignable to type 'never'.
 
 **Use Fewer Type Parameters.** Друге правило: беріть якомога менше параметрів типу. Ось дві функції з розділу, а
 виклики ми додали самі. Файл `filter.ts`:
+
+Файл `drills/f0-d10/filter.ts`:
 
 ```ts
 function filter1<Type>(arr: Type[], func: (arg: Type) => boolean): Type[] {
@@ -1194,6 +1254,8 @@ $ node filter.ts
 напевно він не потрібен. Лекція розбирає це правило в розділі «Коли дженерик не потрібен». Приклад розділу — функція
 `greet` і її простіша версія. Ми назвали простішу версію `greetPlain`, бо в посібнику обидві звуться `greet`, а
 функцію `echo` додали самі. Файл `greet.ts`:
+
+Файл `drills/f0-d10/greet.ts`:
 
 ```ts
 function greet<Str extends string>(s: Str) {
@@ -1233,6 +1295,8 @@ Hello, world
 **Working with Constrained Values.** На цій самій сторінці, трохи вище, є розділ про помилку, про яку часто
 запитують. Файл `minimum.ts` містить приклад розділу:
 
+Файл `drills/f0-d10/minimum.ts`:
+
 ```ts
 function minimumLength<Type extends { length: number }>(
   obj: Type,
@@ -1260,6 +1324,8 @@ minimum.ts(8,5): error TS2322: Type '{ length: number; }' is not assignable to t
 Автори показують, що сталося б, якби компілятор це пропустив. Їхній приклад описує функцію через `declare function`.
 Ми замість цього змусили компілятор прийняти той самий об'єкт записом `as Type`, щоб код можна було запустити. Файл
 `minimum-run.ts`:
+
+Файл `drills/f0-d10/minimum-run.ts`:
 
 ```ts
 function minimumLength<Type extends { length: number }>(

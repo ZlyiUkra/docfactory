@@ -20,6 +20,8 @@
 
 Файл `order.js`:
 
+Файл `drills/f0-d09/order.js`:
+
 ```js
 function totalWithDelivery(order, delivery) {
   return order.total + delivery;
@@ -52,8 +54,8 @@ JavaScript дізнається про значення лише тоді, ко�
 Описи читає програма `tsc`. Її називають **компілятором**, бо вона вміє ще й перетворювати файл `.ts` на файл `.js`.
 Сьогодні нам потрібна лише перша її робота: прочитати код, порівняти значення з описами й повідомити про розбіжності.
 
-Програма `tsc` входить до пакета `typescript`. До першої команди цей пакет треба встановити в теку вашого проєкту
-командою `npm i -D typescript`. Якщо в теці ще немає файла `package.json`, спершу створіть його командою
+Програма `tsc` входить до пакета `typescript`. До першої команди цей пакет треба встановити в теку `drills/f0-d09/`, де лежать
+файли цього дня, командою `npm i -D typescript`, і всі команди дня запускати в цій теці. Якщо в теці ще немає файла `package.json`, спершу створіть його командою
 `npm init -y`. Запис `npm i` є коротким ім'ям `npm install`, а `-D` є коротким ім'ям `--save-dev`: пакет потрапляє в
 розділ `devDependencies`, тобто в інструменти розробки (див. лекцію дня 4, розділ «Пакети: як чужий код потрапляє у
 проєкт»). Компілятор потрібен лише вам, поки ви пишете код, а програмі під час роботи він не потрібен.
@@ -95,6 +97,8 @@ Ok to proceed? (y)
 типу цей параметр. Запис `: number` після дужок задає тип результату.
 
 Файл `order.ts`:
+
+Файл `drills/f0-d09/order.ts`:
 
 ```ts
 type Order = { total: number };
@@ -214,6 +218,8 @@ Node 24 запускає файли `.ts` напряму й типів не пе
 
 Файл `inference.ts`:
 
+Файл `drills/f0-d09/inference.ts`:
+
 ```ts
 let price = 80; // компілятор виводить тип number
 price = "сто";
@@ -239,10 +245,14 @@ inference.ts(4,18): error TS7006: Parameter 'amount' implicitly has an 'any' typ
 замовлення можна записати двома способами. Це два варіанти на вибір, а не один файл: разом в одному файлі вони дали
 б помилку про подвійне оголошення.
 
+Уривок, окремо не запускається:
+
 ```ts
 // Варіант через type: назва, знак = і опис після нього.
 type Order = { total: number };
 ```
+
+Уривок, окремо не запускається:
 
 ```ts
 // Варіант через interface: назва й опис у фігурних дужках, без знака =.
@@ -255,6 +265,8 @@ interface Order {
 оголосити вдруге з тією самою назвою, і тоді компілятор додає поля другого оголошення до першого. Ось як це виглядає.
 
 Файл `interface.ts`:
+
+Файл `drills/f0-d09/interface.ts`:
 
 ```ts
 interface Order {
@@ -280,6 +292,8 @@ $ node interface.ts
 
 Файл `dup.ts`:
 
+Файл `drills/f0-d09/dup.ts`:
+
 ```ts
 type Order = { total: number };
 type Order = { comment?: string };
@@ -304,6 +318,8 @@ dup.ts(2,6): error TS2300: Duplicate identifier 'Order'.
 заважає. Виняток стосується об'єктного літерала, написаного прямо там, де очікують тип.
 
 Файл `structural.ts`:
+
+Файл `drills/f0-d09/structural.ts`:
 
 ```ts
 type Order = { total: number };
@@ -345,6 +361,8 @@ $ node structural.ts
 
 Файл `union.ts`:
 
+Файл `drills/f0-d09/union.ts`:
+
 ```ts
 function label(value: string | number): string {
   console.log(value.toString()); // метод є в обох варіантах
@@ -378,6 +396,8 @@ JavaScript, а компілятор читає її й робить тип ву�
 синтаксису воно не потребує.
 
 Файл `discount.ts`:
+
+Файл `drills/f0-d09/discount.ts`:
 
 ```ts
 function discount(code: string | number | null): number {
@@ -439,6 +459,8 @@ $ node discount.ts
 
 Файл `free-delivery.ts`:
 
+Файл `drills/f0-d09/free-delivery.ts`:
+
 ```ts
 function deliveryText(price: number | null): string {
   if (price) {
@@ -476,6 +498,8 @@ $ node free-delivery.ts
 
 Файл `delivery-loose.ts`:
 
+Файл `drills/f0-d09/delivery-loose.ts`:
+
 ```ts
 type Delivery = {
   stage: "packing" | "onTheWay" | "delivered";
@@ -509,6 +533,8 @@ delivery-loose.ts(9,12): error TS18048: 'delivery.courier' is possibly 'undefine
 свій літерал. Таке об'єднання називається **розрізнюваним**, бо за спільним полем компілятор розрізняє варіанти.
 
 Файл `delivery.ts`:
+
+Файл `drills/f0-d09/delivery.ts`:
 
 ```ts
 type Delivery =
@@ -552,6 +578,8 @@ $ node delivery.ts
 компілятору.
 
 Файл `delivery-errors.ts`:
+
+Файл `drills/f0-d09/delivery-errors.ts`:
 
 ```ts
 type Delivery =
@@ -623,6 +651,8 @@ delivery-errors.ts(28,48): error TS2353: Object literal may only specify known p
 
 Файл `delivery-never.ts`:
 
+Файл `drills/f0-d09/delivery-never.ts`:
+
 ```ts
 type Delivery =
   | { stage: "packing" }
@@ -678,6 +708,8 @@ delivery-never.ts(17,13): error TS2322: Type '{ stage: "returned"; reason: strin
 і в браузер. Такі файли мають розширення `.d.ts` і містять лише типи без коду. У TypeScript 7.0.2 вони лежать у теці
 `node_modules/@typescript/<ваша система>/lib`. Ось два рядки звідти:
 
+Уривок, окремо не запускається:
+
 ```ts
 // lib.es5.d.ts, опис JSON.parse
 parse(text: string, reviver?: (this: any, key: string, value: any) => any): any;
@@ -696,6 +728,8 @@ json(): Promise<any>;
 таким твердженням. Припустімо, сервер надіслав курс валюти, але поле `value` прийшло рядком.
 
 Файл `rate-as.ts`:
+
+Файл `drills/f0-d09/rate-as.ts`:
 
 ```ts
 type Rate = { currency: string; value: number };
@@ -718,6 +752,8 @@ TypeError: rate.value.toFixed is not a function
 
 Файл `as-direct.ts`:
 
+Файл `drills/f0-d09/as-direct.ts`:
+
 ```ts
 const price = "41.5" as number;
 ```
@@ -737,6 +773,8 @@ as-direct.ts(1,15): error TS2352: Conversion of type 'string' to type 'number' m
 не дасть, доки перевірки не звузять тип.
 
 Файл `unknown-read.ts`:
+
+Файл `drills/f0-d09/unknown-read.ts`:
 
 ```ts
 const data: unknown = JSON.parse('{"currency": "EUR", "value": 41.5}');
@@ -758,6 +796,8 @@ unknown-read.ts(4,7): error TS2322: Type 'unknown' is not assignable to type 'nu
 цього не знає, доки код не перевірив їх сам. Той самий курс валюти з перевіркою.
 
 Файл `rate.ts`:
+
+Файл `drills/f0-d09/rate.ts`:
 
 ```ts
 type Rate = { currency: string; value: number };
@@ -813,6 +853,8 @@ null -> відхилено
 читає лише `tsc`.
 
 Файл `rate-stages.ts`:
+
+Файл `drills/f0-d09/rate-stages.ts`:
 
 ```ts
 function stages(data: unknown) {
@@ -897,6 +939,8 @@ rate-return.ts(12,5): error TS2322: Type 'object & Record<"currency", unknown> &
 
 Файл `as-number.ts`:
 
+Файл `drills/f0-d09/as-number.ts`:
+
 ```ts
 // Спершу as unknown, бо прямий запис "41.5" as number дає помилку TS2352 (файл as-direct.ts вище).
 const price = "41.5" as unknown as number;
@@ -922,6 +966,8 @@ number
 **«Можна написати `x instanceof Product`, де `Product` — це `type`».**
 
 Файл `instanceof.ts`:
+
+Файл `drills/f0-d09/instanceof.ts`:
 
 ```ts
 type Product = { name: string };
@@ -968,6 +1014,8 @@ ReferenceError: Product is not defined
 об'єднання `UploadState`. Запис `useState<UploadState>` каже, якого типу буде стан.
 
 Файл `upload.tsx`:
+
+Файл `drills/f0-d09/upload.tsx`:
 
 ```tsx
 import { useState } from "react";

@@ -5,8 +5,9 @@
 кожної команди наведено таким, яким він був насправді. Лише коли програма падає, Node друкує ще шлях до файла, рядок
 коду з позначкою місця й перелік викликів, і ці рядки тут пропущено.
 
-Команди запускайте в теці проєкту, де вчора встановлено пакет `typescript`: без нього `npx tsc` не знайде компілятора.
-Як його встановити, що означає кожен прапорець команди `npx tsc` і чому файл `.ts` можна просто подати команді `node`,
+Файли цього дня лежать у теці `drills/f0-d10/`, і команди запускайте в ній. Перед першою командою встановіть у цю теку
+пакет `typescript` так само, як учора в теку `drills/f0-d09/`: без нього `npx tsc` не знайде компілятора. Як його
+встановити, що означає кожен прапорець команди `npx tsc` і чому файл `.ts` можна просто подати команді `node`,
 пояснює лекція дня 9, розділи «Що додає TypeScript» і «Перевірка й запуск — дві окремі дії». Там само пояснено помилку
 `TS5112`: її друкує компілятор, коли в теці лежить файл налаштувань `tsconfig.json`, а команда називає окремий файл.
 Якщо такий файл у вас є, додавайте до кожної команди цієї лекції прапорець `--ignoreConfig`.
@@ -26,6 +27,8 @@
 однакова, а тип елементів різний. Спробуємо записати це тим, що вже знаємо.
 
 Файл `last-bad.ts`:
+
+Файл `drills/f0-d10/last-bad.ts`:
 
 ```ts
 function lastNumber(list: number[]): number | undefined {
@@ -97,6 +100,8 @@ TypeError: b.toFixed is not a function
 
 Файл `last.ts`:
 
+Файл `drills/f0-d10/last.ts`:
+
 ```ts
 function last<T>(list: T[]): T | undefined {
   return list[list.length - 1];
@@ -145,6 +150,8 @@ $ node last.ts
 містить помилки, щоб побачити результат.
 
 Файл `infer.ts`:
+
+Файл `drills/f0-d10/infer.ts`:
 
 ```ts
 function last<T>(list: T[]): T | undefined { return list[list.length - 1]; }
@@ -215,6 +222,8 @@ infer.ts(14,1): error TS2322: Type '{ value: number; }' is not assignable to typ
 
 Файл `infer-context.ts`:
 
+Файл `drills/f0-d10/infer-context.ts`:
+
 ```ts
 function empty<T>(): T[] {
   return [];
@@ -260,6 +269,8 @@ $ node infer-context.ts
 
 Файл `partial-args.ts`:
 
+Файл `drills/f0-d10/partial-args.ts`:
+
 ```ts
 function pair<A, B>(a: A, b: B): [A, B] {
   return [a, b];
@@ -291,6 +302,8 @@ partial-args.ts(6,20): error TS2558: Expected 2 type arguments, but got 1.
 Припустімо, що треба вибрати з двох значень довше.
 
 Файл `longer.ts`:
+
+Файл `drills/f0-d10/longer.ts`:
 
 ```ts
 function size<T>(value: T): number {
@@ -352,6 +365,8 @@ price: number }` запис `keyof Product` означає `"id" | "name" | "pri
 
 Файл `pluck.ts`:
 
+Файл `drills/f0-d10/pluck.ts`:
+
 ```ts
 type Product = { id: number; name: string; price: number };
 
@@ -393,6 +408,8 @@ $ node pluck.ts
 Файл нижче показує, що цей опис забороняє.
 
 Файл `pluck-errors.ts`:
+
+Файл `drills/f0-d10/pluck-errors.ts`:
 
 ```ts
 type Product = { id: number; name: string; price: number };
@@ -454,6 +471,8 @@ number }`, тобто «за будь-яким рядковим ключем л�
 
 Файл `keys.ts`:
 
+Файл `drills/f0-d10/keys.ts`:
+
 ```ts
 type Product = { id: number; name: string; price: number };
 
@@ -486,6 +505,8 @@ $ node keys.ts
 останнім.
 
 Файл `stack.ts`:
+
+Файл `drills/f0-d10/stack.ts`:
 
 ```ts
 interface Stack<T> {
@@ -534,6 +555,8 @@ $ node stack.ts
 
 Перевірмо дві помилки, про які щойно йшлося. Допишіть у кінець файлу `stack.ts` такі рядки:
 
+Частина файла `drills/f0-d10/stack.ts`, окремо не запускається:
+
 ```ts
 // Тип Stack записано без аргументу.
 const noArgument: Stack = createStack<string>();
@@ -563,6 +586,8 @@ status: "fail"; reason: string }` описує результат будь-як�
 TypeScript має вбудовані дженерики, які будують новий тип зі старого. Їх називають **службовими типами** (utility
 types). Візьмемо товар.
 
+Уривок, окремо не запускається:
+
 ```ts
 type Product = { id: number; name: string; price: number; description: string };
 ```
@@ -580,6 +605,8 @@ type Product = { id: number; name: string; price: number; description: string };
 
 Усередині це звичайні дженерики. Їх оголошено у вбудованому файлі `lib.es5.d.ts`, про який ішлося в лекції дня 9,
 розділ «`any`, `unknown` і `as`: що робити з даними ззовні». Ось три оголошення звідти:
+
+Уривок, окремо не запускається:
 
 ```ts
 // lib.es5.d.ts, TypeScript 7.0.2
@@ -608,6 +635,8 @@ type Omit<T, K extends keyof any> = Pick<T, Exclude<keyof T, K>>;
 Службові типи мають чотири тихі пастки. Перевіримо їх.
 
 Файл `traps.ts`:
+
+Файл `drills/f0-d10/traps.ts`:
 
 ```ts
 type Product = { id: number; name: string; price: number };
@@ -690,6 +719,8 @@ undefined
 
 Файл `parse.ts`:
 
+Файл `drills/f0-d10/parse.ts`:
+
 ```ts
 type Rate = { currency: string; value: number };
 
@@ -727,6 +758,8 @@ string
 
 Файл `zeros-keys.ts`:
 
+Файл `drills/f0-d10/zeros-keys.ts`:
+
 ```ts
 function keysLoose<K>(keys: K[]): K[] {
   return keys;
@@ -751,6 +784,8 @@ zeros-keys.ts(10,7): error TS2322: Type '("high" | "low")[]' is not assignable t
 сталим правилом. Тепер сама функція.
 
 Файл `zeros.ts`:
+
+Файл `drills/f0-d10/zeros.ts`:
 
 ```ts
 function zeros<K extends string>(keys: K[]): Record<K, number> {
@@ -786,6 +821,8 @@ $ node zeros.ts
 `pluck(shelf, "prise" as "price")` компілюється, а `node` друкує `[ undefined, undefined ]`. Щоб побачити це, допишіть
 у кінець файлу `pluck.ts` такий рядок:
 
+Частина файла `drills/f0-d10/pluck.ts`, окремо не запускається:
+
 ```ts
 // as змушує компілятор вважати описку "prise" правильною назвою "price".
 console.log(pluck(shelf, "prise" as "price"));
@@ -813,6 +850,8 @@ $ node pluck.ts
 Поле, яке є, зберігає свій тип, тому `{ price: "99" }` компілятор відхилить.
 
 Файл `partial-type.ts`:
+
+Файл `drills/f0-d10/partial-type.ts`:
 
 ```ts
 type Product = { id: number; name: string; price: number };
@@ -843,6 +882,8 @@ partial-type.ts(8,35): error TS2322: Type 'string' is not assignable to type 'nu
 описів `@types/react` 19.3.0 (що це за пакет і як його встановити, пояснює лекція дня 9, розділ «Як це проявиться в
 React»):
 
+Уривок, окремо не запускається:
+
 ```ts
 // @types/react, index.d.ts
 type SetStateAction<S> = S | ((prevState: S) => S);
@@ -862,6 +903,8 @@ function useState<S>(initialState: S | (() => S)): [S, Dispatch<SetStateAction<S
 береться лише тип. `ReactNode` означає «будь-що, що React уміє показати»: елемент JSX, рядок, число, `null` тощо.
 
 Файл `hooks.tsx`:
+
+Файл `drills/f0-d10/hooks.tsx`:
 
 ```tsx
 import { useState, useRef, type ReactNode } from "react";
@@ -942,6 +985,8 @@ hooks.tsx(28,76): error TS2339: Property 'title' does not exist on type '{ id: n
 
 Файл `arrow.tsx`:
 
+Файл `drills/f0-d10/arrow.tsx`:
+
 ```tsx
 // Звичайна функція: параметр типу після назви, тут конфлікту з JSX немає.
 function first<T>(list: T[]) {
@@ -965,6 +1010,8 @@ arrow.tsx(8,1): error TS1005: '</' expected.
 може містити кому після назви, тому компілятор розуміє, що це параметр типу.
 
 Файл `arrow-comma.tsx`:
+
+Файл `drills/f0-d10/arrow-comma.tsx`:
 
 ```tsx
 // Кома після T показує, що це параметр типу, а не тег.

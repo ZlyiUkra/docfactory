@@ -52,6 +52,8 @@
 - `nodeName` — це назва вузла. Для елемента це назва тегу великими літерами, наприклад `LI`, а для текстового вузла
   це рядок `#text`.
 
+Файл `drills/f0-d07/child-nodes.js`, вставте його вміст у консоль браузера:
+
 ```js
 const list = document.createElement("ul");
 list.innerHTML = `
@@ -78,6 +80,8 @@ childNodes: 5 | children: 2
   `children` містить лише елементи, тому їх два. У прикладному коді майже завжди потрібне `children`.
 - `firstChild` повертає текстовий вузол із переносом рядка, а не перший пункт. Це стара пастка: код чекає елемент,
   звертається до поля, яке є лише в елемента, і падає. Ось як це виглядає, якщо додати клас першому пункту:
+
+Файл `drills/f0-d07/first-child-trap.js`, вставте його вміст у консоль браузера:
 
 ```js
 const list = document.createElement("ul");
@@ -121,6 +125,8 @@ Uncaught TypeError: Cannot read properties of undefined (reading 'add')
 - `value` — це текст, який зараз стоїть у полі вводу.
 - `JSON.stringify` тут потрібен лише для того, щоб порожній рядок у виводі було видно як `""`.
 
+Файл `drills/f0-d07/inner-html-append.js`, вставте його вміст у консоль браузера:
+
 ```js
 document.body.innerHTML = `<div id="panel"><input id="name"><button id="save">Зберегти</button></div>`;
 const panel = document.querySelector("#panel");
@@ -148,6 +154,8 @@ console.log("що в полі:", JSON.stringify(document.querySelector("#name").
 й не чіпають наявних. Метод `append(вузол)` додає готовий вузол у кінець елемента. Метод
 `insertAdjacentHTML(місце, рядок)` читає рядок як HTML і вставляє отримані вузли в указане місце, а місце
 `"beforeend"` означає «усередині елемента, після всіх його дітей». Замінимо в тому самому коді рядок із `+=`:
+
+Файл `drills/f0-d07/insert-adjacent-html.js`, вставте його вміст у консоль браузера:
 
 ```js
 document.body.innerHTML = `<div id="panel"><input id="name"><button id="save">Зберегти</button></div>`;
@@ -179,6 +187,8 @@ console.log("абзаців у панелі:", panel.querySelectorAll("p").lengt
 шляхи. Довідник MDN наводить такий: картинка з неіснуючою адресою й атрибутом `onerror`. Браузер не може завантажити
 картинку й виконує код з атрибута `onerror`. Поле `textContent` поводиться інакше: воно записує рядок як звичайний
 текст, і теги в ньому лишаються просто символами `<` і `>`. Порівняємо обидва поля на тому самому рядку:
+
+Файл `drills/f0-d07/inner-html-vs-text-content.js`, вставте його вміст у консоль браузера:
 
 ```js
 const nameFromUser = `<img src="nope" onerror="console.log('виконано чужий код')">`;
@@ -217,6 +227,8 @@ innerHTML: усередині абзацу елементів 1
 
 Подивимося, чим відрізняються ці зв'язки. Приклад запущено на сторінці з адресою `https://shop.example/`. На іншій
 сторінці початок повної адреси в першому рядку виводу буде іншим:
+
+Файл `drills/f0-d07/attribute-vs-property.js`, вставте його вміст у консоль браузера:
 
 ```js
 document.body.innerHTML = `
@@ -269,6 +281,8 @@ disabled: false | атрибут є: false
 друкує в полі, і код, який записує властивість. Подивимося на це разом з атрибутами `data-*`. Так називають власні
 атрибути, ім'я яких починається з `data-`. Код читає їх через властивість `dataset`, у якій ім'я записано без `data-`,
 а дефіс замінено великою літерою: `data-in-stock` читається як `dataset.inStock`.
+
+Файл `drills/f0-d07/dirty-value-and-dataset.js`, вставте його вміст у консоль браузера:
 
 ```js
 document.body.innerHTML = `
@@ -326,6 +340,8 @@ dataset.inStock: yes
 Обробник додають через `addEventListener(назва, функція, параметри)`. Третій аргумент необов'язковий: це об'єкт із
 параметрами, наприклад `{ once: true }`. Цей метод має кілька особливостей, яких не видно з першого погляду:
 
+Файл `drills/f0-d07/add-event-listener-options.js`, вставте його вміст у консоль браузера:
+
 ```js
 document.body.innerHTML = `<button id="buy">Купити</button>`;
 const buy = document.querySelector("#buy");
@@ -366,6 +382,8 @@ buy.click();
 Прибрати обробник можна й методом `removeEventListener(назва, функція)`. Браузер шукає в списку обробників вузла ту
 саму функцію, тобто той самий об'єкт, а не функцію з таким самим текстом. Тому стрілкову функцію, записану просто в
 дужках виклику, прибрати не вийде: посилання на неї ніде не збережено, а новий запис створює новий об'єкт.
+
+Файл `drills/f0-d07/remove-event-listener.js`, вставте його вміст у консоль браузера:
 
 ```js
 document.body.innerHTML = `<button id="buy">Купити</button>`;
@@ -410,6 +428,8 @@ buy.click();
 пам'ятає. Так працює замикання з лекції дня 3. Метод `padEnd(8)` доповнює ім'я пробілами до восьми символів, щоб
 колонки у виводі стояли рівно. Метод `document.getElementById(id)` знаходить елемент за його `id`, як
 `querySelector("#" + id)`.
+
+Файл `drills/f0-d07/event-path.js`, вставте його вміст у консоль браузера:
 
 ```js
 document.body.innerHTML = `
@@ -463,6 +483,8 @@ catalog ↑ фаза 3 | currentTarget: catalog
 `event.target.closest("button")`. Якщо результат не `null`, ціль лежить усередині кнопки чи сама є кнопкою, і тоді
 обробник картки нічого не робить:
 
+Файл `drills/f0-d07/closest-in-card.js`, вставте його вміст у консоль браузера:
+
 ```js
 document.body.innerHTML = `
   <article id="card">
@@ -503,6 +525,8 @@ document.querySelector("h3").click();
 одно пройде далі старим списком. У коді нижче `card.remove()` виймає картку з документа разом з усім, що в ній лежить.
 Метод `catalog.contains(вузол)` відповідає, чи лежить вузол усередині секції.
 
+Файл `drills/f0-d07/path-fixed-at-start.js`, вставте його вміст у консоль браузера:
+
 ```js
 document.body.innerHTML = `
   <section id="catalog"><article id="card"><button id="remove">Прибрати</button></article></section>`;
@@ -541,6 +565,8 @@ target.closest('#catalog'): null
 `await` віддає керування, тому код після нього працює вже пізніше (див. лекцію дня 5, розділ «`async` і `await`: той
 самий проміс іншим записом»):
 
+Файл `drills/f0-d07/current-target-after-await.js`, вставте його вміст у консоль браузера:
+
 ```js
 document.body.innerHTML = `<button id="save"><b id="icon">✓</b></button>`;
 const button = document.querySelector("#save");
@@ -563,6 +589,8 @@ document.querySelector("#icon").click();
 Зовсім коротке очікування може дати інший результат. У коді нижче очікування замінено на `await Promise.resolve()`.
 Проміс `Promise.resolve()` уже виконаний, тому чекати йому нічого, і продовження функції стає мікрозадачею. Рядка з
 `click()` у коді немає: після запуску клацніть по кнопці мишею.
+
+Файл `drills/f0-d07/current-target-microtask.js`, вставте його вміст у консоль браузера:
 
 ```js
 document.body.innerHTML = `<button id="save"><b id="icon">✓</b></button>`;
@@ -601,6 +629,8 @@ JavaScript уже не працює. Тому браузер виконує мі
 `focusin` спливає. Перевіримо це на формі з полем. Метод `field.focus()` передає фокус полю з коду, так само як
 клацання мишею. На формі висять три обробники, а четвертий висить на самому полі й друкує прапорець:
 
+Файл `drills/f0-d07/focus-bubbles.js`, вставте його вміст у консоль браузера:
+
 ```js
 document.body.innerHTML = `<form id="order"><input id="field"></form>`;
 const form = document.querySelector("#order");
@@ -633,6 +663,8 @@ focusin на формі, спливання
 **Є два способи зупинити подію.** `stopPropagation()` зупиняє рух до наступних вузлів, але інші обробники на поточному
 вузлі ще спрацюють. `stopImmediatePropagation()` зупиняє ще й їх. У коді нижче перший обробник кнопки викликає один
 із цих методів. Змінна `stop` містить назву методу, а запис `event[stop]()` викликає метод із такою назвою:
+
+Файл `drills/f0-d07/stop-propagation.js`, вставте його вміст у консоль браузера:
 
 ```js
 document.body.innerHTML = `<div id="card"><button id="like">♥</button></div>`;
@@ -685,6 +717,8 @@ stopImmediatePropagation:
 Перехід за таким посиланням лише змінює цю частину адреси й не перезавантажує сторінку, тому вивід у консолі не
 зникне. Після кожного клацання код чекає 20 мілісекунд функцією `tick`, щоб браузер устиг змінити адресу.
 
+Файл `drills/f0-d07/prevent-default-on-parent.js`, вставте його вміст у консоль браузера:
+
 ```js
 document.body.innerHTML = `<nav id="menu"><a id="go" href="#orders">Замовлення</a></nav>`;
 const menu = document.querySelector("#menu");
@@ -715,6 +749,8 @@ console.log("зі скасуванням на батькові адреса:", J
 **Виняток: прапорець.** У прапорця частина дії відбувається ще до шляху події. Стандарт HTML описує це так: перед
 розсиланням клацання браузер уже перемикає `checked`, а якщо подію скасовано, після шляху повертає попередній стан.
 Тому обробник клацання бачить новий стан, навіть якщо той потім буде скасовано:
+
+Файл `drills/f0-d07/checkbox-click.js`, вставте його вміст у консоль браузера:
 
 ```js
 document.body.innerHTML = `<input id="agree" type="checkbox">`;
@@ -751,6 +787,8 @@ console.log("  після події checked =", agree.checked);
 браузер розсилає формі подію `submit`, а поле `event.submitter` цієї події вказує на кнопку, яка надіслала форму.
 Перевіримо це на двох кнопках:
 
+Файл `drills/f0-d07/button-submit.js`, вставте його вміст у консоль браузера:
+
 ```js
 document.body.innerHTML = `
   <form id="order">
@@ -786,6 +824,8 @@ document.querySelector("#plain").click();
 **Делегування** означає один обробник на спільному предку замість окремого обробника на кожному дочірньому елементі.
 Воно можливе завдяки спливанню. Покажемо його на панелі інструментів текстового редактора. Завдання дня робить таке
 для списку, тому там ваш код буде іншим.
+
+Файл `drills/f0-d07/toolbar-delegation.js`, вставте його вміст у консоль браузера:
 
 ```js
 document.body.innerHTML = `
@@ -869,6 +909,8 @@ toolbar.querySelector('[data-action="link"]').click();
 справжній метод. Так ми бачимо кожну реєстрацію, яку зробить React. Метод `bind(container)` прив'язує справжній
 метод до вузла, щоб його можна було викликати окремо від вузла. Потім код просить React створити корінь:
 
+Файл `spa/src/main.tsx`, новий вміст:
+
 ```tsx
 import { createRoot } from "react-dom/client";
 
@@ -903,6 +945,8 @@ click спливання | click занурення
 
 Тепер зберемо ту саму картку з кнопкою, додамо справжні обробники через `addEventListener` і клацнемо по символу.
 Обробник React друкує три поля, а `nativeEvent` є справжньою подією браузера:
+
+Файл `spa/src/main.tsx`, новий вміст:
 
 ```tsx
 import type { MouseEvent } from "react";
@@ -952,6 +996,8 @@ article target B | currentTarget ARTICLE | nativeEvent.currentTarget root
 **Зупинка в обробнику React.** `e.stopPropagation()` у React зупиняє рух по дереву компонентів і справжню подію теж.
 Щоб це побачити, замініть у прикладі вище рядок кнопки на такий:
 
+Частина файла `spa/src/main.tsx`, окремо не запускається:
+
 ```tsx
       <button id="like" onClick={(e) => { report("button")(e); e.stopPropagation(); }}><b id="heart">♥</b></button>
 ```
@@ -971,6 +1017,8 @@ button target B | currentTarget BUTTON | nativeEvent.currentTarget root
 тому не спрацює жоден `onClick`. Щоб це побачити, поверніть рядок кнопки й замініть у тому самому прикладі справжній
 обробник на кнопці:
 
+Частина файла `spa/src/main.tsx`, окремо не запускається:
+
 ```tsx
 document.querySelector("#like")!.addEventListener("click", (event) => {
   console.log("справжній обробник зупинив подію");
@@ -987,6 +1035,8 @@ document.querySelector("#like")!.addEventListener("click", (event) => {
 кореня.
 
 **`currentTarget` після `await`.** `e.currentTarget` після `await` дорівнює `null` і в React:
+
+Файл `spa/src/main.tsx`, новий вміст:
 
 ```tsx
 import type { MouseEvent } from "react";
@@ -1020,6 +1070,8 @@ document.querySelector<HTMLElement>("#save")!.click();
 спливають, а `onScroll` не спливає. Причину видно в слухачах на корені. Візьмемо приклад на початку цього розділу,
 який збирає слухачів кореня в масив `registered` і останнім рядком друкує слухачів кліку. Замінимо цей останній рядок
 таким, що друкує слухачів подій фокуса й прокручування:
+
+Частина файла `spa/src/main.tsx`, окремо не запускається:
 
 ```tsx
 console.log(registered.filter((name) => /^(focus|blur|focusin|focusout|scroll) /.test(name)).join(" | "));

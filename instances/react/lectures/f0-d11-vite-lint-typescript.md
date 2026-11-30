@@ -25,6 +25,8 @@ TypeScript 6.0, ESLint 10 і Vitest 5. Коли проєкт уже буде с�
 
 Шаблон `react-ts` створює файл `src/main.tsx`. Це перший файл вашого застосунку:
 
+Файл `spa/src/main.tsx`, запуск з теки `spa`: `npm run dev`:
+
 ```tsx
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -56,6 +58,8 @@ createRoot(document.getElementById('root')!).render(
 `node_modules`, а браузер працює лише з адресами й сам ніякої теки на вашому диску не бачить.
 
 **Третя причина: сам React написано в старому форматі модулів.** Ось увесь файл `node_modules/react/index.js`:
+
+Уривок, окремо не запускається:
 
 ```js
 'use strict';
@@ -155,6 +159,8 @@ Cache-Control: no-cache
 **Вимір: що дає робота на вимогу.** Ми зробили окрему копію проєкту, `cp -a spa /tmp/spa-many`, і створили в ній 2000
 крихітних файлів `.ts` та один головний файл, який імпортує їх усі. Це робить такий скрипт:
 
+Файл `/tmp/spa-many/make-many.mjs`, запуск з теки `/tmp/spa-many`: `node make-many.mjs`:
+
 ```js
 // файл make-many.mjs. Запускайте лише в копії проєкту, бо він замінює src/main.tsx.
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -175,6 +181,8 @@ writeFileSync('src/main.tsx', `${imports}console.log([${names}].length)\n`)
 протоколом браузер тримає до одного сервера не більше шести з'єднань одночасно, і MDN згадує цю межу. Тому скрипт
 запитує головний файл, знаходить у відповіді адреси всіх модулів і тримає не більше шести запитів одночасно. Він
 обходить модулі двічі й друкує час кожного обходу:
+
+Файл `/tmp/spa-many/walk.mjs`, запуск з теки `/tmp/spa-many`: `node walk.mjs`:
 
 ```js
 // файл walk.mjs
@@ -259,6 +267,8 @@ sys	0m0.670s
 Vite не перевіряє типи, а лише вирізає їх. Node 24 робить із файлом `.ts` те саме (див. лекцію дня 9, розділ
 «Перевірка й запуск — дві окремі дії»), тому показати це можна без браузера:
 
+Файл `spa/basket.ts`:
+
 ```ts
 // файл basket.ts
 const basketKopecks: number = 120000
@@ -285,6 +295,8 @@ Vite працює так само, як `node` у цьому прикладі. �
 двом іншим місцям. Перше місце це редактор коду, який підкреслює помилки типів, поки ви пишете. Друге місце це окрема
 команда. У шаблоні ця команда вбудована в збірку:
 
+Частина файла `spa/package.json`, окремо не запускається:
+
 ```json
 "build": "tsc -b && vite build"
 ```
@@ -302,6 +314,8 @@ Vite працює так само, як `node` у цьому прикладі. �
 без запиту від браузера. Клієнт цього з'єднання, модуль `/@vite/client`, Vite дописує у вашу сторінку. Ми підключилися
 до того самого з'єднання таким скриптом. Другий аргумент `new WebSocket`, рядок `"vite-hmr"`, називає домовленість
 про формат повідомлень, яку сервер Vite чекає від свого клієнта:
+
+Файл `spa/hmr-watch.mjs`, запуск з теки `spa`: `node hmr-watch.mjs`:
 
 ```js
 // файл hmr-watch.mjs
@@ -401,6 +415,8 @@ $ curl -s http://localhost:5173/src/main.tsx | grep -c 'import.meta.hot.accept'
 Тут та сама перевірка позначками повторена в проєкті `spa`, бо той самий файл знадобиться для двох наступних кроків.
 Ми додали файл із двома функціями й використали лише першу:
 
+Файл `spa/src/money.ts`, запуск з теки `spa`: `npm run build`:
+
 ```ts
 // файл src/money.ts
 export function formatUah(kopecks: number): string {
@@ -413,6 +429,8 @@ export function formatUsd(cents: number): string {
 ```
 
 У `src/main.tsx` ми дописали імпорт першої функції та один її виклик, а другу функцію ніде не згадали:
+
+Частина файла `spa/src/main.tsx`, окремо не запускається:
 
 ```tsx
 // дописано в src/main.tsx
@@ -500,6 +518,8 @@ $ grep 'assets/index-' dist/index.html
 програми. Файл `tsconfig.app.json` описує код у `src`, який виконує браузер. Файл `tsconfig.node.json` описує
 `vite.config.ts`, який виконує Node. Ось увесь головний файл `tsconfig.json`:
 
+Файл `spa/tsconfig.json`, запуск з теки `spa`: `npx tsc -b`:
+
 ```json
 {
   "files": [],
@@ -564,6 +584,8 @@ spa-default/package.json:    "typescript": "~7.0.2",
 `strictNullChecks`: вона не дає забути, що значення може бути `undefined` чи `null`. Ось вона на прикладі файла
 `found.ts`:
 
+Файл `spa/found.ts`:
+
 ```ts
 const shops = [{ city: "Львів", open: true }]
 const shop = shops.find((s) => s.city === "Київ")
@@ -593,6 +615,8 @@ TypeError: Cannot read properties of undefined (reading 'open')
 Лінтер читає код, не запускаючи його. ESLint перетворює файл на дерево синтаксису, у якому видно, де функція, де
 виклик, де умова, і передає це дерево правилам. Ось файл `src/Profile.tsx`, у якому `tsc -b` не знаходить нічого, бо
 всі типи тут правильні:
+
+Файл `spa/src/Profile.tsx`:
 
 ```tsx
 import { useEffect, useState } from 'react'
@@ -651,6 +675,8 @@ $ npx eslint src/Profile.tsx
 `npm run lint && npm run build` зупинялася на помилці, так само як `&&` зупиняє збірку після `tsc`. Суворість задають
 у файлі `eslint.config.js`, який створив шаблон. Пресети в полі `extends` уже задали її для кожного правила, а поле
 `rules` дозволяє змінити її для окремого правила. Ось увесь файл, у який ми дописали поле `rules`:
+
+Файл `spa/eslint.config.js`, новий вміст:
 
 ```js
 // файл eslint.config.js
@@ -711,6 +737,8 @@ $ npx eslint src/Clock.tsx; echo $?
 перед кожним рендером він починає рахувати з нуля, а кожен виклик бере наступну комірку. Візьмемо компонент оформлення
 замовлення:
 
+Файл `spa/src/Checkout.tsx`, запуск з теки `spa`: `npx vitest run src/Checkout.test.tsx`:
+
 ```tsx
 // файл src/Checkout.tsx
 import { useState } from 'react'
@@ -740,6 +768,8 @@ export function Checkout({ gift }: { gift: boolean }) {
 У цьому випадку React бачить, що хуків стало менше, і зупиняє рендер. Ми перевірили це двома тестами. Тести працюють у
 jsdom, тобто в програмі, яка імітує браузерну сторінку всередині Node, і перший рядок файла просить Vitest її увімкнути.
 Функція `render` показує компонент уперше, а `rerender` показує його ще раз із новими пропсами, і це другий рендер.
+
+Файл `spa/src/Checkout.test.tsx`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -824,6 +854,8 @@ Other than that, no rules that are unnecessary or conflict with Prettier were fo
 отримує й повертає, потім запис `deliveryPrice: number -> number`, тобто «отримує число, повертає число», і одне
 речення про те, що функція рахує:
 
+Файл `spa/src/delivery.ts`, запуск з теки `spa`: `npx vitest run src/delivery`:
+
 ```ts
 // файл src/delivery.ts
 // Гривні: ціле число гривень. Кілограми: число, більше за нуль.
@@ -835,6 +867,8 @@ export function deliveryPrice(kg: number): number {
   return 70 + Math.ceil(kg - 2) * 15
 }
 ```
+
+Файл `spa/src/delivery.test.ts`:
 
 ```ts
 // файл src/delivery.test.ts
@@ -868,6 +902,8 @@ $ npx vitest run src/delivery --reporter=verbose
 
 Матчер `toBe` порівнює так, як `Object.is` (див. лекцію дня 1, розділ «Що порівнює `===`»). З цього випливають дві
 пастки, і обидві видно в такому файлі:
+
+Файл `spa/src/compare.test.ts`:
 
 ```ts
 // файл src/compare.test.ts

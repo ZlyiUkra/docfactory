@@ -22,6 +22,8 @@ Chrome 158 без вікна: це Chrome, який не показує вікн
 
 Уявіть сторінку погоди. Для кожного міста на ній стоїть такий самий блок:
 
+Файл `drills/f1-d01/weather-copies.html`, відкрийте його в браузері:
+
 ```html
 <section>
   <h2>Львів</h2>
@@ -48,6 +50,8 @@ Chrome 158 без вікна: це Chrome, який не показує вікн
 **Компонент** — це звичайна функція JavaScript, назва якої починається з великої літери і яка повертає опис того, що
 показати. Ось компонент для одного показника погоди:
 
+Частина файла `spa/src/lab/f1-d01/WeatherPage.tsx`, окремо не запускається:
+
 ```tsx
 type ReadingProps = { label: string; value: string }
 
@@ -67,6 +71,8 @@ function Reading({ label, value }: ReadingProps) {
 
 Вживають компонент як тег:
 
+Уривок, окремо не запускається:
+
 ```tsx
 <Reading label="Вітер" value="5 м/с" />
 ```
@@ -79,6 +85,8 @@ properties). Слово вже траплялося в лекції «Значе
 
 Компоненти вкладаються один в одного так само, як теги. Компонент міста вживає `Reading` двічі, а сторінка вживає
 компонент міста стільки разів, скільки їй треба:
+
+Частина файла `spa/src/lab/f1-d01/WeatherPage.tsx`, окремо не запускається:
 
 ```tsx
 type StationProps = { city: string; wind: number; humidity: number }
@@ -112,6 +120,8 @@ function WeatherPage() {
 
 Новачки часто називають усе це одним словом, і через це потім не можуть зрозуміти головну помилку дня. Подивімося, що
 лежить у змінних:
+
+Файл `spa/src/three.test.tsx`, запуск з теки `spa`: `npx vitest run src/three.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -173,6 +183,8 @@ element.props: { label: 'Вітер', value: '5 м/с' }
 
 Звідси випливає правило: компонент уживають як тег і не викликають як функцію. Порівняємо обидва записи:
 
+Частина файла `spa/src/three.test.tsx`, окремо не запускається:
+
 ```tsx
 const asTag = <Reading label="Вітер" value="5 м/с" />
 const asCall = Reading({ label: 'Вітер', value: '5 м/с' })
@@ -197,6 +209,8 @@ component functions directly».
 **Рендером** React називає виклик функції компонента, щоб дізнатися, що показати. Не плутайте це слово з рендерингом у
 браузері, про який ішлося в лекції «Як браузер малює»: там браузер перетворює сторінку на пікселі. Додамо в кожен
 компонент прикладу про погоду по одному `console.log` і виконаємо `render(<WeatherPage />)`:
+
+Файл `spa/src/lab/f1-d01/render-order.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/render-order.test.tsx --disable-console-intercept`:
 
 ```tsx
 function Reading({ label, value }: ReadingProps) {
@@ -280,6 +294,8 @@ WeatherPage
 Спершу ми перевірили це під jsdom таким тестом. Компонент `Reading` у ньому той самий, що в прикладі про погоду вище,
 тобто він друкує свою мітку через `console.log`:
 
+Файл `spa/src/lab/f1-d01/strict-mode.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/strict-mode.test.tsx --disable-console-intercept`:
+
 ```tsx
 import { StrictMode } from 'react'
 
@@ -298,6 +314,8 @@ test('один render усередині StrictMode', () => {
 
 Потім ми перевірили те саме в Chrome. Сервер розробки Vite віддавав сторінку з порожнім `<div id="root">` і таким
 головним файлом, побудованим так само, як `src/main.tsx` шаблону:
+
+Файл `spa/src/strict.tsx`:
 
 ```tsx
 // файл src/strict.tsx
@@ -331,6 +349,8 @@ createRoot(document.getElementById('root')!).render(
 ## Велика літера вирішує, що це
 
 Напишемо той самий тег з малої літери:
+
+Частина файла `spa/src/three.test.tsx`, окремо не запускається:
 
 ```tsx
 const bad = <reading label="Вітер" value="5 м/с" />
@@ -387,6 +407,8 @@ type з великої: function Reading
 Найцікавіше в цій темі те, як поводяться інструменти, коли ви переплутали вид імпорту. Візьмемо файл із двома
 експортами і файл з одним іменованим:
 
+Файли `spa/src/mix/parts.tsx` і `spa/src/mix/only.tsx` (блок ділиться на файли за рядками `// файл …`):
+
 ```tsx
 // файл parts.tsx
 export default function Title({ text }: { text: string }) {
@@ -404,6 +426,8 @@ export function Sensor() {
 
 Покладемо обидва файли в теку `src/mix` і допишемо поруч файл `imports.test.tsx` із трьома помилками імпорту. Кожна
 помилка стоїть в окремому рядку `import`:
+
+Файл `spa/src/mix/imports.test.tsx`, запуск з теки `spa`: `npx vitest run src/mix/imports.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -458,6 +482,8 @@ src/mix/imports.test.tsx(5,8): error TS2613: Module '"…/src/mix/only"' has no 
 `tsc` знайшов дві перші помилки, а про третю не сказав нічого, бо пропси `Title` і `Note` однакові. Третю помилку він
 побачить лише тоді, коли пропси не збігаються. Перевіримо це таким файлом `mismatch.tsx`:
 
+Файл `spa/src/mix/mismatch.tsx`, запуск з теки `spa`: `npx tsc --noEmit -p tsconfig.app.json`:
+
 ```tsx
 import Note from './parts'
 
@@ -471,6 +497,8 @@ src/mix/mismatch.tsx(3,28): error TS2322: Type '{ tone: string; }' is not assign
 
 Останній інструмент — Node. Він не розуміє JSX, тому ті самі три помилки ми записали у файлах `.mjs`, де функції просто
 повертають текст:
+
+Файли `drills/f1-d01/mixed-imports/parts.mjs`, `drills/f1-d01/mixed-imports/only.mjs`, `drills/f1-d01/mixed-imports/case1.mjs`, `drills/f1-d01/mixed-imports/case2.mjs` і `drills/f1-d01/mixed-imports/case3.mjs` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f1-d01/mixed-imports/case1.mjs`, `node drills/f1-d01/mixed-imports/case2.mjs` і `node drills/f1-d01/mixed-imports/case3.mjs`:
 
 ```js
 // файл parts.mjs
@@ -532,6 +560,8 @@ SyntaxError: The requested module './only.mjs' does not provide an export named 
 і помилку знаходить теж він. Перевіримо це в Chrome. Поруч із `parts.tsx` ми поклали такий файл, а сторінка
 завантажувала його так само, як шаблон завантажує `src/main.tsx`:
 
+Файл `spa/src/mix/main.tsx`:
+
 ```tsx
 // файл src/mix/main.tsx
 import { createRoot } from 'react-dom/client'
@@ -563,6 +593,8 @@ Vitest, яка читає ваш файл, перетворює TSX на JavaScr
 
 Є ще один вид імпорту, потрібний для типів. Коли тип пропсів лежить в іншому файлі, його імпортують зі словом `type`:
 
+Уривок, окремо не запускається:
+
 ```tsx
 import { Reading } from './Reading'
 import type { ReadingProps } from './Reading'
@@ -579,6 +611,8 @@ import type { ReadingProps } from './Reading'
 дослівно, а `tsc` вимагає слова `type` для кожного імпорту типу, щоб дослівний рядок не зламав сторінку. Документація
 Vite називає `verbatimModuleSyntax` серед налаштувань `tsconfig`, які змінюють результат перетворення. Ось що `tsc`
 друкує для файла, який імпортує тип без слова `type`:
+
+Файл `spa/src/types/Wind.tsx`, запуск з теки `spa`: `npx tsc --noEmit -p tsconfig.app.json`:
 
 ```tsx
 // файл src/types/Wind.tsx
@@ -615,6 +649,8 @@ SyntaxError: The requested module '/src/types/Reading.tsx' does not provide an e
 хуки й обробник `onClick` пояснює лекція «Значення й посилання», розділ «Як це проявиться в React», а лекція «Функції
 та замикання» в однойменному розділі показує, що кожен рендер отримує власну змінну стану. Докладно стан вивчає день 7
 цієї фази. Ось термостат, який пам'ятає температуру:
+
+Уривок, окремо не запускається:
 
 ```tsx
 function Thermostat() {
@@ -655,6 +691,8 @@ function Thermostat() {
 розділ «Що порівнює `===`»: важливо, чи це той самий об'єкт, а не чи однаковий у них текст. Подивімося на функції,
 створені в різних викликах:
 
+Файл `drills/f1-d01/function-identity.js`, запуск `node drills/f1-d01/function-identity.js`:
+
 ```js
 function makeInner() {
   function inner() {
@@ -684,6 +722,8 @@ true
 
 Тепер усе складається докупи. Кімната має світло, а термостат оголошено всередині кімнати:
 
+Частина файла `spa/src/room.test.tsx`, окремо не запускається:
+
 ```tsx
 function Room() {
   const [lights, setLights] = useState(false)
@@ -707,6 +747,8 @@ function Room() {
 Перший знайдений вузол тест зберігає у змінній `before`, щоб наприкінці порівняти його з новим вузлом. Файл
 `src/room.test.tsx` починається з чотирьох рядків нижче. Після них іде порожній рядок, компонент `Room` у тому
 вигляді, як він записаний вище, і наприкінці сам тест:
+
+Файл `spa/src/room.test.tsx`, запуск з теки `spa`: `npx vitest run src/room.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -793,6 +835,8 @@ Thermostat: 23
 Компонент оголошують усередині іншого найчастіше заради зручності: так дитина бачить змінні батька без пропсів. Ось
 такий випадок із найпомітнішим симптомом. Стан запиту лежить у батька, а поле пошуку оголошено всередині:
 
+Частина файла `spa/src/lab/f1-d01/catalog.test.tsx`, окремо не запускається:
+
 ```tsx
 function Catalog() {
   const [query, setQuery] = useState('')
@@ -815,6 +859,8 @@ function Catalog() {
 `document.activeElement` дає елемент, який зараз має фокус. Якщо фокусу не має жоден елемент, вона дає `<body>`. Файл
 починається тими самими чотирма рядками, що й дослід із кімнатою. Після них стоїть ще один імпорт, потім компонент
 `Catalog` і тест:
+
+Файл `spa/src/lab/f1-d01/catalog.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/catalog.test.tsx --disable-console-intercept`:
 
 ```tsx
 import userEvent from '@testing-library/user-event'
@@ -847,6 +893,8 @@ test('набір у полі пошуку', async () => {
 набрати слово.
 
 Виправлення завжди одне: оголосити компонент на рівні файла, а потрібне від батька передати пропсами.
+
+Частина файла `spa/src/lab/f1-d01/catalog.test.tsx`, окремо не запускається:
 
 ```tsx
 type SearchBoxProps = { query: string; onQueryChange: (text: string) => void }
@@ -920,6 +968,8 @@ Components created during render will reset their state each time they are creat
 Команда `npx eslint` для цього файла не друкує нічого, а тест, який натискає термостат і потім світло, показує, що стан
 термостата зберігся:
 
+Файл `spa/src/lab/f1-d01/inner-functions.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/inner-functions.test.tsx --disable-console-intercept`:
+
 ```tsx
 function Thermostat() {
   const [degrees, setDegrees] = useState(20)
@@ -976,6 +1026,8 @@ test('функції всередині компонента', () => {
 | перелік вхідних даних | коментар у тілі, що в компонента є |
 | тіло | розмітка замість заглушки |
 | перевірка | запуск прикладів |
+
+Файли `spa/src/lab/f1-d01/recipe/Reading.tsx` і `spa/src/lab/f1-d01/recipe/examples.test.tsx` (блок ділиться на файли за рядками `// файл …`), запуск з теки `spa`: `npx vitest run src/lab/f1-d01/recipe/examples.test.tsx --disable-console-intercept`:
 
 ```tsx
 // файл Reading.tsx
@@ -1062,6 +1114,8 @@ React»): це список значень, за якими React стежить
 тими самими рядками, що й дослід вище, лише в перший рядок імпорту, з пакета `react`, додано `useCallback`. Пропс
 `version` стоїть тут лише для того, щоб тест міг змінити залежність, а функція `rerender` показує той самий компонент
 із новими пропсами:
+
+Файл `spa/src/lab/f1-d01/use-callback.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/use-callback.test.tsx --disable-console-intercept`:
 
 ```tsx
 function Room({ version }: { version: number }) {

@@ -43,9 +43,13 @@
 Приклад змінює колір тла всієї сторінки при клацанні по кнопці. Ось його код, а останній рядок ми дописали, щоб
 надрукувати колір, який поставив обробник:
 
+Файл `drills/f0-d07/change-color.html`, відкрийте його в браузері:
+
 ```html
 <button>Change color</button>
 ```
+
+Файл `drills/f0-d07/change-color.js`, вставте його вміст у консоль сторінки `drills/f0-d07/change-color.html`:
 
 ```js
 const btn = document.querySelector("button");
@@ -84,6 +88,8 @@ btn.addEventListener("click", () => console.log("тло сторінки:", docu
 Метод отримує два аргументи: назву події та функцію. Стаття показує, що функцію можна написати прямо в дужках, як
 вище, а можна оголосити окремо з іменем і передати ім'я:
 
+Файл `drills/f0-d07/change-background.js`, вставте його вміст у консоль сторінки `drills/f0-d07/change-color.html`:
+
 ```js
 const btn = document.querySelector("button");
 
@@ -102,6 +108,8 @@ btn.addEventListener("click", changeBackground);
 Після `changeBackground` немає дужок, і це важливо. Ім'я без дужок є самою функцією, тобто значенням, яке можна
 передати далі. Ім'я з дужками викликає функцію негайно, і далі передається вже результат виклику. Ось що буде, якщо
 помилитися:
+
+Файл `drills/f0-d07/call-instead-of-pass.js`, вставте його вміст у консоль сторінки `drills/f0-d07/change-color.html`:
 
 ```js
 const btn = document.querySelector("button");
@@ -139,6 +147,8 @@ changeBackground викликано
 `btn.removeEventListener("click", changeBackground);`. Методу треба дати ту саму назву події й ту саму функцію, яку
 передавали в `addEventListener`. Перевіримо це на коді статті, до якого ми дописали два обробники:
 
+Частина файла `drills/f0-d07/change-background.js`, окремо не запускається:
+
 ```js
 // Код статті з changeBackground, як вище, а далі дописано для перевірки:
 // після першого клацання прибираємо changeBackground.
@@ -172,6 +182,8 @@ btn.removeEventListener("click", () => console.log("анонімний обро�
 кілька обробників, і спрацюють усі. Стаття показує це двома рядками. Ми визначили функції й поставили ці рядки на
 кнопку з написом `addEventListener`:
 
+Файл `drills/f0-d07/multiple-listeners.js`, вставте його вміст у консоль браузера:
+
 ```js
 const functionA = () => console.log("  спрацювала functionA");
 const functionB = () => console.log("  спрацювала functionB");
@@ -197,6 +209,8 @@ myElement.addEventListener("click", functionB);
 вада цього способу в тому, що поле може містити лише одну функцію. Стаття показує це двома рядками. Ми поставили їх
 на другу кнопку з тими самими функціями, що й вище:
 
+Частина файла `drills/f0-d07/multiple-listeners.js`, окремо не запускається:
+
 ```js
 const element = document.querySelector("#b");
 element.onclick = functionA;
@@ -214,6 +228,8 @@ element.onclick = functionB;
 
 **`Inline event handlers`.** Найстаріший спосіб пише код прямо в атрибуті тегу:
 
+Уривок, окремо не запускається:
+
 ```html
 <button onclick="bgChange()">Press me</button>
 ```
@@ -228,6 +244,8 @@ element.onclick = functionB;
 якому вдалося вписати в сторінку чужий HTML, не зможе виконати в ньому свій код. Щоб показати, як це працює, ми
 записали таке правило тегом `<meta>` прямо в сторінці. Сервер зазвичай передає його заголовком
 `Content-Security-Policy`, а результат той самий:
+
+Файл `drills/f0-d07/csp-inline-handler.html`, відкрийте його в браузері:
 
 ```html
 <meta http-equiv="Content-Security-Policy" content="script-src 'self'">
@@ -253,6 +271,8 @@ Executing inline event handler violates the following Content Security Policy di
 Браузер передає в обробник **об'єкт події**, тобто об'єкт із подробицями про те, що сталося. Параметр для нього часто
 називають `e`, `evt` або `event`, але назва не має значення. Стаття переписує приклад із кольором так, щоб фарбувати
 не сторінку, а сам елемент, по якому клацнули. Останній обробник ми дописали:
+
+Файл `drills/f0-d07/event-object-target.js`, вставте його вміст у консоль сторінки `drills/f0-d07/change-color.html`:
 
 ```js
 const btn = document.querySelector("button");
@@ -293,10 +313,14 @@ PointerEvent
 натискає клавішу, і її об'єкт має тип `KeyboardEvent` з полем `key`. Поле `key` містить назву натиснутої клавіші.
 Код статті, до якого ми дописали один обробник:
 
+Файл `drills/f0-d07/key-press.html`, відкрийте його в браузері:
+
 ```html
 <input id="textBox" type="text" />
 <div id="output"></div>
 ```
+
+Файл `drills/f0-d07/key-press.js`, вставте його вміст у консоль сторінки `drills/f0-d07/key-press.html`:
 
 ```js
 const textBox = document.querySelector("#textBox");
@@ -326,6 +350,8 @@ KeyboardEvent | You pressed "Enter".
 викликає `e.preventDefault()`, тобто просить браузер не надсилати форму, і пише повідомлення в абзац під формою.
 Код статті, до якого ми дописали один обробник:
 
+Файл `drills/f0-d07/name-form.html`, відкрийте його в браузері:
+
 ```html
 <form action="#">
   <div>
@@ -342,6 +368,8 @@ KeyboardEvent | You pressed "Enter".
 </form>
 <p></p>
 ```
+
+Файл `drills/f0-d07/name-form.js`, вставте його вміст у консоль сторінки `drills/f0-d07/name-form.html`:
 
 ```js
 const form = document.querySelector("form");
@@ -382,6 +410,8 @@ submit | defaultPrevented: true | абзац: "You need to fill in both names!"
 форма надіслалась. Насправді все трохи інакше. Стандарт HTML каже: якщо у формі є кнопка надсилання, то Enter у полі
 змушує браузер створити клацання по цій кнопці. Перевіримо це на формі зі статті, дописавши два обробники:
 
+Частина файла `drills/f0-d07/name-form.js`, окремо не запускається:
+
 ```js
 // Дописано до коду статті.
 document.getElementById("submit").addEventListener("click", (e) => {
@@ -404,10 +434,14 @@ submitter: submit
 кнопці побачив би й Enter. Справжня причина в тому, що клацання по кнопці й надсилання форми не завжди трапляються
 разом. Ось дві форми й три способи щось надіслати:
 
+Файл `drills/f0-d07/submit-ways.html`, відкрийте його в браузері:
+
 ```html
 <form id="search"><input id="q"></form>
 <form id="signup"><input id="email" required><button id="send">Надіслати</button></form>
 ```
+
+Файл `drills/f0-d07/submit-ways.js`, вставте його вміст у консоль сторінки `drills/f0-d07/submit-ways.html`:
 
 ```js
 for (const form of document.forms) {
@@ -482,12 +516,16 @@ document.querySelector("#send").addEventListener("click", () => console.log("  c
 **`Setting a listener on a parent element`.** Кнопка лежить у `<div>`, а обробник стоїть лише на `<div>`. Обробник
 друкує `e.currentTarget.tagName`, тобто назву тегу того елемента, чий обробник зараз працює:
 
+Файл `drills/f0-d07/parent-listener.html`, відкрийте його в браузері:
+
 ```html
 <div id="container">
   <button>Click me!</button>
 </div>
 <pre id="output"></pre>
 ```
+
+Файл `drills/f0-d07/parent-listener.js`, вставте його вміст у консоль сторінки `drills/f0-d07/parent-listener.html`:
 
 ```js
 const output = document.querySelector("#output");
@@ -510,6 +548,8 @@ You clicked on a DIV element
 
 **`Bubbling example`.** Тепер обробник `handleClick` стоїть на кнопці, на `<div>` і на `<body>`. Розмітка та сама, а
 три рядки реєстрації такі:
+
+Частина файла `drills/f0-d07/parent-listener.js`, окремо не запускається:
 
 ```js
 document.body.addEventListener("click", handleClick);
@@ -534,6 +574,8 @@ You clicked on a BODY element
 відео. Задумано три дії: кнопка показує контейнер, клацання по відео запускає його, а клацання по контейнеру поза
 відео ховає контейнер. Розмітка статті:
 
+Файл `drills/f0-d07/video-player.html`, відкрийте його в браузері:
+
 ```html
 <button>Display video</button>
 
@@ -549,6 +591,8 @@ You clicked on a BODY element
 ```
 
 Стилі статті роблять клас `hidden` невидимим (`display: none`). Код статті й наші дописані рядки:
+
+Файл `drills/f0-d07/video-player.js`, вставте його вміст у консоль сторінки `drills/f0-d07/video-player.html`:
 
 ```js
 const btn = document.querySelector("button");
@@ -583,6 +627,8 @@ box.addEventListener("click", () => box.classList.add("hidden"));
 **`Fixing the problem with stopPropagation()`.** Стаття виправляє це так: обробник відео викликає
 `event.stopPropagation()`, тобто забороняє події йти далі вгору. Решта коду та сама:
 
+Частина файла `drills/f0-d07/video-player.js`, окремо не запускається:
+
 ```js
 video.addEventListener("click", (event) => {
   event.stopPropagation();
@@ -606,6 +652,8 @@ video.addEventListener("click", (event) => {
 
 Є інше рішення, про яке стаття не каже. Обробник контейнера може перевіряти, чи клацнули по самому контейнеру, а не
 по чомусь усередині нього. Відео тоді не зупиняє подію:
+
+Частина файла `drills/f0-d07/video-player.js`, окремо не запускається:
 
 ```js
 btn.addEventListener("click", () => box.classList.remove("hidden"));
@@ -631,6 +679,8 @@ box.addEventListener("click", (event) => {
 **Занурення** — це рух події у протилежному напрямку, згори вниз до елемента, де вона сталася. Стаття пояснює, що
 обробники цю фазу типово пропускають. Щоб обробник спрацював під час занурення, йому передають `{ capture: true }`.
 Код той самий, що в `Bubbling example`, лише на `<body>` і `<div>` додано цей параметр:
+
+Частина файла `drills/f0-d07/parent-listener.js`, окремо не запускається:
 
 ```js
 document.body.addEventListener("click", handleClick, { capture: true });
@@ -658,12 +708,16 @@ You clicked on a BUTTON element
 **Делегування** означає, що один обробник на батьківському елементі обробляє події всіх дітей. Воно можливе завдяки
 спливанню: подія з будь-якої дитини доходить до батька. Стаття показує сітку з 16 плиток у контейнері:
 
+Файл `drills/f0-d07/tile-grid.html`, відкрийте його в браузері:
+
 ```html
 <div id="container">
   <div class="tile"></div>
   <!-- ще 15 таких самих плиток -->
 </div>
 ```
+
+Файл `drills/f0-d07/tile-grid.css`:
 
 ```css
 #container {
@@ -672,6 +726,8 @@ You clicked on a BUTTON element
   grid-auto-rows: 100px;
 }
 ```
+
+Файл `drills/f0-d07/tile-grid.js`, вставте його вміст у консоль сторінки `drills/f0-d07/tile-grid.html`:
 
 ```js
 function random(number) {
@@ -727,6 +783,8 @@ target: container | тло: rgb(93, 97, 203)
 під час спливання. `event.currentTarget` показує елемент, чий обробник зараз працює, і тому змінюється на кожному
 кроці. Стаття повторює `Bubbling example`, але друкує обидва поля:
 
+Файл `drills/f0-d07/target-and-current-target.js`, вставте його вміст у консоль сторінки `drills/f0-d07/parent-listener.html`:
+
 ```js
 const output = document.querySelector("#output");
 function handleClick(e) {
@@ -767,6 +825,8 @@ Target: DIV, Current target: BODY
 У `Summary` стаття нагадує, що події не є частиною самої мови JavaScript, а визначені вебплатформою, тобто
 браузерними API. Node показує це наочно. У ньому теж є класи `EventTarget` і `Event`, але документація Node каже, що
 там немає ієрархії й спливання. Немає там і сторінки з елементами:
+
+Файл `drills/f0-d07/node-event-target.js`, запуск `node drills/f0-d07/node-event-target.js`:
 
 ```js
 const target = new EventTarget();
@@ -829,6 +889,8 @@ typeof document: undefined
 `Blocking default click handling` показує прапорець, який не можна поставити. Обробник клацання дописує попередження
 в `<div>` і викликає `preventDefault()`. Код сторінки й наш дописаний обробник:
 
+Файл `drills/f0-d07/blocked-checkbox.html`, відкрийте його в браузері:
+
 ```html
 <p>Please click on the checkbox control.</p>
 
@@ -839,6 +901,8 @@ typeof document: undefined
 
 <div id="output-box"></div>
 ```
+
+Файл `drills/f0-d07/blocked-checkbox.js`, вставте його вміст у консоль сторінки `drills/f0-d07/blocked-checkbox.html`:
 
 ```js
 const checkbox = document.querySelector("#id-checkbox");
@@ -889,6 +953,8 @@ document.addEventListener("click", (event) => {
 Першу межу перевіримо власною подією `ping`. Метод `dispatchEvent` розсилає подію з коду й повертає `false`, якщо
 її скасовано, інакше `true`:
 
+Файл `drills/f0-d07/custom-event-cancelable.js`, вставте його вміст у консоль браузера:
+
 ```js
 document.body.innerHTML = `<div id="outer"><span id="inner"></span></div>`;
 const outer = document.querySelector("#outer");
@@ -922,9 +988,13 @@ dispatchEvent повернув true | defaultPrevented false
 
 Другу межу перевіримо на прапорці. Клацання по прапорцю скасовне, але обробник зареєстровано як пасивний:
 
+Файл `drills/f0-d07/passive-checkbox.html`, відкрийте його в браузері:
+
 ```html
 <input type="checkbox" id="agree">
 ```
+
+Файл `drills/f0-d07/passive-checkbox.js`, вставте його вміст у консоль сторінки `drills/f0-d07/passive-checkbox.html`:
 
 ```js
 const agree = document.querySelector("#agree");
@@ -1014,9 +1084,13 @@ Unable to preventDefault inside passive event listener invocation.
 `CustomEvent` має поле `detail`, куди кладуть власні дані. У стандарті функцію `process` не визначено, тому ми
 дописали її, а також другу частину, яка показує повернення `dispatchEvent`:
 
+Файл `drills/f0-d07/custom-event-cat.html`, відкрийте його в браузері:
+
 ```html
 <div id="obj"></div>
 ```
+
+Файл `drills/f0-d07/custom-event-cat.js`, вставте його вміст у консоль сторінки `drills/f0-d07/custom-event-cat.html`:
 
 ```js
 const obj = document.querySelector("#obj");
@@ -1053,6 +1127,8 @@ detail: {"hazcheeseburger":true}
 `true`, на всіх предках цілі й на ній самій, від кореня вниз. Потім, якщо `bubbles` дорівнює `true`, викликаються
 решта обробників у зворотному порядку, знизу вгору. Це показано на документі зі `<span>` усередині абзацу. У стандарті
 функцію `debug` не визначено, тому ми дописали її:
+
+Файл `drills/f0-d07/boring-example.html`, відкрийте його в браузері:
 
 ```html
 <!doctype html>
@@ -1118,9 +1194,13 @@ target: SPAN | currentTarget: BODY | eventPhase: 3
 `dispatchEvent()`. Є один старий виняток: подія від методу `click()` має `isTrusted`, рівне `false`. Перевіримо всі
 три випадки на одній кнопці:
 
+Файл `drills/f0-d07/is-trusted.html`, відкрийте його в браузері:
+
 ```html
 <button id="btn">OK</button>
 ```
+
+Файл `drills/f0-d07/is-trusted.js`, вставте його вміст у консоль сторінки `drills/f0-d07/is-trusted.html`:
 
 ```js
 const btn = document.querySelector("#btn");
@@ -1155,6 +1235,8 @@ isTrusted: true | тип: PointerEvent
 Тут описано застаріле поле `window.event`. Поки працює обробник, у цьому полі лежить подія, яку він обробляє. Його
 використовували старі скрипти, і в новому коді воно не потрібне. Якщо побачите в чужому коді `event` без параметра,
 це може бути саме воно. Розмітка та сама кнопка `<button id="btn">OK</button>`:
+
+Файл `drills/f0-d07/window-event.js`, вставте його вміст у консоль сторінки `drills/f0-d07/is-trusted.html`:
 
 ```js
 function oldStyle() {                  // параметра немає, а event є: це window.event
@@ -1197,9 +1279,13 @@ event.type: click | event === window.event: true
 
 Перевіримо обидва правила на кнопці в контейнері:
 
+Файл `drills/f0-d07/listener-records.html`, відкрийте його в браузері:
+
 ```html
 <div id="box"><button id="btn">OK</button></div>
 ```
+
+Файл `drills/f0-d07/listener-records.js`, вставте його вміст у консоль сторінки `drills/f0-d07/listener-records.html`:
 
 ```js
 const box = document.querySelector("#box");
@@ -1235,9 +1321,13 @@ btn.click();
 вважає обробник пасивним за замовчуванням, якщо його поставлено на вікно, документ, елемент `html` чи `body`. Подія
 `wheel` настає, коли людина крутить коліщатко миші. Перевіримо це на довгій сторінці:
 
+Файл `drills/f0-d07/passive-wheel.html`, відкрийте його в браузері:
+
 ```html
 <div id="feed" style="height: 3000px">Стрічка</div>
 ```
+
+Файл `drills/f0-d07/passive-wheel.js`, вставте його вміст у консоль сторінки `drills/f0-d07/passive-wheel.html`:
 
 ```js
 window.addEventListener("wheel", (e) => {
@@ -1325,6 +1415,8 @@ Unable to preventDefault inside passive event listener due to target being treat
 
 Перші три з цих правил видно в одному досліді на кнопці `<button id="btn">OK</button>`:
 
+Файл `drills/f0-d07/inner-invoke.js`, вставте його вміст у консоль сторінки `drills/f0-d07/is-trusted.html`:
+
 ```js
 const btn = document.querySelector("#btn");
 const late = () => console.log("  late: доданий під час обробки");
@@ -1372,9 +1464,13 @@ btn.click();
 `dispatchEvent`, не надсилає форму: надсилання запускає алгоритм форми, а подія лише повідомляє про нього.
 Перевіримо це. Ми зберегли сторінку у файл `s06-submit.html`, тому його ім'я видно в адресі:
 
+Файл `drills/f0-d07/s06-submit.html`, відкрийте його в браузері:
+
 ```html
 <form id="order" action="#sent"><input name="item" value="чай"></form>
 ```
+
+Файл `drills/f0-d07/dispatch-submit.js`, вставте його вміст у консоль сторінки `drills/f0-d07/s06-submit.html`:
 
 ```js
 const form = document.querySelector("#order");
@@ -1458,6 +1554,8 @@ React».
 **Застосування до сторінки.** Функція, що змінює сторінку, нічого не повертає. Її сигнатура записує результат як
 `void`, тобто «результату немає», а приклад перевіряє стан вузла після виклику. Ось невелика функція для значка
 кошика, не пов'язана із завданням дня:
+
+Файл `drills/f0-d07/show-count.js`, вставте його вміст у консоль браузера:
 
 ```js
 // Element, number -> void

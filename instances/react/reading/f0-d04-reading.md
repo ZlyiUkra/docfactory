@@ -67,6 +67,8 @@ modules/
 
 Розділ показує два способи. Перший спосіб ставить слово `export` перед оголошенням. Ось код із файла `square.js`:
 
+Уривок, окремо не запускається:
+
 ```js
 export const name = "square";
 
@@ -81,6 +83,8 @@ export function draw(ctx, length, x, y, color) {
 Константа `name` і функція `draw` тепер доступні іншим файлам. Що робить тіло `draw`, для дня не важливо: воно малює
 квадрат на полотні. Другий спосіб оголошує все без `export`, а наприкінці файла перелічує імена одним рядком:
 
+Уривок, окремо не запускається:
+
 ```js
 export { name, draw, reportArea, reportPerimeter };
 ```
@@ -91,6 +95,8 @@ export { name, draw, reportArea, reportPerimeter };
 ### Importing features into your script
 
 Файл `main.js` бере експорти з `square.js` таким рядком:
+
+Уривок, окремо не запускається:
 
 ```js
 import { name, draw, reportArea, reportPerimeter } from "./modules/square.js";
@@ -115,6 +121,8 @@ import { name, draw, reportArea, reportPerimeter } from "./modules/square.js";
 **Карта імпортів** (import map) — це блок `<script type="importmap">` на сторінці, де записано, якій назві яка адреса
 відповідає. Вона потрібна, щоб у браузері без бандлера працював голий вказівник, тобто назва без шляху, наприклад
 `from "shapes"`. Без карти браузер кидає `TypeError`. Сторінка показує таку карту:
+
+Уривок, окремо не запускається:
 
 ```html
 <script type="importmap">
@@ -144,6 +152,8 @@ remapping`, `Scoped modules for version management` і `Improve caching by mappi
 
 Розділ показує **атрибути імпорту**. Це запис `with { ... }` у кінці рядка `import`, який каже браузеру, що за файл
 імпортують. Ось приклад зі сторінки:
+
+Уривок, окремо не запускається:
 
 ```js
 import colors from "./colors.json" with { type: "json" };
@@ -181,11 +191,15 @@ of a module`. Саме такий тег стоїть в `index.html` кожно
 `randomSquare()`, яка малює квадрат випадкового кольору, розміру й положення. Автори роблять її типовим експортом,
 дописавши наприкінці файла такий рядок:
 
+Уривок, окремо не запускається:
+
 ```js
 export default randomSquare;
 ```
 
 Файл `main.js` імпортує її так:
+
+Уривок, окремо не запускається:
 
 ```js
 import randomSquare from "./modules/square.js";
@@ -193,6 +207,8 @@ import randomSquare from "./modules/square.js";
 
 Фігурних дужок тут немає. Вони не потрібні, бо типовий експорт у модулі лише один, і рушій знає, яку річ ви берете.
 Сторінка пояснює, що цей рядок по суті є скороченням для такого запису:
+
+Уривок, окремо не запускається:
 
 ```js
 import { default as randomSquare } from "./modules/square.js";
@@ -207,6 +223,8 @@ import { default as randomSquare } from "./modules/square.js";
 `name`, `draw`, `reportArea` і `reportPerimeter`. Якщо взяти їх в один файл без змін, вийде такий код. Ми відтворили
 ці три модулі, запустили файл `main.js` із цим кодом у Node 24, і під кодом наведено головний рядок того, що
 надрукував Node:
+
+Файл `drills/f0-d04/import-clash.js`, запуск `node drills/f0-d04/import-clash.js`:
 
 ```js
 import { name, draw, reportArea, reportPerimeter } from "./modules/square.js";
@@ -224,6 +242,8 @@ SyntaxError: Identifier 'name' has already been declared
 Firefox: `SyntaxError: redeclaration of import name`.
 
 Автори показують два місця для `as`: під час експорту й під час імпорту. Під час імпорту запис має такий вигляд:
+
+Уривок, окремо не запускається:
 
 ```js
 import {
@@ -255,6 +275,8 @@ import {
 із них експортує клас своєї фігури: `square.js` експортує `Square`, `circle.js` експортує `Circle`, а `triangle.js`
 експортує `Triangle`. Поруч із цією текою автори створюють файл `shapes.js` із трьома рядками:
 
+Уривок, окремо не запускається:
+
 ```js
 export { Square } from "./shapes/square.js";
 export { Triangle } from "./shapes/triangle.js";
@@ -263,6 +285,8 @@ export { Circle } from "./shapes/circle.js";
 
 Файл `shapes.js` сам нічого не оголошує. Він лише бере кожен клас з його модуля й експортує далі. Завдяки цьому файл
 `main.js` замість трьох рядків `import` пише один:
+
+Уривок, окремо не запускається:
 
 ```js
 import { Square, Circle, Triangle } from "./modules/shapes.js";
@@ -278,6 +302,8 @@ import { Square, Circle, Triangle } from "./modules/shapes.js";
 стає об'єкт модуля. Це той самий об'єкт з усіма експортами, який дає запис `import * as`. Сторінка показує загальний
 вигляд такого виклику:
 
+Уривок, окремо не запускається:
+
 ```js
 import("./modules/myModule.js").then((module) => {
   // Do something with the module.
@@ -288,6 +314,8 @@ import("./modules/myModule.js").then((module) => {
 параметрі `module`. У прикладі сторінки кожна фігура завантажується лише після клацання на її кнопку, тому код фігури,
 на яку ніхто не клацнув, браузер так і не завантажує. На цьому побудовано функцію React `lazy`. Документація React
 показує її так:
+
+Уривок, окремо не запускається:
 
 ```js
 const MarkdownPreview = lazy(() => import('./MarkdownPreview.js'));
@@ -302,6 +330,8 @@ React викличе цю функцію й завантажить код ком
 пояснює день 5. У модулі `await` можна писати поза функцією. Тоді файл, який імпортує такий модуль, чекає його
 завершення, а незалежні модулі завантажуються далі. У прикладі модуль `getColors.js` завантажує файл кольорів
 `colors.json` і експортує результат:
+
+Уривок, окремо не запускається:
 
 ```js
 // fetch request
@@ -321,6 +351,8 @@ export default await colors;
 
 Оголошення імпорту спрацьовують раніше за решту коду, тому імпортоване ім'я доступне навіть вище за рядок `import`.
 Сторінка показує це на такому фрагменті `main.js`:
+
+Уривок, окремо не запускається:
 
 ```js
 // …
@@ -342,6 +374,8 @@ myCanvas.createReportList();
 завжди ламається, бо значення імпортованої змінної читається лише в момент використання. Сторінка показує цикл, який
 працює. Тут в одному блоці записано два файли. Ми поклали їх у порожню теку, запустили `node a.js` у Node 24, і під
 кодом наведено те, що він надрукував:
+
+Файли `drills/f0-d04/cycle-timers/a.js` і `drills/f0-d04/cycle-timers/b.js` (блок ділиться на файли за рядками `// -- a.js --` і `// -- b.js --`), запуск `node drills/f0-d04/cycle-timers/a.js`:
 
 ```js
 // -- a.js --
@@ -384,6 +418,8 @@ export const b = 1;
 представляє вікно зі сторінкою, а Node дає змінну `process`, яка описує запущену програму. У Node немає `window`, а в
 браузері немає `process`. Тому такий модуль не повинен звертатися до цих змінних, поки не перевірив, що вони існують.
 Сторінка показує таку перевірку:
+
+Файл `drills/f0-d04/my-module.js`, запуск `node drills/f0-d04/my-module.js`:
 
 ```js
 // myModule.js
@@ -469,6 +505,8 @@ Node усі такі пари лежать в об'єкті `process.env`. Дл�
 
 Поле `peerDependencies` потребує прикладу. Буває пакет-доповнення, який працює разом з іншим, головним пакетом, але
 сам цей головний пакет не обов'язково імпортує. Сторінка називає такий пакет плагіном і показує його `package.json`:
+
+Уривок, окремо не запускається:
 
 ```json
 {
@@ -788,6 +826,8 @@ Beginning Student Language. Програми цією мовою пишуть і
 другий рядок є призначенням, а сама функція поки що є заглушкою. Заглушка навмисно повертає 0, щоб файл запускався ще
 до написання тіла.
 
+Файл `drills/f0-d04/price.js`:
+
 ```js
 // number -> number
 // Ціна з податком 20 %, округлена до цілих гривень.
@@ -802,6 +842,8 @@ export function priceWithVat(price) {
 очікуваним числом і кидає помилку, якщо вони різні. Команда `node --test` сама знаходить і запускає файли, назви яких
 закінчуються на `.test.js`. Ось файл з тестами і те, що надрукувала ця команда в Node 24. Вивід скорочено: Node
 друкує ще час кожного тесту, кілька рядків підсумку й подробиці помилки.
+
+Файл `drills/f0-d04/price.test.js`:
 
 ```js
 import { test } from "node:test";

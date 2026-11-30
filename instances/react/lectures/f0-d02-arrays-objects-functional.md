@@ -19,6 +19,8 @@
 Уявіть каталог товарів. Товари лежать у стані React, тобто в даних, які React пам'ятає між оновленнями екрана. Про
 стан ішлося в лекції дня 1. Кнопка «Спершу дешевші» запускає такий код:
 
+Уривок, окремо не запускається:
+
 ```js
 products.sort((a, b) => a.price - b.price);
 setProducts(products);
@@ -37,6 +39,8 @@ setProducts(products);
 Масив є об'єктом, у якого поля названо номерами, а окреме поле `length` зберігає довжину. Код нижче перевіряє це
 трьома вбудованими засобами. Оператор `typeof` повертає рядок із назвою типу значення. Функція `Array.isArray`
 відповідає, чи є значення масивом. Функція `Object.keys` повертає масив назв полів об'єкта:
+
+Файл `drills/f0-d02/array-is-object.js`, запуск `node drills/f0-d02/array-is-object.js`:
 
 ```js
 const sizes = ["S", "M"];
@@ -69,6 +73,8 @@ object true
 виклик `a.push(9)`. Саме таку функцію `run` отримує другим аргументом і викликає її з новим масивом.
 
 Слова «той самий масив» вибирає умовний оператор `умова ? перше : друге`, який пояснював день 1.
+
+Файл `drills/f0-d02/method-results.js`, запуск `node drills/f0-d02/method-results.js`:
 
 ```js
 const run = (label, call) => {
@@ -117,6 +123,8 @@ copyWithin(0, 1) -> той самий масив -> [ 1, 2, 2 ]
 
 Ці дев'ять методів **мутують**: вони змінюють масив, на якому їх викликали. Наступні методи масив не змінюють.
 Перевіримо їх тією самою функцією `run`:
+
+Частина файла `drills/f0-d02/method-results.js`, окремо не запускається:
 
 ```js
 run("map(x => x * 2)", (a) => a.map((x) => x * 2));
@@ -187,6 +195,8 @@ MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Ob
 Працюватимемо з невеликим каталогом. У кожного товару поле `sku` зберігає код товару, поле `name` зберігає назву, поле
 `price` зберігає ціну, а поле `qty` зберігає кількість на складі:
 
+Файл `drills/f0-d02/catalog.js`, запуск `node drills/f0-d02/catalog.js`:
+
 ```js
 const products = [
   { sku: "A1", name: "Чай", price: 120, qty: 3 },
@@ -238,6 +248,8 @@ true false
 
 Є дві типові помилки. Перша стосується фігурних дужок у стрілковій функції:
 
+Файл `drills/f0-d02/arrow-object-braces.js`, запуск `node drills/f0-d02/arrow-object-braces.js`:
+
 ```js
 const bad = [{ name: "Чай" }].map((p) => { name: p.name });
 const good = [{ name: "Чай" }].map((p) => ({ name: p.name }));
@@ -257,6 +269,8 @@ console.log(bad, good);
 Метод `reduce` проходить масив і накопичує результат. Функція отримує **накопичувач**, тобто результат попередніх
 кроків, і поточний елемент. Те, що вона повертає, стає накопичувачем для наступного кроку. Другий аргумент `reduce`
 задає початкове значення накопичувача. Порахуймо вартість усіх товарів на складі:
+
+Частина файла `drills/f0-d02/catalog.js`, окремо не запускається:
 
 ```js
 const stockValue = products.reduce((sum, p) => sum + p.price * p.qty, 0);
@@ -279,6 +293,8 @@ console.log(stockValue);
 
 Код нижче перехоплює помилки конструкцією `try { ... } catch (e) { ... }`, яку пояснював день 1. Там же пояснено, що
 означає «кидає помилку» і що лежить у полях `e.name` та `e.message`:
+
+Частина файла `drills/f0-d02/catalog.js`, окремо не запускається:
 
 ```js
 // Без другого аргументу накопичувачем стає весь перший об'єкт каталогу
@@ -312,6 +328,8 @@ TypeError: Reduce of empty array with no initial value
 Обидва методи сортування, `sort` і `toSorted`, працюють однаково, а відрізняються лише тим, де лежить результат. Без
 аргументу вони перетворюють елементи на рядки й порівнюють рядки. Тому числа сортуються неочікувано:
 
+Файл `drills/f0-d02/sort-numbers.js`, запуск `node drills/f0-d02/sort-numbers.js`:
+
 ```js
 console.log([10, 9, 1].toSorted());
 console.log([10, 9, 1].toSorted((a, b) => a - b));
@@ -337,6 +355,8 @@ console.log([10, 9, 1].toSorted((a, b) => a - b));
 сортує навпаки.
 
 Функція має повертати саме число зі знаком. Ось два поширені способи помилитися:
+
+Файл `drills/f0-d02/compare-functions.js`, запуск `node drills/f0-d02/compare-functions.js`:
 
 ```js
 const items = [
@@ -375,6 +395,8 @@ console.log(names(items.toSorted((a, b) => a.name.localeCompare(b.name, "uk"))))
 вилучені елементи. Три крапки перед словом `нові` означають, що після другого аргументу можна передати скільки
 завгодно нових елементів:
 
+Файл `drills/f0-d02/with-tospliced.js`, запуск `node drills/f0-d02/with-tospliced.js`:
+
 ```js
 const nums = [1, 2, 3];
 console.log(nums.with(-1, 9), nums.toSpliced(1, 1), nums.toSpliced(1, 0, 7, 8), nums);
@@ -396,6 +418,8 @@ RangeError: Invalid index : 3
 ## Об'єкти без мутацій
 
 Для об'єктів працює розгортання з лекції дня 1. Ось три типові дії:
+
+Файл `drills/f0-d02/object-updates.js`, запуск `node drills/f0-d02/object-updates.js`:
 
 ```js
 const settings = { theme: "light", size: 14, note: "чернетка" };
@@ -440,6 +464,8 @@ light dark
 `Object.isFrozen` відповідає, чи заморожено об'єкт. Рядок `"use strict"` на початку вмикає суворий режим, про який
 ідеться трохи нижче:
 
+Файл `drills/f0-d02/shallow-freeze.js`, запуск `node drills/f0-d02/shallow-freeze.js`:
+
 ```js
 "use strict";
 const shelf = Object.freeze([{ title: "Кобзар", copies: 2 }]);
@@ -481,6 +507,8 @@ JavaScript деякі помилкові дії мовчки пропускає,
 `.cjs` Node завжди читає як CommonJS, тому модулем ECMAScript такий файл не є, і суворий режим у ньому вмикає лише
 рядок `"use strict"`. Збережіть код у файлі `plain.cjs` і запустіть командою `node plain.cjs`. Потім скопіюйте його у
 файл `strict.cjs`, допишіть першим рядком `"use strict";` і запустіть копію.
+
+Файл `drills/f0-d02/plain.cjs`, запуск `node drills/f0-d02/plain.cjs`:
 
 ```js
 const attempt = (label, action) => {
@@ -564,6 +592,8 @@ a.with(0, 9) -> повернуто [ 9, 1, 2 ] | масив [ 3, 1, 2 ]
 
 Рядок `"use strict"`, поставлений не першим, не діє. У цьому файлі `.cjs` він стоїть другим:
 
+Файл `drills/f0-d02/late-use-strict.cjs`, запуск `node drills/f0-d02/late-use-strict.cjs`:
+
 ```js
 const a = Object.freeze([3, 1, 2]);
 "use strict"; // Перед цим рядком уже є код, тому режим не вмикається
@@ -582,6 +612,8 @@ console.log(a);
 `Object.freeze` цим об'єктам не заважає, бо їхні дані лежать не в полях: `map.set(...)` на замороженому `Map` працює.
 Другий випадок стосується масиву з одного елемента: він теж може не виявити мутацію. За алгоритмом специфікації `sort`
 мав би кинути помилку, а Node 24 для такого масиву помилки не кинув.
+
+Файл `drills/f0-d02/freeze-edge-cases.js`, запуск `node drills/f0-d02/freeze-edge-cases.js`:
 
 ```js
 "use strict";
@@ -616,6 +648,8 @@ TypeError: Cannot assign to read only property '0' of object '[object Array]'
 
 Методи, що повертають масив, можна викликати один за одним. Покажемо товари в наявності від дешевших до дорожчих, із
 вартістю кожного й загальною сумою:
+
+Частина файла `drills/f0-d02/catalog.js`, окремо не запускається:
 
 ```js
 const inStock = products.filter((p) => p.qty > 0);
@@ -656,6 +690,8 @@ i)` створює масив із 1000 місць. Функція в друго
 номер місця, а те, що вона повертає, лягає в масив. Значення місць тут порожні, тому перший параметр названо
 підкресленням `_`: це звичайне ім'я для параметра, який не потрібен. Функція повертає номер `i`, тому в масиві лежать
 числа від 0 до 999:
+
+Файл `drills/f0-d02/reduce-spread-cost.js`, запуск `node drills/f0-d02/reduce-spread-cost.js`:
 
 ```js
 const source = Array.from({ length: 1000 }, (_, i) => i);
@@ -730,6 +766,8 @@ JSX. TypeScript — це JavaScript із позначками типів, за �
 `<p>`, а поле `textContent` дає його текст. Запис `?.` потрібен на випадок, коли абзацу немає: тоді вираз дає
 `undefined` замість помилки.
 
+Файл `spa/src/lab/f0-d02/sort-in-state.test.tsx`, запуск з теки `spa`: `npx vitest run --disable-console-intercept src/lab/f0-d02/sort-in-state.test.tsx`:
+
 ```tsx
 // @vitest-environment jsdom
 // Цей коментар просить Vitest створити імітацію браузера, бо без документа компонент показати ніде.
@@ -792,6 +830,8 @@ test("масив і екран", () => {
 між оновленнями. Запис `type Product = ...` мовою TypeScript описує, які поля має товар. Цей тест рахує, скільки разів
 React викликав кожен рядок списку з трьох товарів:
 
+Файл `spa/src/lab/f0-d02/memo-row-calls.test.tsx`, запуск з теки `spa`: `npx vitest run --disable-console-intercept src/lab/f0-d02/memo-row-calls.test.tsx`:
+
 ```tsx
 // @vitest-environment jsdom
 import { memo, useState } from "react";
@@ -852,6 +892,8 @@ test("лічильники рядків", () => {
 Спершу дайте відповідь самі, уголос або письмово, і лише потім розгортайте пояснення.
 
 **1. Що надрукує цей код? Зверніть увагу на обидві частини виводу.**
+
+Файл `drills/f0-d02/quiz-sort-prices.js`, запуск `node drills/f0-d02/quiz-sort-prices.js`:
 
 ```js
 const prices = [30, 4, 100];

@@ -45,6 +45,8 @@
 **Модуль** — це файл, імена якого належать лише йому. Змінна чи функція модуля не видна іншим файлам, доки сам модуль
 не дозволить. Дозвіл записує слово `export`, а файл, якому потрібне це ім'я, бере його словом `import`.
 
+Файли `drills/f0-d04/vat/prices.js` і `drills/f0-d04/vat/main.js` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/vat/main.js`:
+
 ```js
 // файл prices.js
 const VAT_RATE = 0.2;
@@ -65,7 +67,7 @@ console.log(typeof VAT_RATE);
 ```
 
 ```text
-$ node main.js
+$ node drills/f0-d04/vat/main.js
 119.99
 undefined
 ```
@@ -96,6 +98,8 @@ undefined
 Запис з `as` потрібен, коли два модулі експортують однакові імена. У прикладі нижче обидва файли експортують функцію
 `area`, а файл `main.js` бере обидві без `as`:
 
+Файли `drills/f0-d04/area/circle.js`, `drills/f0-d04/area/square.js` і `drills/f0-d04/area/main.js` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/area/main.js`:
+
 ```js
 // файл circle.js
 export function area(radius) {
@@ -114,7 +118,7 @@ console.log(area(2));
 ```
 
 ```text
-$ node main.js
+$ node drills/f0-d04/area/main.js
 SyntaxError: Identifier 'area' has already been declared
 ```
 
@@ -125,6 +129,8 @@ SyntaxError: Identifier 'area' has already been declared
 виконувати файл `main.js`, бо другий `import` оголошує ім'я `area` вдруге. Щоб файл запрацював, дайте кожному імпорту
 власне ім'я:
 
+Файл `drills/f0-d04/area/area-renamed.js`:
+
 ```js
 // файл main.js
 import { area as circleArea } from "./circle.js";
@@ -133,7 +139,7 @@ console.log(circleArea(2), squareArea(2));
 ```
 
 ```text
-$ node main.js
+$ node drills/f0-d04/area/area-renamed.js
 13 4
 ```
 
@@ -148,6 +154,8 @@ $ node main.js
 Часто файл існує заради однієї головної речі. Для цього є **типовий експорт** (англійською default export), який
 записують `export default`. У файлі він може бути лише один, а той, хто імпортує, сам вибирає йому ім'я й не ставить
 фігурних дужок. Це не окремий механізм мови, а звичайний іменований експорт з іменем `default`, і запуск це показує:
+
+Файли `drills/f0-d04/default-export/title.js` і `drills/f0-d04/default-export/main.js` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/default-export/main.js`:
 
 ```js
 // файл title.js
@@ -167,7 +175,7 @@ console.log(Object.keys(everything));
 ```
 
 ```text
-$ node main.js
+$ node drills/f0-d04/default-export/main.js
 КАСА | відкрито
 true
 [ 'SEPARATOR', 'default' ]
@@ -182,6 +190,8 @@ true
 спирається ця лекція. MDN називає імпортовані імена поданнями лише для читання (read-only views): ім'я у вашому файлі
 показує змінну іншого файла, а присвоїти їй нове значення може лише модуль, який її експортує. Теорія дня показує це
 на лічильнику. Тут важливий інший наслідок: об'єкт, який експортував модуль, один на всю програму.
+
+Файли `drills/f0-d04/shared-object/settings.js`, `drills/f0-d04/shared-object/admin.js`, `drills/f0-d04/shared-object/shop.js` і `drills/f0-d04/shared-object/main.js` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/shared-object/main.js`:
 
 ```js
 // файл settings.js
@@ -208,7 +218,7 @@ console.log(priceLabel(100));
 ```
 
 ```text
-$ node main.js
+$ node drills/f0-d04/shared-object/main.js
 100 грн
 100 євро
 ```
@@ -230,6 +240,8 @@ $ node main.js
    не імпортували.
 
 Покроковий приклад: `main.js` бере функції з `format.js` і `tax.js`, а ті обидва беруть валюту з `config.js`.
+
+Файли `drills/f0-d04/load-order/config.js`, `drills/f0-d04/load-order/format.js`, `drills/f0-d04/load-order/tax.js` і `drills/f0-d04/load-order/main.js` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/load-order/main.js`:
 
 ```js
 // файл config.js
@@ -256,7 +268,7 @@ console.log(formatPrice(100 * (1 + VAT_RATE)));
 ```
 
 ```text
-$ node main.js
+$ node drills/f0-d04/load-order/main.js
 виконується config.js
 виконується format.js
 виконується tax.js, валюта вже відома: грн
@@ -285,6 +297,8 @@ $ node main.js
 результатом цього проміса стане об'єкт з експортами файла `report.js`. Докладно проміс і `await` пояснює день 5, а тут
 `await` просто чекає завершення завантаження.
 
+Файли `drills/f0-d04/dynamic-import/report.js` і `drills/f0-d04/dynamic-import/good.js` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/dynamic-import/good.js`:
+
 ```js
 // файл report.js
 console.log("report.js завантажено");
@@ -302,7 +316,7 @@ if (needReport) {
 ```
 
 ```text
-$ node good.js
+$ node drills/f0-d04/dynamic-import/good.js
 сторінка відкрита
 report.js завантажено
 звіт готовий
@@ -318,6 +332,8 @@ report.js завантажено
 кожна функція містить власну позначку, яку легко знайти в результаті збирання. Файл `index.html` є сторінкою, яку
 відкриває браузер. Атрибут `type="module"` у тегу `<script>` каже браузеру, що файл `main.js` є модулем: без цього
 атрибута рядок `import` у ньому дав би помилку.
+
+Файли `drills/f0-d04/tree-shaking/prices.js`, `drills/f0-d04/tree-shaking/main.js` і `drills/f0-d04/tree-shaking/index.html` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/tree-shaking/main.js`:
 
 ```js
 // файл prices.js
@@ -363,6 +379,8 @@ vat-label
 **Циклічні імпорти.** Якщо `a.js` імпортує `b.js`, а `b.js` імпортує `a.js`, виникає цикл. Помилка з'являється, лише
 коли `b.js` під час виконання одразу читає константу з `a.js`, який ще не виконувався. Ось такий випадок:
 
+Файли `drills/f0-d04/cycle-error/a.js` і `drills/f0-d04/cycle-error/b.js` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/cycle-error/a.js`:
+
 ```js
 // файл a.js
 import { b } from "./b.js";
@@ -376,7 +394,7 @@ export const b = "значення b";
 ```
 
 ```text
-$ node a.js
+$ node drills/f0-d04/cycle-error/a.js
 ReferenceError: Cannot access 'a' before initialization
 ```
 
@@ -402,6 +420,8 @@ a`, тому рядок `console.log` у файлі `b.js` падає з ціє�
 Щоб побачити, як Node шукає пакет за голим вказівником, створимо пакет руками, без npm. Для Node пакет — це просто
 тека з файлом `package.json`. Цей файл записано у форматі JSON, тобто текстом, який виглядає майже так само, як об'єкт
 у JavaScript. Він описує пакет: його назву, версію та інші налаштування.
+
+Файли `drills/f0-d04/tiny-price/package.json`, `drills/f0-d04/tiny-price/node_modules/tiny-price/package.json`, `drills/f0-d04/tiny-price/node_modules/tiny-price/lib/index.js`, `drills/f0-d04/tiny-price/node_modules/tiny-price/lib/secret.js`, `drills/f0-d04/tiny-price/src/deep/main.js` і `drills/f0-d04/tiny-price/src/inner.js` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/tiny-price/src/deep/main.js`:
 
 ```js
 // файл package.json
@@ -433,9 +453,9 @@ console.log(SECRET);
 ```
 
 ```text
-$ node src/deep/main.js
+$ node drills/f0-d04/tiny-price/src/deep/main.js
 60
-$ node src/inner.js
+$ node drills/f0-d04/tiny-price/src/inner.js
 Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './lib/secret.js' is not defined by "exports" in .../node_modules/tiny-price/package.json imported from .../src/inner.js
 ```
 
@@ -596,6 +616,8 @@ install ms@2.1.1` записує цей діапазон у `package.json` са�
 після кожної команди було видно, що змінилося. Модуль `node:fs` вбудований у Node і працює з файлами на диску. Його
 функція `readFileSync` читає файл і повертає його вміст, а `JSON.parse` перетворює цей текст на об'єкт.
 
+Файл `drills/f0-d04/show.mjs`:
+
 ```js
 // файл show.mjs
 import { readFileSync } from "node:fs";
@@ -663,6 +685,8 @@ cd ..
 Випадок без файла блокування і є пасткою цього дня: та сама команда з тим самим `package.json` дала іншу версію. Коли
 файл блокування є, `npm install` лишає записану версію, доки вона підходить під діапазон. Отже, файл блокування треба
 комітити разом із `package.json`. У теці `developer` запис про пакет у файлі `package-lock.json` виглядає так:
+
+Частина файла `drills/f0-d04/developer/package-lock.json`, окремо не запускається:
 
 ```json
 "node_modules/ms": {
@@ -799,6 +823,8 @@ create-foo`. Команда `npm exec` робить те саме, що й `npx`
 кладе в результат те, що імпортовано. Щоб перевірити це, створимо в порожній теці два файли, а пакет `ms` запишемо в
 `devDependencies` і імпортуємо в коді:
 
+Файли `drills/f0-d04/dev-deps-bundle/main.js` і `drills/f0-d04/dev-deps-bundle/index.html` (блок ділиться на файли за рядками `// файл …`), запуск `node drills/f0-d04/dev-deps-bundle/main.js`:
+
 ```js
 // файл main.js
 import ms from "ms";
@@ -837,6 +863,8 @@ React ви почнете вивчати у фазі 1, тому спершу к
 день 1. Файл із розширенням `.jsx` містить код JavaScript разом із розміткою, схожою на HTML. Браузер такої розмітки
 не розуміє, тому Vite перетворює її на звичайний JavaScript, перш ніж віддати код браузеру. Файл із розширенням `.css`
 описує вигляд сторінки мовою **CSS**: шрифти, кольори, розміри й відступи.
+
+Уривок, окремо не запускається:
 
 ```jsx
 import { useState } from "react";

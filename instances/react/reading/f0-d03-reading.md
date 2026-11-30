@@ -38,6 +38,8 @@ mistake`.
 
 Розділ починається з такого коду:
 
+Файл `drills/f0-d03/mdn-init.js`, запуск `node drills/f0-d03/mdn-init.js`:
+
 ```js
 function init() {
   var name = "Mozilla"; // name is a local variable created by init
@@ -74,6 +76,8 @@ Mozilla
 Раніше JavaScript мав лише дві області видимості для змінних: функцію й увесь скрипт. Ключове слово `var` не зважає на
 фігурні дужки блока, тому змінна, оголошена в `if`, видна й після нього. Розділ показує це таким кодом:
 
+Файл `drills/f0-d03/var-in-if.js`, запуск `node drills/f0-d03/var-in-if.js`:
+
 ```js
 if (Math.random() > 0.5) {
   var x = 1;
@@ -92,6 +96,8 @@ console.log(x);
 
 Другий фрагмент розділу відрізняється лише словом `const`:
 
+Файл `drills/f0-d03/const-in-if.js`, запуск `node drills/f0-d03/const-in-if.js`:
+
 ```js
 if (Math.random() > 0.5) {
   const x = 1;
@@ -106,6 +112,8 @@ console.log(x); // ReferenceError: x is not defined
 `ReferenceError: x is not defined`, як і написано в коментарі MDN.
 
 Ось та сама думка без випадковості:
+
+Файл `drills/f0-d03/var-vs-let-block.js`, запуск `node drills/f0-d03/var-vs-let-block.js`:
 
 ```js
 function withVar() {
@@ -144,6 +152,8 @@ MDN пише, що `var` у першому фрагменті створює г�
 Це головний розділ сторінки. Він бере попередній приклад і змінює одне: зовнішня функція, яку тепер звуть
 `makeFunc`, не викликає внутрішню функцію, а повертає її:
 
+Файл `drills/f0-d03/make-func.js`, запуск `node drills/f0-d03/make-func.js`:
+
 ```js
 function makeFunc() {
   const name = "Mozilla";
@@ -171,6 +181,8 @@ Mozilla
 Слово **instance** (екземпляр) тут важливе. Текст функції один, але кожне виконання коду, який її створює, дає новий
 об'єкт:
 
+Файл `drills/f0-d03/handler-instances.js`, запуск `node drills/f0-d03/handler-instances.js`:
+
 ```js
 function makeHandler() {
   return () => {};
@@ -183,6 +195,8 @@ false
 ```
 
 Другий приклад розділу — функція `makeAdder`:
+
+Файл `drills/f0-d03/make-adder.js`, запуск `node drills/f0-d03/make-adder.js`:
 
 ```js
 function makeAdder(x) {
@@ -223,6 +237,8 @@ console.log(add10(2)); // 12
 пікселях, а розмір заголовків задають в одиницях `em`, тобто відносно розміру шрифту `body`. Тому досить змінити
 розмір шрифту `body`, і заголовки зміняться разом із ним. Ось код JavaScript із розділу:
 
+Частина файла `drills/f0-d03/sizer.js`, окремо не запускається:
+
 ```js
 function makeSizer(size) {
   return () => {
@@ -241,11 +257,15 @@ const size16 = makeSizer(16);
 `size` дорівнює 12, у функції `size14` вона дорівнює 14, а у функції `size16` вона дорівнює 16. Далі розділ прикріплює
 ці три функції до трьох кнопок:
 
+Частина файла `drills/f0-d03/sizer.js`, окремо не запускається:
+
 ```js
 document.getElementById("size-12").onclick = size12;
 document.getElementById("size-14").onclick = size14;
 document.getElementById("size-16").onclick = size16;
 ```
+
+Частина файла `drills/f0-d03/sizer.html`, окремо не запускається:
 
 ```html
 <button id="size-12">12</button>
@@ -270,6 +290,8 @@ document.getElementById("size-16").onclick = size16;
 Деякі мови мають позначку `private`, яка забороняє викликати метод зовні. До появи класів у JavaScript такого не було,
 але те саме давали замикання. Приклад створює об'єкт `counter` із трьома функціями навколо приватної змінної та
 приватної функції:
+
+Файл `drills/f0-d03/counter-iife.js`, запуск `node drills/f0-d03/counter-iife.js`:
 
 ```js
 const counter = (function () {
@@ -322,6 +344,8 @@ console.log(counter.value()); // 1.
 дужки потрібні для того, щоб рушій прочитав запис як вираз, а не як оголошення функції.
 
 Другий приклад розділу перетворює безіменну функцію на звичайну функцію з ім'ям `makeCounter` і викликає її двічі:
+
+Файл `drills/f0-d03/make-counter.js`, запуск `node drills/f0-d03/make-counter.js`:
 
 ```js
 function makeCounter() {
@@ -387,6 +411,8 @@ console.log(counter2.value()); // 0.
 
 Функція бачить не лише зовнішню функцію, а й усе, що навколо неї, аж до верхнього рівня. MDN показує це таким кодом:
 
+Файл `drills/f0-d03/scope-chain.js`, запуск `node drills/f0-d03/scope-chain.js`:
+
 ```js
 // global scope
 const e = 10;
@@ -416,6 +442,8 @@ console.log(sum(1)(2)(3)(4)); // 20
 `sum2`, `sum3` і `sum4` і кладе кожен проміжний результат в окрему змінну. Результат лишається тим самим, 20. Ось
 такий самий ланцюг на прикладі ціни:
 
+Файл `drills/f0-d03/price-chain.js`, запуск `node drills/f0-d03/price-chain.js`:
+
 ```js
 const delivery = 50;
 function total(price) {
@@ -443,6 +471,8 @@ console.log(twoTeas(0), twoTeas(30));
 Далі розділ показує, що замикання тримає й змінну блока. Код нижче повторює приклад MDN, лише змінну `y` зі значенням
 6 тут названо `code` і дано їй значення 42:
 
+Файл `drills/f0-d03/block-closure.js`, запуск `node drills/f0-d03/block-closure.js`:
+
 ```js
 function outer() {
   let getCode;
@@ -469,6 +499,8 @@ undefined
 Модуль сам створює оточення, і функції модуля можуть його тримати. MDN показує це на прикладах із файлами
 `myModule.js` і `closureCreator.js`. Нижче ті самі приклади зібрано у два файли, запущені на Node як `.mjs`:
 
+Файл `drills/f0-d03/settings.mjs`:
+
 ```js
 // settings.mjs
 let theme = "світла";
@@ -481,6 +513,8 @@ export const setLanguage = (next) => {
   language = next;
 };
 ```
+
+Файл `drills/f0-d03/use.mjs`, запуск `node drills/f0-d03/use.mjs`:
 
 ```js
 // use.mjs
@@ -516,6 +550,8 @@ MDN називає імпортоване ім'я **live binding**, тобто �
 
 Це розділ про помилку, яка стоїть за завданням із циклом. Сторінка прикладу має абзац для підказки й три поля вводу:
 
+Частина файла `drills/f0-d03/help-notes.html`, окремо не запускається:
+
 ```html
 <p id="help">Helpful notes will appear here</p>
 <p>Email: <input type="text" id="email" name="email" /></p>
@@ -524,6 +560,8 @@ MDN називає імпортоване ім'я **live binding**, тобто �
 ```
 
 Код JavaScript призначає кожному полю функцію, яка показує підказку:
+
+Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
 
 ```js
 function showHelp(help) {
@@ -567,6 +605,8 @@ MDN дає кілька виправлень, і всі вони створюю�
 
 Перше виправлення додає фабрику функцій `makeHelpCallback`:
 
+Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
+
 ```js
 function makeHelpCallback(help) {
   return function () {
@@ -577,6 +617,8 @@ function makeHelpCallback(help) {
 
 У циклі полю присвоюють те, що повертає ця фабрика:
 
+Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
+
 ```js
 document.getElementById(item.id).onfocus = makeHelpCallback(item.help);
 ```
@@ -586,6 +628,8 @@ document.getElementById(item.id).onfocus = makeHelpCallback(item.help);
 
 Друге виправлення загортає тіло циклу в IIFE, тобто у функцію, яку викликають одразу після створення. Цей запис
 докладно пояснено вище, у розділі `Emulating private methods with closures`:
+
+Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
 
 ```js
 for (var i = 0; i < helpText.length; i++) {
@@ -603,6 +647,8 @@ for (var i = 0; i < helpText.length; i++) {
 
 Третє виправлення замінює `var` на `let` і `const`:
 
+Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
+
 ```js
 for (let i = 0; i < helpText.length; i++) {
   const item = helpText[i];
@@ -617,6 +663,8 @@ MDN зазначає, що тут уже не потрібні додатков�
 `const`, а не через `var`.
 
 Четверте виправлення обходиться без звичайного циклу `for`:
+
+Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
 
 ```js
 for (const item of helpText) {
@@ -646,6 +694,8 @@ helpText.forEach((item) => {
 | `for...of` або `forEach` | кожен прохід має власну змінну, а для `forEach` це власний параметр функції |
 
 Перевіримо всі ідеї на прикладі без сторінки:
+
+Файл `drills/f0-d03/loop-fixes.js`, запуск `node drills/f0-d03/loop-fixes.js`:
 
 ```js
 const items = ["чай", "кава"];
@@ -692,6 +742,8 @@ console.log(viaForEach[0](), viaForEach[1]());
 на **конструкторі**, тобто функції, яку викликають через `new`, щоб отримати новий об'єкт. Перший варіант на сторінці
 створює методи всередині конструктора:
 
+Файл `drills/f0-d03/my-object.js`, запуск `node drills/f0-d03/my-object.js`:
+
 ```js
 function MyObject(name, message) {
   this.name = name.toString();
@@ -710,6 +762,8 @@ function MyObject(name, message) {
 `getName` і `getMessage`, хоча ці функції не користуються жодною змінною з оточення конструктора. Метод `toString` у
 цьому коді перетворює аргумент на рядок. Останній варіант на сторінці кладе ці методи в прототип:
 
+Файл `drills/f0-d03/my-object.js`, новий вміст:
+
 ```js
 function MyObject(name, message) {
   this.name = name.toString();
@@ -727,6 +781,8 @@ MyObject.prototype.getMessage = function () {
 так робити не радять. Ці приклади нічого не друкують, тому нижче різницю показано на власному прикладі. Якщо метод
 створюється в конструкторі, кожен об'єкт отримає власну копію методу. Якщо метод покласти в **прототип**, тобто
 об'єкт, спільний для всіх об'єктів цього конструктора, копія буде одна:
+
+Файл `drills/f0-d03/prototype-methods.js`, запуск `node drills/f0-d03/prototype-methods.js`:
 
 ```js
 function PerObject(name) {
@@ -779,6 +835,8 @@ true привіт, а
 
 `Try it` дає вікно з кодом, яке можна змінювати просто на сторінці. У вікні стоїть такий приклад:
 
+Файл `drills/f0-d03/let-try-it.js`, запуск `node drills/f0-d03/let-try-it.js`:
+
 ```js
 let x = 1;
 
@@ -803,6 +861,8 @@ console.log(x);
 змінної не змінював.
 
 `Syntax` показує всі форми запису:
+
+Уривок, окремо не запускається:
 
 ```js
 let name1;
@@ -842,6 +902,8 @@ let name1 = value1, name2, /* …, */ nameN = valueN;
 Сторінка каже, що `let` починає оголошення, а не інструкцію, тому `let` не може стояти сам як тіло `if`. MDN додає, що
 такий запис і не мав би сенсу, бо прочитати цю змінну ніде не вдалося б:
 
+Файл `drills/f0-d03/let-in-if.js`, запуск `node drills/f0-d03/let-in-if.js`:
+
 ```js
 if (true) let a = 1;
 ```
@@ -856,6 +918,8 @@ if (true) let a = 1;
 
 **Тимчасова мертва зона** — це час від початку блока до рядка, де змінну оголошено. Змінна вже існує в оточенні, але
 не має значення, і читання кидає `ReferenceError`. Змінна `var` у цей час мала б значення `undefined`:
+
+Файл `drills/f0-d03/tdz-var-let.js`, запуск `node drills/f0-d03/tdz-var-let.js`:
 
 ```js
 console.log(early);
@@ -877,6 +941,8 @@ ReferenceError: Cannot access 'late' before initialization
 
 Слово **temporal** означає «часова»: зона залежить від порядку виконання, а не від порядку рядків у файлі. Ця різниця
 важлива для замикань. Функцію, яка читає змінну, можна створити вище за оголошення, якщо викликати її нижче:
+
+Файл `drills/f0-d03/tdz-closure.js`, запуск `node drills/f0-d03/tdz-closure.js`:
 
 ```js
 function setup() {
@@ -900,6 +966,8 @@ ReferenceError: Cannot access 'limit' before initialization
 Також `typeof` тут поводиться інакше, ніж зазвичай. Для неоголошеного імені він повертає `undefined`, а для змінної в
 мертвій зоні кидає помилку:
 
+Файл `drills/f0-d03/tdz-typeof.js`, запуск `node drills/f0-d03/tdz-typeof.js`:
+
 ```js
 console.log(typeof neverDeclared);
 try {
@@ -922,6 +990,8 @@ ReferenceError: Cannot access 'soon' before initialization
 
 Два `let` з одним ім'ям в одній області заборонені, як і `let` з ім'ям параметра:
 
+Файл `drills/f0-d03/let-redeclare-param.js`, запуск `node drills/f0-d03/let-redeclare-param.js`:
+
 ```js
 function f(a) {
   let a = 1;
@@ -935,6 +1005,8 @@ Node не запускає цей файл і пише: `SyntaxError: Identifier
   помилку, а Chrome дозволяє оголосити ім'я знову.
 - **`switch`.** Усі варіанти `case` лежать в одному блоці, тому два `let` з одним ім'ям у різних `case` конфліктують.
   Виправлення таке: загорнути кожен `case` у власні фігурні дужки.
+
+Файл `drills/f0-d03/switch-blocks.js`, запуск `node drills/f0-d03/switch-blocks.js`:
 
 ```js
 const kind = 1;
@@ -959,6 +1031,8 @@ switch (kind) {
 ### `Scoping rules`
 
 Перший приклад розділу порівнює `var` і `let` у вкладеному блоці:
+
+Файл `drills/f0-d03/scoping-var-let.js`, запуск `node drills/f0-d03/scoping-var-let.js`:
 
 ```js
 function varTest() {
@@ -995,6 +1069,8 @@ function letTest() {
 нову змінну, яка існує лише в блоці, тому після блока видно зовнішню `x`, що дорівнює 1. Ось та сама різниця на
 власному прикладі:
 
+Файл `drills/f0-d03/shadowing-blocks.js`, запуск `node drills/f0-d03/shadowing-blocks.js`:
+
 ```js
 let level = "зовнішній";
 {
@@ -1017,6 +1093,8 @@ console.log(total);
 
 Другий приклад розділу показує, що `let` на верхньому рівні програми не створює властивості глобального об'єкта:
 
+Файл `drills/f0-d03/this-global.js`, запуск `node drills/f0-d03/this-global.js`:
+
 ```js
 var x = "global";
 let y = "global";
@@ -1030,6 +1108,8 @@ console.log(this.y); // undefined
 Node результат інший, бо Node загортає такий файл у функцію, і `var` на верхньому рівні файла не створює глобальної
 властивості. Ми запустили цей фрагмент у Node 24, і обидва рядки надрукували `undefined`. Власний приклад нижче
 перевіряє те саме ще й через `globalThis`:
+
+Файл `drills/f0-d03/global-this.js`, запуск `node drills/f0-d03/global-this.js`:
 
 ```js
 var viaVar = "var";
@@ -1046,6 +1126,8 @@ undefined undefined undefined undefined
 Цей розділ показує наслідок затінення. Як пояснювала лекція, затінення трапляється тоді, коли внутрішнє оголошення має
 те саме ім'я, що й зовнішня змінна, і пошук імені знаходить внутрішню змінну першою. Перший приклад розділу такий:
 
+Файл `drills/f0-d03/tdz-shadow-foo.js`, запуск `node drills/f0-d03/tdz-shadow-foo.js`:
+
 ```js
 function test() {
   var foo = 33;
@@ -1060,6 +1142,8 @@ Node зупиняє цю програму з помилкою `ReferenceError: C
 `if` виконується, бо зовнішня змінна `foo` дорівнює 33. Рядок `let foo = foo + 55` усередині блока здається читанням
 зовнішнього `foo`. Проте оточення блока вже містить нове ім'я `foo`, і пошук зупиняється на ньому, а воно ще в мертвій
 зоні. Ось той самий випадок на власному прикладі, де помилку перехоплено:
+
+Файл `drills/f0-d03/tdz-shadow-price.js`, запуск `node drills/f0-d03/tdz-shadow-price.js`:
 
 ```js
 function test() {
@@ -1081,6 +1165,8 @@ ReferenceError: Cannot access 'price' before initialization
 ```
 
 Другий приклад розділу падає з тієї самої причини:
+
+Файл `drills/f0-d03/tdz-for-of.js`, запуск `node drills/f0-d03/tdz-for-of.js`:
 
 ```js
 function go(n) {
@@ -1105,6 +1191,8 @@ before initialization` у заголовку циклу. Перший `console.l
 ### `Other situations` і `Declaration with destructuring`
 
 `Other situations` показує, що `var` у блоці належить зовнішній області, а `let` у блоці належить блоку:
+
+Файл `drills/f0-d03/block-scope-other.js`, запуск `node drills/f0-d03/block-scope-other.js`:
 
 ```js
 var a = 1;
@@ -1134,6 +1222,8 @@ console.log(b); // 2
 
 Звідси випливає другий фрагмент розділу:
 
+Файл `drills/f0-d03/let-var-conflict.js`, запуск `node drills/f0-d03/let-var-conflict.js`:
+
 ```js
 let x = 1;
 
@@ -1148,6 +1238,8 @@ Node цей файл не запускає й пише: `SyntaxError: Identifier
 
 `Declaration with destructuring` показує **деструктуризацію**, тобто витягання кількох значень одним записом. Приклад
 сторінки такий:
+
+Файл `drills/f0-d03/destructuring-exec.js`, запуск `node drills/f0-d03/destructuring-exec.js`:
 
 ```js
 const result = /(a+)(b+)(c+)/.exec("aaabcc");
@@ -1166,6 +1258,8 @@ aaa b cc
 коми, тому перший елемент масиву пропускається, а наступні три елементи потрапляють у змінні `a`, `b` і `c`.
 
 Нові змінні не пов'язані з масивом, із якого їх узяли:
+
+Файл `drills/f0-d03/destructuring-copy.js`, запуск `node drills/f0-d03/destructuring-copy.js`:
 
 ```js
 const pair = ["Київ", 3];
@@ -1193,6 +1287,8 @@ declarations in the initialization block`. Там сказано, що післ�
 Розділ показує й незвичний наслідок. Функція, створена в самому заголовку, тримає початкову змінну, яка не належить
 жодному проходу. На сторінці це показано таким кодом:
 
+Файл `drills/f0-d03/for-header-closure.js`, запуск `node drills/f0-d03/for-header-closure.js`:
+
 ```js
 for (let i = 0, getI = () => i; i < 3; i++) {
   console.log(getI());
@@ -1209,6 +1305,8 @@ for (let i = 0, getI = () => i; i < 3; i++) {
 Кожен прохід отримує нову змінну `i`, і запис `i++` збільшує вже цю нову змінну. Початкової змінної, яку тримає
 `getI`, ніхто не змінює, тому `getI()` щоразу повертає 0. Власний приклад нижче друкує поруч і `getI()`, і змінну
 проходу:
+
+Файл `drills/f0-d03/for-header-vs-iteration.js`, запуск `node drills/f0-d03/for-header-vs-iteration.js`:
 
 ```js
 for (let i = 0, getI = () => i; i < 2; i++) {

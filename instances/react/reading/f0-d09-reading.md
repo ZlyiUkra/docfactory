@@ -51,6 +51,8 @@ Handbook, який пишуть автори самої мови. У примі�
 
 Приклад із посібника викликає рядок як функцію. Файл `callable.ts`:
 
+Файл `drills/f0-d09/callable.ts`:
+
 ```ts
 const message = "hello!";
 
@@ -75,6 +77,8 @@ TypeError: message is not a function
 Заголовок означає «збої без винятку». **Виняток** (exception) — це помилка часу виконання, яка зупиняє код, як
 `TypeError` вище. Автори показують випадки, коли JavaScript не кидає винятку, а просто видає щось безглузде, і
 TypeScript усе одно позначає такий код. Ось чотири приклади з цього розділу в одному файлі, `typos.ts`:
+
+Файл `drills/f0-d09/typos.ts`:
 
 ```ts
 const user = {
@@ -132,6 +136,8 @@ Node надрукував `undefined` і впав лише на першій о�
 Документація React у статті «JSX In Depth» старого сайту пише, що `undefined` у JSX нічого не показує, тому на екрані
 лишиться порожнє місце, а помилки не буде. Ось те саме без React, лише з об'єктом. Файл `card.js`:
 
+Файл `drills/f0-d09/card.js`:
+
 ```js
 function Card(props) {
   return "Заголовок: " + props.titel;
@@ -146,6 +152,8 @@ $ node card.js
 ```
 
 Той самий код із типом пропсів, файл `props.ts`:
+
+Файл `drills/f0-d09/props.ts`:
 
 ```ts
 type CardProps = { title: string };
@@ -177,6 +185,8 @@ props.ts(4,32): error TS2551: Property 'titel' does not exist on type 'CardProps
 власну версію компілятора.
 
 Перший приклад розділу — файл `hello.ts`, у якому немає жодного типу:
+
+Файл `drills/f0-d09/hello.ts`:
 
 ```ts
 // Greets the world.
@@ -215,6 +225,8 @@ $ echo $?
 отримали помилку `TS5108` про те, що налаштування прибрано.
 
 Потім автори переписують `hello.ts` так, щоб функцію `greet` викликали з одним аргументом замість двох:
+
+Файл `drills/f0-d09/hello.ts`, новий вміст:
 
 ```ts
 // This is an industrial-grade general-purpose greeter function:
@@ -272,6 +284,8 @@ hello.ts
 Тут вперше з'являються анотації. Функція `greet(person: string, date: Date)` очікує рядок і дату. Далі автори
 навмисно викликають її з `Date()` без слова `new`:
 
+Файл `drills/f0-d09/hello.ts`, новий вміст:
+
 ```ts
 function greet(person: string, date: Date) {
   console.log(`Hello ${person}, today is ${date.toDateString()}!`);
@@ -306,6 +320,8 @@ object
 
 Це найважливіший розділ тексту. Автори показують, у що компілятор перетворює виправлену функцію `greet`:
 
+Файл `drills/f0-d09/hello.ts`, новий вміст:
+
 ```ts
 function greet(person: string, date: Date) {
   console.log(`Hello ${person}, today is ${date.toDateString()}!`);
@@ -337,6 +353,8 @@ greet("Maddison", new Date());
 (downleveling) означає, що компілятор переписує новий синтаксис старішим, щоб код працював там, де нового синтаксису
 не знають, наприклад у старих браузерах. Автори показують, як рядковий шаблон стає ланцюжком викликів `concat`:
 
+Уривок, окремо не запускається:
+
 ```js
 "Hello ".concat(person, ", today is ").concat(date.toDateString(), "!");
 ```
@@ -358,6 +376,8 @@ $ echo $?
 
 Саме пониження в нових версіях не зникло. Його видно на новішому синтаксисі, наприклад на необов'язковому ланцюжку
 `?.`, який лекція дня 2 пояснює в розділі «Як це проявиться в React». Цей запис з'явився в ES2020. Файл `last.ts`:
+
+Файл `drills/f0-d09/last.ts`:
 
 ```ts
 function shout(obj: { last?: string }) {
@@ -388,6 +408,8 @@ function shout(obj) {
 **Зміна в нових версіях.** Текст каже, що типовий режим м'який. Примітки до версії 6.0 кажуть, що `strict` тепер
 увімкнено типово. Це видно у виводі розділу про `tsc` вище: команда без жодного прапорця надрукувала помилки `TS7006`.
 Ми запустили той самий файл `hello.ts` із `--strict false`. Нагадаємо його:
+
+Файл `drills/f0-d09/hello.ts`, новий вміст:
 
 ```ts
 // This is an industrial-grade general-purpose greeter function:
@@ -456,6 +478,8 @@ string
 
 Автори показують, що зі значенням типу `any` дозволено все. Файл `anyobj.ts`:
 
+Файл `drills/f0-d09/anyobj.ts`:
+
 ```ts
 let obj: any = { x: 0 };
 // Жоден із цих рядків не дасть помилки компіляції.
@@ -494,6 +518,8 @@ TypeError: obj.foo is not a function
 `names.forEach`, компілятор уже знає, що її параметр є рядком, бо бачить масив рядків. Приклад із посібника, у якому
 ми в другому виклику навмисно зробили описку, `foreach.ts`:
 
+Файл `drills/f0-d09/foreach.ts`:
+
 ```ts
 const names = ["Alice", "Bob", "Eve"];
 
@@ -531,6 +557,8 @@ TypeError: s.toUppercase is not a function
 Об'єктний тип перелічує поля та їхні типи. Роздільником може бути кома або крапка з комою. Підрозділ
 `Optional Properties` вводить знак `?` після назви поля: таке поле може бути відсутнім. Приклад із посібника, до якого
 ми дописали два виклики, `printname.ts`:
+
+Файл `drills/f0-d09/printname.ts`:
 
 ```ts
 function printName(obj: { first: string; last?: string }) {
@@ -573,6 +601,8 @@ TypeError: Cannot read properties of undefined (reading 'toUpperCase')
 правило, з яким стикаються всі: операцію дозволено, лише якщо вона законна для кожного варіанта. Обидва приклади з
 посібника в одному файлі. Другу функцію посібник теж називає `printId`, а ми перейменували її на `shoutId`, щоб дві
 функції могли стояти поруч. Файл `printid.ts`:
+
+Файл `drills/f0-d09/printid.ts`:
 
 ```ts
 function printId(id: number | string) {
@@ -617,6 +647,8 @@ Your ID is: [object Object]
 **Псевдонім типу** (type alias) — це назва для будь-якого типу, створена словом `type`. Важлива деталь: псевдонім не
 створює нового типу. Приклад із посібника, де замість `declare function` стоїть справжня функція, `alias.ts`:
 
+Файл `drills/f0-d09/alias.ts`:
+
 ```ts
 type UserInputSanitizedString = string;
 
@@ -649,6 +681,8 @@ new input
 `interface` з тією самою назвою можна оголосити вдруге, і поля обох оголошень зіллються, а другий `type` з тією самою
 назвою дасть помилку. Ми написали для цього короткий приклад за зразком таблиці, `merge.ts`:
 
+Файл `drills/f0-d09/merge.ts`:
+
 ```ts
 interface Box {
   width: number;
@@ -679,6 +713,8 @@ merge.ts(12,6): error TS2300: Duplicate identifier 'Card'.
 Розширюють два слова теж по-різному. `interface` бере поля іншого типу словом `extends`, а `type` — знаком `&`. Знак
 `&` означає **перетин**: значення має відповідати обом частинам одночасно. Типи з таблиці посібника, до яких ми
 дописали три значення, `bear.ts`:
+
+Файл `drills/f0-d09/bear.ts`:
 
 ```ts
 interface Animal {
@@ -717,6 +753,8 @@ bear.ts(17,7): error TS2322: Type '{ name: string; }' is not assignable to type 
 або `null`. Ви ж знаєте, що на вашій сторінці з таким `id` стоїть полотно для малювання, `canvas`. Подивимося типи з
 `as` і без нього, `canvas.ts`:
 
+Файл `drills/f0-d09/canvas.ts`:
+
 ```ts
 const myCanvas = document.getElementById("main_canvas") as HTMLCanvasElement;
 const plain = document.getElementById("main_canvas");
@@ -741,6 +779,8 @@ canvas.ts(4,7): error TS2322: Type 'HTMLCanvasElement' is not assignable to type
 Компілятор дозволяє `as` лише тоді, коли один тип є окремим випадком іншого. Запис, який перетворює рядок на число,
 він відхиляє, `hellonum.ts`:
 
+Файл `drills/f0-d09/hellonum.ts`:
+
 ```ts
 const x = "hello" as number;
 ```
@@ -755,6 +795,8 @@ hellonum.ts(1,11): error TS2352: Conversion of type 'string' to type 'number' ma
 показує в розділі «Типові хибні уявлення» на прикладі `as-number.ts`.
 
 Правило «окремий випадок» пропускає більше, ніж здається. Файл `assert.ts`:
+
+Файл `drills/f0-d09/assert.ts`:
 
 ```ts
 type Rate = { currency: string; value: number };
@@ -779,6 +821,8 @@ assert.ts(4,15): error TS2352: Conversion of type '{ title: string; }' to type '
 **Літеральний тип** дозволяє одне значення, а об'єднання літералів дозволяє кілька. Приклад із посібника,
 `literal.ts`:
 
+Файл `drills/f0-d09/literal.ts`:
+
 ```ts
 function printText(s: string, alignment: "left" | "right" | "center") {
   // ...
@@ -799,6 +843,8 @@ literal.ts(5,26): error TS2345: Argument of type '"centre"' is not assignable to
 компілятор виводить для поля тип `string`, а не літерал. Причина в тому, що поле можна змінити пізніше, і компілятор
 не хоче забороняти таку зміну. Приклад із посібника, де ми замінили `declare function` справжньою функцією й дописали
 спосіб `as const`, `req.ts`:
+
+Файл `drills/f0-d09/req.ts`:
 
 ```ts
 function handleRequest(url: string, method: "GET" | "POST") {
@@ -824,6 +870,8 @@ GET https://example.com
 `"GUESS"`. Запис `as const` наприкінці об'єкта робить усі його поля незмінними й дає кожному літеральний тип, тому
 другий виклик пройшов. Node обидва виклики виконав однаково, бо помилка тут лише в типах. Ось та сама пастка на
 варіантах доставки з лекції, `widen.ts`:
+
+Файл `drills/f0-d09/widen.ts`:
 
 ```ts
 type Delivery =
@@ -858,6 +906,8 @@ widen.ts(8,6): error TS2345: Argument of type '{ stage: string; }' is not assign
 Підрозділ `Non-null Assertion Operator (Postfix !)` описує знак оклику після виразу: запис `x!` прибирає `null` і
 `undefined` із типу `x`, нічого не перевіряючи. Приклад із посібника, до якого ми дописали два виклики, `bang.ts`:
 
+Файл `drills/f0-d09/bang.ts`:
+
 ```ts
 function liveDangerously(x?: number | null) {
   // Помилки компіляції немає
@@ -885,6 +935,8 @@ TypeError: Cannot read properties of null (reading 'toFixed')
 
 **Перелік** (enum) додає в код іменовані сталі. На відміну від майже всього в TypeScript, він не лише описує тип, а
 й створює під час роботи справжній об'єкт. Тому Node 24 такого файла не запускає. Файл `enum.ts`:
+
+Файл `drills/f0-d09/enum.ts`:
 
 ```ts
 enum Direction {
@@ -934,6 +986,8 @@ Node каже, що в режимі «лише стирання» (`strip-only m
 На початку автори розбирають функцію `padLeft`. Вона приймає число або рядок: число означає, скільки пробілів
 дописати ліворуч, а рядок треба дописати як є. Перша спроба, `padleft.ts`:
 
+Файл `drills/f0-d09/padleft.ts`:
+
 ```ts
 function padLeft(padding: number | string, input: string): string {
   return " ".repeat(padding) + input;
@@ -960,6 +1014,8 @@ padleft.ts(2,21): error TS2345: Argument of type 'string | number' is not assign
 
 Приклад `printAll` показує ту саму пастку, що в загадці дня. Функція приймає рядок, масив рядків або `null`. Ми
 дописали два виклики, `printall.ts`:
+
+Файл `drills/f0-d09/printall.ts`:
 
 ```ts
 function printAll(strs: string | string[] | null) {
@@ -1001,6 +1057,8 @@ TypeError: strs is not iterable
 Далі автори показують пастку, позначену коментарем «не робіть так». Ми запустили їхній варіант із порожнім рядком,
 `emptystr.ts`:
 
+Файл `drills/f0-d09/emptystr.ts`:
+
 ```ts
 function printAll(strs: string | string[] | null) {
   // НЕ РОБІТЬ ТАК (з посібника)
@@ -1039,6 +1097,8 @@ $ node emptystr.ts
 Перевірки `===` і `!==` теж звужують тип, і компілятор порівнює типи обох частин. Приклад із посібника, де замість
 позначок `^?` стоїть прийом із `never`, `equal.ts`:
 
+Файл `drills/f0-d09/equal.ts`:
+
 ```ts
 function example(x: string | number, y: string | boolean) {
   if (x === y) {
@@ -1066,6 +1126,8 @@ equal.ts(7,11): error TS2322: Type 'string | boolean' is not assignable to type 
 
 Там же сказано про нестрогу перевірку `!=`. Вираз `value != null` правдивий, коли значення не дорівнює ні `null`, ні
 `undefined`, тому він відсіює обидва одразу. Приклад із посібника, до якого ми дописали виклики, `multiply.ts`:
+
+Файл `drills/f0-d09/multiply.ts`:
 
 ```ts
 interface Container {
@@ -1100,6 +1162,8 @@ $ node multiply.ts
 його як охоронця: `"swim" in animal` розрізняє рибу й птаха за наявністю поля. Важлива деталь: тип із
 необов'язковим полем лишається можливим в обох гілках, бо поле в такого значення може бути, а може й не бути.
 Приклад із посібника з людиною, яка зі спорядженням уміє і плавати, і літати, `human.ts`:
+
+Файл `drills/f0-d09/human.ts`:
 
 ```ts
 type Fish = { swim: () => void };
@@ -1136,6 +1200,8 @@ human.ts(9,11): error TS2322: Type 'Bird | Human' is not assignable to type 'nev
 класу. Компілятор теж вважає `instanceof` охоронцем. Приклад із посібника, до якого ми дописали виклики,
 `logvalue.ts`:
 
+Файл `drills/f0-d09/logvalue.ts`:
+
 ```ts
 function logValue(x: Date | string) {
   if (x instanceof Date) {
@@ -1165,6 +1231,8 @@ HELLO
 Коли змінній присвоюють значення, компілятор звужує її тип за правою частиною. Але дозволене присвоєння він звіряє з
 **оголошеним типом**, тобто з тим, який змінна отримала при створенні. Приклад із посібника, `assign.ts`:
 
+Файл `drills/f0-d09/assign.ts`:
+
 ```ts
 let x = Math.random() < 0.5 ? 10 : "hello world!";
 x = 1;
@@ -1190,6 +1258,8 @@ assign.ts(4,1): error TS2322: Type 'boolean' is not assignable to type 'string |
 
 Другий приклад показує, що буває, коли гілки знову сходяться. Ми замінили позначки `^?` прийомом із `never`,
 `flow.ts`:
+
+Файл `drills/f0-d09/flow.ts`:
 
 ```ts
 function example() {
@@ -1225,6 +1295,8 @@ flow.ts(12,9): error TS2322: Type 'string | number' is not assignable to type 'n
 Функція може сама бути перевіркою, якщо її тип результату записано як `pet is Fish`. Такий запис називається
 **предикатом типу** і означає: «якщо функція повернула `true`, то `pet` є `Fish`». Приклад із посібника, де замість
 `declare function getSmallPet` стоїть масив із двох тварин, `fish.ts`:
+
+Файл `drills/f0-d09/fish.ts`:
 
 ```ts
 type Fish = { swim: () => void; name: string };
@@ -1266,6 +1338,8 @@ $ node fish.ts
 
 Тіло такої функції компілятор не звіряє з обіцянкою. Це та сама небезпека, що в `as`. Файл `predicate.ts`:
 
+Файл `drills/f0-d09/predicate.ts`:
+
 ```ts
 function isRate(x: unknown): x is { value: number } {
   return true;
@@ -1296,6 +1370,8 @@ TypeError: Cannot read properties of undefined (reading 'toFixed')
 Тут автори проходять той самий шлях, що й лекція в розділі «Розрізнюване об'єднання: варіанти зі спільним полем»,
 але на фігурах. Спершу вони описують фігуру одним інтерфейсом `Shape` з полем `kind` і необов'язковими `radius` та
 `sideLength`. Дві спроби з посібника в одному файлі, `shape-loose.ts`:
+
+Файл `drills/f0-d09/shape-loose.ts`:
 
 ```ts
 interface Shape {
@@ -1330,6 +1406,8 @@ shape-loose.ts(15,22): error TS18048: 'shape.radius' is possibly 'undefined'.
 
 Потім автори розділяють `Circle` і `Square` з різними літералами в `kind` і об'єднують їх у `type Shape`. Ми додали
 виклик, щоб запустити файл, `shape.ts`:
+
+Файл `drills/f0-d09/shape.ts`:
 
 ```ts
 interface Circle {
@@ -1383,6 +1461,8 @@ $ node shape.ts
 типу `never` не можна покласти нічого, крім `never`. На цьому побудовано прийом із гілкою `default` і рядком
 `const _exhaustiveCheck: never = shape`. Автори додають третю фігуру, `Triangle`, яку `switch` не обробляє,
 `triangle.ts`:
+
+Файл `drills/f0-d09/triangle.ts`:
 
 ```ts
 interface Circle {

@@ -283,6 +283,8 @@ Available. Baseline — це позначка, яка каже, що можли�
 `index.html` є точкою входу в застосунок. Vite читає його як частину вашого коду, знаходить у ньому скрипти-модулі й
 посилання на стилі та обробляє їх. У вашому шаблоні це такий рядок `index.html`:
 
+Частина файла `spa/index.html`, окремо не запускається:
+
 ```html
 <script type="module" src="/src/main.tsx"></script>
 ```
@@ -296,6 +298,8 @@ Available. Baseline — це позначка, яка каже, що можли�
 Сторінка показує три команди, які створює шаблон. `dev` запускає сервер розробки, `build` збирає проєкт у теку `dist`,
 а `preview` запускає простий сервер для теки `dist`, щоб ви перевірили зібране на своєму комп'ютері. У вашому
 `package.json` ці команди виглядають так:
+
+Частина файла `spa/package.json`, окремо не запускається:
 
 ```json
 "scripts": {
@@ -360,6 +364,8 @@ JSX.
 
 Наприкінці розділ радить імпортувати й експортувати типи окремим записом зі словом `type`:
 
+Уривок, окремо не запускається:
+
 ```ts
 import type { T } from 'only/types'
 export type { T }
@@ -392,10 +398,14 @@ $ npx tsc -p tsconfig.app.json --showConfig | grep -E 'isolated|verbatim'
 виконання, як-от `enum`. Ось як виглядають помилки цих двох прапорців. Перший файл оголошує тип, другий імпортує його
 без слова `type` і оголошує `enum`:
 
+Файл `spa/src/seat-types.ts`, запуск з теки `spa`: `npx tsc -b`:
+
 ```ts
 // файл src/seat-types.ts
 export type Seat = { row: number; place: number }
 ```
+
+Файл `spa/src/use-kinds.ts`:
 
 ```ts
 // файл src/use-kinds.ts
@@ -473,6 +483,8 @@ src/main.tsx(3,8): error TS2882: Cannot find module or type declarations for sid
 Відповідь на ці помилки лежить у файлі `node_modules/vite/client.d.ts`. Там для кожного виду файлів записано, що
 повертає його імпорт. Ось запис для `.svg`:
 
+Уривок, окремо не запускається:
+
 ```ts
 declare module '*.svg' {
   const src: string
@@ -495,12 +507,16 @@ Oxc Transformer. `Frameworks` каже, що плагін для React, `@vitejs
 закінчується на `.module.css`, працює інакше: це CSS-модуль. Його імпорт повертає об'єкт, у якому кожна назва класу з
 файла зіставлена з унікальною назвою. Сторінка показує такий приклад:
 
+Файл `spa/src/example.module.css`, запуск з теки `spa`: `npm run dev`:
+
 ```css
 /* файл example.module.css */
 .red {
   color: red;
 }
 ```
+
+Уривок, окремо не запускається:
 
 ```js
 import classes from './example.module.css'
@@ -528,12 +544,16 @@ export default {
 Статичними ресурсами (static assets) називають файли, які сервер віддає як є: картинки, шрифти, тексти. Їхній імпорт
 повертає адресу файла. Сторінка показує це так:
 
+Уривок, окремо не запускається:
+
 ```js
 import imgUrl from './img.png'
 document.getElementById('hero-img').src = imgUrl
 ```
 
 Суфікс у кінці адреси імпорту змінює те, що повертає імпорт. Наприклад, `?raw` повертає вміст файла рядком:
+
+Уривок, окремо не запускається:
 
 ```js
 import assetAsString from './shader.glsl?raw'
@@ -594,6 +614,8 @@ Entry ---> (A + C)
 Ми перевірили це на крихітному проєкті. Файли `chart.ts` і `table.ts` імпортують однаковий рядок з файла `common.ts`,
 а головний файл завантажує обидва динамічним імпортом:
 
+Файл `spa/src/main.tsx`, новий вміст:
+
 ```ts
 // файл src/main.tsx
 const { chart } = await import('./chart.ts')
@@ -625,6 +647,8 @@ import(`./chart-D_kZ-F36.js`);return{chart:e}},__vite__mapDeps([0,1])
 **Що там є.** Формат файла `eslint.config.js`. **Якщо часу мало,** прочитайте `Configuration File`,
 `Cascading Configuration Objects`, `Configure Rules` і `Use Predefined Configurations`. Тримайте поруч файл, який
 створив шаблон:
+
+Файл `spa/eslint.config.js`, новий вміст:
 
 ```js
 // файл eslint.config.js
@@ -694,6 +718,8 @@ $ npx eslint --print-config src/main.tsx | grep -A1 '"no-undef"'
 Каскадом тут називають те, що до одного файла застосовуються всі об'єкти, які йому підходять, а якщо два об'єкти
 задають те саме, перемагає пізніший. Сторінка показує це на прикладі з глобальними назвами:
 
+Уривок, окремо не запускається:
+
 ```js
 export default defineConfig([
   {
@@ -723,6 +749,8 @@ export default defineConfig([
 «ESLint: правила, яких не знає компілятор» уже показала це запуском на файлі `src/Clock.tsx`. Там поле `rules` стоїть
 у тому самому об'єкті, що й `extends`, і зробило попередження `exhaustive-deps` помилкою. Каскад дає той самий
 результат, якщо замість цього дописати в кінець масиву окремий об'єкт:
+
+Частина файла `spa/eslint.config.js`, окремо не запускається:
 
 ```js
   {
@@ -798,6 +826,8 @@ React](https://github.com/facebook/react/tree/main/packages/eslint-plugin-react-
 Шаблон уже зробив те, що тут написано. README показує два пресети. Перший дає всі рекомендовані правила, і саме його
 ви бачите в `eslint.config.js`:
 
+Уривок, окремо не запускається:
+
 ```js
 // eslint.config.js
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -811,6 +841,8 @@ export default defineConfig([
 Другий, `reactHooks.configs.flat['recommended-latest']`, README пропонує тим, хто хоче спробувати найновіші
 експериментальні правила компілятора. У версії 7.1.1 пресети відрізняються одним правилом. Це видно, якщо порівняти
 два пресети маленькою програмою в теці проєкту:
+
+Файл `spa/presets.mjs`:
 
 ```js
 // файл presets.mjs
@@ -841,6 +873,8 @@ $ node presets.mjs
 помилками. README радить усе ж користуватися пресетом, щоб нові правила приходили з новими версіями пакета самі.
 
 **Пастка під час копіювання.** Приклад у цьому розділі починається так:
+
+Файл `spa/eslint.config.js`, новий вміст:
 
 ```js
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -881,6 +915,8 @@ src/Clock.tsx
 Параметр `additionalHooks` дозволяє правилу `exhaustive-deps` перевіряти масив залежностей і у ваших власних хуках.
 Його значенням є регулярний вираз, тобто шаблон, під який мають підходити назви хуків:
 
+Уривок, окремо не запускається:
+
 ```js
 "react-hooks/exhaustive-deps": ["warn", {
   additionalHooks: "(useMyCustomHook|useMyOtherCustomHook)"
@@ -910,6 +946,8 @@ README радить вживати цей параметр дуже рідко, 
 крок ставить два пакети, `tailwindcss` і `@tailwindcss/vite`. Третій крок дописує плагін у `vite.config.ts`. Сторінка
 показує файл, у якому немає нічого, крім Tailwind:
 
+Уривок, окремо не запускається:
+
 ```ts
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
@@ -925,6 +963,8 @@ export default defineConfig({
 дописує у файл стилів рядок `@import "tailwindcss";`. П'ятий крок запускає `npm run dev`. Шостий крок показує приклад
 звичайним HTML:
 
+Уривок, окремо не запускається:
+
 ```html
 <h1 class="text-3xl font-bold underline">
   Hello world!
@@ -932,6 +972,8 @@ export default defineConfig({
 ```
 
 Ми зробили ці кроки в копії проєкту. Файл `vite.config.ts` став таким:
+
+Файл `spa/vite.config.ts`, новий вміст:
 
 ```ts
 import react from '@vitejs/plugin-react'
@@ -944,6 +986,8 @@ export default defineConfig({
 ```
 
 Файл `src/index.css` містить лише `@import "tailwindcss";`, а `src/App.tsx` такий:
+
+Файл `spa/src/App.tsx`, новий вміст:
 
 ```tsx
 export default function App() {
@@ -991,12 +1035,16 @@ Node 24, тому все підходить.
 
 **`Writing Tests`.** Розділ показує функцію, яка додає два числа, і тест до неї:
 
+Файл `spa/src/demo/sum.js`, запуск з теки `spa`: `npx vitest run src/demo`:
+
 ```js
 // файл sum.js
 export function sum(a, b) {
   return a + b
 }
 ```
+
+Файл `spa/src/demo/sum.test.js`:
 
 ```js
 // файл sum.test.js
@@ -1064,6 +1112,8 @@ Vitest знайшов лише один файл тестів, хоча тест
   елемента, не дорівнює масиву `[undefined, 1]`. Екземпляр класу не дорівнює звичайному об'єкту з тими самими полями.
   Першу відмінність легко перевірити:
 
+Файл `spa/src/demo/strict.test.ts`:
+
 ```ts
 // файл src/demo/strict.test.ts
 import { expect, test } from 'vitest'
@@ -1107,6 +1157,8 @@ $ npx vitest run src/demo/strict.test.ts --reporter=verbose
 приклади коментарями, а тіло функції спершу є заглушкою, тобто тимчасовим тілом, яке повертає будь-яке значення
 потрібного типу. У книжці заглушка повертає 0. Ось той самий етап у TypeScript і Vitest:
 
+Файл `spa/src/demo/area.ts`, запуск з теки `spa`: `npx vitest run src/demo`:
+
 ```ts
 // файл src/demo/area.ts
 // areaOfSquare: number -> number
@@ -1115,6 +1167,8 @@ export function areaOfSquare(len: number): number {
   return 0
 }
 ```
+
+Файл `spa/src/demo/area.test.ts`:
 
 ```ts
 // файл src/demo/area.test.ts

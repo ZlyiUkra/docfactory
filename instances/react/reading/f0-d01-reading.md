@@ -79,6 +79,8 @@ MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Ob
 Для React найважливіші в групі `Case 1` рядки, які порівнюють об'єкти. Ось ці рядки сторінки, до яких ми додали
 `console.log`, щоб побачити результат:
 
+Файл `drills/f0-d01/object-is-examples.js`, запуск `node drills/f0-d01/object-is-examples.js`:
+
 ```js
 const foo = { a: 1 };
 const bar = { a: 1 };
@@ -132,6 +134,8 @@ Object.assign()`.
 
 Сторінка показує три форми запису:
 
+Уривок, окремо не запускається:
+
 ```js
 myFunction(a, ...iterableObj, b)
 [1, ...iterableObj, '4', 'five', 6]
@@ -181,11 +185,15 @@ Node 24 дав `RangeError: Maximum call stack size exceeded`. Для корот
 - **`Replace apply()`.** Раніше для цього існував метод `apply`. Він є в кожної функції, викликає її й бере
   аргументи з масиву, який передали йому другим. Сторінка показує старий запис і новий:
 
+  Файл `drills/f0-d01/replace-apply-old.js`, запуск `node drills/f0-d01/replace-apply-old.js`:
+
   ```js
   function myFunction(x, y, z) {}
   const args = [0, 1, 2];
   myFunction.apply(null, args);
   ```
+
+  Файл `drills/f0-d01/replace-apply-spread.js`, запуск `node drills/f0-d01/replace-apply-spread.js`:
 
   ```js
   function myFunction(x, y, z) {}
@@ -213,6 +221,8 @@ Node 24 дав `RangeError: Maximum call stack size exceeded`. Для корот
   видна в оригіналі. Сторінка прямо каже, що розгортання йде на один рівень углиб і для багатовимірних масивів не
   годиться. **Багатовимірним** називають масив, елементи якого теж є масивами. Сторінка показує це таким кодом:
 
+  Файл `drills/f0-d01/shallow-array-copy.js`, запуск `node drills/f0-d01/shallow-array-copy.js`:
+
   ```js
   const a = [[1], [2], [3]];
   const b = [...a];
@@ -237,6 +247,8 @@ Node 24 дав `RangeError: Maximum call stack size exceeded`. Для корот
 - **`A better way to concatenate arrays`.** Об'єднання масивів записується як `[...a, ...b]` замість `a.concat(b)`.
   Обидва способи дають новий масив. Сторінка показує і варіант, де результат присвоюють тій самій змінній. Ось він, а
   останній рядок `console.log` ми додали, щоб побачити результат:
+
+  Файл `drills/f0-d01/concat-arrays.js`, запуск `node drills/f0-d01/concat-arrays.js`:
 
   ```js
   let arr1 = [0, 1, 2];
@@ -278,6 +290,8 @@ Node 24 дав `RangeError: Maximum call stack size exceeded`. Для корот
   розгортання: сторінка пояснює, що в жодного хибного значення немає перелічуваних полів, тому розгортання такого
   значення нічого не додає. Ось приклад сторінки, до якого ми додали рядок `console.log`:
 
+  Файл `drills/f0-d01/conditional-property.js`, запуск `node drills/f0-d01/conditional-property.js`:
+
   ```js
   const isSummer = false;
   const fruits = {
@@ -299,6 +313,8 @@ Node 24 дав `RangeError: Maximum call stack size exceeded`. Для корот
   змінює його. Розгортання завжди створює новий об'єкт. Є ще одна різниця. `Object.assign` викликає **сетер**
   цільового об'єкта, тобто функцію, яка спрацьовує під час запису в поле, а розгортання просто створює поле й сетера
   не викликає. Сторінка показує це таким кодом:
+
+  Файл `drills/f0-d01/assign-vs-spread-setter.js`, запуск `node drills/f0-d01/assign-vs-spread-setter.js`:
 
   ```js
   const objectAssign = Object.assign(
@@ -335,6 +351,8 @@ Node 24 дав `RangeError: Maximum call stack size exceeded`. Для корот
 полями `0`, `1` і так далі, а не об'єднання вмісту цих об'єктів. Ось код сторінки, до якого ми додали два рядки
 `console.log`:
 
+Файл `drills/f0-d01/merge-wrong.js`, запуск `node drills/f0-d01/merge-wrong.js`:
+
 ```js
 const obj1 = { foo: "bar", x: 42 };
 const obj2 = { foo: "baz", y: 13 };
@@ -358,6 +376,8 @@ console.log(mergedObj2);
 параметрів є залишковим параметром, про який ішлося вище, тому він збирає всі аргументи в масив `objects`. Запис
 `{ ...objects }` розгортає цей масив, а поля масиву названо індексами `0`, `1`, `2`. Тому результат має поля-індекси,
 і в кожному полі лежить цілий об'єкт-аргумент. Сторінка тут же показує правильний варіант:
+
+Файл `drills/f0-d01/merge-reduce.js`, запуск `node drills/f0-d01/merge-reduce.js`:
 
 ```js
 const obj1 = { foo: "bar", x: 42 };
@@ -428,6 +448,8 @@ structured clone`.
 обходить вкладені об'єкти, але запам'ятовує ті, які вже відвідала, тому не зациклюється. Посилання в копії при цьому
 зберігається: поле копії вказує на саму копію. Розділ показує це таким кодом:
 
+Файл `drills/f0-d01/circular-clone.js`, запуск `node drills/f0-d01/circular-clone.js`:
+
 ```js
 // Create an object with a value and a circular reference to itself.
 const original = { name: "MDN" };
@@ -436,9 +458,10 @@ original.itself = original;
 // Clone it
 const clone = structuredClone(original);
 
-console.assert(clone !== original); // the objects are not the same (not same identity) console.assert(clone.name ===
-"MDN"); // they do have the same values console.assert(clone.itself === clone); // and the circular reference is
-preserved ```
+console.assert(clone !== original); // the objects are not the same (not same identity)
+console.assert(clone.name === "MDN"); // they do have the same values
+console.assert(clone.itself === clone); // and the circular reference is preserved
+```
 
 Рядок `const original = ...` створює об'єкт `original`, а наступний рядок кладе в його поле `itself` посилання на сам
 цей об'єкт. Так і виникає циклічне посилання. Далі `structuredClone` робить копію. Функція `console.assert` друкує повідомлення про
@@ -450,6 +473,8 @@ preserved ```
 дані не копіюються, а переходять до нового об'єкта, а оригінал стає непридатним. Це корисно для великих двійкових
 даних, бо копіювати їх дорого. Передавати можна лише окремі типи, насамперед `ArrayBuffer`, тобто буфер із сирими
 байтами. Запуск показує цю поведінку:
+
+Файл `drills/f0-d01/transfer-buffer.js`, запуск `node drills/f0-d01/transfer-buffer.js`:
 
 ```js
 const buf = new ArrayBuffer(8);
@@ -467,6 +492,8 @@ console.log(buf.byteLength, moved.byteLength, buf.detached);
 
 - **`Cloning an object`.** Об'єкт із вкладеним масивом копіюють і потім змінюють обидва масиви окремо. Зміни не
   перетинаються. Саме цим глибока копія відрізняється від розгортання. Ось код сторінки:
+
+  Файл `drills/f0-d01/clone-mushrooms.js`, запуск `node drills/f0-d01/clone-mushrooms.js`:
 
   ```js
   const mushrooms1 = {
@@ -531,6 +558,8 @@ descriptor). Сторінка пояснює, що описи не копіюю�
 | помилка власного класу з полем `code` | ім'я стає `Error`, поле `code` зникає, `instanceof Error` дає `true` |
 
 Ось код, яким зроблено ці перевірки, і те, що він надрукував:
+
+Файл `drills/f0-d01/clone-boundaries.js`, запуск `node drills/f0-d01/clone-boundaries.js`:
 
 ```js
 function tryClone(label, value) {
@@ -796,6 +825,8 @@ structured cloning. Більшість інтерфейсів виконує с�
 поля-символи й приховані поля пропускаються. Значення читається через `[[Get]]`, тому геттер спрацьовує.
 
 **Покроковий приклад.** Виконаємо алгоритм для такого значення:
+
+Файл `drills/f0-d01/clone-shared-point.js`, запуск `node drills/f0-d01/clone-shared-point.js`:
 
 ```js
 const point = { x: 1 };

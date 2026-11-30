@@ -24,6 +24,8 @@
 
 Ви робите меню кав'ярні, і дизайнер надсилає вам шматок HTML для одного напою:
 
+Файл `drills/f1-d02/designer-drink.html`, відкрийте його в браузері:
+
 ```html
 <dt class="drink" style="color: gray">Лате</dt>
 <dd>
@@ -39,6 +41,8 @@
 
 Спершу подивимося, навіщо цей запис узагалі потрібен. З лекції «DOM і події», розділ «Сторінка як дерево об'єктів»,
 ви знаєте два способи збудувати вузли зі звичайного JavaScript:
+
+Уривок, окремо не запускається:
 
 ```js
 // Перший спосіб: рядок із HTML. Коротко, але рядок drink.name браузер теж прочитає як HTML.
@@ -62,6 +66,8 @@ list.append(dt)
 `transformWithOxc`, і ми можемо викликати її самі. Параметр `runtime: 'automatic'` просить той самий режим, який Vite
 вмикає для React: про його головну особливість ідеться нижче, у пункті «Функції імпортує сам компілятор». Дамо функції
 кілька записів і подивимося на результат:
+
+Файл `spa/src/lab/f1-d02/compile.mjs`:
 
 ```js
 // файл compile.mjs
@@ -121,6 +127,8 @@ export const off = /* @__PURE__ */ _jsx("button", {
 `/* @__PURE__ */` обіцяє, що цей виклик нічого такого не робить, а лише повертає значення. Тому, якщо значення ніде не
 вжито, виклик можна викинути. Ось файл, у якому один елемент не потрібен нікому, і результат його збірки:
 
+Файл `spa/src/lab/f1-d02/pure/entry.jsx`:
+
 ```js
 // файл entry.jsx
 const unused = <p>нікому не потрібен</p>
@@ -144,6 +152,8 @@ export { used };
 ### Режим розробки
 
 Сервер розробки просить компілятор про докладніший варіант. Ось той самий тег із параметром `development: true`:
+
+Файл `spa/src/lab/f1-d02/compile-dev.mjs`:
 
 ```js
 // файл compile-dev.mjs
@@ -174,6 +184,8 @@ export const off = /* @__PURE__ */ _jsxDEV("button", {
 
 Компілятор передає два останні аргументи, але React 19.3 їх уже не читає. Функція `jsxDEV` з пакета `react`
 оголошує лише чотири параметри, і це видно з її властивості `length`, яка дає кількість оголошених параметрів:
+
+Файл `spa/src/lab/f1-d02/jsx-length.mjs`:
 
 ```js
 // файл jsx-length.mjs
@@ -229,6 +241,8 @@ $ grep -n -o 'createHotContext("[^"]*")\|\$RefreshReg\$(_c, "App")' compiled.js
 повертає одне значення. Перевіримо це файлом, схожим на `compile.mjs`. Цей файл ловить помилку компілятора й друкує її
 повідомлення:
 
+Файл `spa/src/lab/f1-d02/compile-error.mjs`:
+
 ```js
 // файл compile-error.mjs
 import { transformWithOxc } from 'vite'
@@ -266,6 +280,8 @@ Transform failed with 1 error:
 `npx vitest run файл.test.tsx --disable-console-intercept`, пояснила лекція «Компоненти й модулі», розділ «Три різні
 речі: компонент, елемент і вузол DOM». Без прапорця в кінці Vitest не покаже друку тестів, які пройшли.
 
+Файл `spa/src/lab/f1-d02/cell-in-div.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/cell-in-div.test.tsx --disable-console-intercept`:
+
 ```tsx
 // @vitest-environment jsdom
 import { render } from '@testing-library/react'
@@ -296,6 +312,8 @@ In HTML, <div> cannot be a child of <tr>.
 обгортка `<div>` може зламати розмітку таблиці чи списку. Це попередження React ми отримали під jsdom. Для таких
 випадків існує **фрагмент** `<>…</>`. Він об'єднує елементи в один виклик, а в документі не лишає нічого:
 
+Частина файла `spa/src/lab/f1-d02/fragment.test.tsx`, окремо не запускається:
+
 ```tsx
 const { container } = render(<><dt>Кава</dt><dd>25 грн</dd></>)
 console.log(container.innerHTML, container.children.length)
@@ -322,6 +340,8 @@ tag and must neither have `children` nor use `dangerouslySetInnerHTML`.``
 
 Атрибути стають полями об'єкта, а компонент зазвичай читає ці поля в змінні. Назва змінної не може містити дефіс або
 бути службовим словом мови. Подивіться, де саме проходить межа:
+
+Файл `drills/f1-d02/reserved-names.js`, запуск `node drills/f1-d02/reserved-names.js`:
 
 ```js
 const props = { class: 'drink', for: 'qty' }
@@ -350,6 +370,8 @@ DOM-елементів. Лекція «DOM і події», розділ «Ат�
 
 Запустимо записи як в HTML. Vitest типів не перевіряє, тому виконує й ті записи, які `tsc` не пропустив би. Кожне
 попередження React сам друкує в консоль, і ці попередження стоять у третьому стовпці таблиці:
+
+Частина файла `spa/src/lab/f1-d02/attribute-names.test.tsx`, окремо не запускається:
 
 ```tsx
 render(<p class="a" />)
@@ -383,6 +405,8 @@ render(<p aria-label="Ціна" data-id={7} />) // цей рядок не дає
 особливим записом: зовнішні відкривають вираз JavaScript, а внутрішні починають об'єкт. Ось що React робить зі
 значеннями:
 
+Частина файла `spa/src/lab/f1-d02/style-object.test.tsx`, окремо не запускається:
+
 ```tsx
 // Функція renderToStaticMarkup будує рядок HTML без документа, тому результат легко надрукувати.
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -410,6 +434,8 @@ console.log(renderToStaticMarkup(<p style={{ width: 75, marginTop: 0, opacity: 0
 не може просто записати `false` в атрибут. Він приймає для таких атрибутів `true` чи `false` і сам вирішує, ставити
 атрибут чи прибрати його. Для `aria-*` і `data-*` він цього не робить, а записує значення рядком, бо там рядок
 `"false"` є звичайним значенням. Ось код, який друкує другий стовпець таблиці:
+
+Частина файла `spa/src/lab/f1-d02/boolean-attributes.test.tsx`, окремо не запускається:
 
 ```tsx
 const records = [
@@ -446,6 +472,8 @@ React, що так задумано. Обробники змін ви вивча
 Сутність працює лише в тексті JSX. У рядку JavaScript вона лишається набором звичайних знаків, бо рядок компілятор
 переносить як є. Властивість `textContent` у цьому коді дає текст так, як його прочитає людина:
 
+Частина файла `spa/src/lab/f1-d02/entities.test.tsx`, окремо не запускається:
+
 ```tsx
 for (const record of [<p>1 &lt; 2</p>, <p>{'1 < 2'}</p>, <p>{'1 &lt; 2'}</p>]) {
   console.log(render(record).container.textContent)
@@ -463,6 +491,8 @@ for (const record of [<p>1 &lt; 2</p>, <p>{'1 < 2'}</p>, <p>{'1 &lt; 2'}</p>]) {
 
 Пробіли компілятор теж обробляє по-своєму, бо інакше відступи, якими ви вирівнюєте код, потрапляли б на екран.
 Подивимося, що він робить, файлом, схожим на `compile.mjs` вище, тільки з іншим рядком `source`:
+
+Частина файла `spa/src/lab/f1-d02/whitespace.mjs`, окремо не запускається:
 
 ```js
 // файл whitespace.mjs, рядок source
@@ -493,6 +523,8 @@ export const ent = /* @__PURE__ */ _jsx("p", { children: "1 < 2" });
 показує, що сутність `&lt;` справді стала знаком `<` ще до запуску.
 
 Ось що з цього виходить на сторінці для змінних зі значеннями `'Чорна'` і `'кава'`:
+
+Частина файла `spa/src/lab/f1-d02/whitespace-render.test.tsx`, окремо не запускається:
 
 ```tsx
 const a = 'Чорна'
@@ -547,6 +579,8 @@ for (const record of records) console.log(renderToStaticMarkup(record))
 
 Ось компонент, який показує один напій у меню. Функція `finalPrice` рахує ціну зі знижкою.
 
+Частина файла `spa/src/lab/f1-d02/drink-row.test.tsx`, окремо не запускається:
+
 ```tsx
 type Drink = { name: string; price: number; discount: number; left: number }
 
@@ -582,6 +616,8 @@ function DrinkRow({ drink }: { drink: Drink }) {
 
 Ось розмітка для цього напою і для іншого, у якого знижки немає, а залишок нульовий:
 
+Частина файла `spa/src/lab/f1-d02/drink-row.test.tsx`, окремо не запускається:
+
 ```tsx
 console.log(renderToStaticMarkup(<DrinkRow drink={{ name: 'Лате', price: 80, discount: 25, left: 3 }} />))
 console.log(renderToStaticMarkup(<DrinkRow drink={{ name: 'Какао', price: 70, discount: 0, left: 0 }} />))
@@ -599,6 +635,8 @@ React не показує, тому тега `<b>` немає. Докладно 
 
 Вираз може дати що завгодно, і React кожен вид значень обробляє по-своєму. Цей код по черзі показує кожне значення в
 абзаці й друкує результат або текст помилки:
+
+Частина файла `spa/src/lab/f1-d02/child-values.test.tsx`, окремо не запускається:
 
 ```tsx
 const values = [
@@ -664,6 +702,8 @@ string.``, тобто радить перетворити значення на 
 
 Ось той самий рядок із тегами, вставлений через фігурні дужки:
 
+Частина файла `spa/src/lab/f1-d02/comment-escaping.test.tsx`, окремо не запускається:
+
 ```tsx
 function Comment({ text }: { text: string }) {
   return <p>{text}</p>
@@ -711,6 +751,8 @@ onerror>`. Захист полягає не у фільтрі, а в тому, �
 випадки в Chrome 158 без вікна. На сторінці стояв порожній `<div id="box">`, і скрипт сторінки записав у нього такий
 рядок:
 
+Уривок, окремо не запускається:
+
 ```js
 document.getElementById('box').innerHTML =
   '<script>log("script виконано")<\/script><img src="x" onerror="log(\'onerror виконано\')">'
@@ -741,6 +783,8 @@ onerror виконано
 
 Незручна назва й обгортка з об'єкта потрібні для того, щоб цей запис не можна було написати випадково й легко було
 знайти в коді. Рядок замість об'єкта React не прийме, а разом із дітьми цей проп не працює:
+
+Частина файла `spa/src/lab/f1-d02/dangerous-html.test.tsx`, окремо не запускається:
 
 ```tsx
 const records = [
@@ -773,6 +817,8 @@ for (const record of records) {
 
 React 19.3 частину таких адрес підміняє сам. Цей код показує посилання з кожною адресою й читає атрибут, який реально
 опинився в документі:
+
+Частина файла `spa/src/lab/f1-d02/href-urls.test.tsx`, окремо не запускається:
 
 ```tsx
 const urls = [
@@ -813,6 +859,8 @@ error: Uncaught Error: React has blocked a javascript: URL as a security precaut
 конструктор `URL`, а властивість `protocol` дає схему, яку він знайшов. Цей код ми запустили в Node і в Chrome 158 без
 вікна, і вивід вийшов однаковим:
 
+Файл `drills/f1-d02/url-protocol.js`, запуск `node drills/f1-d02/url-protocol.js`:
+
 ```js
 for (const url of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\tscript:alert(1)']) {
   console.log(JSON.stringify(url), new URL(url).protocol)
@@ -835,6 +883,8 @@ for (const url of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\tscript:
 компонент у своєму модулі», де так передано об'єкт `wind`). Докладно про нього розповість день 3. Якщо об'єкт прийшов
 ззовні, серед його полів може бути будь-що:
 
+Частина файла `spa/src/lab/f1-d02/spread-data.test.tsx`, окремо не запускається:
+
 ```tsx
 const data = JSON.parse('{"title":"Кава","dangerouslySetInnerHTML":{"__html":"<img src=x onerror=alert(1)>"}}')
 console.log(renderToStaticMarkup(<div {...data} />))
@@ -852,6 +902,8 @@ console.log(renderToStaticMarkup(<div {...data} />))
 просте значення з лекції «Значення й посилання», розділ «Два види значень». Формат JSON передати символ не може: у
 ньому є лише рядки, числа, логічні значення, `null`, масиви й об'єкти. Спробуємо показати об'єкт, який прийшов як JSON
 і схожий на елемент:
+
+Частина файла `spa/src/lab/f1-d02/fake-element.test.tsx`, окремо не запускається:
 
 ```tsx
 console.log(typeof (<img />).$$typeof) // поле справжнього елемента
@@ -878,6 +930,8 @@ Objects are not valid as a React child (found: object with keys {type, props}). 
 стоїть кінець рядка, JavaScript сам ставить там крапку з комою, і функція повертає `undefined`. Сьогодні вона важлива,
 бо розмітка стає довшою. Розмітка нижче `return` стає виразом, до якого виконання ніколи не дійде. Ось такий компонент
 у файлі цілком, а за ним запуск тесту й запуск `tsc`:
+
+Файл `spa/src/menu.test.tsx`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -931,6 +985,8 @@ component`. Він бачить, що функція `Menu` нічого не п
 `compile-error.mjs`, якщо підставити запис у рядок `source`. Стовпець «`tsc`» дає маленький файл із тим самим записом.
 Ось такий файл для запису з `class`:
 
+Файл `spa/src/case.tsx`:
+
 ```tsx
 // файл src/case.tsx. Слово export потрібне, щоб tsc не скаржився на невжиту змінну.
 export const bad = <p class="a" />
@@ -971,6 +1027,8 @@ src/case.tsx(2,23): error TS2322: Type '{ class: string; }' is not assignable to
 помилку, якщо посилання немає. Запит `queryByRole('link')` шукає те саме, але, не знайшовши, повертає `null`. Тому
 для гілки «посилання немає» беруть `queryByRole`. Докладно їхню різницю пояснює розбір читання дня 1 цієї фази, розділ
 «`Types of Queries`». Ось файл `src/cafe.test.tsx`, у якому поки стоїть заглушка й лише один приклад:
+
+Файл `spa/src/cafe.test.tsx`:
 
 ```tsx
 // @vitest-environment jsdom
