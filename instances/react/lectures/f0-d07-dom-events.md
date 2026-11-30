@@ -994,12 +994,41 @@ article target B | currentTarget ARTICLE | nativeEvent.currentTarget root
 Такий порядок має кілька наслідків.
 
 **Зупинка в обробнику React.** `e.stopPropagation()` у React зупиняє рух по дереву компонентів і справжню подію теж.
-Щоб це побачити, замініть у прикладі вище рядок кнопки на такий:
+Щоб це побачити, візьмемо приклад вище й змінимо в ньому лише рядок кнопки: її обробник спершу друкує поля, а потім
+викликає `e.stopPropagation()`. Решта файла та сама:
 
-Частина файла `spa/src/main.tsx`, окремо не запускається:
+Файл `spa/src/main.tsx`, новий вміст:
 
 ```tsx
+import type { MouseEvent } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+
+document.body.innerHTML = `<div id="root"></div>`;
+
+const report = (name: string) => (e: MouseEvent) => {
+  const target = e.target as Element;                    // де виникла подія
+  const own = e.currentTarget as Element;                // ваш елемент, чий onClick зараз працює
+  const real = e.nativeEvent.currentTarget as Element;   // де зараз стоїть справжня подія браузера
+  console.log(name, "target", target.tagName, "| currentTarget", own.tagName, "| nativeEvent.currentTarget", real.id);
+};
+
+function Card() {
+  return (
+    <article onClick={report("article")}>
       <button id="like" onClick={(e) => { report("button")(e); e.stopPropagation(); }}><b id="heart">♥</b></button>
+    </article>
+  );
+}
+
+// flushSync просить React показати компонент одразу, щоб наступні рядки вже знайшли кнопку.
+flushSync(() => createRoot(document.querySelector("#root")!).render(<Card />));
+
+// Це справжні обробники браузера, React про них нічого не знає.
+document.querySelector("#like")!.addEventListener("click", () => console.log("справжній обробник на кнопці"));
+document.addEventListener("click", () => console.log("справжній обробник на document"));
+
+document.querySelector<HTMLElement>("#heart")!.click();
 ```
 
 ```text
@@ -1014,16 +1043,44 @@ button target B | currentTarget BUTTON | nativeEvent.currentTarget root
 він устиг спрацювати раніше, ще до зупинки.
 
 **Зупинка у справжньому обробнику.** Справжній `stopPropagation()` на вузлі нижче кореня не дає події дійти до кореня,
-тому не спрацює жоден `onClick`. Щоб це побачити, поверніть рядок кнопки й замініть у тому самому прикладі справжній
-обробник на кнопці:
+тому не спрацює жоден `onClick`. Щоб це побачити, візьмемо знову перший приклад із карткою. Рядок кнопки в ньому
+такий, як спочатку, а справжній обробник на кнопці тепер зупиняє подію:
 
-Частина файла `spa/src/main.tsx`, окремо не запускається:
+Файл `spa/src/main.tsx`, новий вміст:
 
 ```tsx
+import type { MouseEvent } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+
+document.body.innerHTML = `<div id="root"></div>`;
+
+const report = (name: string) => (e: MouseEvent) => {
+  const target = e.target as Element;                    // де виникла подія
+  const own = e.currentTarget as Element;                // ваш елемент, чий onClick зараз працює
+  const real = e.nativeEvent.currentTarget as Element;   // де зараз стоїть справжня подія браузера
+  console.log(name, "target", target.tagName, "| currentTarget", own.tagName, "| nativeEvent.currentTarget", real.id);
+};
+
+function Card() {
+  return (
+    <article onClick={report("article")}>
+      <button id="like" onClick={report("button")}><b id="heart">♥</b></button>
+    </article>
+  );
+}
+
+// flushSync просить React показати компонент одразу, щоб наступні рядки вже знайшли кнопку.
+flushSync(() => createRoot(document.querySelector("#root")!).render(<Card />));
+
+// Це справжні обробники браузера, React про них нічого не знає.
 document.querySelector("#like")!.addEventListener("click", (event) => {
   console.log("справжній обробник зупинив подію");
   event.stopPropagation();
 });
+document.addEventListener("click", () => console.log("справжній обробник на document"));
+
+document.querySelector<HTMLElement>("#heart")!.click();
 ```
 
 ```text
@@ -1068,12 +1125,31 @@ document.querySelector<HTMLElement>("#save")!.click();
 
 **Інші події.** Частина подій поводиться інакше, ніж у браузері. Документація React каже, що `onFocus` і `onBlur`
 спливають, а `onScroll` не спливає. Причину видно в слухачах на корені. Візьмемо приклад на початку цього розділу,
-який збирає слухачів кореня в масив `registered` і останнім рядком друкує слухачів кліку. Замінимо цей останній рядок
-таким, що друкує слухачів подій фокуса й прокручування:
+який збирає слухачів кореня в масив `registered` і останнім рядком друкує слухачів кліку. Нижче той самий код, у якому
+змінено лише останній рядок: тепер він друкує слухачів подій фокуса й прокручування:
 
-Частина файла `spa/src/main.tsx`, окремо не запускається:
+Файл `spa/src/main.tsx`, новий вміст:
 
 ```tsx
+import { createRoot } from "react-dom/client";
+
+const container = document.createElement("div");
+const registered: string[] = [];
+const realAdd = container.addEventListener.bind(container);
+
+// Запам'ятовуємо назву кожної події й фазу, а тоді реєструємо обробник як зазвичай.
+container.addEventListener = (
+  type: string,
+  listener: EventListenerOrEventListenerObject,
+  options?: boolean | AddEventListenerOptions,
+) => {
+  const capture = options === true || (typeof options === "object" && options.capture === true);
+  registered.push(type + (capture ? " занурення" : " спливання"));
+  realAdd(type, listener, options);
+};
+
+createRoot(container);                         // компонент ще не показано, а слухачі вже є
+console.log("слухачів на корені:", registered.length);
 console.log(registered.filter((name) => /^(focus|blur|focusin|focusout|scroll) /.test(name)).join(" | "));
 ```
 

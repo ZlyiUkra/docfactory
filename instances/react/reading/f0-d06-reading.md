@@ -63,6 +63,65 @@ the response body` і `Locked and disturbed streams`. Ці розділи пря
 інша відповідає через 500 мс. Кожного разу ми кажемо, яку адресу підставили і що ще змінили в коді. Змінна `base` у
 коді містить початок адреси цього сервера, як у лекції. Так само ми запускали й приклади в розділах про стандарти.
 
+Код сервера наведено нижче. Він побудований так само, як сервер `weather-server.mjs` у лекції: кожна гілка `if`
+описує одну адресу, а коментар поруч каже, що сервер відповідає, коли хтось просить цю адресу. Нове тут лише поле
+`req.method`, у якому лежить метод запиту, наприклад `GET` чи `POST`. Збережіть сервер у файл поруч із файлами лекції.
+Кожен приклад, якому потрібен сервер, наведено далі цілим файлом для тієї самої теки `drills/f0-d06`: на початку файла
+стоять рядки з `import` і `await start()`, а в кінці `server.close()`, як у лекції.
+
+Файл `drills/f0-d06/reading-server.mjs`:
+
+```js
+// reading-server.mjs: сервер для прикладів із розбору читання
+import { createServer } from "node:http";
+
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const JSON_TYPE = { "Content-Type": "application/json" };
+const HTML_TYPE = { "Content-Type": "text/html" };
+
+async function handle(req, res) {
+  const { pathname } = new URL(req.url, "http://localhost");
+
+  if (req.method === "POST") {                   // будь-який запит POST: статус 201 «створено», тіла немає
+    res.writeHead(201).end();
+  } else if (pathname === "/products.json") {    // статус 200 і справжній JSON
+    res.writeHead(200, JSON_TYPE).end(JSON.stringify([{ name: "чай" }]));
+  } else if (pathname === "/html") {             // статус 200, але сторінка HTML замість JSON
+    res.writeHead(200, HTML_TYPE).end("<!doctype html><h1>Товари</h1>");
+  } else if (pathname === "/error-html") {       // статус 500 і сторінка HTML
+    res.writeHead(500, HTML_TYPE).end("<!doctype html><h1>Внутрішня помилка</h1>");
+  } else if (pathname === "/not-found-json") {   // статус 404 і JSON з описом помилки
+    res.writeHead(404, JSON_TYPE).end(JSON.stringify({ error: "Немає такого міста" }));
+  } else if (pathname === "/slow") {             // уся відповідь через 500 мс
+    await pause(500);
+    res.writeHead(200, JSON_TYPE).end(JSON.stringify({ slow: true }));
+  } else if (pathname === "/slow-body") {        // статус і заголовки одразу, тіло через 300 мс
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.flushHeaders();
+    await pause(300);
+    res.end("тіло прийшло");
+  } else if (pathname === "/chunks") {           // три шматки тексту з паузами 50 мс між ними
+    for (const word of ["перший ", "другий ", "третій"]) {
+      res.write(word);
+      await pause(50);
+    }
+    res.end();
+  } else {                                       // будь-яка інша адреса: статус 404 без тіла
+    res.writeHead(404).end();
+  }
+}
+
+// Запускає сервер і повертає його разом із початком адреси. Порт 0 просить систему вибрати вільний порт.
+export function start() {
+  const server = createServer(handle);
+  return new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => {
+      resolve({ server, base: "http://127.0.0.1:" + server.address().port });
+    });
+  });
+}
+```
+
 ### Вступ і `Making a request`
 
 `fetch()` приймає адресу, а другим аргументом необов'язковий об'єкт налаштувань. Адреса може бути рядком, об'єктом
@@ -117,12 +176,16 @@ TypeError: Request with GET/HEAD method cannot have body.
 
 Останній приклад розділу несподівано важливий для сьогоднішньої теми. Тіло **запиту** теж є потоком, як і тіло
 відповіді, і `fetch`, надсилаючи запит, прочитує цей потік. Тому той самий об'єкт `Request` з тілом не можна надіслати
-двічі. Ось код статті:
+двічі. Ось код статті. Для запуску ми додали на початок рядки, які запускають сервер, замінили вигадану адресу
+адресою `base + "/post"` і закрили сервер у кінці:
 
-Уривок, окремо не запускається:
+Файл `drills/f0-d06/request-twice.mjs`, запуск `node drills/f0-d06/request-twice.mjs`:
 
 ```js
-const request = new Request("https://example.org/post", {
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+const request = new Request(base + "/post", {
   method: "POST",
   body: JSON.stringify({ username: "example" }),
 });
@@ -133,11 +196,13 @@ console.log(response1.status);
 // Will throw: "Body has already been consumed."
 const response2 = await fetch(request);
 console.log(response2.status);
+
+server.close();
 ```
 
-Ми підставили адресу нашого сервера, який на `POST` відповідає статусом 201. Перший `fetch` надрукував статус. Другий
-кинув виняток, якого ніхто не перехопив, тому Node зупинив програму й надрукував виняток. Службові рядки Node ми
-прибрали:
+Наш сервер на `POST` відповідає статусом 201. Перший `fetch` надрукував статус. Другий кинув виняток, якого ніхто не
+перехопив, тому Node зупинив програму, так і не дійшовши до `server.close()`, і надрукував виняток. Службові рядки
+Node ми прибрали:
 
 ```text
 201
@@ -150,12 +215,16 @@ console.log(response2.status);
 будує з переданого запиту новий об'єкт `Request`, а конструктор відмовляється брати запит, тіло якого вже прочитано.
 Цей крок описано нижче, у підрозділі `5.6` стандарту Fetch.
 
-Щоб надіслати те саме двічі, стаття робить копію до першого надсилання:
+Щоб надіслати те саме двічі, стаття робить копію до першого надсилання. Для запуску ми зробили ті самі зміни, що й у
+попередньому прикладі:
 
-Уривок, окремо не запускається:
+Файл `drills/f0-d06/request-clone.mjs`, запуск `node drills/f0-d06/request-clone.mjs`:
 
 ```js
-const request1 = new Request("https://example.org/post", {
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+const request1 = new Request(base + "/post", {
   method: "POST",
   body: JSON.stringify({ username: "example" }),
 });
@@ -167,6 +236,8 @@ console.log(response1.status);
 
 const response2 = await fetch(request2);
 console.log(response2.status);
+
+server.close();
 ```
 
 ```text
@@ -304,7 +375,7 @@ CORS: запит піде, але відповідь буде **непрозор
 
 Перший приклад статті прив'язує запит і скасування до двох кнопок сторінки:
 
-Частина файла `drills/f0-d06/cancel-buttons.mjs`, окремо не запускається:
+Уривок, окремо не запускається:
 
 ```js
 const controller = new AbortController();
@@ -331,23 +402,50 @@ cancelButton.addEventListener("click", () => {
 
 У Node немає сторінки з кнопками, тому для запуску ми замінили кнопки об'єктами `EventTarget`. Це об'єкти, на які
 можна вішати обробники подій і на яких можна запустити подію методом `dispatchEvent`. Адресу ми замінили на адресу
-сервера, що відповідає через 500 мс. Решту коду статті лишили без змін. Ось що ми дописали до нього: на початку
-файла стоять «кнопки», а в кінці стоїть людина, яка натискає «Запит», за 100 мс «Скасувати», а потім ще раз «Запит»:
+`base + "/slow"`, яка відповідає через 500 мс. Решту коду статті лишили без змін. Ось увесь файл: на початку стоять
+рядки запуску сервера й «кнопки», посередині код статті, а в кінці стоїть людина, яка натискає «Запит», за 100 мс
+«Скасувати», а потім ще раз «Запит»:
 
-Частина файла `drills/f0-d06/cancel-buttons.mjs`, окремо не запускається:
+Файл `drills/f0-d06/cancel-buttons.mjs`, запуск `node drills/f0-d06/cancel-buttons.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const buttons = { "#fetch": new EventTarget(), "#cancel": new EventTarget() };
 const document = { querySelector: (selector) => buttons[selector] };
 
-// … тут код статті …
+// Код статті, у ньому замінено лише адресу.
+const controller = new AbortController();
 
+const fetchButton = document.querySelector("#fetch");
+fetchButton.addEventListener("click", async () => {
+  try {
+    console.log("Starting fetch");
+    const response = await fetch(base + "/slow", {
+      signal: controller.signal,
+    });
+    console.log(`Response: ${response.status}`);
+  } catch (e) {
+    console.error(`Error: ${e}`);
+  }
+});
+
+const cancelButton = document.querySelector("#cancel");
+cancelButton.addEventListener("click", () => {
+  controller.abort();
+  console.log("Canceled fetch");
+});
+
+// Людина натискає кнопки.
 fetchButton.dispatchEvent(new Event("click"));    // «Запит»
 await pause(100);
 cancelButton.dispatchEvent(new Event("click"));   // «Скасувати»
 await pause(100);
 fetchButton.dispatchEvent(new Event("click"));    // знову «Запит»
+
+server.close();
 ```
 
 ```text
@@ -370,7 +468,7 @@ Error: AbortError: This operation was aborted
 Друге, що додає стаття, легко не помітити. Якщо скасування сталося вже після того, як `fetch` виконався, але до
 читання тіла, то відхилиться саме читання тіла:
 
-Частина файла `drills/f0-d06/abort-after-headers.mjs`, окремо не запускається:
+Уривок, окремо не запускається:
 
 ```js
 async function get() {
@@ -387,17 +485,35 @@ async function get() {
 }
 ```
 
-Ми підставили адресу сервера, який надсилає статус і заголовки одразу, а тіло через 300 мс, і викликали функцію так,
-щоб надрукувати помилку:
+Ми підставили адресу `base + "/slow-body"`, на яку сервер надсилає статус і заголовки одразу, а тіло через 300 мс, і
+викликали функцію так, щоб надрукувати помилку. Ось увесь файл:
 
-Частина файла `drills/f0-d06/abort-after-headers.mjs`, окремо не запускається:
+Файл `drills/f0-d06/abort-after-headers.mjs`, запуск `node drills/f0-d06/abort-after-headers.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+async function get() {
+  const controller = new AbortController();
+  const request = new Request(base + "/slow-body", {
+    signal: controller.signal,
+  });
+
+  const response = await fetch(request);
+  controller.abort();
+  // The next line will throw `AbortError`
+  const text = await response.text();
+  console.log(text);
+}
+
 try {
   await get();
 } catch (e) {
   console.log(e.name + ":", e.message);
 }
+
+server.close();
 ```
 
 ```text
@@ -417,7 +533,7 @@ AbortError: This operation was aborted
 
 Стаття наголошує, що `fetch` не вважає статус 404 помилкою, тому статус треба перевірити самому. Ось її зразок:
 
-Частина файла `drills/f0-d06/check-status.mjs`, окремо не запускається:
+Уривок, окремо не запускається:
 
 ```js
 async function getData() {
@@ -435,13 +551,31 @@ async function getData() {
 ```
 
 Щоб побачити, як зразок спрацьовує, ми зробили `url` параметром функції й викликали її двічі. Перший виклик пішов на
-адресу, якої на сервері немає, тому сервер відповів 404. Другий пішов на адресу, яка відповідає статусом 500:
+адресу, якої на сервері немає, тому сервер відповів 404. Другий пішов на адресу, яка відповідає статусом 500. Ось
+увесь файл:
 
-Частина файла `drills/f0-d06/check-status.mjs`, окремо не запускається:
+Файл `drills/f0-d06/check-status.mjs`, запуск `node drills/f0-d06/check-status.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+async function getData(url) {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Response status: ${response.status}`);
+    }
+    // …
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
 await getData(base + "/no-such-page");
 await getData(base + "/error-html");
+
+server.close();
 ```
 
 ```text
@@ -466,7 +600,7 @@ Response status: 500
 
 Стаття показує, як перевірити `Content-Type` перед розбором, щоб не читати HTML як JSON:
 
-Частина файла `drills/f0-d06/check-content-type.mjs`, окремо не запускається:
+Уривок, окремо не запускається:
 
 ```js
 async function fetchJSON(request) {
@@ -484,14 +618,32 @@ async function fetchJSON(request) {
 ```
 
 Ми викликали функцію двічі. Перший раз пішов на адресу, яка відповідає статусом 200 і сторінкою HTML. Другий раз
-пішов на адресу, яка відповідає статусом 200 і справжнім JSON:
+пішов на адресу, яка відповідає статусом 200 і справжнім JSON. Ось увесь файл:
 
-Частина файла `drills/f0-d06/check-content-type.mjs`, окремо не запускається:
+Файл `drills/f0-d06/check-content-type.mjs`, запуск `node drills/f0-d06/check-content-type.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+async function fetchJSON(request) {
+  try {
+    const response = await fetch(request);
+    const contentType = response.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) {
+      throw new TypeError("Oops, we haven't got JSON!");
+    }
+    // Otherwise, we can read the body as JSON
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}
+
 await fetchJSON(base + "/html");
 await fetchJSON(base + "/products.json");
 console.log("кінець");
+
+server.close();
 ```
 
 ```text
@@ -518,12 +670,17 @@ Error: TypeError: Oops, we haven't got JSON!
 
 Поле `Response.body` дає потік `ReadableStream`, який можна читати частинами, не чекаючи кінця. Це потрібно для
 великих файлів і для відповідей, які приходять поступово, наприклад коли сервер друкує довгу відповідь частинами.
-Приклад статті читає такий потік і одразу отримує текст:
+Приклад статті читає такий потік і одразу отримує текст. Для запуску ми додали рядки запуску сервера й підставили
+адресу `base + "/chunks"`, яка надсилає три шматки тексту з паузою 50 мс між ними, як адреса `/chunks` у лекції. У
+кінці ми викликали `await fetchTextAsStream(url)` і закрили сервер:
 
-Уривок, окремо не запускається:
+Файл `drills/f0-d06/text-stream.mjs`, запуск `node drills/f0-d06/text-stream.mjs`:
 
 ```js
-const url = "https://www.example.org/a-large-file.txt";
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+const url = base + "/chunks";
 
 async function fetchTextAsStream(url) {
   try {
@@ -540,10 +697,10 @@ async function fetchTextAsStream(url) {
     console.error(e);
   }
 }
-```
 
-Ми підставили адресу, яка надсилає три шматки тексту з паузою 50 мс між ними, як адреса `/chunks` у лекції, і
-викликали `await fetchTextAsStream(url)`:
+await fetchTextAsStream(url);
+server.close();
+```
 
 ```text
 перший 
@@ -570,13 +727,17 @@ async function fetchTextAsStream(url) {
   потоку шматки. Поки читач тримає потік, другий читач не може його взяти.
 - **disturbed** (потривожений): з потоку вже прочитали хоч щось, тому він не починається спочатку.
 
-Стаття показує це на двох викликах `json()` поспіль:
+Стаття показує це на двох викликах `json()` поспіль. Для запуску ми додали рядки запуску сервера, підставили адресу
+`base + "/products.json"`, яка відповідає JSON, а в кінці викликали `await getData()` і закрили сервер:
 
-Уривок, окремо не запускається:
+Файл `drills/f0-d06/json-twice.mjs`, запуск `node drills/f0-d06/json-twice.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
 async function getData() {
-  const url = "https://example.org/products.json";
+  const url = base + "/products.json";
   try {
     const response = await fetch(url);
     if (!response.ok) {
@@ -589,9 +750,10 @@ async function getData() {
     console.error(error.message);
   }
 }
-```
 
-Ми підставили адресу, яка відповідає JSON, і викликали `await getData()`:
+await getData();
+server.close();
+```
 
 ```text
 Body is unusable: Body has already been read
@@ -632,13 +794,18 @@ text() → тіло відповіді
 `releaseLock()` читач відпустив потік, і `text()` прочитав усе тіло. Отже, блокування можна зняти, а потривожений
 потік лишається таким назавжди.
 
-Щоб прочитати тіло двічі, стаття робить копію через `Response.clone()` до першого читання:
+Щоб прочитати тіло двічі, стаття робить копію через `Response.clone()` до першого читання. Для запуску ми зробили ті
+самі зміни, що й у попередньому прикладі. Сам приклад нічого не друкує, тому після двох читань ми ще дописали рядок
+`console.log(result1, result2)`:
 
-Уривок, окремо не запускається:
+Файл `drills/f0-d06/response-clone.mjs`, запуск `node drills/f0-d06/response-clone.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
 async function getData() {
-  const url = "https://example.org/products.json";
+  const url = base + "/products.json";
   try {
     const response1 = await fetch(url);
     if (!response1.ok) {
@@ -649,13 +816,15 @@ async function getData() {
 
     const result1 = await response1.json();
     const result2 = await response2.json();
+    console.log(result1, result2);
   } catch (error) {
     console.error(error.message);
   }
 }
-```
 
-Сам приклад нічого не друкує, тому після двох читань ми дописали рядок `console.log(result1, result2)`:
+await getData();
+server.close();
+```
 
 ```text
 [ { name: 'чай' } ] [ { name: 'чай' } ]
@@ -706,9 +875,12 @@ self.addEventListener("fetch", (event) => {
 Функція `setData` тут лише друкує, що отримала, замість того щоб записати це в стан компонента. Ми додали один рядок
 для налагодження, який читає тіло як текст, щоб надрукувати його:
 
-Частина файла `drills/f0-d06/debug-read-twice.mjs`, окремо не запускається:
+Файл `drills/f0-d06/debug-read-twice.mjs`, запуск `node drills/f0-d06/debug-read-twice.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
 const setData = (data) => console.log("setData отримав:", data);   // замість стану компонента
 
 await fetch(base + "/products.json")
@@ -718,6 +890,8 @@ await fetch(base + "/products.json")
   })
   .then(setData)
   .catch((e) => console.log("catch:", e.name + ":", e.message));
+
+server.close();
 ```
 
 ```text
@@ -817,14 +991,19 @@ fetch(myRequest).then((response) => {
 той самий ланцюжок без React на адресі, яка відповідає статусом 404 і JSON з описом помилки. Так відповідають багато
 API. Функція `setData` знову лише друкує те, що отримала:
 
-Частина файла `drills/f0-d06/not-found-json.mjs`, окремо не запускається:
+Файл `drills/f0-d06/not-found-json.mjs`, запуск `node drills/f0-d06/not-found-json.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
 const setData = (data) => console.log("setData отримав:", data);   // замість стану компонента
 
 await fetch(base + "/not-found-json")
   .then((res) => res.json())
   .then(setData);
+
+server.close();
 ```
 
 ```text
@@ -904,15 +1083,19 @@ Download complete 200
 `AbortController` наводить ще функцію `get()`. Вона дослівно повторює функцію `get()` з того самого розділу статті,
 тому тут її не наведено.
 
-**Приклад `Aborting a fetch operation with a timeout`.** Тут сигнал створює сам таймер:
+**Приклад `Aborting a fetch operation with a timeout`.** Тут сигнал створює сам таймер. Для запуску ми додали рядки
+запуску сервера, замінили `"video.mp4"` адресою `base + "/slow"`, а 5000 на 100, щоб не чекати п'ять секунд:
 
-Уривок, окремо не запускається:
+Файл `drills/f0-d06/timeout-video.mjs`, запуск `node drills/f0-d06/timeout-video.mjs`:
 
 ```js
-const url = "video.mp4";
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+const url = base + "/slow";
 
 try {
-  const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+  const res = await fetch(url, { signal: AbortSignal.timeout(100) });
   const result = await res.blob();
   // …
 } catch (err) {
@@ -927,10 +1110,11 @@ try {
     console.error(`Error: type: ${err.name}, message: ${err.message}`);
   }
 }
+
+server.close();
 ```
 
-Ми замінили `"video.mp4"` адресою нашого сервера, а 5000 на 100, щоб не чекати п'ять секунд. Сервер відповідає через
-500 мс, тому таймер спрацював раніше:
+Сервер відповідає через 500 мс, тому таймер спрацював раніше:
 
 ```text
 Timeout: It took more than 5 seconds to get the result!
@@ -942,12 +1126,17 @@ Timeout: It took more than 5 seconds to get the result!
 **Приклад `Aborting a fetch with timeout or explicit abort`.** Метод `AbortSignal.any` поєднує кілька сигналів в один,
 який спрацьовує разом із першим спрацьованим. Приклад поєднує контролер, яким скасовує людина, і таймер. У коді MDN
 гілки `catch` містять лише коментарі, а `url` і момент, коли людина натискає «Скасувати», не задано. Тому ми запустили
-трохи змінений код. Ми загорнули приклад у функцію `run`, підставили адресу сервера, замінили 5000 на 100, поставили в
-гілки `console.log` і додали рядок із `setTimeout`, який скасовує запит через заданий час:
+трохи змінений код. Ми загорнули приклад у функцію `run`, підставили адресу `base + "/slow"`, замінили 5000 на 100,
+поставили в гілки `console.log` і додали рядок із `setTimeout`, який скасовує запит через заданий час:
 
-Частина файла `drills/f0-d06/timeout-or-abort.mjs`, окремо не запускається:
+Файл `drills/f0-d06/timeout-or-abort.mjs`, запуск `node drills/f0-d06/timeout-or-abort.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+const url = base + "/slow";
+
 async function run(cancelAfter) {
   try {
     const controller = new AbortController();
@@ -972,6 +1161,8 @@ async function run(cancelAfter) {
 
 await run(50);      // людина скасовує на 50 мс, раніше за таймер
 await run(1000);    // людина не встигає, таймер спрацьовує на 100 мс
+
+server.close();
 ```
 
 ```text
@@ -988,7 +1179,7 @@ await run(1000);    // людина не встигає, таймер спрац
 **Приклад `Removing the abort event listener`.** Він пояснює, навіщо прибирати власного слухача події `abort`, коли
 робота скінчилася. Перший варіант функції покладається на `{ once: true }`:
 
-Частина файла `drills/f0-d06/abort-listeners.mjs`, окремо не запускається:
+Уривок, окремо не запускається:
 
 ```js
 const globalController = new AbortController();
@@ -1010,7 +1201,7 @@ async function doOperation(url, localSignal) {
 новий виклик додає ще один. Тому другий варіант прибирає слухача сам, у блоці `finally`, який виконується і після
 успіху, і після помилки:
 
-Частина файла `drills/f0-d06/abort-listeners.mjs`, окремо не запускається:
+Уривок, окремо не запускається:
 
 ```js
 async function doOperation(url, localSignal) {
@@ -1029,17 +1220,52 @@ async function doOperation(url, localSignal) {
 
 Щоб побачити різницю, ми назвали перший варіант `doOperationOnce` і змінили обидва варіанти так, щоб вони повертали
 сам поєднаний сигнал: після `await response.text()` стоїть `return signal`. Слухачів ми порахували функцією
-`getEventListeners` з модуля `node:events`. Вона повертає масив слухачів, які висять на об'єкті:
+`getEventListeners` з модуля `node:events`. Вона повертає масив слухачів, які висять на об'єкті. Адресою `url` став
+`base + "/products.json"`. Ось увесь файл:
 
-Частина файла `drills/f0-d06/abort-listeners.mjs`, окремо не запускається:
+Файл `drills/f0-d06/abort-listeners.mjs`, запуск `node drills/f0-d06/abort-listeners.mjs`:
 
 ```js
 import { getEventListeners } from "node:events";
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+const url = base + "/products.json";
+const globalController = new AbortController();
+
+// Перший варіант: покладається лише на { once: true }.
+async function doOperationOnce(url, localSignal) {
+  const signal = AbortSignal.any([globalController.signal, localSignal]);
+  signal.addEventListener("abort", () => console.log(`Aborted: ${url}`), {
+    once: true,
+  });
+
+  const response = await fetch(url, { signal });
+  await response.text();
+  return signal;                                  // повертаємо сигнал, щоб порахувати слухачів
+}
+
+// Другий варіант: прибирає слухача в блоці finally.
+async function doOperation(url, localSignal) {
+  const signal = AbortSignal.any([globalController.signal, localSignal]);
+  const onAbort = () => console.log(`Aborted: ${url}`);
+  signal.addEventListener("abort", onAbort, { once: true });
+
+  try {
+    const response = await fetch(url, { signal });
+    await response.text();
+    return signal;                                // повертаємо сигнал, щоб порахувати слухачів
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+  }
+}
 
 const s1 = await doOperationOnce(url, new AbortController().signal);
 console.log("once, запит скінчився, слухачів abort:", getEventListeners(s1, "abort").length);
 const s2 = await doOperation(url, new AbortController().signal);
 console.log("finally, запит скінчився, слухачів abort:", getEventListeners(s2, "abort").length);
+
+server.close();
 ```
 
 ```text
@@ -1465,9 +1691,12 @@ useEffect(() => {
 («незмінний»), і змінювати їх не можна. Заголовки відповіді, яку ви створили самі через `new Response`, мають
 запобіжник `response`, і їх змінювати можна:
 
-Частина файла `drills/f0-d06/immutable-headers.mjs`, окремо не запускається:
+Файл `drills/f0-d06/immutable-headers.mjs`, запуск `node drills/f0-d06/immutable-headers.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
 const res = await fetch(base + "/products.json");
 try {
   res.headers.set("Content-Type", "text/plain");
@@ -1478,6 +1707,8 @@ try {
 const own = new Response("{}");
 own.headers.set("Content-Type", "application/json");
 console.log("власна відповідь:", own.headers.get("Content-Type"));
+
+server.close();
 ```
 
 ```text
@@ -1637,11 +1868,19 @@ json(): 200 application/json { city: 'lviv' }
    `TypeError`.
 5. Інакше створюється об'єкт `Response`, і проміс виконується ним.
 
-Другий крок легко перевірити. Сервер нижче записує кожен запит, який отримав, у масив `seen`:
+Другий крок легко перевірити. Файл нижче просить сервер записувати кожен запит, який той отримав, у масив `seen`.
+Для цього служить метод `server.on("request", …)`: сервер викликає передану йому функцію на кожен запит, що прийшов.
+Так само сервер друкував запити в тесті з компонентом `Forecast` у лекції:
 
-Частина файла `drills/f0-d06/aborted-before-send.mjs`, окремо не запускається:
+Файл `drills/f0-d06/aborted-before-send.mjs`, запуск `node drills/f0-d06/aborted-before-send.mjs`:
 
 ```js
+import { start } from "./reading-server.mjs";
+const { server, base } = await start();
+
+const seen = [];                                // сюди сервер записує кожен запит
+server.on("request", (req) => seen.push(req.method + " " + req.url));
+
 const controller = new AbortController();
 controller.abort();
 try {
@@ -1651,6 +1890,8 @@ try {
 }
 await fetch(base + "/products.json");          // звичайний запит для порівняння
 console.log("сервер отримав:", seen);
+
+server.close();
 ```
 
 ```text
@@ -1770,11 +2011,34 @@ const flags = { loading: true, error: new Error("500"), data: null };   // «і 
 
 // Перелік: поле status — один із рядків "loading", "success", "error".
 const state = { status: "error", error: new Error("500") };
+
+// Що показав би компонент. Тут кожна функція повертає рядок замість розмітки.
+function viewFlags(s) {
+  if (s.loading) return "крутилка";               // перевірка loading стоїть першою
+  if (s.error) return "помилка " + s.error.message;
+  return "дані: " + s.data;
+}
+
+function viewState(s) {
+  if (s.status === "loading") return "крутилка";
+  if (s.status === "error") return "помилка " + s.error.message;
+  return "дані: " + s.data;                      // лишився один варіант: "success"
+}
+
+console.log("три поля:", viewFlags(flags));
+console.log("перелік:", viewState(state));
+```
+
+```text
+три поля: крутилка
+перелік: помилка 500
 ```
 
 У першому записі можна випадково отримати стан, де `loading` і `error` заповнено водночас, і компонент мусить
-вирішувати, що з цього показати. У другому записі поле `status` має рівно одне значення, тому такого стану записати
-неможливо. Компонент тоді розглядає три гілки, як функція світлофора в книжці.
+вирішувати, що з цього показати. Функція `viewFlags` вирішила за порядком своїх перевірок: `loading` стоїть першим,
+тому людина бачить крутилку, хоч помилка вже сталася, і так і не дізнається про збій. У другому записі поле `status`
+має рівно одне значення, тому такого стану записати неможливо. Функція `viewState`, як і компонент, розглядає три
+гілки, як функція світлофора в книжці, і показує помилку.
 
 ### Запитання до книжки
 

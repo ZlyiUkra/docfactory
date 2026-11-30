@@ -237,7 +237,7 @@ console.log(add10(2)); // 12
 пікселях, а розмір заголовків задають в одиницях `em`, тобто відносно розміру шрифту `body`. Тому досить змінити
 розмір шрифту `body`, і заголовки зміняться разом із ним. Ось код JavaScript із розділу:
 
-Частина файла `drills/f0-d03/sizer.js`, окремо не запускається:
+Файл `drills/f0-d03/sizer.js`:
 
 ```js
 function makeSizer(size) {
@@ -249,35 +249,57 @@ function makeSizer(size) {
 const size12 = makeSizer(12);
 const size14 = makeSizer(14);
 const size16 = makeSizer(16);
-```
 
-Функція `makeSizer` приймає число пікселів `size` і повертає стрілкову функцію. Ця стрілкова функція складає рядок на
-зразок `12px` і записує його у властивість `fontSize` стилю елемента `body`, тобто задає розмір шрифту всієї
-сторінки. Три виклики `makeSizer` створюють три функції, і кожна тримає власне оточення. У функції `size12` змінна
-`size` дорівнює 12, у функції `size14` вона дорівнює 14, а у функції `size16` вона дорівнює 16. Далі розділ прикріплює
-ці три функції до трьох кнопок:
-
-Частина файла `drills/f0-d03/sizer.js`, окремо не запускається:
-
-```js
 document.getElementById("size-12").onclick = size12;
 document.getElementById("size-14").onclick = size14;
 document.getElementById("size-16").onclick = size16;
 ```
 
-Частина файла `drills/f0-d03/sizer.html`, окремо не запускається:
+Функція `makeSizer` приймає число пікселів `size` і повертає стрілкову функцію. Ця стрілкова функція складає рядок на
+зразок `12px` і записує його у властивість `fontSize` стилю елемента `body`, тобто задає розмір шрифту всієї
+сторінки. Три виклики `makeSizer` створюють три функції, і кожна тримає власне оточення. У функції `size12` змінна
+`size` дорівнює 12, у функції `size14` вона дорівнює 14, а у функції `size16` вона дорівнює 16. Останні три рядки
+файла взято з наступного фрагмента розділу: вони прикріплюють ці три функції до трьох кнопок.
+
+Кнопки стоять на сторінці. Покладіть її в ту саму теку, що й файл `sizer.js`. Тег `<style>` містить стилі розділу MDN,
+про які йшлося вище, а заголовок `<h1>` ми додали, щоб було видно, як разом зі шрифтом `body` змінюється заголовок.
+Останній тег `<script src="sizer.js">` просить браузер завантажити й виконати файл `sizer.js`, що лежить поруч зі
+сторінкою. Тег стоїть після кнопок, тому коли код почне виконуватися, кнопки вже будуть на сторінці:
+
+Файл `drills/f0-d03/sizer.html`, відкрийте його в браузері:
 
 ```html
+<!doctype html>
+<meta charset="utf-8">
+<title>Розмір тексту</title>
+<style>
+  body {
+    font-family: "Helvetica", "Arial", sans-serif;
+    font-size: 12px;
+  }
+
+  h1 {
+    font-size: 1.5em;
+  }
+
+  h2 {
+    font-size: 1.2em;
+  }
+</style>
+<h1>Розмір тексту</h1>
 <button id="size-12">12</button>
 <button id="size-14">14</button>
 <button id="size-16">16</button>
 <p>This is some text that will change size when you click the buttons above.</p>
+<script src="sizer.js"></script>
 ```
 
 Метод `document.getElementById` знаходить на сторінці елемент, у якого атрибут `id` має задане значення. Властивість
 **`onclick`** — це властивість елемента, у яку кладуть функцію, що спрацює при натисканні. Тому натискання кнопки з
 написом `12` викликає функцію `size12`, і вона ставить шрифт розміром 12 пікселів. Код потребує сторінки, тому не
-запускається в Node. На самій сторінці MDN є робочий приклад: натисніть кнопки, і текст змінить розмір.
+запускається в Node. Відкрийте файл `sizer.html` у браузері й натисніть кнопку `16`: текст абзацу стане більшим, а
+заголовок збільшиться разом із ним. Кнопка `12` поверне початковий розмір. Такий самий робочий приклад є й на сторінці
+MDN.
 
 Вираз **event-based** означає, що код не йде від початку до кінця, а реагує на події, наприклад на натискання.
 
@@ -548,20 +570,26 @@ MDN називає імпортоване ім'я **live binding**, тобто �
 
 ### `Creating closures in loops: A common mistake`
 
-Це розділ про помилку, яка стоїть за завданням із циклом. Сторінка прикладу має абзац для підказки й три поля вводу:
+Це розділ про помилку, яка стоїть за завданням із циклом. Сторінка прикладу має абзац для підказки й три поля вводу.
+Останній тег `<script src="help-notes.js">` завантажує код із файла поруч зі сторінкою, так само як на сторінці
+`sizer.html` вище:
 
-Частина файла `drills/f0-d03/help-notes.html`, окремо не запускається:
+Файл `drills/f0-d03/help-notes.html`, відкрийте його в браузері:
 
 ```html
+<!doctype html>
+<meta charset="utf-8">
+<title>Підказки до полів</title>
 <p id="help">Helpful notes will appear here</p>
 <p>Email: <input type="text" id="email" name="email" /></p>
 <p>Name: <input type="text" id="name" name="name" /></p>
 <p>Age: <input type="text" id="age" name="age" /></p>
+<script src="help-notes.js"></script>
 ```
 
-Код JavaScript призначає кожному полю функцію, яка показує підказку:
+Код JavaScript призначає кожному полю функцію, яка показує підказку. Покладіть його в ту саму теку, що й сторінку:
 
-Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
+Файл `drills/f0-d03/help-notes.js`:
 
 ```js
 function showHelp(help) {
@@ -592,8 +620,9 @@ setupHelp();
 кладе поточний об'єкт у змінну `item` і записує у властивість `onfocus` відповідного поля нову функцію. Властивість
 **`onfocus`** містить функцію, що спрацьовує, коли поле отримує фокус, тобто коли курсор ставлять у поле. Кожна з
 трьох нових функцій викликає `showHelp(item.help)`. Коментар MDN у циклі прямо називає винуватцем слово `var` у рядку
-з `item`. Код потребує сторінки, тому не запускається в Node. У робочому прикладі на сторінці MDN ви побачите: хоч
-яке поле вибрати, підказка завжди про вік.
+з `item`. Код потребує сторінки, тому не запускається в Node. Відкрийте файл `help-notes.html` у браузері й клацніть
+у будь-яке поле: хоч яке поле вибрати, підказка завжди про вік. Те саме ви побачите в робочому прикладі на сторінці
+MDN.
 
 Причина така. Три функції мають спільне оточення, бо `var item` оголошена один раз на всю функцію `setupHelp`. Коли
 користувач ставить курсор у поле, цикл уже завершився, і `item` вказує на останній елемент. MDN пояснює це через
@@ -601,26 +630,38 @@ setupHelp();
 нижче або всередині циклу.
 
 MDN дає кілька виправлень, і всі вони створюють окрему змінну для кожного проходу. Решта коду в них лишається майже
-тією самою, тому нижче наведено лише частини, які змінилися.
+тією самою. Щоб кожне виправлення можна було перевірити, нижче його наведено цілим файлом `help-notes.js`. Замініть
+ним вміст файла, оновіть сторінку в браузері й знову клацніть у поля: тепер кожне поле показує свою підказку.
 
-Перше виправлення додає фабрику функцій `makeHelpCallback`:
+Перше виправлення додає фабрику функцій `makeHelpCallback`, а в циклі присвоює полю те, що повертає ця фабрика:
 
-Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
+Файл `drills/f0-d03/help-notes.js`, новий вміст:
 
 ```js
+function showHelp(help) {
+  document.getElementById("help").textContent = help;
+}
+
 function makeHelpCallback(help) {
   return function () {
     showHelp(help);
   };
 }
-```
 
-У циклі полю присвоюють те, що повертає ця фабрика:
+function setupHelp() {
+  var helpText = [
+    { id: "email", help: "Your email address" },
+    { id: "name", help: "Your full name" },
+    { id: "age", help: "Your age (you must be over 16)" },
+  ];
 
-Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
+  for (var i = 0; i < helpText.length; i++) {
+    var item = helpText[i];
+    document.getElementById(item.id).onfocus = makeHelpCallback(item.help);
+  }
+}
 
-```js
-document.getElementById(item.id).onfocus = makeHelpCallback(item.help);
+setupHelp();
 ```
 
 Кожен виклик `makeHelpCallback` створює нове оточення, у якому параметр `help` містить текст підказки саме цього
@@ -629,17 +670,31 @@ document.getElementById(item.id).onfocus = makeHelpCallback(item.help);
 Друге виправлення загортає тіло циклу в IIFE, тобто у функцію, яку викликають одразу після створення. Цей запис
 докладно пояснено вище, у розділі `Emulating private methods with closures`:
 
-Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
+Файл `drills/f0-d03/help-notes.js`, новий вміст:
 
 ```js
-for (var i = 0; i < helpText.length; i++) {
-  (function () {
-    var item = helpText[i];
-    document.getElementById(item.id).onfocus = function () {
-      showHelp(item.help);
-    };
-  })(); // Immediate event listener attachment with the current value of item (preserved until iteration).
+function showHelp(help) {
+  document.getElementById("help").textContent = help;
 }
+
+function setupHelp() {
+  var helpText = [
+    { id: "email", help: "Your email address" },
+    { id: "name", help: "Your full name" },
+    { id: "age", help: "Your age (you must be over 16)" },
+  ];
+
+  for (var i = 0; i < helpText.length; i++) {
+    (function () {
+      var item = helpText[i];
+      document.getElementById(item.id).onfocus = function () {
+        showHelp(item.help);
+      };
+    })(); // Immediate event listener attachment with the current value of item (preserved until iteration).
+  }
+}
+
+setupHelp();
 ```
 
 Тепер `var item` оголошено всередині IIFE. Кожен прохід циклу викликає IIFE заново, і кожен виклик створює нове
@@ -647,37 +702,67 @@ for (var i = 0; i < helpText.length; i++) {
 
 Третє виправлення замінює `var` на `let` і `const`:
 
-Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
+Файл `drills/f0-d03/help-notes.js`, новий вміст:
 
 ```js
-for (let i = 0; i < helpText.length; i++) {
-  const item = helpText[i];
-  document.getElementById(item.id).onfocus = () => {
-    showHelp(item.help);
-  };
+function showHelp(help) {
+  document.getElementById("help").textContent = help;
 }
+
+function setupHelp() {
+  const helpText = [
+    { id: "email", help: "Your email address" },
+    { id: "name", help: "Your full name" },
+    { id: "age", help: "Your age (you must be over 16)" },
+  ];
+
+  for (let i = 0; i < helpText.length; i++) {
+    const item = helpText[i];
+    document.getElementById(item.id).onfocus = () => {
+      showHelp(item.help);
+    };
+  }
+}
+
+setupHelp();
 ```
 
 Змінна `const item` належить блоку тіла циклу, а кожен прохід виконує цей блок заново й отримує нову змінну `item`.
 MDN зазначає, що тут уже не потрібні додаткові замикання. У цьому варіанті сторінка оголошує й масив `helpText` через
 `const`, а не через `var`.
 
-Четверте виправлення обходиться без звичайного циклу `for`:
+Четверте виправлення обходиться без звичайного циклу `for`. MDN показує тут два записи, і у файлі нижче вони стоять
+один за одним. Другий запис заново присвоює ті самі властивості `onfocus`, тому на сторінці спрацьовують функції з
+`forEach`. Щоб перевірити запис `for...of` окремо, видаліть із файла виклик `helpText.forEach(...)` і оновіть сторінку:
 
-Частина файла `drills/f0-d03/help-notes.js`, окремо не запускається:
+Файл `drills/f0-d03/help-notes.js`, новий вміст:
 
 ```js
-for (const item of helpText) {
-  document.getElementById(item.id).onfocus = () => {
-    document.getElementById("help").textContent = item.help;
-  };
+function showHelp(help) {
+  document.getElementById("help").textContent = help;
 }
 
-helpText.forEach((item) => {
-  document.getElementById(item.id).onfocus = () => {
-    showHelp(item.help);
-  };
-});
+function setupHelp() {
+  const helpText = [
+    { id: "email", help: "Your email address" },
+    { id: "name", help: "Your full name" },
+    { id: "age", help: "Your age (you must be over 16)" },
+  ];
+
+  for (const item of helpText) {
+    document.getElementById(item.id).onfocus = () => {
+      document.getElementById("help").textContent = item.help;
+    };
+  }
+
+  helpText.forEach((item) => {
+    document.getElementById(item.id).onfocus = () => {
+      showHelp(item.help);
+    };
+  });
+}
+
+setupHelp();
 ```
 
 Цикл `for...of` по черзі кладе в змінну `item` кожен елемент масиву й на кожному проході створює нову змінну. Метод
@@ -1052,10 +1137,13 @@ function letTest() {
   }
   console.log(x); // 1
 }
+
+varTest();
+letTest();
 ```
 
-Сторінка лише оголошує ці дві функції й не викликає їх. Ми дописали в кінець рядки `varTest();` і `letTest();` і
-запустили файл у Node 24:
+Сторінка лише оголошує ці дві функції й не викликає їх. Тому ми дописали в кінець файла рядки `varTest();` і
+`letTest();`, які викликають обидві функції. У Node 24 файл друкує:
 
 ```text
 2

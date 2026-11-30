@@ -588,29 +588,33 @@ Unable to find an accessible element with the role "heading" and name "Київ"
 Цей розділ пояснює, звідки запит знає, де шукати. Базові запити з пакета `@testing-library/dom` першим аргументом
 беруть вузол, усередині якого шукати, і сторінка називає цей вузол `container`. Об'єкт **`screen`** містить ті самі
 запити, уже прив'язані до `document.body`, тобто до всієї сторінки. Сторінка показує обидва способи на одному полі.
-Ми запустили цей фрагмент у тілі тесту Vitest, у файлі `src/container.test.ts`. Перед ним ми поставили в документ
-розмітку, яку сторінка дає трохи вище, а після нього дописали рядок із `console.log`:
+Ми запустили цей фрагмент у тілі тесту Vitest, у файлі `src/container.test.ts`, і нижче показано весь цей файл. Перед
+фрагментом ми поставили в документ розмітку, яку сторінка дає трохи вище, а після нього дописали рядок із
+`console.log`. Компонента в цьому файлі немає, тому `render` не потрібен, і файл має розширення `.ts`, а не `.tsx`:
 
-Частина файла `spa/src/container.test.ts`, окремо не запускається:
+Файл `spa/src/container.test.ts`, запуск з теки `spa`: `npx vitest run src/container.test.ts --disable-console-intercept`:
 
 ```ts
 import { getByLabelText, screen } from '@testing-library/dom'
+import { test } from 'vitest'
 
-document.body.innerHTML = `
-  <div id="app">
-    <label for="username-input">Username</label>
-    <input id="username-input" />
-  </div>`
-// With screen:
-const inputNode1 = screen.getByLabelText('Username')
-// Without screen, you need to provide a container:
-const container = document.querySelector<HTMLElement>('#app')!
-const inputNode2 = getByLabelText(container, 'Username')
-console.log(inputNode1 === inputNode2, inputNode1.id)
+test('screen і container', () => {
+  document.body.innerHTML = `
+    <div id="app">
+      <label for="username-input">Username</label>
+      <input id="username-input" />
+    </div>`
+  // With screen:
+  const inputNode1 = screen.getByLabelText('Username')
+  // Without screen, you need to provide a container:
+  const container = document.querySelector<HTMLElement>('#app')!
+  const inputNode2 = getByLabelText(container, 'Username')
+  console.log(inputNode1 === inputNode2, inputNode1.id)
+})
 ```
 
-Код зі сторінки Testing Library `Queries: About`, розділ `Using Queries`. Присвоєння `document.body.innerHTML`, тип
-`<HTMLElement>`, знак `!` і останній рядок дописали ми.
+Код зі сторінки Testing Library `Queries: About`, розділ `Using Queries`. Рядок імпорту `test`, сам тест, присвоєння
+`document.body.innerHTML`, тип `<HTMLElement>`, знак `!` і рядок із `console.log` дописали ми.
 
 ```text
 true username-input

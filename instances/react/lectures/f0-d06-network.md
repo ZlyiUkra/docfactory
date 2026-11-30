@@ -172,13 +172,16 @@ server.close();
 **Що з цього випливає.** Статус можна перевірити раніше, ніж дійде тіло, тож не треба завантажувати велику сторінку
 помилки, щоб дізнатися про помилку. Є й неприємний наслідок: успіх першого `await` нічого не обіцяє другому, бо
 з'єднання може обірватися на середині тіла. Адреса `/cut` нашого сервера надсилає статус 200, половину тексту, а потім
-обриває з'єднання. Цей приклад і всі наступні, що звертаються до `base`, запускаються так само, як перший: на початку
-файла стоять рядки з `import` і `await start()`, а в кінці `server.close()`. Щоб не повторювати їх, ми показуємо лише
-середину.
+обриває з'єднання. Цей приклад і всі наступні, що звертаються до `base`, побудовано так само, як перший: на початку
+файла стоять рядки з `import` і `await start()`, а в кінці `server.close()`. Кожен такий файл лежить у тій самій теці
+`drills/f0-d06`, що й `weather-server.mjs`, бо рядок `import` шукає сервер поруч із файлом.
 
-Частина файла `drills/f0-d06/cut-body.mjs`, окремо не запускається:
+Файл `drills/f0-d06/cut-body.mjs`, запуск `node drills/f0-d06/cut-body.mjs`:
 
 ```js
+import { start } from "./weather-server.mjs";
+const { server, base } = await start();
+
 const cut = await fetch(base + "/cut");
 console.log("перший await: ok =", cut.ok);
 try {
@@ -186,6 +189,8 @@ try {
 } catch (e) {
   console.log("другий await →", e.name + ":", e.message);
 }
+
+server.close();
 ```
 
 ```text
@@ -244,9 +249,12 @@ try {
 
 Запустимо крайні випадки, які найчастіше дивують:
 
-Частина файла `drills/f0-d06/no-content-redirect.mjs`, окремо не запускається:
+Файл `drills/f0-d06/no-content-redirect.mjs`, запуск `node drills/f0-d06/no-content-redirect.mjs`:
 
 ```js
+import { start } from "./weather-server.mjs";
+const { server, base } = await start();
+
 const empty = await fetch(base + "/no-content");
 console.log("204: ok =", empty.ok, "| body =", empty.body);
 try {
@@ -258,6 +266,8 @@ try {
 const moved = await fetch(base + "/old");
 console.log("302: status =", moved.status, "| redirected =", moved.redirected,
   "| url закінчується на", new URL(moved.url).pathname);
+
+server.close();
 ```
 
 ```text
@@ -315,9 +325,12 @@ Sharing, спільний доступ до ресурсів з різних д�
 дозволено `await`, тобто в функції з `async` або на верхньому рівні модуля. Адреса `/chunks` надсилає три шматки
 тексту з паузами:
 
-Частина файла `drills/f0-d06/read-chunks.mjs`, окремо не запускається:
+Файл `drills/f0-d06/read-chunks.mjs`, запуск `node drills/f0-d06/read-chunks.mjs`:
 
 ```js
+import { start } from "./weather-server.mjs";
+const { server, base } = await start();
+
 const res = await fetch(base + "/chunks");
 const decoder = new TextDecoder();
 let count = 0;
@@ -331,6 +344,8 @@ try {
 } catch (e) {
   console.log("clone() після читання →", e.name + ":", e.message);
 }
+
+server.close();
 ```
 
 ```text
@@ -393,9 +408,12 @@ console.log("зі stream:", streaming.decode(head, { stream: true }) + streaming
 розібрати їх як JSON. Адреса `/busy` нашого сервера поводиться як перевантажений сервер із початку лекції: відповідає
 статусом 503 і сторінкою HTML.
 
-Частина файла `drills/f0-d06/busy-json.mjs`, окремо не запускається:
+Файл `drills/f0-d06/busy-json.mjs`, запуск `node drills/f0-d06/busy-json.mjs`:
 
 ```js
+import { start } from "./weather-server.mjs";
+const { server, base } = await start();
+
 const res = await fetch(base + "/busy");
 console.log("статус", res.status, "| ok =", res.ok, "| тип:", res.headers.get("Content-Type"));
 try {
@@ -403,6 +421,8 @@ try {
 } catch (e) {
   console.log("json() →", e.name + ":", e.message);
 }
+
+server.close();
 ```
 
 ```text
@@ -497,9 +517,12 @@ await wait(1000, second.signal).catch((e) => console.log("новий викли�
 важливо, бо скасування діє й після того, як проміс від `fetch` уже виконався. Якщо заголовки вже прийшли, а тіло ще
 ні, то читання тіла відхилиться:
 
-Частина файла `drills/f0-d06/abort-body.mjs`, окремо не запускається:
+Файл `drills/f0-d06/abort-body.mjs`, запуск `node drills/f0-d06/abort-body.mjs`:
 
 ```js
+import { start } from "./weather-server.mjs";
+const { server, base } = await start();
+
 const controller = new AbortController();
 const res = await fetch(base + "/slow-body", { signal: controller.signal });
 console.log("fetch уже виконався, статус", res.status);
@@ -510,6 +533,8 @@ try {
 } catch (e) {
   console.log("читання тіла →", e.name + ":", e.message);
 }
+
+server.close();
 ```
 
 ```text
@@ -582,9 +607,12 @@ server.close();
 
 Запустимо обидва на адресі `/weather?city=lviv`, яка відповідає через 400 мс:
 
-Частина файла `drills/f0-d06/timeout-any.mjs`, окремо не запускається:
+Файл `drills/f0-d06/timeout-any.mjs`, запуск `node drills/f0-d06/timeout-any.mjs`:
 
 ```js
+import { start } from "./weather-server.mjs";
+const { server, base } = await start();
+
 async function load(signal) {
   try {
     const res = await fetch(base + "/weather?city=lviv", { signal });  // сервер відповідає через 400 мс
@@ -601,6 +629,8 @@ setTimeout(() => controller.abort(), 50);        // людина натиска�
 await load(AbortSignal.any([controller.signal, AbortSignal.timeout(1000)]));
 
 await load(AbortSignal.timeout(1000));           // часу досить
+
+server.close();
 ```
 
 ```text
@@ -637,9 +667,12 @@ await load(AbortSignal.timeout(1000));           // часу досить
 інша функція, яка робить запит і показує відповідь. Далі ми запустимо ті самі дії людини ще раз з іншою функцією
 `show`.
 
-Частина файла `drills/f0-d06/race.mjs`, окремо не запускається:
+Файл `drills/f0-d06/race.mjs`, запуск `node drills/f0-d06/race.mjs`:
 
 ```js
+import { start } from "./weather-server.mjs";
+const { server, base } = await start();
+
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let screen = "порожньо";                     // те, що зараз бачить людина
 
@@ -660,6 +693,8 @@ async function userPicksTwoCities(show) {
 
 console.log("без перевірки:");
 await userPicksTwoCities(showAny);
+
+server.close();
 ```
 
 ```text
@@ -682,12 +717,27 @@ await userPicksTwoCities(showAny);
 розділі «Як це проявиться в React» нижче.
 
 **Спосіб другий: викинути застарілу відповідь.** Запити йдуть до кінця, але код порівнює, чи відповідь ще актуальна.
-Це номер запиту з лекції дня 5, тепер зі справжнім `fetch`. Допишіть цей код у той самий файл, після попереднього
-досліду:
+Це номер запиту з лекції дня 5, тепер зі справжнім `fetch`. Покладемо цей дослід в окремий файл `race-latest.mjs`.
+Його початок повторює файл `race.mjs`: ті самі рядки запуску сервера, функція `pause`, змінна `screen` і функція
+`userPicksTwoCities`. Нова в ньому лише функція `showLatest`, яку файл передає замість `showAny`:
 
-Частина файла `drills/f0-d06/race.mjs`, окремо не запускається:
+Файл `drills/f0-d06/race-latest.mjs`, запуск `node drills/f0-d06/race-latest.mjs`:
 
 ```js
+import { start } from "./weather-server.mjs";
+const { server, base } = await start();
+
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let screen = "порожньо";                     // те, що зараз бачить людина
+
+async function userPicksTwoCities(show) {
+  const lviv = show("lviv");                 // момент 0: людина вибрала Львів
+  await pause(50);
+  const odesa = show("odesa");               // момент 50 мс: людина вибрала Одесу
+  await Promise.all([lviv, odesa]);          // чекаємо обидві відповіді
+  console.log("  користувач вибрав odesa, на екрані", screen);
+}
+
 let lastId = 0;
 async function showLatest(city) {
   lastId += 1;
@@ -704,6 +754,8 @@ async function showLatest(city) {
 
 console.log("з номером запиту:");
 await userPicksTwoCities(showLatest);
+
+server.close();
 ```
 
 ```text
@@ -764,8 +816,11 @@ await userPicksTwoCities(showLatest);
 Ось компонент, який показує прогноз, разом із тестом, що його запускає. Компонент обгорнуто в `StrictMode`. Це
 вбудований компонент React, який у режимі розробки вмикає додаткові перевірки, щоб помилки знаходилися раніше. Ми
 запустили цей код у React 19 в імітації браузера jsdom. Тест запускає програма Vitest командою `npx vitest run`. Для
-цього в проєкті мають стояти пакети `react`, `@testing-library/react`, `vitest` і `jsdom`, а файл тесту має лежати
-поруч із `weather-server.mjs`. Ці пакети ви поставите в день 11, тому сьогодні досить прочитати код і вивід.
+цього в проєкті мають стояти пакети `react`, `@testing-library/react`, `vitest` і `jsdom`. Ці пакети ви поставите в
+день 11, тому сьогодні досить прочитати код і вивід. Сервер тест бере з того самого файла
+`drills/f0-d06/weather-server.mjs`, копіювати його не треба. Тест лежить у теці `spa/src/lab/f0-d06`, тому шлях у
+рядку `import` чотири рази піднімається на теку вище, до кореня репозиторію (`../../../../`), а потім спускається в
+`drills/f0-d06`.
 
 Файл `spa/src/lab/f0-d06/forecast.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f0-d06/forecast.test.jsx`:
 
@@ -774,7 +829,7 @@ await userPicksTwoCities(showLatest);
 import { StrictMode, useEffect, useState } from "react";
 import { render, screen } from "@testing-library/react";
 import { test } from "vitest";
-import { start } from "./weather-server.mjs";
+import { start } from "../../../../drills/f0-d06/weather-server.mjs";
 
 const { server, base } = await start();
 server.on("request", (req) => console.log("сервер отримав", req.url));

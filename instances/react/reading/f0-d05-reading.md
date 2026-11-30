@@ -223,10 +223,11 @@ doSomethingCritical()
 ```
 
 Ми запустили файл у Node 24 тричі: без збою, зі збоєм необов'язкового кроку й зі збоєм головного кроку. Рядки, що
-починаються з `==`, друкує сама команда запуску, щоб було видно, де закінчується один запуск і починається інший:
+починаються з `==`, друкує сама команда запуску, щоб було видно, де закінчується один запуск і починається інший.
+Команду запускайте з кореня проєкту, як і решту команд:
 
 ```bash
-for b in none optional critical; do echo "== $b"; node nest.mjs $b; done
+for b in none optional critical; do echo "== $b"; node drills/f0-d05/nest.mjs $b; done
 ```
 
 ```text
@@ -274,12 +275,13 @@ doSomething()
 ```
 
 Щоб запустити його, ми поставили перед ним функцію `doSomething` із шаблону, який MDN дає в розділі `Chaining`. Ця
-функція через 200 мс друкує `Did something` і виконує свій проміс. Нижче код шаблону, а під ним вивід Node 24 для
-обох фрагментів разом:
+функція через 200 мс друкує `Did something` і виконує свій проміс. Нижче весь файл `after-catch.mjs`: спершу код
+шаблону, а після нього без змін код MDN із прикладу вище. Під файлом стоїть вивід Node 24:
 
-Частина файла `drills/f0-d05/after-catch.mjs`, окремо не запускається:
+Файл `drills/f0-d05/after-catch.mjs`, запуск `node drills/f0-d05/after-catch.mjs`:
 
 ```js
+// Шаблон MDN із розділу Chaining.
 function doSomething() {
   return new Promise((resolve) => {
     setTimeout(() => {
@@ -290,6 +292,20 @@ function doSomething() {
     }, 200);
   });
 }
+
+// Код MDN без змін.
+doSomething()
+  .then(() => {
+    throw new Error("Something failed");
+
+    console.log("Do this");
+  })
+  .catch(() => {
+    console.error("Do that");
+  })
+  .then(() => {
+    console.log("Do this, no matter what happened before");
+  });
 ```
 
 ```text
@@ -592,18 +608,32 @@ setTimeout(() => saySomething("10 seconds passed"), 10 * 1000);
 ```
 
 Через 10 секунд таймер викличе функцію, а та викличе `saySomething`. Якщо `saySomething` кине виняток, його ніхто не
-перехопить, бо так влаштовано `setTimeout`. Ми перевірили це в Node 24: поставили перед цим рядком свою заглушку
-`saySomething`, яка завжди кидає виняток. Через 10 секунд Node надрукував помилку й завершив процес із кодом 1. У
-виводі нижче ми прибрали рядки зі шляхом до файла й переліком викликів:
+перехопить, бо так влаштовано `setTimeout`. Ми перевірили це в Node 24. Функцію `saySomething` MDN не показує, тому
+ми написали свою заглушку, яка завжди кидає виняток. Заглушка знадобиться ще раз у прикладі з `wait` нижче, тому вона
+лежить в окремому модулі й експортується з нього:
 
-Частина файла `drills/f0-d05/timeout-throw.mjs`, окремо не запускається:
+Файл `drills/f0-d05/say-something.mjs`:
 
 ```js
 // Наша заглушка: функція, яка завжди кидає виняток.
-function saySomething(text) {
+export function saySomething(text) {
   throw new Error("не вдалося сказати: " + text);
 }
 ```
+
+Файл із прикладом імпортує заглушку й після неї містить рядок MDN без змін:
+
+Файл `drills/f0-d05/timeout-throw.mjs`, запуск `node drills/f0-d05/timeout-throw.mjs`:
+
+```js
+import { saySomething } from "./say-something.mjs";
+
+// Рядок MDN без змін.
+setTimeout(() => saySomething("10 seconds passed"), 10 * 1000);
+```
+
+Через 10 секунд Node надрукував помилку й завершив процес із кодом 1. У виводі нижче ми прибрали рядки зі шляхом до
+файла й переліком викликів:
 
 ```text
 Error: не вдалося сказати: 10 seconds passed
@@ -628,15 +658,25 @@ wait(10 * 1000)
 через `ms` мілісекунд викликає `resolve`, і проміс стає виконаним. Другу функцію, `reject`, конструктор теж дає, але
 виконавець її не бере. MDN пояснює чому: `setTimeout` насправді не може зламатися. Тепер `saySomething` викликається
 всередині `then`, тому її виняток стає відхиленням і потрапляє в `catch`. Ми запустили цей код із тією самою заглушкою
-`saySomething` і з такою функцією `failureCallback`:
+`saySomething` з файла `drills/f0-d05/say-something.mjs` і з власною функцією `failureCallback`, яка друкує текст
+помилки. Нижче весь файл: спершу імпорт заглушки й наш обробник помилки, а після них без змін код MDN:
 
-Частина файла `drills/f0-d05/wait-wrapper.mjs`, окремо не запускається:
+Файл `drills/f0-d05/wait-wrapper.mjs`, запуск `node drills/f0-d05/wait-wrapper.mjs`:
 
 ```js
+import { saySomething } from "./say-something.mjs";
+
 // Наш обробник помилки.
 function failureCallback(error) {
   console.log("Помилку перехоплено:", error.message);
 }
+
+// Код MDN без змін.
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+wait(10 * 1000)
+  .then(() => saySomething("10 seconds"))
+  .catch(failureCallback);
 ```
 
 ```text
@@ -1349,11 +1389,22 @@ setTimeout(() => {
 обробника, тому Node завершує процес із кодом 1 ще до того, як спрацює таймер, і жоден рядок із таймера не друкується.
 Це те саме необроблене відхилення, про яке розповідала лекція.
 
-**Приклад `Destructuring the result`.** Він показує, як одразу розкласти масив результатів по змінних:
+**Приклад `Destructuring the result`.** Він показує, як одразу розкласти масив результатів по змінних. Змінні `p1`,
+`p2` і `p3` тут ті самі, що на початку прикладу `Using Promise.all()` вище: готовий проміс, число `1337` і проміс із
+таймером. Тому файл нижче починається з тих самих трьох оголошень, а після них іде код MDN без змін. Другий спосіб на
+сторінці нічого не друкує, тому ми дописали в кінці рядок, який друкує його змінні:
 
-Частина файла `drills/f0-d05/all-values.mjs`, окремо не запускається:
+Файл `drills/f0-d05/all-destructure.mjs`, запуск `node drills/f0-d05/all-destructure.mjs`:
 
 ```js
+const p1 = Promise.resolve(3);
+const p2 = 1337;
+const p3 = new Promise((resolve, reject) => {
+  setTimeout(() => {
+    resolve("foo");
+  }, 100);
+});
+
 // With then()
 Promise.all([p1, p2, p3]).then(([a, b, c]) => {
   console.log(a, b, c); // 3 1337 "foo"
@@ -1361,10 +1412,17 @@ Promise.all([p1, p2, p3]).then(([a, b, c]) => {
 
 // With await
 const [a, b, c] = await Promise.all([p1, p2, p3]);
+
+// Наш рядок: друкуємо змінні, які дав другий спосіб.
+console.log("з await:", a, b, c);
 ```
 
-Змінні `p1`, `p2` і `p3` тут ті самі, що на початку прикладу `Using Promise.all()` вище: готовий проміс, число `1337`
-і проміс із таймером. Запис `[a, b, c]` бере перший
+```text
+3 1337 foo
+з await: 3 1337 foo
+```
+
+Обидва способи дали ті самі значення. Запис `[a, b, c]` бере перший
 елемент масиву в змінну `a`, другий у `b`, третій у `c`. Сторінка попереджає: якщо переставити проміси на вході й
 забути переставити змінні, змінна отримає не той результат, і помилку буде важко помітити.
 
@@ -1678,12 +1736,46 @@ const [status1, status2] = Promise.allSettled([
 ]);
 ```
 
+Node 24 надрукував таке й завершив процес із кодом 1. Шлях до файла й перелік викликів ми замінили трьома крапками:
+
+```text
+…
+const [status1, status2] = Promise.allSettled([
+                           ^
+
+TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+    at …
+
+Node.js v24.22.0
+```
+
 У цьому фрагменті на сторінці бракує `await` перед `Promise.allSettled`. Без нього праворуч від `=` стоїть проміс, а
-не масив, і розкласти проміс по змінних неможливо. Node 24 на цьому рядку кидає виняток
+не масив, і розкласти проміс по змінних неможливо. Тому Node 24 на цьому рядку кидає виняток
 `TypeError: object is not iterable`. Правильний запис такий самий, як у прикладі `Destructuring the result` сторінки
 `Promise.all()`: `const [status1, status2] = await Promise.allSettled([...])`. З `await` ми запустили той самий
-фрагмент у Node 24 і надрукували обидві змінні. Змінна `status1` отримала `{ status: 'fulfilled', value: 33 }`, а
-змінна `status2` отримала `{ status: 'fulfilled', value: 66 }`, як і пише коментар на сторінці.
+фрагмент у Node 24 і дописали два рядки, які друкують обидві змінні:
+
+Файл `drills/f0-d05/all-settled-await.mjs`, запуск `node drills/f0-d05/all-settled-await.mjs`:
+
+```js
+// Той самий фрагмент MDN, але з await перед Promise.allSettled.
+const [status1, status2] = await Promise.allSettled([
+  Promise.resolve(33),
+  new Promise((resolve) => setTimeout(() => resolve(66), 0)),
+]);
+
+// Наші рядки: друкуємо обидві змінні.
+console.log(status1);
+console.log(status2);
+```
+
+```text
+{ status: 'fulfilled', value: 33 }
+{ status: 'fulfilled', value: 66 }
+```
+
+Змінна `status1` отримала `{ status: 'fulfilled', value: 33 }`, а змінна `status2` отримала
+`{ status: 'fulfilled', value: 66 }`, як і пише коментар на сторінці.
 
 Є й згадка `Promise.allSettledKeyed()`, яка за своїм призначенням схожа на `Promise.allKeyed()`.
 

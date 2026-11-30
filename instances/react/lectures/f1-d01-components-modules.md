@@ -84,11 +84,18 @@ properties). Слово вже траплялося в лекції «Значе
 змінні. Це деструктуризація об'єкта з лекції «Масиви й об'єкти функційно», розділ «Об'єкти без мутацій».
 
 Компоненти вкладаються один в одного так само, як теги. Компонент міста вживає `Reading` двічі, а сторінка вживає
-компонент міста стільки разів, скільки їй треба:
+компонент міста стільки разів, скільки їй треба. Ось увесь файл `WeatherPage.tsx`: на його початку стоїть уже знайомий
+`Reading`, після нього компонент міста й сама сторінка:
 
-Частина файла `spa/src/lab/f1-d01/WeatherPage.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d01/WeatherPage.tsx`:
 
 ```tsx
+type ReadingProps = { label: string; value: string }
+
+function Reading({ label, value }: ReadingProps) {
+  return <p>{label}: {value}</p>
+}
+
 type StationProps = { city: string; wind: number; humidity: number }
 
 function Station({ city, wind, humidity }: StationProps) {
@@ -101,7 +108,7 @@ function Station({ city, wind, humidity }: StationProps) {
   )
 }
 
-function WeatherPage() {
+export function WeatherPage() {
   return (
     <div>
       <Station city="Львів" wind={5} humidity={62} />
@@ -115,6 +122,33 @@ function WeatherPage() {
 `WeatherPage` тут **батько** компонентів `Station`, а вони його **діти**. Круглі дужки після `return` потрібні, коли
 розмітка займає кілька рядків. Без них JavaScript сам ставить крапку з комою після `return`, якщо далі в тому самому
 рядку нічого немає, і функція повертає `undefined`. Докладно це показує розбір читання, розділ «Defining a component».
+
+Сам файл `WeatherPage.tsx` нічого не показує, бо його компоненти ще ніхто не попросив показати на сторінці. Це зробить
+файл тестів, який лежить поруч. Він імпортує `WeatherPage` і друкує розмітку, яку React поставив у документ. Саме для
+цього імпорту перед `function WeatherPage` у файлі вище стоїть слово `export` (див. лекцію «Модулі й пакети», розділ
+«Модуль: файл, який сам вирішує, що показати назовні»). Як побудовано файл тестів і що означає прапорець у кінці
+команди, пояснює наступний розділ, а поки просто скопіюйте файл і запустіть його:
+
+Файл `spa/src/lab/f1-d01/weather-page.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/weather-page.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+import { WeatherPage } from './WeatherPage'
+
+test('сторінка погоди', () => {
+  const { container } = render(<WeatherPage />)
+  console.log(container.innerHTML)
+})
+```
+
+```text
+<div><section><h2>Львів</h2><p>Вітер: 5 м/с</p><p>Вологість: 62 %</p></section><section><h2>Одеса</h2><p>Вітер: 9 м/с</p><p>Вологість: 71 %</p></section></div>
+```
+
+Обидва міста стоять у документі однаковими блоками, як у сторінці з копіями на початку лекції, хоча розмітку блоку ми
+написали лише один раз.
 
 ## Три різні речі: компонент, елемент і вузол DOM
 
@@ -157,8 +191,9 @@ test('три різні речі', () => {
 пояснено в лекції «Функції та замикання», у тому самому розділі. Запускає цей файл команда
 `npx vitest run src/three.test.tsx --disable-console-intercept`. Прапорець у кінці просить Vitest одразу друкувати
 кожен `console.log`. Без нього Vitest 5 не показує друк тестів, які пройшли: ми запустили цей файл без прапорця, і
-Vitest надрукував лише підсумок `Tests  1 passed (1)`. Решта прикладів із React у цій лекції запускаються так само й
-починаються з таких самих рядків. Короткі блоки без `test` вставляйте в тіло тесту. Під прикладами ми показуємо лише
+Vitest надрукував лише підсумок `Tests  1 passed (1)`. Решта прикладів із React у цій лекції запускаються так само.
+Кожен файл тестів показано повністю, разом із рядками імпорту на початку. Короткі блоки без `test` вставляйте в тіло
+тесту. Під прикладами ми показуємо лише
 те, що надрукував сам код, без службових рядків Vitest. Ось вивід цього тесту:
 
 ```text
@@ -208,11 +243,20 @@ component functions directly».
 
 **Рендером** React називає виклик функції компонента, щоб дізнатися, що показати. Не плутайте це слово з рендерингом у
 браузері, про який ішлося в лекції «Як браузер малює»: там браузер перетворює сторінку на пікселі. Додамо в кожен
-компонент прикладу про погоду по одному `console.log` і виконаємо `render(<WeatherPage />)`:
+компонент прикладу про погоду по одному `console.log` і виконаємо `render(<WeatherPage />)`. Компоненти в цьому файлі
+ті самі, що у файлі `WeatherPage.tsx`, тільки з друком, тому файл тестів оголошує їх сам і нічого не імпортує з
+`WeatherPage.tsx`:
 
 Файл `spa/src/lab/f1-d01/render-order.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/render-order.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+type ReadingProps = { label: string; value: string }
+type StationProps = { city: string; wind: number; humidity: number }
+
 function Reading({ label, value }: ReadingProps) {
   console.log('    Reading', label) // пробіли на початку рядка показують глибину вкладення
   return <p>{label}: {value}</p>
@@ -291,13 +335,21 @@ WeatherPage
 компонент React у режимі розробки вмикає додаткові перевірки. Одну з них, подвійний запуск ефекту, показала лекція
 «Мережа», розділ «Як це проявиться в React». Друга перевірка стосується нас зараз: `<StrictMode>` навмисно викликає
 кожен компонент двічі, щоб виявити певні помилки. Тому під час `npm run dev` ви побачите кожен `console.log` двічі.
-Спершу ми перевірили це під jsdom таким тестом. Компонент `Reading` у ньому той самий, що в прикладі про погоду вище,
-тобто він друкує свою мітку через `console.log`:
+Спершу ми перевірили це під jsdom таким тестом. Компонент `Reading` у ньому той самий, що в прикладі про порядок
+викликів вище, тобто він друкує свою мітку через `console.log`:
 
 Файл `spa/src/lab/f1-d01/strict-mode.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/strict-mode.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
 import { StrictMode } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Reading({ label, value }: { label: string; value: string }) {
+  console.log('    Reading', label)
+  return <p>{label}: {value}</p>
+}
 
 test('один render усередині StrictMode', () => {
   render(<StrictMode><Reading label="Вітер" value="5 м/с" /></StrictMode>)
@@ -331,6 +383,31 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode><Reading label="Вітер" value="5 м/с" /></StrictMode>,
 )
 ```
+
+Головний файл шаблону, `src/main.tsx`, завантажує сторінка `index.html` у теці `spa`. Щоб не міняти цю сторінку,
+покладіть поруч із нею ще одну, `strict.html`. Вона має той самий порожній `<div id="root">`, а її рядок `<script>`
+завантажує не `src/main.tsx`, а `src/strict.tsx`:
+
+Файл `spa/strict.html`, запуск з теки `spa`: `npm run dev`, потім відкрийте в браузері `http://localhost:5173/strict.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>StrictMode</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/strict.tsx"></script>
+  </body>
+</html>
+```
+
+Сервер розробки віддає кожну сторінку `.html` з теки `spa` за її ім'ям, тому адреса закінчується на `/strict.html`.
+Якщо порт 5173 уже зайнятий, Vite візьме інший і надрукує адресу в рядку `Local:`, і тоді відкривайте ту адресу. На
+сторінці з'явиться абзац «Вітер: 5 м/с». Натисніть F12, щоб відкрити інструменти розробника (див. лекцію «Інструменти
+браузера»), і перейдіть на вкладку Console. Сервер зупиняє клавіша Ctrl+C у терміналі, де його запущено.
 
 У консолі Chrome з'явилися ті самі два рядки:
 
@@ -570,16 +647,36 @@ console.log('main.tsx виконується')
 createRoot(document.getElementById('root')!).render(<Title text="Сьогодні дощ" />)
 ```
 
-Консоль Chrome показала одну помилку:
+Сторінка для нього влаштована так само, як `strict.html` вище, тільки її рядок `<script>` завантажує
+`src/mix/main.tsx`:
 
-```text
-SyntaxError: The requested module '/src/mix/parts.tsx' does not provide an export named 'Title'
+Файл `spa/mix.html`, запуск з теки `spa`: `npm run dev`, потім відкрийте в браузері `http://localhost:5173/mix.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Змішані імпорти</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/mix/main.tsx"></script>
+  </body>
+</html>
 ```
 
-Рядка `main.tsx виконується` у консолі немає, і сторінка лишилася порожньою: як і в Node, модуль не почав
-виконуватися. Текст помилки в Chrome, крім шляху до файла, збігається з текстом Node, бо обидва виконують JavaScript
-тим самим рушієм, який називається V8. Інші браузери мають власні рушії, тому текст у них може бути іншим. Їх ми не
-перевіряли.
+Консоль Chrome, яку відкриває клавіша F12 на вкладці Console, показала одну помилку, крім службових повідомлень Vite:
+
+```text
+Uncaught SyntaxError: The requested module '/src/mix/parts.tsx' does not provide an export named 'Title'
+```
+
+Слово `Uncaught`, тобто «не перехоплено», Chrome дописує до помилки, яку не перехопив жоден `try`. Рядка
+`main.tsx виконується` у консолі немає, і сторінка лишилася порожньою: як і в Node, модуль не почав виконуватися.
+Текст помилки в Chrome, крім слова `Uncaught` і шляху до файла, збігається з текстом Node, бо обидва виконують
+JavaScript тим самим рушієм, який називається V8. Інші браузери мають власні рушії, тому текст у них може бути іншим.
+Їх ми не перевіряли.
 
 Vitest поводиться інакше, бо запускає код не браузером, а в Node через власний **завантажувач**. Так називають частину
 Vitest, яка читає ваш файл, перетворює TSX на JavaScript і сама виконує результат. Перетворюючи файл, завантажувач
@@ -609,8 +706,20 @@ import type { ReadingProps } from './Reading'
 Що Vite робить із рядком без слова `type`, вирішує налаштування `"verbatimModuleSyntax": true` у файлі
 `tsconfig.app.json` шаблону. Англійське verbatim означає «дослівно». З цим налаштуванням Vite лишає такі рядки
 дослівно, а `tsc` вимагає слова `type` для кожного імпорту типу, щоб дослівний рядок не зламав сторінку. Документація
-Vite називає `verbatimModuleSyntax` серед налаштувань `tsconfig`, які змінюють результат перетворення. Ось що `tsc`
-друкує для файла, який імпортує тип без слова `type`:
+Vite називає `verbatimModuleSyntax` серед налаштувань `tsconfig`, які змінюють результат перетворення. Перевіримо це на
+двох файлах у теці `src/types`. Перший файл експортує компонент `Reading` і тип його пропсів:
+
+Файл `spa/src/types/Reading.tsx`:
+
+```tsx
+export type ReadingProps = { label: string; value: string }
+
+export function Reading({ label, value }: ReadingProps) {
+  return <p>{label}: {value}</p>
+}
+```
+
+Другий файл імпортує з першого і компонент, і тип, але без слова `type`. Ось що `tsc` друкує для нього:
 
 Файл `spa/src/types/Wind.tsx`, запуск з теки `spa`: `npx tsc --noEmit -p tsconfig.app.json`:
 
@@ -626,19 +735,54 @@ export function Wind() {
 ```
 
 ```text
-src/types/Wind.tsx(1,19): error TS1484: 'ReadingProps' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/types/Wind.tsx(2,19): error TS1484: 'ReadingProps' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
 ```
+
+Числа `(2,19)` означають рядок 2 і символ 19: перший рядок файла займає коментар із назвою файла, а на другому з
+дев'ятнадцятого символу починається слово `ReadingProps`.
 
 Запис `{...wind}` у тезі передає всі поля об'єкта `wind` як окремі пропси. Три крапки тут працюють так само, як у
 записі об'єкта (див. лекцію «Значення й посилання», розділ «Що роблять три крапки»).
 
-Що буде, якщо не запустити `tsc`, ми перевірили в Chrome на сервері розробки. Головний файл сторінки показував
-`<Wind />` так само, як файл `src/strict.tsx` вище показував `Reading`. Vite залишив у `Wind.tsx` рядок
-`import { Reading, ReadingProps } from "/src/types/Reading.tsx"` без змін, тільки дописав повний шлях. Браузер не
-знайшов експорту `ReadingProps` і не запустив модуль:
+Що буде, якщо не запустити `tsc`, ми перевірили в Chrome на сервері розробки. Головний файл сторінки показує `<Wind />`
+так само, як файл `src/strict.tsx` вище показував `Reading`:
+
+Файл `spa/src/types/main.tsx`:
+
+```tsx
+// файл src/types/main.tsx
+import { createRoot } from 'react-dom/client'
+import { Wind } from './Wind'
+
+console.log('main.tsx виконується')
+createRoot(document.getElementById('root')!).render(<Wind />)
+```
+
+Сторінка для нього влаштована так само, як `strict.html` і `mix.html`, тільки її рядок `<script>` завантажує
+`src/types/main.tsx`:
+
+Файл `spa/wind.html`, запуск з теки `spa`: `npm run dev`, потім відкрийте в браузері `http://localhost:5173/wind.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Імпорт типу</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/types/main.tsx"></script>
+  </body>
+</html>
+```
+
+Vite залишив у `Wind.tsx` рядок `import { Reading, ReadingProps } from "/src/types/Reading.tsx"` без змін, тільки
+дописав повний шлях. Браузер не знайшов експорту `ReadingProps` і не запустив модуль. Консоль Chrome, крім службових
+повідомлень Vite, показала одну помилку, а рядка `main.tsx виконується` в ній немає:
 
 ```text
-SyntaxError: The requested module '/src/types/Reading.tsx' does not provide an export named 'ReadingProps'
+Uncaught SyntaxError: The requested module '/src/types/Reading.tsx' does not provide an export named 'ReadingProps'
 ```
 
 Це та сама помилка, що й у прикладі з `Title` вище.
@@ -744,8 +888,8 @@ function Room() {
 ```
 
 Тест натискає кнопку термостата тричі, а потім кнопку світла. Перед кожним кроком він шукає кнопку в документі заново.
-Перший знайдений вузол тест зберігає у змінній `before`, щоб наприкінці порівняти його з новим вузлом. Файл
-`src/room.test.tsx` починається з чотирьох рядків нижче. Після них іде порожній рядок, компонент `Room` у тому
+Перший знайдений вузол тест зберігає у змінній `before`, щоб наприкінці порівняти його з новим вузлом. Ось увесь файл
+`src/room.test.tsx`. Він починається з чотирьох рядків імпорту. Після них іде порожній рядок, компонент `Room` у тому
 вигляді, як він записаний вище, і наприкінці сам тест:
 
 Файл `spa/src/room.test.tsx`, запуск з теки `spa`: `npx vitest run src/room.test.tsx --disable-console-intercept`:
@@ -755,6 +899,23 @@ function Room() {
 import { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { test } from 'vitest'
+
+function Room() {
+  const [lights, setLights] = useState(false)
+
+  function Thermostat() {                       // оголошено всередині Room
+    const [degrees, setDegrees] = useState(20)
+    console.log('Thermostat:', degrees)
+    return <button onClick={() => setDegrees(degrees + 1)}>Температура: {degrees}</button>
+  }
+
+  return (
+    <div>
+      <Thermostat />
+      <button onClick={() => setLights(!lights)}>Світло: {lights ? 'так' : 'ні'}</button>
+    </div>
+  )
+}
 
 test('кімната', () => {
   render(<Room />)
@@ -775,7 +936,48 @@ test('кімната', () => {
 `/Температура/` є регулярним виразом (див. лекцію «Функції та замикання», розділ «Як це проявиться в React»): так
 `getByText` знаходить вузол, у тексті якого є слово «Температура», хоч би яке число стояло після нього. Метод
 `document.contains` відповідає, чи стоїть вузол зараз у документі. Другий варіант відрізняється лише одним: функцію
-`Thermostat` перенесено над `Room`, на рівень файла.
+`Thermostat` перенесено над `Room`, на рівень файла. Покладемо його в окремий файл, щоб запускати обидва варіанти.
+Рядки імпорту й тест у ньому ті самі:
+
+Файл `spa/src/room-outside.test.tsx`, запуск з теки `spa`: `npx vitest run src/room-outside.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Thermostat() {                         // оголошено над Room, на рівні файла
+  const [degrees, setDegrees] = useState(20)
+  console.log('Thermostat:', degrees)
+  return <button onClick={() => setDegrees(degrees + 1)}>Температура: {degrees}</button>
+}
+
+function Room() {
+  const [lights, setLights] = useState(false)
+
+  return (
+    <div>
+      <Thermostat />
+      <button onClick={() => setLights(!lights)}>Світло: {lights ? 'так' : 'ні'}</button>
+    </div>
+  )
+}
+
+test('кімната', () => {
+  render(<Room />)
+  const before = screen.getByText(/Температура/)
+  fireEvent.click(before)
+  fireEvent.click(screen.getByText(/Температура/))
+  fireEvent.click(screen.getByText(/Температура/))
+  console.log('після трьох натискань:', screen.getByText(/Температура/).textContent)
+
+  fireEvent.click(screen.getByText(/Світло/))
+  const after = screen.getByText(/Температура/)
+  console.log('після світла:', after.textContent)
+  console.log('той самий вузол:', before === after, '| старий у документі:', document.contains(before))
+})
+```
 
 Вивід варіанта, де `Thermostat` оголошено всередині `Room`:
 
@@ -856,14 +1058,29 @@ function Catalog() {
 кожну літеру отримує той елемент, у якого зараз фокус. Що таке фокус, пояснює лекція «DOM і події», розділ «Шлях
 події»: поле має фокус, коли саме воно отримує натискання клавіш. Після набору тест друкує вміст поля й назву вузла,
 який тримає фокус. Функція `screen.getByLabelText` знаходить елемент за назвою з `aria-label`, а властивість
-`document.activeElement` дає елемент, який зараз має фокус. Якщо фокусу не має жоден елемент, вона дає `<body>`. Файл
-починається тими самими чотирма рядками, що й дослід із кімнатою. Після них стоїть ще один імпорт, потім компонент
-`Catalog` і тест:
+`document.activeElement` дає елемент, який зараз має фокус. Якщо фокусу не має жоден елемент, вона дає `<body>`. Ось
+увесь файл. Він починається майже тими самими чотирма рядками, що й дослід із кімнатою: з пакета Testing Library він
+бере лише `render` і `screen`, бо `fireEvent` тут не потрібен. Після них стоїть ще один імпорт, потім компонент
+`Catalog` у тому вигляді, як він записаний вище, і тест:
 
 Файл `spa/src/lab/f1-d01/catalog.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/catalog.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
 import userEvent from '@testing-library/user-event'
+
+function Catalog() {
+  const [query, setQuery] = useState('')
+
+  function SearchBox() {                        // хочеться читати query без пропсів
+    return <input aria-label="Пошук" value={query} onChange={(e) => setQuery(e.target.value)} />
+  }
+
+  return <div><SearchBox /><p>Шукаємо: {query}</p></div>
+}
 
 test('набір у полі пошуку', async () => {
   render(<Catalog />)
@@ -892,11 +1109,19 @@ test('набір у полі пошуку', async () => {
 кожної літери. Ви можете перевірити це самі: вставте такий компонент у сторінку під час `npm run dev` і спробуйте
 набрати слово.
 
-Виправлення завжди одне: оголосити компонент на рівні файла, а потрібне від батька передати пропсами.
+Виправлення завжди одне: оголосити компонент на рівні файла, а потрібне від батька передати пропсами. Виправлений
+варіант покладемо в окремий файл, щоб обидва варіанти можна було запускати й порівнювати. Рядки імпорту й тест у ньому
+ті самі, змінилися лише компоненти:
 
-Частина файла `spa/src/lab/f1-d01/catalog.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d01/catalog-fixed.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/catalog-fixed.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+import userEvent from '@testing-library/user-event'
+
 type SearchBoxProps = { query: string; onQueryChange: (text: string) => void }
 
 function SearchBox({ query, onQueryChange }: SearchBoxProps) {
@@ -907,6 +1132,15 @@ function Catalog() {
   const [query, setQuery] = useState('')
   return <div><SearchBox query={query} onQueryChange={setQuery} /><p>Шукаємо: {query}</p></div>
 }
+
+test('набір у полі пошуку', async () => {
+  render(<Catalog />)
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText('Пошук'), 'кава')
+  const box = screen.getByLabelText<HTMLInputElement>('Пошук') // поле в документі зараз
+  console.log(`у полі: "${box.value}"`)
+  console.log('фокус на:', document.activeElement?.tagName)
+})
 ```
 
 Той самий тест для цього варіанта друкує:
@@ -966,11 +1200,16 @@ Components created during render will reset their state each time they are creat
 
 Заборона стосується тільки функцій, які ви вживаєте як тег. Звичайні функції всередині компонента цілком нормальні.
 Команда `npx eslint` для цього файла не друкує нічого, а тест, який натискає термостат і потім світло, показує, що стан
-термостата зберігся:
+термостата зберігся. Файл починається тими самими чотирма рядками імпорту, що й дослід із кімнатою:
 
 Файл `spa/src/lab/f1-d01/inner-functions.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/inner-functions.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Thermostat() {
   const [degrees, setDegrees] = useState(20)
   function raise() {                            // обробник: нова функція щоразу, і це нормально
@@ -1026,6 +1265,14 @@ test('функції всередині компонента', () => {
 | перелік вхідних даних | коментар у тілі, що в компонента є |
 | тіло | розмітка замість заглушки |
 | перевірка | запуск прикладів |
+
+Файл прикладів нижче користується пакетом `@testing-library/jest-dom`, якого в практиці дня 11 фази 0 ви не ставили:
+тоді в `spa/` з'явилися лише Vitest, jsdom і Testing Library. Поставте його з теки `spa` як залежність розробки, бо
+він потрібен лише тестам і не потрапляє в застосунок:
+
+```bash
+npm i -D @testing-library/jest-dom
+```
 
 Файли `spa/src/lab/f1-d01/recipe/Reading.tsx` і `spa/src/lab/f1-d01/recipe/examples.test.tsx` (блок ділиться на файли за рядками `// файл …`), запуск з теки `spa`: `npx vitest run src/lab/f1-d01/recipe/examples.test.tsx --disable-console-intercept`:
 
@@ -1110,14 +1357,20 @@ React зняв екземпляр, якому цей стан належав. В
 React»): це список значень, за якими React стежить між рендерами. Під час першого рендеру `useCallback` запам'ятовує
 передану функцію й повертає її. Під час наступних рендерів він повертає ту саму запам'ятовану функцію, доки жодне
 значення з масиву не змінилося, а коли змінилося, запам'ятовує й повертає нову. Докладно цей хук вивчає четвертий день
-фази 2. Отже, `useCallback` сховає симптом лише до першої зміни залежності. Перевіримо це на кімнаті. Файл починається
-тими самими рядками, що й дослід вище, лише в перший рядок імпорту, з пакета `react`, додано `useCallback`. Пропс
+фази 2. Отже, `useCallback` сховає симптом лише до першої зміни залежності. Перевіримо це на кімнаті. Ось увесь файл.
+Він починається тими самими рядками, що й дослід вище, лише в перший рядок імпорту, з пакета `react`, додано
+`useCallback`. Пропс
 `version` стоїть тут лише для того, щоб тест міг змінити залежність, а функція `rerender` показує той самий компонент
 із новими пропсами:
 
 Файл `spa/src/lab/f1-d01/use-callback.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d01/use-callback.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useCallback, useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Room({ version }: { version: number }) {
   const [lights, setLights] = useState(false)
 

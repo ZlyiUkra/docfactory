@@ -145,13 +145,27 @@ changeBackground викликано
 
 **`Removing listeners`.** Метод `removeEventListener` прибирає обробник. Стаття показує рядок
 `btn.removeEventListener("click", changeBackground);`. Методу треба дати ту саму назву події й ту саму функцію, яку
-передавали в `addEventListener`. Перевіримо це на коді статті, до якого ми дописали два обробники:
+передавали в `addEventListener`. Перевіримо це на коді статті з `changeBackground`, до якого ми дописали два
+обробники. Перед тим як вставити цей код, оновіть сторінку, щоб на кнопці не лишилося обробників від попередніх
+прикладів:
 
-Частина файла `drills/f0-d07/change-background.js`, окремо не запускається:
+Файл `drills/f0-d07/remove-listener.js`, вставте його вміст у консоль сторінки `drills/f0-d07/change-color.html`:
 
 ```js
-// Код статті з changeBackground, як вище, а далі дописано для перевірки:
-// після першого клацання прибираємо changeBackground.
+const btn = document.querySelector("button");
+
+function random(number) {
+  return Math.floor(Math.random() * (number + 1));
+}
+
+function changeBackground() {
+  const rndCol = `rgb(${random(255)} ${random(255)} ${random(255)})`;
+  document.body.style.backgroundColor = rndCol;
+}
+
+btn.addEventListener("click", changeBackground);
+
+// Дописано для перевірки: після першого клацання прибираємо changeBackground.
 btn.addEventListener("click", () => {
   console.log("тло сторінки:", document.body.style.backgroundColor);
   btn.removeEventListener("click", changeBackground);
@@ -180,9 +194,17 @@ btn.removeEventListener("click", () => console.log("анонімний обро�
 
 **`Adding multiple listeners for a single event`.** Кілька викликів `addEventListener` із різними функціями додають
 кілька обробників, і спрацюють усі. Стаття показує це двома рядками. Ми визначили функції й поставили ці рядки на
-кнопку з написом `addEventListener`:
+кнопку з написом `addEventListener`. На сторінці є й друга кнопка, з написом `onclick`. Вона знадобиться в
+наступному підрозділі:
 
-Файл `drills/f0-d07/multiple-listeners.js`, вставте його вміст у консоль браузера:
+Файл `drills/f0-d07/multiple-listeners.html`, відкрийте його в браузері:
+
+```html
+<button id="a">addEventListener</button>
+<button id="b">onclick</button>
+```
+
+Файл `drills/f0-d07/multiple-listeners.js`, вставте його вміст у консоль сторінки `drills/f0-d07/multiple-listeners.html`:
 
 ```js
 const functionA = () => console.log("  спрацювала functionA");
@@ -226,13 +248,40 @@ element.onclick = functionB;
 Друге присвоєння замінило перше, так само як друге присвоєння будь-якій змінній замінює її попереднє значення.
 `addEventListener` працює інакше: він дописує функцію до списку, тому на першій кнопці спрацювали обидві.
 
-**`Inline event handlers`.** Найстаріший спосіб пише код прямо в атрибуті тегу:
+**`Inline event handlers`.** Найстаріший спосіб пише код прямо в атрибуті тегу. Стаття показує кнопку, в атрибуті
+`onclick` якої записано виклик `bgChange()`. Саму функцію `bgChange` стаття оголошує в тегу `<script>` на тій самій
+сторінці. Ми зібрали обидві частини в одну сторінку й дописали рядок, який друкує колір. Ще ми дописали перший
+рядок, `<meta charset="utf-8" />`. Він каже браузеру, що текст сторінки записано в кодуванні UTF-8. Без нього
+браузер може прочитати українські літери в скрипті як інші символи, і в консолі з'явиться безлад:
 
-Уривок, окремо не запускається:
+Файл `drills/f0-d07/inline-handler.html`, відкрийте його в браузері:
 
 ```html
+<meta charset="utf-8" />
 <button onclick="bgChange()">Press me</button>
+
+<script>
+  function random(number) {
+    return Math.floor(Math.random() * (number + 1));
+  }
+
+  function bgChange() {
+    const rndCol = `rgb(${random(255)} ${random(255)} ${random(255)})`;
+    document.body.style.backgroundColor = rndCol;
+    console.log("тло сторінки:", document.body.style.backgroundColor);   // дописано для перевірки
+  }
+</script>
 ```
+
+Ми клацнули мишею по кнопці:
+
+```text
+тло сторінки: rgb(88, 73, 203)
+```
+
+Коли сталося клацання, браузер виконав текст атрибута `onclick` як код. Цей код знайшов функцію `bgChange`, бо її
+оголошено на верхньому рівні звичайного скрипту, а таку функцію видно з будь-якого місця сторінки. Колір випадковий,
+тому у вас числа будуть інші.
 
 Стаття радить ніколи так не робити й наводить три причини. Перша: розмітка й код перемішуються, і їх важче читати.
 Друга: якщо кнопок сто, то атрибут доведеться писати сто разів, а цикл з `addEventListener` робить те саме кількома
@@ -408,12 +457,31 @@ submit | defaultPrevented: true | абзац: "You need to fill in both names!"
 
 **Чому подію слухають на формі, а не на кнопці.** Може здатися, що причина в клавіші Enter: кнопку не натискали, а
 форма надіслалась. Насправді все трохи інакше. Стандарт HTML каже: якщо у формі є кнопка надсилання, то Enter у полі
-змушує браузер створити клацання по цій кнопці. Перевіримо це на формі зі статті, дописавши два обробники:
+змушує браузер створити клацання по цій кнопці. Перевіримо це на формі зі статті. Нижче стоїть той самий код, що
+вище, і ще два дописані обробники. Оновіть сторінку, щоб прибрати обробники попереднього запуску, і вставте код у
+консоль:
 
-Частина файла `drills/f0-d07/name-form.js`, окремо не запускається:
+Файл `drills/f0-d07/name-form-enter.js`, вставте його вміст у консоль сторінки `drills/f0-d07/name-form.html`:
 
 ```js
-// Дописано до коду статті.
+const form = document.querySelector("form");
+const fname = document.getElementById("fname");
+const lname = document.getElementById("lname");
+const para = document.querySelector("p");
+
+form.addEventListener("submit", (e) => {
+  if (fname.value === "" || lname.value === "") {
+    e.preventDefault();
+    para.textContent = "You need to fill in both names!";
+  }
+});
+
+// Дописано для перевірки.
+form.addEventListener("submit", (e) => {
+  console.log("submit | defaultPrevented:", e.defaultPrevented, "| абзац:", JSON.stringify(para.textContent));
+});
+
+// Ще два обробники, дописані для цього досліду.
 document.getElementById("submit").addEventListener("click", (e) => {
   console.log("click на кнопці | isTrusted:", e.isTrusted, "| тип:", e.constructor.name);
 });
@@ -547,11 +615,20 @@ You clicked on a DIV element
 по кнопці є також клацанням по `<div>`.
 
 **`Bubbling example`.** Тепер обробник `handleClick` стоїть на кнопці, на `<div>` і на `<body>`. Розмітка та сама, а
-три рядки реєстрації такі:
+в коді з'явився пошук кнопки й три рядки реєстрації. Оновіть сторінку, щоб прибрати обробник попереднього прикладу,
+і вставте код у консоль:
 
-Частина файла `drills/f0-d07/parent-listener.js`, окремо не запускається:
+Файл `drills/f0-d07/bubbling-example.js`, вставте його вміст у консоль сторінки `drills/f0-d07/parent-listener.html`:
 
 ```js
+const output = document.querySelector("#output");
+function handleClick(e) {
+  output.textContent += `You clicked on a ${e.currentTarget.tagName} element\n`;
+}
+
+const container = document.querySelector("#container");
+const button = document.querySelector("button");
+
 document.body.addEventListener("click", handleClick);
 container.addEventListener("click", handleClick);
 button.addEventListener("click", handleClick);
@@ -572,11 +649,14 @@ You clicked on a BODY element
 
 **`Video player example`.** Це приклад, де спливання шкодить. На сторінці є кнопка й схований контейнер `<div>` з
 відео. Задумано три дії: кнопка показує контейнер, клацання по відео запускає його, а клацання по контейнеру поза
-відео ховає контейнер. Розмітка статті:
+відео ховає контейнер. Розмітка статті, до якої ми дописали рядок `<link>`, що підключає стилі з файла
+`video-player.css` у тій самій теці:
 
 Файл `drills/f0-d07/video-player.html`, відкрийте його в браузері:
 
 ```html
+<link rel="stylesheet" href="video-player.css" />
+
 <button>Display video</button>
 
 <div class="hidden">
@@ -590,7 +670,31 @@ You clicked on a BODY element
 </div>
 ```
 
-Стилі статті роблять клас `hidden` невидимим (`display: none`). Код статті й наші дописані рядки:
+Стилі статті роблять контейнер сірим на всю ширину сторінки, а відео ставлять у ньому посередині з відступами.
+Правило для класу `hidden` робить контейнер невидимим (`display: none`):
+
+Файл `drills/f0-d07/video-player.css`:
+
+```css
+div {
+  width: 100%;
+  height: 100%;
+  background-color: #eeeeee;
+}
+
+.hidden {
+  display: none;
+}
+
+div video {
+  padding: 40px;
+  display: block;
+  width: 400px;
+  margin: 40px auto;
+}
+```
+
+Код статті й наші дописані рядки:
 
 Файл `drills/f0-d07/video-player.js`, вставте його вміст у консоль сторінки `drills/f0-d07/video-player.html`:
 
@@ -625,15 +729,28 @@ box.addEventListener("click", () => box.classList.add("hidden"));
 що відео запустилося й одразу зникло.
 
 **`Fixing the problem with stopPropagation()`.** Стаття виправляє це так: обробник відео викликає
-`event.stopPropagation()`, тобто забороняє події йти далі вгору. Решта коду та сама:
+`event.stopPropagation()`, тобто забороняє події йти далі вгору. Решта коду та сама, тому нижче стоїть увесь
+файл, у якому змінився лише обробник відео. Оновіть сторінку й вставте його в консоль:
 
-Частина файла `drills/f0-d07/video-player.js`, окремо не запускається:
+Файл `drills/f0-d07/video-player-stop-propagation.js`, вставте його вміст у консоль сторінки `drills/f0-d07/video-player.html`:
 
 ```js
+const btn = document.querySelector("button");
+const box = document.querySelector("div");
+const video = document.querySelector("video");
+
+// Дописано для перевірки: після кожного клацання друкуємо, де клацнули і чи схований контейнер.
+document.addEventListener("click", (e) => {
+  console.log("клацання по", e.target.tagName, "| контейнер схований:", box.classList.contains("hidden"));
+});
+video.play = () => console.log("  video.play() викликано");
+
+btn.addEventListener("click", () => box.classList.remove("hidden"));
 video.addEventListener("click", (event) => {
   event.stopPropagation();
   video.play();
 });
+box.addEventListener("click", () => box.classList.add("hidden"));
 ```
 
 Ті самі два клацання, а третім ми клацнули по сірому контейнеру поза відео:
@@ -651,11 +768,22 @@ video.addEventListener("click", (event) => {
 самому контейнеру, сховало його, як і задумано.
 
 Є інше рішення, про яке стаття не каже. Обробник контейнера може перевіряти, чи клацнули по самому контейнеру, а не
-по чомусь усередині нього. Відео тоді не зупиняє подію:
+по чомусь усередині нього. Відео тоді не зупиняє подію. Ось увесь файл із цим рішенням. Перед запуском знову
+оновіть сторінку:
 
-Частина файла `drills/f0-d07/video-player.js`, окремо не запускається:
+Файл `drills/f0-d07/video-player-target-check.js`, вставте його вміст у консоль сторінки `drills/f0-d07/video-player.html`:
 
 ```js
+const btn = document.querySelector("button");
+const box = document.querySelector("div");
+const video = document.querySelector("video");
+
+// Дописано для перевірки: після кожного клацання друкуємо, де клацнули і чи схований контейнер.
+document.addEventListener("click", (e) => {
+  console.log("клацання по", e.target.tagName, "| контейнер схований:", box.classList.contains("hidden"));
+});
+video.play = () => console.log("  video.play() викликано");
+
 btn.addEventListener("click", () => box.classList.remove("hidden"));
 video.addEventListener("click", () => video.play());
 box.addEventListener("click", (event) => {
@@ -678,11 +806,20 @@ box.addEventListener("click", (event) => {
 
 **Занурення** — це рух події у протилежному напрямку, згори вниз до елемента, де вона сталася. Стаття пояснює, що
 обробники цю фазу типово пропускають. Щоб обробник спрацював під час занурення, йому передають `{ capture: true }`.
-Код той самий, що в `Bubbling example`, лише на `<body>` і `<div>` додано цей параметр:
+Код той самий, що в `Bubbling example`, лише на `<body>` і `<div>` додано цей параметр. Перед запуском знову
+оновіть сторінку:
 
-Частина файла `drills/f0-d07/parent-listener.js`, окремо не запускається:
+Файл `drills/f0-d07/event-capture.js`, вставте його вміст у консоль сторінки `drills/f0-d07/parent-listener.html`:
 
 ```js
+const output = document.querySelector("#output");
+function handleClick(e) {
+  output.textContent += `You clicked on a ${e.currentTarget.tagName} element\n`;
+}
+
+const container = document.querySelector("#container");
+const button = document.querySelector("button");
+
 document.body.addEventListener("click", handleClick, { capture: true });
 container.addEventListener("click", handleClick, { capture: true });
 button.addEventListener("click", handleClick);
@@ -706,14 +843,32 @@ You clicked on a BUTTON element
 ### `Event delegation`
 
 **Делегування** означає, що один обробник на батьківському елементі обробляє події всіх дітей. Воно можливе завдяки
-спливанню: подія з будь-якої дитини доходить до батька. Стаття показує сітку з 16 плиток у контейнері:
+спливанню: подія з будь-якої дитини доходить до батька. Стаття показує сітку з 16 плиток у контейнері. Ми дописали
+в розмітку рядок `<link>`. Він просить браузер завантажити стилі з файла `tile-grid.css`, який лежить у тій самій
+теці, що й сторінка:
 
 Файл `drills/f0-d07/tile-grid.html`, відкрийте його в браузері:
 
 ```html
+<link rel="stylesheet" href="tile-grid.css" />
+
 <div id="container">
   <div class="tile"></div>
-  <!-- ще 15 таких самих плиток -->
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
+  <div class="tile"></div>
 </div>
 ```
 
