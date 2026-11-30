@@ -14,8 +14,10 @@ Performance і наприкінці розділ книжки про рецеп�
 керує ним програма. Програма розмовляє з браузером через **протокол DevTools**, тобто набір команд і повідомлень, яким
 користуються й самі інструменти розробника. Браузер надсилає цим протоколом події: «почався запит», «прийшла
 відповідь», «запит завершено». З тих самих подій вкладка Network будує свої рядки, а вкладка Performance свій запис.
-Ми читали ці події програмою й друкували їх текстом. Допоміжний файл `cdp.mjs`, який запускає браузер і передає
-команди, ми не наводимо, бо він не стосується теми.
+Ми читали ці події програмою й друкували їх текстом. Допоміжний файл `drills/f0-d12/cdp.mjs`, який запускає браузер
+і передає команди, наведено й пояснено в лекції, розділ «Як ми перевіряли браузер». Програми цього розбору імпортують
+той самий файл, тому кладіть їх у ту саму теку `drills/f0-d12` і перед запуском задайте змінну `CHROME_PATH`, як
+описано там само.
 
 Час у мілісекундах залежить від комп'ютера, тому у вас числа будуть інші. Порівнюйте порядок величин. Документації
 Chrome DevTools немає серед наших серверів документації, тому опис кнопок і кольорів в інтерфейсі переказано зі
@@ -74,10 +76,14 @@ Pre-Bundling`. Друга група — це ваш код. Він змінює
 Маленький сервер на Node віддає кожен файл `.js` із затримкою 100 мс, ніби сервер стоїть далеко. Друга сторінка,
 `bundle.html`, має той самий код, уже склеєний в один файл:
 
-Частина файла `drills/f0-d12/cascade-vs-bundle.mjs`, окремо не запускається:
+Файл `drills/f0-d12/cascade-vs-bundle.mjs`, запуск `node drills/f0-d12/cascade-vs-bundle.mjs`:
 
 ```js
-// файл cascade.mjs, перша половина: сторінки й сервер
+// файл cascade-vs-bundle.mjs: каскад імпортів проти одного склеєного файла
+import { createServer } from "node:http"
+import { launch, sleep } from "./cdp.mjs"
+
+// Перша половина: сторінки й сервер.
 const FILES = {
   "/index.html": '<!doctype html><script type="module" src="/main.js"></script>',
   "/main.js": 'import "./App.js"\nconsole.log("main.js виконано")',
@@ -92,11 +98,48 @@ const server = createServer(async (req, res) => {
   res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" })
   res.end(FILES[req.url] ?? "")
 })
+await new Promise((r) => server.listen(0, r))
+
+// Друга половина: Chrome відкриває обидві сторінки, а ми записуємо кожен запит.
+const chrome = await launch()
+let rows, domContentLoaded, load
+const byId = new Map()
+// Причина запиту: адреса файла, який його спричинив, або other, якщо адресу відкрила сама програма.
+const cause = (initiator) => (initiator.url ? new URL(initiator.url).pathname : initiator.type)
+chrome.on("Network.requestWillBeSent", (p) => {
+  const row = { name: new URL(p.request.url).pathname, start: p.timestamp, cause: cause(p.initiator) }
+  byId.set(p.requestId, row)
+  rows.push(row)
+})
+chrome.on("Network.loadingFinished", (p) => { byId.get(p.requestId).end = p.timestamp })
+chrome.on("Page.domContentEventFired", (p) => { domContentLoaded = p.timestamp })
+chrome.on("Page.loadEventFired", (p) => { load = p.timestamp })
+await chrome.send("Network.enable")
+await chrome.send("Page.enable")                      // просимо повідомляти й про події сторінки
+
+for (const page of ["/index.html", "/bundle.html"]) {
+  rows = []
+  await chrome.send("Page.navigate", { url: `http://localhost:${server.address().port}${page}` })
+  await sleep(1000)
+  const ms = (t) => String(Math.round((t - rows[0].start) * 1000)).padStart(4)   // від початку першого запиту
+  console.log(`сторінка ${page}`)
+  for (const r of rows) {
+    console.log(`  ${r.name.padEnd(12)} почався ${ms(r.start)} мс, закінчився ${ms(r.end)} мс, причина: ${r.cause}`)
+  }
+  console.log(`  DOMContentLoaded ${ms(domContentLoaded)} мс, load ${ms(load)} мс`)
+  console.log()
+}
+await chrome.close()
+server.close()
 ```
 
-Друга половина скрипта відкриває сторінку в Chrome без вікна й друкує для кожного запиту час початку, час кінця та
-причину запиту, тобто файл, який його спричинив. Вкладка Network показує цю причину в стовпчику Initiator. Chrome 158
-без вікна надрукував:
+Друга половина скрипта відкриває обидві сторінки в Chrome без вікна й друкує для кожного запиту час початку, час кінця
+та причину запиту, тобто файл, який його спричинив. Вкладка Network показує цю причину в стовпчику Initiator, а
+програма бере її з поля `initiator` повідомлення про запит. І для тега `<script>` у HTML, і для `import` усередині
+модуля браузер кладе адресу файла-причини в поле `initiator.url`. Коли адресу відкрила сама програма, цього поля
+немає, і скрипт друкує тип причини, тобто `other`. Повідомлення
+`Page.domContentEventFired` і `Page.loadEventFired` браузер надсилає, лише коли програма попросила про це командою
+`Page.enable`. Chrome 158 без вікна надрукував:
 
 ```text
 сторінка /index.html
@@ -158,7 +201,67 @@ const server = createServer(async (req, res) => {
 їм не треба чекати на чужі інструменти.
 
 **Навіщо це в React.** Склеєні залежності видно у водоспаді прямо. Ось найменший застосунок React у режимі розробки,
-Vite 8.3 і React 19.3:
+Vite 8.3 і React 19.3. Це окремий маленький проєкт у теці `drills/f0-d12/app`, і крім двох компонентів йому потрібні
+ще чотири файли. Файл `package.json` називає пакети й команди. Запис `~8.3.8` дозволяє npm поставити лише версії
+8.3.x, щоб у вас був той самий Vite, що в нас (лекція дня 4, розділ «Версії: що означають три числа»). Плагін
+`@vitejs/plugin-react` перетворює JSX і додає швидке оновлення компонентів, звідси рядок `/@react-refresh` у виводі
+нижче.
+
+Файл `drills/f0-d12/app/package.json`:
+
+```json
+{
+  "name": "f0-d12-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "~8.3.8"
+  }
+}
+```
+
+Цей плагін вмикає файл `vite.config.js`.
+
+Файл `drills/f0-d12/app/vite.config.js`:
+
+```js
+// файл vite.config.js: плагін React вмикає JSX і швидке оновлення компонентів
+import { defineConfig } from "vite"
+import react from "@vitejs/plugin-react"
+
+export default defineConfig({
+  plugins: [react()],
+})
+```
+
+За адресою `/` Vite віддає файл `index.html`. Тег `<div id="root">` є місцем, куди React покаже застосунок, а тег
+`<script type="module">` завантажує `src/main.jsx`.
+
+Файл `drills/f0-d12/app/index.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>День 12</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+```
 
 Файл `drills/f0-d12/app/src/main.jsx`:
 
@@ -192,9 +295,27 @@ export function App() {
 }
 ```
 
-Файл `public/hello.json` містить `{"text":"привіт"}`. Ми запустили сервер розробки Vite, тобто те саме, що робить
-`npm run dev` у вашому проєкті. Програма відкрила сторінку в Chrome 158 без вікна з вимкненим кешем і надрукувала
-кожен запит: адресу, а після стрілки причину запиту.
+Файли з теки `public` Vite віддає без змін за адресою від кореня сайту, тому цей файл сторінка отримує за адресою
+`/hello.json`.
+
+Файл `drills/f0-d12/app/public/hello.json`:
+
+```json
+{"text":"привіт"}
+```
+
+Встановіть пакети й запустіть сервер розробки:
+
+```bash
+cd drills/f0-d12/app
+npm install
+npm run dev
+```
+
+Команда `npm run dev` надрукує адресу сервера, зазвичай `http://localhost:5173/`, і працюватиме, доки ви не натиснете
+Ctrl+C. Відкрийте цю адресу в Chrome: на сторінці з'явиться слово «привіт». Якщо перед цим відкрити вкладку Network і
+поставити галочку Disable cache, ви побачите той самий список запитів, що й нижче. Ми відкрили сторінку в Chrome 158
+без вікна з вимкненим кешем, і програма надрукувала кожен запит: адресу, а після стрілки причину запиту.
 
 ```text
 /  <-  other
@@ -305,12 +426,25 @@ extension URLs`. Другий прибирає запити розширень �
   вікна й друкувала кожне повідомлення, яке сторінка отримала через WebSocket. Тим часом вона дописала коментар у
   `App.jsx`, потім повернула файл, а далі зробила те саме з `main.jsx`:
 
-  Частина файла `drills/f0-d12/wsframes.mjs`, окремо не запускається:
+  Скрипт змінює файли за шляхами `app/src/…`, тому запускайте його з теки `drills/f0-d12`, поки в другому терміналі
+  в теці `drills/f0-d12/app` працює `npm run dev`. Адресу сервера скрипт бере з першого аргументу команди, а без
+  аргументу відкриває звичну `http://localhost:5173/`. Якщо сервер розробки надрукував іншу адресу, передайте її так:
+  `node wsframes.mjs http://localhost:5174/`.
+
+  Файл `drills/f0-d12/wsframes.mjs`, запуск з теки `drills/f0-d12`: `node wsframes.mjs`:
 
   ```js
-  // файл wsframes.mjs, головні рядки
+  // файл wsframes.mjs: які повідомлення WebSocket отримує сторінка, поки ми правимо App.jsx і main.jsx
+  import { readFileSync, writeFileSync } from "node:fs"
+  import { launch, sleep as wait } from "./cdp.mjs"
+
+  const url = process.argv[2] ?? "http://localhost:5173/"     // адреса сервера розробки
+  const chrome = await launch()
   chrome.on("Network.webSocketFrameReceived", (p) => console.log("отримано:", p.response.payloadData))
-  // ...
+  await chrome.send("Network.enable")
+  await chrome.send("Page.navigate", { url })
+  await wait(1500)                                     // сторінка завантажилась і відкрила WebSocket
+
   for (const file of ["app/src/App.jsx", "app/src/main.jsx"]) {
     const text = readFileSync(file, "utf8")
     writeFileSync(file, text + "// змінено\n")      // дописуємо коментар, як під час правки
@@ -318,9 +452,13 @@ extension URLs`. Другий прибирає запити розширень �
     writeFileSync(file, text)                        // повертаємо файл
     await wait(1500)
   }
+  await chrome.close()
   ```
 
-  Chrome 158 без вікна отримав такі повідомлення. Довгий шлях до файла ми скоротили до `…`, а решта рядків справжня:
+  Запис `sleep as wait` бере з `cdp.mjs` функцію `sleep` під іменем `wait`. Повідомлення
+  `Network.webSocketFrameReceived` браузер надсилає на кожне повідомлення, що прийшло сторінці через WebSocket, а поле
+  `payloadData` містить його текст. Chrome 158 без вікна отримав такі повідомлення. Довгий шлях до файла ми скоротили
+  до `…`, а решта рядків справжня:
 
   ```text
   отримано: {"type":"connected"}
@@ -352,10 +490,14 @@ extension URLs`. Другий прибирає запити розширень �
   показав лише `http/1.1`. Ось що буває, коли `main.js` імпортує дванадцять файлів одразу, а сервер віддає кожен
   файл за 100 мс:
 
-  Частина файла `drills/f0-d12/six.mjs`, окремо не запускається:
+  Файл `drills/f0-d12/six.mjs`, запуск `node drills/f0-d12/six.mjs`:
 
   ```js
-  // файл six.mjs, перша половина: сторінки й сервер
+  // файл six.mjs: дванадцять модулів одразу, а з'єднань із сервером HTTP/1.1 лише шість
+  import { createServer } from "node:http"
+  import { launch, sleep } from "./cdp.mjs"
+
+  // Перша половина: сторінки й сервер.
   const names = Array.from({ length: 12 }, (_, i) => `m${i + 1}.js`)
   const FILES = {
     "/index.html": '<!doctype html><script type="module" src="/main.js"></script>',
@@ -366,11 +508,43 @@ extension URLs`. Другий прибирає запити розширень �
     res.writeHead(200, { "Content-Type": req.url.endsWith(".html") ? "text/html" : "text/javascript" })
     res.end(FILES[req.url] ?? "")
   })
+  await new Promise((r) => server.listen(0, r))
+
+  // Друга половина: три моменти кожного запиту й номер з'єднання.
+  const chrome = await launch()
+  const rows = new Map()
+  let first                                                   // коли почався перший запит, у секундах
+  chrome.on("Network.requestWillBeSent", (p) => {             // браузер поставив запит у чергу
+    first ??= p.timestamp
+    rows.set(p.requestId, { name: new URL(p.request.url).pathname, queued: p.timestamp })
+  })
+  chrome.on("Network.responseReceived", (p) => {              // мітки етапів і номер з'єднання
+    const row = rows.get(p.requestId)
+    const t = p.response.timing
+    row.sent = t.requestTime + t.sendStart / 1000              // sendStart — мілісекунди від requestTime
+    row.connection = p.response.connectionId
+  })
+  chrome.on("Network.loadingFinished", (p) => { rows.get(p.requestId).done = p.timestamp })
+  await chrome.send("Network.enable")
+  await chrome.send("Page.navigate", { url: `http://localhost:${server.address().port}/index.html` })
+  await sleep(1000)
+
+  const ms = (t) => String(Math.round((t - first) * 1000)).padStart(4)
+  for (const r of rows.values()) {
+    if (!/^\/m\d+\.js$/.test(r.name)) continue                 // друкуємо лише дванадцять модулів
+    console.log(`${r.name.padEnd(8)} у черзі з ${ms(r.queued)} мс, надіслано ${ms(r.sent)} мс, ` +
+                `готово ${ms(r.done)} мс, з'єднання ${r.connection}`)
+  }
+  await chrome.close()
+  server.close()
   ```
 
   Друга половина скрипта друкує для кожного файла три моменти: коли браузер поставив запит у чергу, коли справді
-  надіслав його серверу й коли отримав відповідь повністю. Ще вона друкує номер з'єднання, яким пройшов запит. Chrome
-  158 без вікна надрукував:
+  надіслав його серверу й коли отримав відповідь повністю. Перший момент приносить повідомлення
+  `Network.requestWillBeSent`, другий складається з міток поля `timing`, як у лекції в `timing.mjs`, а третій приносить
+  `Network.loadingFinished`. Ще скрипт друкує номер з'єднання, яким пройшов запит: його дає поле `connectionId`
+  відповіді. Оператор `??=` записує значення в змінну `first`, лише поки вона порожня, тож там лишається час першого
+  запиту. Chrome 158 без вікна надрукував:
 
   ```text
   /m1.js   у черзі з   35 мс, надіслано   35 мс, готово  138 мс, з'єднання 18
@@ -426,7 +600,7 @@ extension URLs`. Другий прибирає запити розширень �
 `vite preview` і залишили з виводу лише рядки з `hello`. Chrome 158 без вікна надрукував:
 
 ```text
-/hello.json  <-  /assets/index-BHQomYyD.js
+/hello.json  <-  /assets/index-C7AsObJ5.js
 ```
 
 У збірці запит один, бо додаткові перевірки `StrictMode` працюють лише в режимі розробки. Тому подвійний запит у
@@ -558,10 +732,14 @@ await chrome.close()
 
   Ось як ці числа отримує браузер. Функція `outer` 30 мс працює сама, а потім викликає `inner`, яка працює ще 70 мс:
 
-  Частина файла `drills/f0-d12/selftime.mjs`, окремо не запускається:
+  Файл `drills/f0-d12/selftime.mjs`, запуск `node drills/f0-d12/selftime.mjs`:
 
   ```js
-  // код сторінки з файла selftime.mjs
+  // файл selftime.mjs: власний і загальний час функцій за записом профайлера
+  import { launch } from "./cdp.mjs"
+
+  // Цей код виконується на сторінці.
+  const PAGE_CODE = `
   function inner() {                      // 70 мс власної роботи
     let x = 0
     const end = Date.now() + 70
@@ -575,12 +753,46 @@ await chrome.close()
     return x + inner()
   }
   outer()
+  `
+
+  const chrome = await launch()
+  await chrome.send("Profiler.enable")
+  await chrome.send("Profiler.setSamplingInterval", { interval: 100 })   // знімок стека кожні 100 мкс
+  await chrome.send("Profiler.start")
+  await chrome.send("Runtime.evaluate", { expression: PAGE_CODE })
+  const { profile } = await chrome.send("Profiler.stop")
+
+  // Профіль — це дерево вузлів: вузол означає функцію в певному місці стека, children — викликані нею.
+  // samples[i] — вузол на верху стека в i-му знімку, timeDeltas[i] — мікросекунди від попереднього знімка.
+  const byId = new Map(profile.nodes.map((node) => [node.id, node]))
+  const parent = new Map()
+  for (const node of profile.nodes) for (const child of node.children ?? []) parent.set(child, node.id)
+  const name = (id) => byId.get(id).callFrame.functionName
+
+  const self = new Map(), total = new Map()
+  profile.samples.forEach((id, i) => {
+    const dt = profile.timeDeltas[i] / 1000                   // мілісекунди
+    self.set(name(id), (self.get(name(id)) ?? 0) + dt)       // функція на самому верху стека
+    const inStack = new Set()
+    for (let n = id; n !== undefined; n = parent.get(n)) inStack.add(name(n))   // уся гілка стека
+    for (const f of inStack) total.set(f, (total.get(f) ?? 0) + dt)
+  })
+
+  for (const f of ["outer", "inner"]) {
+    console.log(`${f}: власний час ${Math.round(self.get(f))} мс, загальний ${Math.round(total.get(f))} мс`)
+  }
+  const outerNode = profile.nodes.find((node) => node.callFrame.functionName === "outer")
+  console.log("діти outer:", (outerNode.children ?? []).map(name).join(", "))
+  await chrome.close()
   ```
 
   Програма вмикає **профайлер** процесора, тобто частину браузера, яка кожні 0,1 мс записує, які функції зараз у
-  стеку викликів. Такі знімки стека вкладка Performance і називає JavaScript samples (див. таблицю вище). Потім
-  програма рахує. Власний час функції складається з тих знімків, де вона стоїть на самому верху стека. Загальний час
-  додає ще знімки, де над нею стоять викликані нею функції. Chrome 158 без вікна надрукував:
+  стеку викликів. Такі знімки стека вкладка Performance і називає JavaScript samples (див. таблицю вище). Команда
+  `Profiler.stop` повертає запис: дерево вузлів, де кожен вузол знає свої дочірні вузли, список знімків `samples` і
+  проміжки між знімками `timeDeltas`. Потім програма рахує. Власний час функції складається з тих знімків, де вона
+  стоїть на самому верху стека. Загальний час додає ще знімки, де над нею стоять викликані нею функції: для цього
+  програма від верхнього вузла кожного знімка йде до батьківських вузлів і додає проміжок кожній функції цієї гілки
+  один раз. Chrome 158 без вікна надрукував:
 
   ```text
   outer: власний час 30 мс, загальний 97 мс

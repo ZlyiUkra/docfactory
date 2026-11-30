@@ -14,20 +14,10 @@
 CC BY 4.0, а фрагменти зі сторінок Testing Library наведено за ліцензією MIT.
 
 Приклади цього розбору, як і приклади лекції, запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера
-всередині Node, а не в самому браузері. Кожен приклад із React ми вставляли в тіло тесту у файлі
-`src/reading.test.tsx` і запускали командою `npx vitest run src/reading.test.tsx --disable-console-intercept`, як і
-вчора. Файл починається такими рядками:
-
-Файл `spa/src/reading.test.tsx`:
-
-```tsx
-import { render, screen } from '@testing-library/react'
-import { test } from 'vitest'
-
-test('дослід', () => {
-  // сюди вставляли рядки досліду
-})
-```
+всередині Node, а не в самому браузері. Кожен приклад із React тут є окремим файлом тестів у теці
+`spa/src/lab/f1-d02/`, і над кожним стоїть команда, яка запускає його з теки `spa`:
+`npx vitest run <файл> --disable-console-intercept`, як і вчора. Рядок `// @vitest-environment jsdom` із лекції в цих
+файлах не потрібен: у вашому проєкті jsdom для всіх тестів вмикає файл `vite.config.ts` із практики дня 11 фази 0.
 
 Функція `render` показує елемент у документі jsdom і повертає об'єкт. У полі `container` цього об'єкта лежить блок
 `<div>`, у який React поставив розмітку, а властивість `innerHTML` цього блока дає розмітку рядком. Тому більшість
@@ -67,7 +57,7 @@ React запущено на Node 24. Дві речі, яких jsdom показ�
 вбудованому вікні з кодом. Ми повторили цей дослід компілятором вашого проєкту, тією самою функцією
 `transformWithOxc`, що й лекція, і виправляли розмітку по одному кроку:
 
-Файл `spa/src/lab/f1-d02/todo-steps.mjs`:
+Файл `spa/src/lab/f1-d02/todo-steps.mjs`, запуск з теки `spa`: `node src/lab/f1-d02/todo-steps.mjs`:
 
 ```js
 // файл todo-steps.mjs: HTML зі сторінки, виправлене крок за кроком
@@ -105,7 +95,7 @@ for (const [name, markup] of Object.entries(steps)) {
 до двох пунктів і записали `<img>` в один рядок.
 
 ```text
-$ node todo-steps.mjs
+$ node src/lab/f1-d02/todo-steps.mjs
 без змін: Adjacent JSX elements must be wrapped in an enclosing tag. TodoList.jsx:4:1
 у фрагменті: Unexpected token. Did you mean `{'}'}` or `&rbrace;`? TodoList.jsx:10:1
 у фрагменті, <img /> закрито: Unexpected token. Did you mean `{'}'}` or `&rbrace;`? TodoList.jsx:10:1
@@ -215,8 +205,31 @@ export default function Avatar() {
 }
 ```
 
-Код зі сторінки react.dev `JavaScript in JSX with Curly Braces`, розділ `Passing strings with quotes`. Ми вставили цю
-функцію в тіло тесту без слів `export default` і надрукували `render(<Avatar />).container.innerHTML`:
+Код зі сторінки react.dev `JavaScript in JSX with Curly Braces`, розділ `Passing strings with quotes`. Ми поклали цю
+функцію у файл тестів без слів `export default` і надрукували `render(<Avatar />).container.innerHTML`:
+
+Файл `spa/src/lab/f1-d02/avatar-quotes.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/avatar-quotes.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Avatar() {
+  const avatar = 'https://react.dev/images/docs/scientists/7vQD0fPs.jpg';
+  const description = 'Gregorio Y. Zara';
+  return (
+    <img
+      className="avatar"
+      src={avatar}
+      alt={description}
+    />
+  );
+}
+
+test('Avatar: лапки й дужки', () => {
+  console.log(render(<Avatar />).container.innerHTML)
+})
+```
 
 ```text
 <img class="avatar" alt="Gregorio Y. Zara" src="https://react.dev/images/docs/scientists/7vQD0fPs.jpg">
@@ -239,7 +252,7 @@ export default function Avatar() {
 мови. Налаштування `{ weekday: 'long' }` просить лише повну назву дня тижня. Ось ця функція в Node з датою, яку
 задали ми:
 
-Файл `drills/f1-d02/format-date.mjs`:
+Файл `drills/f1-d02/format-date.mjs`, запуск `node drills/f1-d02/format-date.mjs`:
 
 ```js
 // файл format-date.mjs: функція formatDate зі сторінки і та сама функція з українською мовою
@@ -259,7 +272,7 @@ console.log(new Intl.DateTimeFormat('uk-UA', { weekday: 'long' }).format(day))
 window into the JavaScript world`.
 
 ```text
-$ node format-date.mjs
+$ node drills/f1-d02/format-date.mjs
 Monday
 понеділок
 ```
@@ -274,12 +287,17 @@ Monday
 значенням атрибута одразу після знака `=`, наприклад `src={avatar}`. Запис `<{tag}>…</{tag}>` не працює, бо дужки не
 можуть бути назвою тега. Запис `src="{avatar}"` передає рядок із самими цими знаками. Ось наш дослід з `alt`:
 
-Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/alt-braces.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/alt-braces.test.tsx --disable-console-intercept`:
 
 ```tsx
-const name = 'Зерно'
-console.log(render(<img alt="{name}" />).container.innerHTML)
-console.log(render(<img alt={name} />).container.innerHTML)
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('дужки в лапках', () => {
+  const name = 'Зерно'
+  console.log(render(<img alt="{name}" />).container.innerHTML)
+  console.log(render(<img alt={name} />).container.innerHTML)
+})
 ```
 
 ```text
@@ -298,9 +316,12 @@ braces`, побудована саме на ній: там адресу карт
 звичайний об'єкт усередині дужок JSX. Найчастіше такий запис трапляється в `style`. Ось приклад сторінки, скорочений
 нами до одного пункту списку:
 
-Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/double-curlies.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/double-curlies.test.tsx --disable-console-intercept`:
 
 ```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function TodoList() {
   return (
     <ul style={{
@@ -311,7 +332,10 @@ function TodoList() {
     </ul>
   );
 }
-console.log(render(<TodoList />).container.innerHTML)
+
+test('подвійні дужки в style', () => {
+  console.log(render(<TodoList />).container.innerHTML)
+})
 ```
 
 Функцію `TodoList` взято зі сторінки react.dev `JavaScript in JSX with Curly Braces`, розділ `Using "double curlies":
@@ -331,9 +355,12 @@ CSS and other objects in JSX`.
 
 Сторінка збирає дані в один об'єкт `person` із вкладеним об'єктом `theme` і читає їх через крапку:
 
-Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/person-theme.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/person-theme.test.tsx --disable-console-intercept`:
 
 ```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 const person = {
   name: 'Gregorio Y. Zara',
   theme: {
@@ -341,11 +368,14 @@ const person = {
     color: 'pink'
   }
 };
-console.log(render(
-  <div style={person.theme}>
-    <h1>{person.name}'s Todos</h1>
-  </div>
-).container.innerHTML)
+
+test('стиль із поля person.theme', () => {
+  console.log(render(
+    <div style={person.theme}>
+      <h1>{person.name}'s Todos</h1>
+    </div>
+  ).container.innerHTML)
+})
 ```
 
 Об'єкт `person` і розмітку взято зі сторінки react.dev `JavaScript in JSX with Curly Braces`, розділ `More fun with
@@ -371,16 +401,32 @@ JavaScript objects and curly braces`. Картинку й список ми пр
 | `Write an expression inside JSX curly braces` | лапки навколо дужок, тобто запис, який помилки не дає й не працює |
 
 Перша вправа дає помилку, яку ви запам'ятаєте. У її коді в заголовок потрапляє цілий об'єкт `person` замість його
-поля. Ми додали цей рядок у той самий тест, де вище створили `person`:
+поля. Ми повторили цей запис в окремому файлі, тому об'єкт `person` оголошено в ньому знову. Перший рядок
+`// @ts-nocheck` просить `tsc` не перевіряти файл, бо запис у ньому навмисно неправильний, а перевірка практики дня
+`npx tsc --noEmit -p tsconfig.app.json` читає всю теку `spa/src` і мусить не надрукувати нічого:
 
-Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/person-as-child.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/person-as-child.test.tsx --disable-console-intercept`:
 
 ```tsx
-try {
-  render(<h1>{person}'s Todos</h1>)
-} catch (error) {
-  console.log((error as Error).message)
-}
+// @ts-nocheck
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+const person = {
+  name: 'Gregorio Y. Zara',
+  theme: {
+    backgroundColor: 'black',
+    color: 'pink'
+  }
+};
+
+test('person замість його поля', () => {
+  try {
+    render(<h1>{person}'s Todos</h1>)
+  } catch (error) {
+    console.log((error as Error).message)
+  }
+})
 ```
 
 ```text
@@ -433,9 +479,12 @@ set one of `children` or `props.dangerouslySetInnerHTML`.``. Другий пун
 Цей підрозділ стоїть у `Usage`. Він каже, що `className` працює як атрибут `class` в HTML, а `style` потрібен, коли
 значення залежить від даних. Ось його компонент `Avatar`, у якого розмір картинки береться з даних користувача:
 
-Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/avatar-size.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/avatar-size.test.tsx --disable-console-intercept`:
 
 ```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Avatar({ user }: { user: { name: string; imageUrl: string; imageSize: number } }) {
   return (
     <img
@@ -449,12 +498,15 @@ function Avatar({ user }: { user: { name: string; imageUrl: string; imageSize: n
     />
   );
 }
-const user = {
-  name: 'Hedy Lamarr',
-  imageUrl: 'https://react.dev/images/docs/scientists/yXOvdOSs.jpg',
-  imageSize: 90,
-}
-console.log(render(<Avatar user={user} />).container.innerHTML)
+
+test('Avatar: розмір із даних', () => {
+  const user = {
+    name: 'Hedy Lamarr',
+    imageUrl: 'https://react.dev/images/docs/scientists/yXOvdOSs.jpg',
+    imageSize: 90,
+  }
+  console.log(render(<Avatar user={user} />).container.innerHTML)
+})
 ```
 
 Компонент і об'єкт `user` взято зі сторінки react.dev `Common components (e.g. <div>)`, розділ `Applying CSS styles`.
@@ -517,8 +569,28 @@ function renderMarkdownToHTML(markdown) {
 Останній приклад показує саму діру. У вміст поста, який ніби лежить у базі даних, вкладено тег `<img>` з порожньою
 адресою й кодом в атрибуті `onerror`. Браузер не може завантажити картинку з порожньої адреси й тому викликає цей
 обробник помилки. Під jsdom цього не видно, бо jsdom картинок не завантажує. Тому ми зібрали той самий компонент
-командою `vite build` і відкрили сторінку в Chrome без вікна. Сторінка `chk/index.html` містить порожні блоки
-`<div id="root">` і `<pre id="log">` і підключає такий файл:
+командою `vite build` і відкрили сторінку в Chrome без вікна. Для цього в теці `spa` лежить окрема тека `chk` з двома
+файлами. Сторінка `chk/index.html` містить порожні блоки `<div id="root">` і `<pre id="log">` і підключає скрипт
+`main.tsx`:
+
+Файл `spa/chk/index.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Перевірка в Chrome</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <pre id="log"></pre>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
+```
+
+Ось сам скрипт:
 
 Файл `spa/chk/main.tsx`:
 
@@ -558,9 +630,33 @@ setTimeout(() => {
 Об'єкт `post` і компонент `MarkdownPreview` взято зі сторінки react.dev `Common components (e.g. <div>)`, розділ
 `Dangerously setting the inner HTML`. Об'єкт `userProfile` і посилання взято з блогу React, про який ідеться в
 наступному розділі. Журнал, абзац `<p>{post.content}</p>` і клацання дописали ми. Функцію `alert` ми замінили записом
-у журнал, щоб побачити її виклик без діалогового вікна. Параметр `--dump-dom` просить Chrome надрукувати документ
-таким, яким він став після роботи скриптів. Ось вміст журналу `<pre id="log">` з документа, який надрукував
-Chrome 158:
+у журнал, щоб побачити її виклик без діалогового вікна.
+
+Збирають і показують сторінку дві команди, обидві з теки `spa`:
+
+```bash
+npx vite build chk
+npx vite preview chk
+```
+
+Слово `chk` після команди називає теку, яку Vite бере за корінь. Перша команда знаходить у ній `index.html`, за рядком
+`<script src="./main.tsx">` збирає скрипт разом із React і записує результат у теку `chk/dist`. Друга команда запускає
+сервер для теки `chk/dist` і друкує його адресу, зазвичай `http://localhost:4173/`. Сторінку відкривають саме через
+сервер, а не файлом із диска. За MDN (`How do you set up a local testing server?`), браузер вважає завантаження інших
+файлів зі схеми `file://` запитами до чужого джерела й може їх заблокувати, а сторінка підключає зібраний скрипт
+окремим файлом.
+
+Якщо відкрити цю адресу у звичайному Chrome, журнал видно просто на сторінці. Ми відкрили її в Chrome без вікна з
+другого термінала, доки працював сервер:
+
+```bash
+chrome --headless --virtual-time-budget=1000 --dump-dom http://localhost:4173/
+```
+
+Замість `chrome` тут стоїть шлях до програми Chrome на вашій машині. Параметр `--dump-dom` просить Chrome надрукувати
+документ таким, яким він став після роботи скриптів. Параметр `--virtual-time-budget=1000` просить спершу дати
+сторінці секунду часу. Без нього Chrome друкує документ ще до клацання, яке скрипт робить через 300 мс, і журнал
+виходить порожнім. Ось вміст журналу `<pre id="log">` з документа, який надрукував Chrome 158:
 
 ```text
 alert: you were hacked
@@ -639,9 +735,9 @@ const userProfile = {
 
 Учорашня таблиця каже: `getBy` кидає помилку, якщо не знайшов нічого, а `queryBy` у цьому випадку повертає `null`.
 Сторінка прямо каже, що `queryBy` корисний для перевірки того, що елемента немає. З цього випливає пастка, яку легко
-написати. Ось файл `src/nolink.test.tsx` із двома тестами, які хочуть перевірити одне й те саме:
+написати. Ось файл `src/lab/f1-d02/nolink.test.tsx` із двома тестами, які хочуть перевірити одне й те саме:
 
-Файл `spa/src/nolink.test.tsx`:
+Файл `spa/src/lab/f1-d02/nolink.test.tsx`:
 
 ```tsx
 import { render, screen } from '@testing-library/react'
@@ -659,8 +755,8 @@ test('queryByRole: посилання немає', () => {
 ```
 
 ```text
-$ npx vitest run src/nolink.test.tsx
- FAIL  src/nolink.test.tsx > getByRole: посилання немає
+$ npx vitest run src/lab/f1-d02/nolink.test.tsx
+ FAIL  src/lab/f1-d02/nolink.test.tsx > getByRole: посилання немає
 TestingLibraryElementError: Unable to find an accessible element with the role "link"
 …
       Tests  1 failed | 1 passed (2)
@@ -681,12 +777,17 @@ TestingLibraryElementError: Unable to find an accessible element with the role "
 Учорашній розбір у розділі `TextMatch` пояснив, що рядок має збігтися з текстом елемента повністю. Сьогодні з цього
 випливає зручна перевірка захисту. Ось два досліди з тим самим рядком. У першому рядок вставлено через фігурні дужки:
 
-Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/bio-as-text.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/bio-as-text.test.tsx --disable-console-intercept`:
 
 ```tsx
-const bio = '<b>Сашко</b> був тут'
-render(<p>{bio}</p>)
-console.log('через {}:', screen.getByText('<b>Сашко</b> був тут').nodeName)
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('рядок із тегами через {}', () => {
+  const bio = '<b>Сашко</b> був тут'
+  render(<p>{bio}</p>)
+  console.log('через {}:', screen.getByText('<b>Сашко</b> був тут').nodeName)
+})
 ```
 
 ```text
@@ -696,16 +797,21 @@ console.log('через {}:', screen.getByText('<b>Сашко</b> був тут'
 У другому той самий рядок вставлено через `dangerouslySetInnerHTML`. Об'єкт записано просто в атрибуті лише для
 стислості досліду:
 
-Частина файла `spa/src/reading.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/bio-as-html.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/bio-as-html.test.tsx --disable-console-intercept`:
 
 ```tsx
-const bio = '<b>Сашко</b> був тут'
-render(<p dangerouslySetInnerHTML={{ __html: bio }} />)
-try {
-  screen.getByText('<b>Сашко</b> був тут')
-} catch (error) {
-  console.log('як HTML:', (error as Error).message.split('\n')[0])
-}
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('рядок із тегами через dangerouslySetInnerHTML', () => {
+  const bio = '<b>Сашко</b> був тут'
+  render(<p dangerouslySetInnerHTML={{ __html: bio }} />)
+  try {
+    screen.getByText('<b>Сашко</b> був тут')
+  } catch (error) {
+    console.log('як HTML:', (error as Error).message.split('\n')[0])
+  }
+})
 ```
 
 ```text

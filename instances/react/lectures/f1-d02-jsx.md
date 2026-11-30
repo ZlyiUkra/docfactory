@@ -65,9 +65,10 @@ list.append(dt)
 проєкті це робить Vite. Тепер подивимося, що саме виходить. Vite дає таке перетворення як окрему функцію
 `transformWithOxc`, і ми можемо викликати її самі. Параметр `runtime: 'automatic'` просить той самий режим, який Vite
 вмикає для React: про його головну особливість ідеться нижче, у пункті «Функції імпортує сам компілятор». Дамо функції
-кілька записів і подивимося на результат:
+кілька записів і подивимося на результат. Цей скрипт, як і решту скриптів `.mjs` цієї лекції, запускайте з теки `spa`.
+Рядок `$ node …` на початку виводу показує команду саме звідти:
 
-Файл `spa/src/lab/f1-d02/compile.mjs`:
+Файл `spa/src/lab/f1-d02/compile.mjs`, запуск з теки `spa`: `node src/lab/f1-d02/compile.mjs`:
 
 ```js
 // файл compile.mjs
@@ -83,7 +84,7 @@ console.log(code)
 ```
 
 ```text
-$ node compile.mjs
+$ node src/lab/f1-d02/compile.mjs
 import { jsxs as _jsxs, jsx as _jsx, Fragment as _Fragment } from "react/jsx-runtime";
 export const row = /* @__PURE__ */ _jsxs("li", {
 	className: "drink",
@@ -135,15 +136,46 @@ const unused = <p>нікому не потрібен</p>
 export const used = <b>потрібен</b>
 ```
 
+Цей файл збирає функція `build` з пакета `vite`, тобто та сама робота, яку виконує команда `vite build`. Тільки
+команда збирає всю сторінку з `index.html` і записує результат на диск, а нам потрібен один файл і результат у
+консолі. Тому функцію викликає окремий скрипт, а коментарі в ньому пояснюють кожне налаштування:
+
+Файл `spa/src/lab/f1-d02/build-pure.mjs`, запуск з теки `spa`: `node src/lab/f1-d02/build-pure.mjs`:
+
+```js
+// файл build-pure.mjs: збирає pure/entry.jsx так само, як vite build, і друкує результат
+import { build } from 'vite'
+
+const result = await build({
+  // Корінь збірки є текою цього скрипту, тому шлях pure/entry.jsx нижче рахується від неї.
+  root: import.meta.dirname,
+  // Не друкувати службових повідомлень Vite, щоб у виводі був лише зібраний код.
+  logLevel: 'silent',
+  build: {
+    // Не записувати файли на диск, а повернути результат у змінну result.
+    write: false,
+    // Не стискати код, щоб його можна було прочитати.
+    minify: false,
+    // Зібрати один модуль JavaScript із цього файла, а не сторінку з index.html.
+    lib: { entry: 'pure/entry.jsx', formats: ['es'] },
+    // Імпорт із react/jsx-runtime лишити імпортом, а не вставляти код React у результат.
+    rolldownOptions: { external: ['react/jsx-runtime'] },
+  },
+})
+// Функція build повертає масив, по одному елементу на кожен формат зі списку formats.
+console.log(result[0].output[0].code)
+```
+
 ```text
+$ node src/lab/f1-d02/build-pure.mjs
 import { jsx } from "react/jsx-runtime";
-// pure/entry.jsx
+// src/lab/f1-d02/pure/entry.jsx
 var used = /* @__PURE__ */ jsx("b", { children: "потрібен" });
 export { used };
 ```
 
-Цей вивід надрукувала функція `build` з пакета `vite`, якій ми дали файл `entry.jsx` з теки `pure`. Коментар зі
-шляхом до файла збірка дописала сама. Виклику для `<p>` у результаті немає: збірка повірила обіцянці й викинула його.
+Коментар зі шляхом до файла збірка дописала сама. Шлях у ньому рахується від теки, з якої запущено скрипт, тому з
+іншої теки він буде іншим. Виклику для `<p>` у результаті немає: збірка повірила обіцянці й викинула його.
 
 Кожен такий виклик повертає **елемент**, тобто простий об'єкт із полями `type` і `props`. Його ви вже бачили в лекції
 «Компоненти й модулі», розділ «Три різні речі: компонент, елемент і вузол DOM». Отже, JSX є виразом JavaScript, як
@@ -153,7 +185,7 @@ export { used };
 
 Сервер розробки просить компілятор про докладніший варіант. Ось той самий тег із параметром `development: true`:
 
-Файл `spa/src/lab/f1-d02/compile-dev.mjs`:
+Файл `spa/src/lab/f1-d02/compile-dev.mjs`, запуск з теки `spa`: `node src/lab/f1-d02/compile-dev.mjs`:
 
 ```js
 // файл compile-dev.mjs
@@ -165,7 +197,7 @@ console.log(code)
 ```
 
 ```text
-$ node compile-dev.mjs
+$ node src/lab/f1-d02/compile-dev.mjs
 var _jsxFileName = "menu.jsx";
 import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
 export const off = /* @__PURE__ */ _jsxDEV("button", {
@@ -185,7 +217,7 @@ export const off = /* @__PURE__ */ _jsxDEV("button", {
 Компілятор передає два останні аргументи, але React 19.3 їх уже не читає. Функція `jsxDEV` з пакета `react`
 оголошує лише чотири параметри, і це видно з її властивості `length`, яка дає кількість оголошених параметрів:
 
-Файл `spa/src/lab/f1-d02/jsx-length.mjs`:
+Файл `spa/src/lab/f1-d02/jsx-length.mjs`, запуск з теки `spa`: `node src/lab/f1-d02/jsx-length.mjs`:
 
 ```js
 // файл jsx-length.mjs
@@ -195,7 +227,7 @@ console.log(jsxDEV.toString().split('\n')[0])
 ```
 
 ```text
-$ node jsx-length.mjs
+$ node src/lab/f1-d02/jsx-length.mjs
 4
 function (type, config, maybeKey, isStaticChildren) {
 ```
@@ -241,7 +273,7 @@ $ grep -n -o 'createHotContext("[^"]*")\|\$RefreshReg\$(_c, "App")' compiled.js
 повертає одне значення. Перевіримо це файлом, схожим на `compile.mjs`. Цей файл ловить помилку компілятора й друкує її
 повідомлення:
 
-Файл `spa/src/lab/f1-d02/compile-error.mjs`:
+Файл `spa/src/lab/f1-d02/compile-error.mjs`, запуск з теки `spa`: `node src/lab/f1-d02/compile-error.mjs`:
 
 ```js
 // файл compile-error.mjs
@@ -255,7 +287,7 @@ try {
 ```
 
 ```text
-$ node compile-error.mjs
+$ node src/lab/f1-d02/compile-error.mjs
 Transform failed with 1 error:
 
 [PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
@@ -298,10 +330,10 @@ test('комірка в div', () => {
 })
 ```
 
-Решта прикладів із React у цій лекції лежать у таких самих файлах усередині `test(...)`, тому далі ми ці рядки не
-повторюємо. Якщо приклад уживає ще якусь функцію, рядок її імпорту показано там, де цю функцію вжито вперше, а в
-наступних файлах, які її вживають, цей рядок теж стоїть на початку. Під прикладами ми показуємо лише те, що надрукував
-сам код, без службових рядків Vitest. Цей тест друкує кілька попереджень React, і серед них такі два рядки:
+Решта прикладів із React у цій лекції побудовані так само: кожен є окремим файлом тестів у теці `spa/src/lab/f1-d02/`
+з тими самими рядками на початку, і над кожним стоїть команда, яка його запускає. Під прикладами ми показуємо лише те,
+що надрукував сам код, без службових рядків Vitest. Цей тест друкує кілька попереджень React, і серед них такі два
+рядки:
 
 ```text
 In HTML, <td> cannot be a child of <div>.
@@ -312,11 +344,17 @@ In HTML, <div> cannot be a child of <tr>.
 обгортка `<div>` може зламати розмітку таблиці чи списку. Це попередження React ми отримали під jsdom. Для таких
 випадків існує **фрагмент** `<>…</>`. Він об'єднує елементи в один виклик, а в документі не лишає нічого:
 
-Частина файла `spa/src/lab/f1-d02/fragment.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/fragment.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/fragment.test.tsx --disable-console-intercept`:
 
 ```tsx
-const { container } = render(<><dt>Кава</dt><dd>25 грн</dd></>)
-console.log(container.innerHTML, container.children.length)
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('фрагмент', () => {
+  const { container } = render(<><dt>Кава</dt><dd>25 грн</dd></>)
+  console.log(container.innerHTML, container.children.length)
+})
 ```
 
 ```text
@@ -369,18 +407,30 @@ DOM-елементів. Лекція «DOM і події», розділ «Ат�
 став `element.tabIndex`.
 
 Запустимо записи як в HTML. Vitest типів не перевіряє, тому виконує й ті записи, які `tsc` не пропустив би. Кожне
-попередження React сам друкує в консоль, і ці попередження стоять у третьому стовпці таблиці:
+попередження React сам друкує в консоль, і ці попередження стоять у третьому стовпці таблиці.
 
-Частина файла `spa/src/lab/f1-d02/attribute-names.test.tsx`, окремо не запускається:
+Перший рядок файла, коментар `// @ts-nocheck`, просить `tsc` не перевіряти цей файл, а Vitest запускає його як завжди.
+Він потрібен тому, що записи у файлі навмисно неправильні, а перевірка практики дня, команда
+`npx tsc --noEmit -p tsconfig.app.json`, читає всю теку `spa/src` разом із `spa/src/lab` і мусить не надрукувати
+нічого. Такий самий рядок стоїть і в інших файлах цієї лекції, де записи навмисно неправильні:
+
+Файл `spa/src/lab/f1-d02/attribute-names.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/attribute-names.test.tsx --disable-console-intercept`:
 
 ```tsx
-render(<p class="a" />)
-render(<p class="b" />) // запис із class удруге: нового попередження не буде
-render(<label for="qty" />)
-render(<input readonly />)
-render(<p tabindex="0" />)
-render(<button onclick={() => {}} />)
-render(<p aria-label="Ціна" data-id={7} />) // цей рядок не дає жодного попередження
+// @ts-nocheck
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('назви атрибутів як в HTML', () => {
+  render(<p class="a" />)
+  render(<p class="b" />) // запис із class удруге: нового попередження не буде
+  render(<label for="qty" />)
+  render(<input readonly />)
+  render(<p tabindex="0" />)
+  render(<button onclick={() => {}} />)
+  render(<p aria-label="Ціна" data-id={7} />) // цей рядок не дає жодного попередження
+})
 ```
 
 | В HTML | У JSX | Що каже React на запис як в HTML |
@@ -405,13 +455,17 @@ render(<p aria-label="Ціна" data-id={7} />) // цей рядок не дає
 особливим записом: зовнішні відкривають вираз JavaScript, а внутрішні починають об'єкт. Ось що React робить зі
 значеннями:
 
-Частина файла `spa/src/lab/f1-d02/style-object.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/style-object.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/style-object.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
 // Функція renderToStaticMarkup будує рядок HTML без документа, тому результат легко надрукувати.
 import { renderToStaticMarkup } from 'react-dom/server'
+import { test } from 'vitest'
 
-console.log(renderToStaticMarkup(<p style={{ width: 75, marginTop: 0, opacity: 0.5, lineHeight: 1.5, fontSize: '1.2rem', backgroundColor: 'teal' }} />))
+test('style із числами й рядками', () => {
+  console.log(renderToStaticMarkup(<p style={{ width: 75, marginTop: 0, opacity: 0.5, lineHeight: 1.5, fontSize: '1.2rem', backgroundColor: 'teal' }} />))
+})
 ```
 
 ```text
@@ -435,16 +489,22 @@ console.log(renderToStaticMarkup(<p style={{ width: 75, marginTop: 0, opacity: 0
 атрибут чи прибрати його. Для `aria-*` і `data-*` він цього не робить, а записує значення рядком, бо там рядок
 `"false"` є звичайним значенням. Ось код, який друкує другий стовпець таблиці:
 
-Частина файла `spa/src/lab/f1-d02/boolean-attributes.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/boolean-attributes.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/boolean-attributes.test.tsx --disable-console-intercept`:
 
 ```tsx
-const records = [
-  <button disabled>Купити</button>,
-  <button disabled={false}>Купити</button>,
-  <div aria-hidden={false} data-count={0} />,
-  <div title={undefined} />,
-]
-for (const record of records) console.log(renderToStaticMarkup(record))
+// @vitest-environment jsdom
+import { renderToStaticMarkup } from 'react-dom/server'
+import { test } from 'vitest'
+
+test('логічні атрибути', () => {
+  const records = [
+    <button disabled>Купити</button>,
+    <button disabled={false}>Купити</button>,
+    <div aria-hidden={false} data-count={0} />,
+    <div title={undefined} />,
+  ]
+  for (const record of records) console.log(renderToStaticMarkup(record))
+})
 ```
 
 | Запис | Результат |
@@ -472,12 +532,18 @@ React, що так задумано. Обробники змін ви вивча
 Сутність працює лише в тексті JSX. У рядку JavaScript вона лишається набором звичайних знаків, бо рядок компілятор
 переносить як є. Властивість `textContent` у цьому коді дає текст так, як його прочитає людина:
 
-Частина файла `spa/src/lab/f1-d02/entities.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/entities.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/entities.test.tsx --disable-console-intercept`:
 
 ```tsx
-for (const record of [<p>1 &lt; 2</p>, <p>{'1 < 2'}</p>, <p>{'1 &lt; 2'}</p>]) {
-  console.log(render(record).container.textContent)
-}
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('сутності в тексті й у рядку', () => {
+  for (const record of [<p>1 &lt; 2</p>, <p>{'1 < 2'}</p>, <p>{'1 &lt; 2'}</p>]) {
+    console.log(render(record).container.textContent)
+  }
+})
 ```
 
 | Запис | Що побачить людина |
@@ -492,10 +558,12 @@ for (const record of [<p>1 &lt; 2</p>, <p>{'1 < 2'}</p>, <p>{'1 &lt; 2'}</p>]) {
 Пробіли компілятор теж обробляє по-своєму, бо інакше відступи, якими ви вирівнюєте код, потрапляли б на екран.
 Подивимося, що він робить, файлом, схожим на `compile.mjs` вище, тільки з іншим рядком `source`:
 
-Частина файла `spa/src/lab/f1-d02/whitespace.mjs`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/whitespace.mjs`, запуск з теки `spa`: `node src/lab/f1-d02/whitespace.mjs`:
 
 ```js
-// файл whitespace.mjs, рядок source
+// файл whitespace.mjs
+import { transformWithOxc } from 'vite'
+const source = `
 export const two = <p>
     {a}
     {b}
@@ -505,10 +573,13 @@ export const text = <p>
     з молоком
   </p>
 export const ent = <p>1 &lt; 2</p>
+`
+const { code } = await transformWithOxc(source, 'menu.jsx', { jsx: { runtime: 'automatic' } })
+console.log(code)
 ```
 
 ```text
-$ node whitespace.mjs
+$ node src/lab/f1-d02/whitespace.mjs
 import { jsxs as _jsxs, jsx as _jsx } from "react/jsx-runtime";
 export const two = /* @__PURE__ */ _jsxs("p", { children: [a, b] });
 export const text = /* @__PURE__ */ _jsx("p", { children: "Кава з молоком" });
@@ -524,24 +595,30 @@ export const ent = /* @__PURE__ */ _jsx("p", { children: "1 < 2" });
 
 Ось що з цього виходить на сторінці для змінних зі значеннями `'Чорна'` і `'кава'`:
 
-Частина файла `spa/src/lab/f1-d02/whitespace-render.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/whitespace-render.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/whitespace-render.test.tsx --disable-console-intercept`:
 
 ```tsx
-const a = 'Чорна'
-const b = 'кава'
-const records = [
-  <p>
-    {a}
-    {b}
-  </p>,
-  <p>{a} {b}</p>,
-  <p>{a}{' '}{b}</p>,
-  <p>
-    Кава
-    з молоком
-  </p>,
-]
-for (const record of records) console.log(renderToStaticMarkup(record))
+// @vitest-environment jsdom
+import { renderToStaticMarkup } from 'react-dom/server'
+import { test } from 'vitest'
+
+test('пробіли на сторінці', () => {
+  const a = 'Чорна'
+  const b = 'кава'
+  const records = [
+    <p>
+      {a}
+      {b}
+    </p>,
+    <p>{a} {b}</p>,
+    <p>{a}{' '}{b}</p>,
+    <p>
+      Кава
+      з молоком
+    </p>,
+  ]
+  for (const record of records) console.log(renderToStaticMarkup(record))
+})
 ```
 
 | Запис | Результат |
@@ -577,9 +654,10 @@ for (const record of records) console.log(renderToStaticMarkup(record))
 
 ### Приклад із числами
 
-Ось компонент, який показує один напій у меню. Функція `finalPrice` рахує ціну зі знижкою.
+Ось компонент, який показує один напій у меню. Функція `finalPrice` рахує ціну зі знижкою. Компонент лежить у власному
+модулі, а слово `export` дає змогу взяти його в тест нижче:
 
-Частина файла `spa/src/lab/f1-d02/drink-row.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/DrinkRow.tsx`:
 
 ```tsx
 type Drink = { name: string; price: number; discount: number; left: number }
@@ -588,7 +666,7 @@ function finalPrice(drink: Drink): number {
   return (drink.price * (100 - drink.discount)) / 100
 }
 
-function DrinkRow({ drink }: { drink: Drink }) {
+export function DrinkRow({ drink }: { drink: Drink }) {
   return (
     <>
       <dt style={{ color: drink.left > 0 ? 'black' : 'gray', fontSize: 18 }}>
@@ -614,13 +692,21 @@ function DrinkRow({ drink }: { drink: Drink }) {
 | `finalPrice(drink)` | `80 * 75 / 100` | число `60` |
 | `drink.discount > 0 && <b>…</b>` | `25 > 0` дає `true`, результатом стає елемент | елемент `<b>` |
 
-Ось розмітка для цього напою і для іншого, у якого знижки немає, а залишок нульовий:
+Ось розмітка для цього напою і для іншого, у якого знижки немає, а залишок нульовий. Тест імпортує компонент із
+сусіднього файла `DrinkRow.tsx`:
 
-Частина файла `spa/src/lab/f1-d02/drink-row.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/drink-row.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/drink-row.test.tsx --disable-console-intercept`:
 
 ```tsx
-console.log(renderToStaticMarkup(<DrinkRow drink={{ name: 'Лате', price: 80, discount: 25, left: 3 }} />))
-console.log(renderToStaticMarkup(<DrinkRow drink={{ name: 'Какао', price: 70, discount: 0, left: 0 }} />))
+// @vitest-environment jsdom
+import { renderToStaticMarkup } from 'react-dom/server'
+import { test } from 'vitest'
+import { DrinkRow } from './DrinkRow'
+
+test('DrinkRow для двох напоїв', () => {
+  console.log(renderToStaticMarkup(<DrinkRow drink={{ name: 'Лате', price: 80, discount: 25, left: 3 }} />))
+  console.log(renderToStaticMarkup(<DrinkRow drink={{ name: 'Какао', price: 70, discount: 0, left: 0 }} />))
+})
 ```
 
 ```text
@@ -636,20 +722,27 @@ React не показує, тому тега `<b>` немає. Докладно 
 Вираз може дати що завгодно, і React кожен вид значень обробляє по-своєму. Цей код по черзі показує кожне значення в
 абзаці й друкує результат або текст помилки:
 
-Частина файла `spa/src/lab/f1-d02/child-values.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/child-values.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/child-values.test.tsx --disable-console-intercept`:
 
 ```tsx
-const values = [
-  'Кава', 25, 0, NaN, '', true, false, null, undefined,
-  ['Кава', ' і ', 'чай'], { name: 'Кава' }, new Date(0),
-]
-for (const value of values) {
-  try {
-    console.log(render(<p>{value}</p>).container.innerHTML)
-  } catch (error) {
-    console.log((error as Error).message)
+// @ts-nocheck
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('значення у фігурних дужках', () => {
+  const values = [
+    'Кава', 25, 0, NaN, '', true, false, null, undefined,
+    ['Кава', ' і ', 'чай'], { name: 'Кава' }, new Date(0),
+  ]
+  for (const value of values) {
+    try {
+      console.log(render(<p>{value}</p>).container.innerHTML)
+    } catch (error) {
+      console.log((error as Error).message)
+    }
   }
-}
+})
 ```
 
 Ось результат запису `<p>{значення}</p>`:
@@ -702,21 +795,28 @@ string.``, тобто радить перетворити значення на 
 
 Ось той самий рядок із тегами, вставлений через фігурні дужки:
 
-Частина файла `spa/src/lab/f1-d02/comment-escaping.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/comment-escaping.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/comment-escaping.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { test } from 'vitest'
+
 function Comment({ text }: { text: string }) {
   return <p>{text}</p>
 }
 
-const comment = '<b>Сашко</b> був тут'
-const p = render(<Comment text={comment} />).container.querySelector('p')!
-console.log('вузлів усередині <p>:', p.childNodes.length, p.firstChild?.nodeName)
-console.log('елементів <b>:', p.querySelectorAll('b').length)
-console.log('textContent:', p.textContent)
-console.log('innerHTML:', p.innerHTML)
-console.log('на сервері:', renderToStaticMarkup(<Comment text={comment} />))
-console.log('в атрибуті:', renderToStaticMarkup(<img alt={'"><b>Сашко</b>'} />))
+test('рядок із тегами через {}', () => {
+  const comment = '<b>Сашко</b> був тут'
+  const p = render(<Comment text={comment} />).container.querySelector('p')!
+  console.log('вузлів усередині <p>:', p.childNodes.length, p.firstChild?.nodeName)
+  console.log('елементів <b>:', p.querySelectorAll('b').length)
+  console.log('textContent:', p.textContent)
+  console.log('innerHTML:', p.innerHTML)
+  console.log('на сервері:', renderToStaticMarkup(<Comment text={comment} />))
+  console.log('в атрибуті:', renderToStaticMarkup(<img alt={'"><b>Сашко</b>'} />))
+})
 ```
 
 ```text
@@ -784,20 +884,27 @@ onerror виконано
 Незручна назва й обгортка з об'єкта потрібні для того, щоб цей запис не можна було написати випадково й легко було
 знайти в коді. Рядок замість об'єкта React не прийме, а разом із дітьми цей проп не працює:
 
-Частина файла `spa/src/lab/f1-d02/dangerous-html.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/dangerous-html.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/dangerous-html.test.tsx --disable-console-intercept`:
 
 ```tsx
-const records = [
-  <p dangerouslySetInnerHTML={'<b>a</b>'} />,
-  <p dangerouslySetInnerHTML={{ __html: '…' }}>текст</p>,
-]
-for (const record of records) {
-  try {
-    render(record)
-  } catch (error) {
-    console.log((error as Error).message)
+// @ts-nocheck
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('неправильні записи dangerouslySetInnerHTML', () => {
+  const records = [
+    <p dangerouslySetInnerHTML={'<b>a</b>'} />,
+    <p dangerouslySetInnerHTML={{ __html: '…' }}>текст</p>,
+  ]
+  for (const record of records) {
+    try {
+      render(record)
+    } catch (error) {
+      console.log((error as Error).message)
+    }
   }
-}
+})
 ```
 
 | Запис | Помилка React |
@@ -818,17 +925,23 @@ for (const record of records) {
 React 19.3 частину таких адрес підміняє сам. Цей код показує посилання з кожною адресою й читає атрибут, який реально
 опинився в документі:
 
-Частина файла `spa/src/lab/f1-d02/href-urls.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/href-urls.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/href-urls.test.tsx --disable-console-intercept`:
 
 ```tsx
-const urls = [
-  'javascript:alert(1)', ' JavaScript:alert(1)', 'java\tscript:alert(1)',
-  'data:text/html,<b>x</b>', 'vbscript:x', 'https://a.ua',
-]
-for (const url of urls) {
-  const link = render(<a href={url}>Посилання</a>).container.querySelector('a')!
-  console.log(link.getAttribute('href'))
-}
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('адреси в href', () => {
+  const urls = [
+    'javascript:alert(1)', ' JavaScript:alert(1)', 'java\tscript:alert(1)',
+    'data:text/html,<b>x</b>', 'vbscript:x', 'https://a.ua',
+  ]
+  for (const url of urls) {
+    const link = render(<a href={url}>Посилання</a>).container.querySelector('a')!
+    console.log(link.getAttribute('href'))
+  }
+})
 ```
 
 Ось що опиняється в `href` після показу під jsdom:
@@ -883,11 +996,17 @@ for (const url of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\tscript:
 компонент у своєму модулі», де так передано об'єкт `wind`). Докладно про нього розповість день 3. Якщо об'єкт прийшов
 ззовні, серед його полів може бути будь-що:
 
-Частина файла `spa/src/lab/f1-d02/spread-data.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/spread-data.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/spread-data.test.tsx --disable-console-intercept`:
 
 ```tsx
-const data = JSON.parse('{"title":"Кава","dangerouslySetInnerHTML":{"__html":"<img src=x onerror=alert(1)>"}}')
-console.log(renderToStaticMarkup(<div {...data} />))
+// @vitest-environment jsdom
+import { renderToStaticMarkup } from 'react-dom/server'
+import { test } from 'vitest'
+
+test('розгортання даних у тег', () => {
+  const data = JSON.parse('{"title":"Кава","dangerouslySetInnerHTML":{"__html":"<img src=x onerror=alert(1)>"}}')
+  console.log(renderToStaticMarkup(<div {...data} />))
+})
 ```
 
 ```text
@@ -903,16 +1022,23 @@ console.log(renderToStaticMarkup(<div {...data} />))
 ньому є лише рядки, числа, логічні значення, `null`, масиви й об'єкти. Спробуємо показати об'єкт, який прийшов як JSON
 і схожий на елемент:
 
-Частина файла `spa/src/lab/f1-d02/fake-element.test.tsx`, окремо не запускається:
+Файл `spa/src/lab/f1-d02/fake-element.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d02/fake-element.test.tsx --disable-console-intercept`:
 
 ```tsx
-console.log(typeof (<img />).$$typeof) // поле справжнього елемента
-const fake = JSON.parse('{"type":"img","props":{"src":"x"}}')
-try {
-  render(<p>{fake}</p>)
-} catch (error) {
-  console.log((error as Error).message)
-}
+// @ts-nocheck
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('дані з JSON, схожі на елемент', () => {
+  console.log(typeof (<img />).$$typeof) // поле справжнього елемента
+  const fake = JSON.parse('{"type":"img","props":{"src":"x"}}')
+  try {
+    render(<p>{fake}</p>)
+  } catch (error) {
+    console.log((error as Error).message)
+  }
+})
 ```
 
 ```text
@@ -931,11 +1057,11 @@ Objects are not valid as a React child (found: object with keys {type, props}). 
 бо розмітка стає довшою. Розмітка нижче `return` стає виразом, до якого виконання ніколи не дійде. Ось такий компонент
 у файлі цілком, а за ним запуск тесту й запуск `tsc`:
 
-Файл `spa/src/menu.test.tsx`:
+Файл `spa/src/lab/f1-d02/menu.test.tsx`:
 
 ```tsx
 // @vitest-environment jsdom
-// файл src/menu.test.tsx
+// файл src/lab/f1-d02/menu.test.tsx
 import { render } from '@testing-library/react'
 import { test } from 'vitest'
 
@@ -953,18 +1079,18 @@ test('return і розмітка на різних рядках', () => {
 ```
 
 ```text
-$ npx vitest run src/menu.test.tsx --disable-console-intercept
+$ npx vitest run src/lab/f1-d02/menu.test.tsx --disable-console-intercept
 у документі: ""
 
 $ npx tsc -p tsconfig.app.json
-src/menu.test.tsx(14,33): error TS2786: 'Menu' cannot be used as a JSX component.
+src/lab/f1-d02/menu.test.tsx(14,33): error TS2786: 'Menu' cannot be used as a JSX component.
   Its type '() => void' is not a valid JSX element type.
     Type '() => void' is not assignable to type '(props: any) => ReactNode | Promise<ReactNode>'.
       Type 'void' is not assignable to type 'ReactNode | Promise<ReactNode>'.
 
 $ npx tsc -p tsconfig.app.json --allowUnreachableCode false
-src/menu.test.tsx(8,3): error TS7027: Unreachable code detected.
-src/menu.test.tsx(14,33): error TS2786: 'Menu' cannot be used as a JSX component.
+src/lab/f1-d02/menu.test.tsx(8,3): error TS7027: Unreachable code detected.
+src/lab/f1-d02/menu.test.tsx(14,33): error TS2786: 'Menu' cannot be used as a JSX component.
   Its type '() => void' is not a valid JSX element type.
     Type '() => void' is not assignable to type '(props: any) => ReactNode | Promise<ReactNode>'.
       Type 'void' is not assignable to type 'ReactNode | Promise<ReactNode>'.
@@ -979,27 +1105,33 @@ component`. Він бачить, що функція `Menu` нічого не п
 стоїть прапорцем, вмикає таку помилку: `TS7027: Unreachable code detected`. Правило просте: відкривна дужка стоїть на
 одному рядку з `return`.
 
+Файл `menu.test.tsx` потрібен лише для цих запусків, а помилка в ньому навмисна. Перевірка практики дня, команда
+`npx tsc --noEmit -p tsconfig.app.json`, читає всю теку `spa/src` і мусить не надрукувати нічого. Тому після запусків
+допишіть першим рядком цього файла коментар `// @ts-nocheck`, як у файлі `attribute-names.test.tsx` вище. Тоді `tsc`
+цей файл пропускає, а тест і далі запускається й друкує той самий порожній документ.
+
 ## Хто яку помилку ловить
 
 Таблиця нижче зібрана з окремих запусків, і кожен запуск можна повторити. Стовпець «Компілятор JSX» дає файл
 `compile-error.mjs`, якщо підставити запис у рядок `source`. Стовпець «`tsc`» дає маленький файл із тим самим записом.
 Ось такий файл для запису з `class`:
 
-Файл `spa/src/case.tsx`:
+Файл `spa/src/lab/f1-d02/case.tsx`:
 
 ```tsx
-// файл src/case.tsx. Слово export потрібне, щоб tsc не скаржився на невжиту змінну.
+// файл src/lab/f1-d02/case.tsx. Слово export потрібне, щоб tsc не скаржився на невжиту змінну.
 export const bad = <p class="a" />
 ```
 
 ```text
 $ npx tsc -p tsconfig.app.json
-src/case.tsx(2,23): error TS2322: Type '{ class: string; }' is not assignable to type 'DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>'.
+src/lab/f1-d02/case.tsx(2,23): error TS2322: Type '{ class: string; }' is not assignable to type 'DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>'.
   Property 'class' does not exist on type 'DetailedHTMLProps<HTMLAttributes<HTMLParagraphElement>, HTMLParagraphElement>'. Did you mean 'className'?
 ```
 
 Запис `TS2322` є кодом помилки, і такі коди стоять у стовпці `tsc`. Другий рядок виводу навіть підказує правильну
-назву. Стовпець «React під час роботи» ви вже бачили в прикладах вище.
+назву. Стовпець «React під час роботи» ви вже бачили в прикладах вище. Коли закінчите досліди з файлом `case.tsx`,
+допишіть першим рядком і в ньому коментар `// @ts-nocheck`, з тієї самої причини, що й у `menu.test.tsx`.
 
 | Помилка | Компілятор JSX | `tsc` | React під час роботи |
 |---------|----------------|-------|----------------------|
@@ -1026,9 +1158,9 @@ src/case.tsx(2,23): error TS2322: Type '{ class: string; }' is not assignable to
 Перед прикладом потрібні два запити з Testing Library. Запит `getByRole('link')` шукає на сторінці посилання і кидає
 помилку, якщо посилання немає. Запит `queryByRole('link')` шукає те саме, але, не знайшовши, повертає `null`. Тому
 для гілки «посилання немає» беруть `queryByRole`. Докладно їхню різницю пояснює розбір читання дня 1 цієї фази, розділ
-«`Types of Queries`». Ось файл `src/cafe.test.tsx`, у якому поки стоїть заглушка й лише один приклад:
+«`Types of Queries`». Ось файл `src/lab/f1-d02/cafe.test.tsx`, у якому поки стоїть заглушка й лише один приклад:
 
-Файл `spa/src/cafe.test.tsx`:
+Файл `spa/src/lab/f1-d02/cafe.test.tsx`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -1050,7 +1182,7 @@ test('CafeLink: без сайту посилання немає', () => {
 ```
 
 ```text
-$ npx vitest run src/cafe.test.tsx
+$ npx vitest run src/lab/f1-d02/cafe.test.tsx
       Tests  1 passed (1)
 ```
 
@@ -1059,6 +1191,10 @@ $ npx vitest run src/cafe.test.tsx
 збрехав, але він нічого не доводить, доки поруч немає прикладу для другої гілки, у якій посилання має бути. Так само
 звичайна функція із заглушкою `return false` проходить приклади, які чекають `false`. Тому в заготовці дня частина
 перевірок зелена ще до того, як ви щось написали, і це не ознака готовності.
+
+У заглушці параметр `cafe` ніде не прочитано, тому `tsc` на цей файл скаржиться: `TS6133: 'cafe' is declared but its
+value is never read`. Перевірка практики дня `npx tsc --noEmit -p tsconfig.app.json` мусить не надрукувати нічого,
+тому після запуску допишіть першим рядком і цього файла коментар `// @ts-nocheck`, як у `menu.test.tsx`.
 
 ## Типові хибні уявлення
 

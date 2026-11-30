@@ -53,10 +53,149 @@ DevTools Protocol). Протокол — це набір команд і пов�
 запит до `/app.js`». Інструменти розробника отримують дані від браузера через цей самий протокол, тому числа, які ми
 друкуємо, є тими самими величинами, що стоять на вкладках, лише виведеними текстом.
 
-У кожному досліді нижче ви побачите код сторінки чи сервера й код керівної програми, яка друкує результат. Окремий
-файл `cdp.mjs` лише запускає Chrome і пересилає команди й повідомлення, нічого не вимірює, тому його ми не наводимо. У
-керівних програмах `chrome.send(команда, параметри)` надсилає команду, а `chrome.on(подія, функція)` просить викликати
-функцію, коли прийде повідомлення про цю подію.
+У кожному досліді нижче ви побачите код сторінки чи сервера й код керівної програми, яка друкує результат. Усі
+керівні програми запускають Chrome і розмовляють із ним через один спільний файл `cdp.mjs`. Він нічого не вимірює, а
+лише запускає браузер і пересилає команди й повідомлення, тому його досить написати один раз. Ось він повністю, а
+пояснення йде після коду.
+
+Файл `drills/f0-d12/cdp.mjs`:
+
+```js
+// файл cdp.mjs: запускає Chrome без вікна й передає йому команди протоколу DevTools
+import { spawn } from "node:child_process"
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export async function launch() {
+  const chromePath = process.env.CHROME_PATH                 // шлях до Chrome задаєте ви
+  if (!chromePath) throw new Error("Задайте змінну середовища CHROME_PATH: повний шлях до файла Chrome")
+  const profile = mkdtempSync(join(tmpdir(), "cdp-"))        // новий порожній профіль: без кешу й розширень
+  const browser = spawn(chromePath, [
+    "--headless",                                            // без вікна
+    "--remote-debugging-port=0",                             // відкрити протокол на вільному порту
+    `--user-data-dir=${profile}`,
+    "--no-first-run", "--no-default-browser-check",
+    "about:blank",                                           // одна порожня вкладка
+  ], { stdio: ["ignore", "ignore", "pipe"] })
+  const removeProfile = () => rmSync(profile, { recursive: true, force: true, maxRetries: 5 })
+  browser.on("exit", removeProfile)                          // Chrome завершився: профіль більше не потрібен
+  browser.on("error", removeProfile)                         // Chrome не вдалося запустити
+
+  // Chrome друкує в потік помилок рядок «DevTools listening on ws://127.0.0.1:ПОРТ/…».
+  const port = await new Promise((resolve, reject) => {
+    let text = ""
+    browser.stderr.on("data", (chunk) => {
+      text += chunk
+      const match = text.match(/DevTools listening on ws:\/\/[^:]+:(\d+)\//)
+      if (match) resolve(match[1])
+    })
+    browser.on("error", reject)                              // за цим шляхом немає програми
+    browser.on("exit", () => reject(new Error("Chrome завершився, не відкривши протокол:\n" + text)))
+  })
+  const exited = new Promise((resolve) => browser.on("exit", resolve))
+
+  // Адреса /json/list повертає список вкладок; з'єднуємося з порожньою вкладкою.
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
+  const page = targets.find((target) => target.type === "page")
+  const socket = new WebSocket(page.webSocketDebuggerUrl)    // WebSocket вбудовано в Node 22 і новіші
+  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject })
+
+  let lastId = 0
+  const waiting = new Map()                                  // номер команди -> як завершити її проміс
+  const listeners = new Map()                                // назва події -> функції, які її чекають
+  socket.onmessage = (event) => {
+    const message = JSON.parse(event.data)
+    if (message.id !== undefined) {                          // відповідь на нашу команду
+      const { resolve, reject } = waiting.get(message.id)
+      waiting.delete(message.id)
+      if (message.error) reject(new Error(message.error.message))
+      else resolve(message.result)
+    } else {                                                 // повідомлення про подію
+      for (const fn of listeners.get(message.method) ?? []) fn(message.params)
+    }
+  }
+
+  return {
+    send(method, params = {}) {                              // надіслати команду й дочекатися відповіді
+      const id = ++lastId
+      socket.send(JSON.stringify({ id, method, params }))
+      return new Promise((resolve, reject) => waiting.set(id, { resolve, reject }))
+    },
+    on(method, fn) {                                         // викликати fn на кожну подію method
+      if (!listeners.has(method)) listeners.set(method, [])
+      listeners.get(method).push(fn)
+    },
+    async close() {                                          // закрити з'єднання й Chrome
+      socket.close()
+      browser.kill()
+      await exited                                           // профіль прибирає обробник події exit
+    },
+  }
+}
+```
+
+**Як протокол виглядає зсередини.** Chrome, запущений із прапорцем `--remote-debugging-port`, відкриває порт, на якому
+чекає керівну програму. Через цей порт працюють дві речі. Звичайні запити HTTP повертають довідку, наприклад адреса
+`/json/list` повертає список вкладок, і для кожної вкладки там є адреса для з'єднання. Самі команди йдуть через
+WebSocket, тобто постійне з'єднання, яким обидві сторони можуть надсилати повідомлення будь-коли (лекція дня 11,
+розділ «Гаряча заміна: як змінити код, не втративши стан»). Кожна команда є об'єктом JSON із трьома полями: `id` з
+номером команди, `method` з її назвою, наприклад `Page.navigate`, і `params` з параметрами. Відповідь на команду
+приходить із тим самим `id`. Повідомлення про подію поля `id` не має, а має `method` з назвою події й `params` з її
+даними.
+
+**Що робить функція `launch` крок за кроком.**
+
+1. Бере шлях до Chrome зі змінної середовища `CHROME_PATH`; як її задати, сказано нижче. Якщо змінної немає, функція
+   одразу кидає помилку з поясненням.
+2. Створює в тимчасовій теці системи нову порожню теку для **профілю**. Профілем називають теку, де браузер тримає
+   налаштування, кеш, історію й розширення. Порожній профіль означає, що кожен запуск бачить сторінку як новий
+   відвідувач, а ваш звичайний Chrome із його профілем лишається незачепленим. Цю теку функція `removeProfile`
+   видаляє, щойно Chrome завершився або не зміг запуститися, тож після програми вона не лишається.
+3. Запускає Chrome окремим процесом через `spawn` із модуля `node:child_process`. Прапорець `--headless` прибирає
+   вікно. Число 0 у прапорці `--remote-debugging-port=0` просить Chrome самому вибрати вільний порт, тож запуск не
+   зламається, якщо якийсь порт уже зайнято.
+4. Читає потік помилок Chrome, доки там не з'явиться рядок `DevTools listening on ws://…`, і бере з нього номер порту.
+   Якщо Chrome завершився раніше, проміс відхиляється з усім, що браузер устиг надрукувати.
+5. Запитує список вкладок звичайним `fetch` (лекція дня 6) і відкриває WebSocket до порожньої вкладки. Клас
+   `WebSocket` у Node 24 вбудований так само, як `fetch`: документація Node пише, що він з'явився у версії 21 і
+   перестав бути експериментальним у версії 22.4. Тому жодних пакетів для цього файла ставити не треба.
+6. Повертає об'єкт із трьома методами. Метод `send` дає команді наступний номер, надсилає її й повертає проміс. Номер
+   і функції, що завершать цей проміс, він кладе в словник `waiting`. Коли приходить відповідь із тим самим номером,
+   обробник `onmessage` знаходить її в словнику й виконує проміс результатом або відхиляє його, якщо Chrome повідомив
+   про помилку. Метод `on` записує функцію в словник `listeners` під назвою події, і обробник викликає її на кожне
+   повідомлення з цією назвою. Метод `close` закриває з'єднання, завершує процес Chrome і чекає, доки той справді
+   завершиться. Тимчасовий профіль у цю мить уже видалено: це зробив обробник події `exit`, який третій крок поставив одразу після запуску.
+
+Функція `sleep(ms)` повертає проміс, який виконується через задану кількість мілісекунд. Керівні програми чекають
+нею, доки сторінка завантажиться.
+
+**Як сказати програмі, де лежить Chrome.** **Змінна середовища** — це пара «назва й значення», яку термінал передає
+кожній програмі, запущеній із нього. Node бачить такі змінні в об'єкті `process.env` (лекція дня 11 показувала
+`process.env.NODE_ENV`). Знайдіть повний шлях до файла Chrome на своєму комп'ютері. Його показує сторінка
+`chrome://version` у рядку на кшталт `Executable Path`; цього ми не звіряли, бо наш браузер без вікна такої сторінки
+не показує. Звичні шляхи такі:
+у Windows `C:\Program Files\Google\Chrome\Application\chrome.exe`, у macOS
+`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`, у Linux `/usr/bin/google-chrome`. Потім задайте змінну
+в тому терміналі, де запускатимете програми. У bash і zsh, тобто в терміналах Linux і macOS, це робить команда
+`export CHROME_PATH="/usr/bin/google-chrome"`, а в PowerShell у Windows команда
+`$env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"`. Змінна діє, доки відкрито цей термінал,
+тому в новому терміналі команду треба повторити. Якщо шлях хибний, програма завершиться помилкою зі словами
+`spawn` і `ENOENT`, тобто «файла за цим шляхом немає». Ми запускали `chrome-headless-shell` 158, окрему збірку Chrome,
+яка вміє працювати лише без вікна; звичайний Chrome із прапорцем `--headless` поводиться так само.
+
+У керівних програмах `chrome.send(команда, параметри)` надсилає команду, а `chrome.on(подія, функція)` просить
+викликати функцію, коли прийде повідомлення про цю подію.
+
+**З якої теки запускати.** Керівні програми й інші скрипти запускайте з кореня репозиторію, як показує рядок над
+кожним блоком, наприклад `node drills/f0-d12/network.mjs`. Скрипт сам знаходить `cdp.mjs` поруч із собою, тому тека, з
+якої ви його запустили, для нього неважлива. Винятків два. Команди розділу «Карти коду» (`npx terser tax.js`,
+`node vlq.mjs tax.min.js.map` і `node breakpoint.mjs`) і команди `npx terser env.js` у розділі «Чому швидкість не
+міряють у режимі розробки» називають файли без теки, бо працюють із файлами, що лежать поруч. Перед ними перейдіть у
+теку дня командою `cd drills/f0-d12`. Під час першого запуску `npx terser` попросить дозволу завантажити пакет
+`terser`, як пояснює лекція дня 4, розділ «npx: запустити команду з пакета»; ми отримали версію 5.51.4.
 
 ## Вкладка Network: один рядок на один запит
 
