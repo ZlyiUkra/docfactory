@@ -47,14 +47,14 @@
 | [`mdn`](#mdn) | 8784 | Пишете для браузера: Web API, HTML, CSS, JavaScript-довідка, таблиці сумісності браузерів. |
 | [`webstandards`](#webstandards) | 8785 | Потрібне точне слово стандарту WHATWG або W3C: HTML, Fetch, CSP, Service Workers. |
 | [`svg`](#svg) | 8996 | Потрібне точне слово специфікації SVG: що означає елемент чи атрибут, граматика даних контуру, viewBox і preserveAspectRatio, заливка й обведення, елемент use, текст, градієнти, події миші, фільтри, clipPath і mask, елементи анімації, доступність; SVG 2 (знімок і чернетка), SVG 1.1 і модулі, куди SVG 2 виніс частину розділів. |
-| [`webdev`](#webdev) | 8800 | Працюєте над швидкодією сторінки: Core Web Vitals, поради Chrome, бібліотека `web-vitals`. |
+| [`webdev`](#webdev) | 8800 | Працюєте над швидкодією сторінки: Core Web Vitals, поради Chrome, бібліотека `web-vitals`; або шукаєте сучасний спосіб зробити типову річ у вебі (діалог, таблицю, карусель, форму, анімацію) за гайдами Modern Web Guidance. |
 
 ### Настільні програми й розширення браузера
 
 | Примірник | Порт | Коли піднімати |
 |---|---:|---|
 | [`electron`](#electron) | 8959 | Пишете настільну програму на Electron: головний процес і вікна, IPC і preload, безпека, збирання інсталятора через electron-builder, автооновлення, electron-vite. |
-| [`chrome-extensions`](#chrome-extensions) | 8960 | Пишете розширення Chrome: Manifest V3, service worker і скрипти вмісту, API chrome.*, manifest.json, публікація в Chrome Web Store, офіційні приклади. |
+| [`chrome-extensions`](#chrome-extensions) | 8960 | Пишете розширення Chrome: Manifest V3, service worker і скрипти вмісту, API chrome.*, manifest.json, публікація в Chrome Web Store, офіційні приклади, поради Modern Web Guidance для розширень. |
 
 ### Фреймворки інтерфейсу
 
@@ -990,19 +990,21 @@ and Graphics Accessibility API Mappings 1.0. Browser support data, tutorials, SV
 
 ### webdev
 
-**Коли піднімати.** Працюєте над швидкодією сторінки: Core Web Vitals, поради Chrome, бібліотека `web-vitals`.
+**Коли піднімати.** Працюєте над швидкодією сторінки: Core Web Vitals, поради Chrome, бібліотека `web-vitals`; або шукаєте сучасний спосіб зробити типову річ у вебі (діалог, таблицю, карусель, форму, анімацію) за гайдами Modern Web Guidance.
 
 **Порт** 8800, сервер `webdev-docs`. Підняти: `./df webdev serve`. Адреса: `http://127.0.0.1:8800/mcp`.
 
-**Обсяг.** Документів: 1 407, фрагментів: 16 148.
+**Обсяг.** Документів: 1 778, фрагментів: 19 589.
 
 **Опис.**
 
 Сороковий примірник фабрики: захищений MCP-сервер, що відповідає на питання про те, як робити сайти швидкими,
 доступними й надійними. Тут web.dev — сайт команди Chrome у Google: курси Learn, статті й блог, — і бібліотека
 `web-vitals`, якою міряють метрики швидкості в браузерах справжніх відвідувачів: README кожного стабільного випуску
-від 0.1.0 до 6.2.3, журнал змін і настанови з переходу на v4, v5 і v6. Код спільний і лежить у `../../engine/`,
-`../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
+від 0.1.0 до 6.2.3, журнал змін і настанови з переходу на v4, v5 і v6. З 30.11.2026 тут ще й Modern Web Guidance —
+набір коротких гайдів команди Chrome, написаних для агентів-програмістів: як сьогодні правильно робити типові речі у
+вебі (CSS, HTML, JavaScript, форми, доступність, швидкодія, безпека, компоненти інтерфейсу). Код спільний і лежить у
+`../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
 [../../README.md](../README.md).
 
 **Склад (так його описано моделі, англійською).**
@@ -1010,14 +1012,17 @@ and Graphics Accessibility API Mappings 1.0. Browser support data, tutorials, SV
 Documents in English -- web.dev, the site of the Chrome team on building for the web (the Learn courses, the articles,
 among them Core Web Vitals and the other metrics with their thresholds, and the blog), and the web-vitals JavaScript
 library (the README of every stable release 0.1.0 to 6.2.3, the changelog and the guides for upgrading to v4, v5 and
-v6). Version lines (web-vitals only; web. MDN, the specifications and the Chrome DevTools and Lighthouse documentation
-are not here.
+v6), and Modern Web Guidance -- the short guides the Chrome team writes for coding agents on how to build common web
+features the modern way (releases 1.0.3 and 0.0.197, their release notes and its pages on developer.chrome.com).
+Version lines (web-vitals, and Modern Web Guidance with the prefix modern-web-guidance-; web. MDN, the specifications
+and the Chrome DevTools and Lighthouse documentation are not here.
 
 **Межі.**
 
 Тут немає перекладів web.dev, відео й подкастів сайту (shows), кейсів компаній (case-studies), розсилки, тестів
-курсів, а також developer.chrome.com — документації Chrome DevTools, Lighthouse і розширень Chrome. Довідник HTML, CSS
-і Web API — у примірнику `mdn`, специфікації — у `webstandards`, React і Next.js — у своїх примірниках.
+курсів, а також решти developer.chrome.com — документації Chrome DevTools і Lighthouse. Розширення Chrome і навичка
+Modern Web Guidance про них (`chrome-extensions`) — у примірнику `chrome-extensions`. Довідник HTML, CSS і Web API — у
+примірнику `mdn`, специфікації — у `webstandards`, React і Next.js — у своїх примірниках.
 
 **Далі в [README](../instances/webdev/README.md):** Навіщо; Скільки цього; Що в цій теці; Звідки документація; Версії
 у відповіді; Межі, про які треба пам'ятати; Архівний режим: сервер без корпусу; Установка venv; Збирання корпусу;
@@ -1057,11 +1062,11 @@ electron-vite documentation and change log. Node.js, Chromium and Vite themselve
 
 ### chrome-extensions
 
-**Коли піднімати.** Пишете розширення Chrome: Manifest V3, service worker і скрипти вмісту, API chrome.*, manifest.json, публікація в Chrome Web Store, офіційні приклади.
+**Коли піднімати.** Пишете розширення Chrome: Manifest V3, service worker і скрипти вмісту, API chrome.*, manifest.json, публікація в Chrome Web Store, офіційні приклади, поради Modern Web Guidance для розширень.
 
 **Порт** 8960, сервер `chrome-extensions-docs`. Підняти: `./df chrome-extensions serve`. Адреса: `http://127.0.0.1:8960/mcp`.
 
-**Обсяг.** Документів: 943, фрагментів: 8 925.
+**Обсяг.** Документів: 967, фрагментів: 9 143.
 
 **Опис.**
 
@@ -1075,8 +1080,9 @@ electron-vite documentation and change log. Node.js, Chromium and Vite themselve
 
 **Склад (так його описано моделі, англійською).**
 
-Documents : the Chrome extensions and Chrome Web Store sections of developer.chrome.com and the code of the official
-chrome-extensions-samples. Web platform APIs, web.dev, Firefox and Safari extensions are not here.
+Documents : the Chrome extensions and Chrome Web Store sections of developer.chrome.com, the code of the official
+chrome-extensions-samples, and the chrome-extensions skill of Modern Web Guidance (short guides for coding agents,
+releases 1.0.3 and 0.0.197). Web platform APIs, web.dev, Firefox and Safari extensions are not here.
 
 **Далі в [README](../instances/chrome-extensions/README.md):** Скільки цього; Що в цій теці; Звідки документація; Як
 підняти сервер; Архівний режим: сервер без корпусу.

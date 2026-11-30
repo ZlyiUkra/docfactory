@@ -1565,7 +1565,10 @@ web.dev і бібліотека `web-vitals` англійською: курси 
 Performance, PWA, Design, Testing, Privacy, AI), статті — серед них метрики Core Web Vitals з порогами — і блог web.dev
 (новий читач `devsite-md`: перелік — зі стиснутого сайтмапа, текст — markdown сторінки за адресою з «.md.txt», назва —
 з HTML); README кожного стабільного випуску `web-vitals` 0.1.0–6.2.3 (`npm-readme`), журнал змін (`changelog-v` з
-полем `heading`: версії там під «###») і настанови з переходу на v4, v5, v6. 1 407 документів, 16 148 фрагментів.
+полем `heading`: версії там під «###») і настанови з переходу на v4, v5, v6. З 30.11.2026 — ще й Modern Web Guidance,
+короткі гайди команди Chrome для агентів-програмістів: гайди й README на тегах `v1.0.3` і `v0.0.197` (останні релізи
+ліній 1.0 і 0.0, версії з префіксом `modern-web-guidance-`), нотатки релізів, реєстр npm і розділ на developer.chrome.com.
+1 778 документів, 19 589 фрагментів.
 
 - порт `8800`; запис у Claude Code — `webdev-docs`, адреса `http://127.0.0.1:8800/mcp`; інструменти `search_docs` і
   `read_section`;
@@ -4429,7 +4432,8 @@ mql4.com забороняють збирати сайт програмами й 
 
 Документація розширень Chrome: розділи extensions і webstore сайту developer.chrome.com — посібники Manifest V3, довідник API `chrome.*`
 і `manifest.json`, старі сторінки Manifest V2, публікація в Chrome Web Store з її правилами — і код офіційних прикладів
-`chrome-extensions-samples`. Усього 943 документи й 8925 фрагментів.
+`chrome-extensions-samples`; з 30.11.2026 — ще й навичка `chrome-extensions` з Modern Web Guidance (короткі поради для
+агентів-програмістів, теги `v1.0.3` і `v0.0.197`). Усього 967 документів і 9143 фрагменти.
 
 - порт `8960`; запис у Claude Code — `chrome-extensions-docs`, адреса `http://127.0.0.1:8960/mcp`; інструменти `search_docs` і `read_section`;
 - версій немає: сайт показує поточний стан, версію Chrome для API пише сама сторінка;
