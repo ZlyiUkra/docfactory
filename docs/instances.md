@@ -390,7 +390,7 @@
 
 **Порт** 8760, сервер `ecma-spec`. Підняти: `./df ecmascript serve`. Адреса: `http://127.0.0.1:8760/mcp`.
 
-**Обсяг.** Документів: 28 678, фрагментів: 25 305.
+**Обсяг.** Документів: 29 246, фрагментів: 26 260.
 
 **Опис.**
 
@@ -403,9 +403,11 @@
 
 Loaded right now: every published edition of ECMA-262 (ES1 1997, ES2 1998, ES3 1999, ES5 2009, ES5.1 2011, ES2015 to
 ES2026) and the ES2027 draft, every edition of ECMA-402 (Intl 1.0 2012, 2015 to 2026) and its draft, the TC39 tables
-of finished proposals with the edition year of each, ECMA-404 (JSON), ECMA-414 and the free documents the Intl
-specification builds on -- RFC 4647 and the Unicode reports UAX #29, UTS #10 and UTS #35. If something about
-JavaScript or its internationalization is not found here, it is unlikely to be anywhere in these standards.
+of finished proposals with the edition year of each, the TC39 tables of active proposals (a dated snapshot: none of
+them is part of the language yet), the text of the Temporal proposal (stage 4 for ES2027, not yet merged into the
+draft), ECMA-404 (JSON), ECMA-414 and the free documents the Intl specification builds on -- RFC 4647 and the Unicode
+reports UAX #29, UTS #10 and UTS #35. If something about JavaScript or its internationalization is not found here, it
+is unlikely to be anywhere in these standards.
 
 **Далі в [README](../instances/ecmascript/README.md):** Що в цій теці; Редакції; Архівний режим: сервер без корпусу;
 Установка venv; Спосіб А — власний захищений агент (усі чотири шари); Спосіб Б — сервер під Claude Code (HTTP); Пошук
