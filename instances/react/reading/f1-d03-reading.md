@@ -10,8 +10,17 @@
 скільки варіантів у даних. Специфікацій у сьогоднішньому читанні немає.
 
 Приклади в документації React написані на JavaScript у файлах `.js`, а ваш проєкт написано на TypeScript у файлах
-`.tsx`. Приклади цього розбору запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node, а
-не в самому браузері.
+`.tsx`. Тому, переносячи приклад зі сторінки у свій проєкт, ми дописуємо типи пропсів, а слова `export default`
+прибираємо, бо функція лежить у тому самому файлі, що й тест. Короткі фрагменти коду зі сторінок react.dev наведено з
+підписом, звідки вони, за ліцензією CC BY 4.0, а фрагменти зі сторінок Testing Library наведено за ліцензією MIT.
+
+Приклади цього розбору, як і приклади лекції, запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера
+всередині Node, а не в самому браузері. Кожен приклад тут є окремим файлом тестів у теці `spa/src/lab/f1-d03/`, і над
+кожним стоїть команда, яка запускає його з теки `spa`: `npx vitest run <файл> --disable-console-intercept`, як і в
+розборах до днів 1 і 2 цієї фази. Рядок `// @vitest-environment jsdom` із лекції в цих файлах не потрібен: у вашому
+проєкті jsdom для всіх тестів вмикає файл `vite.config.ts` із практики дня 11 фази 0. Більшість прикладів друкує
+`container.innerHTML`, тобто розмітку, яку React поставив у документ. Що таке `container`, пояснює вступ до розбору
+читання дня 2 цієї фази. Під прикладами показано лише те, що надрукував сам код.
 
 ## `Passing Props to a Component`
 
@@ -29,7 +38,48 @@ change over time`.
 Сторінка починає зі знайомого: у тегу `<img>` атрибути `className`, `src`, `alt`, `width` і `height` вже є пропсами.
 Вона пояснює різницю між двома видами тегів. Теги HTML приймають наперед визначені пропси, а ваш власний компонент
 приймає будь-які, які ви йому оголосите. Приклад показує компонент `Avatar`, який поки що нічого не отримує й щоразу
-малює ту саму людину.
+малює ту саму людину:
+
+Файл `spa/src/lab/f1-d03/familiar-avatar.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/familiar-avatar.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Avatar() {
+  return (
+    <img
+      className="avatar"
+      src="https://react.dev/images/docs/scientists/1bX5QH6.jpg"
+      alt="Lin Lanying"
+      width={100}
+      height={100}
+    />
+  );
+}
+
+function Profile() {
+  return (
+    <Avatar />
+  );
+}
+
+test('Avatar без пропсів', () => {
+  console.log(render(<Profile />).container.innerHTML)
+})
+```
+
+Компоненти `Avatar` і `Profile` взято зі сторінки react.dev `Passing Props to a Component`, розділ `Familiar props`.
+Імпорти й тест дописали ми.
+
+```text
+<img class="avatar" alt="Lin Lanying" width="100" height="100" src="https://react.dev/images/docs/scientists/1bX5QH6.jpg">
+```
+
+Усі п'ять пропсів тега `<img>` стали атрибутами HTML, а `className` став атрибутом `class`. Числа `{100}` в атрибутах
+стали рядками `"100"`, бо в HTML будь-який атрибут є рядком. Те, що `src` стоїть останнім, ви вже бачили в розборі до
+дня 2 цієї фази, розділ `Passing strings with quotes`. Тег `<Avatar />` у `Profile` нічого не передає, тому `Avatar`
+не має чим відрізнити одну людину від іншої.
 
 ### `Passing props to a component`: `Step 1` і `Step 2`
 
@@ -37,57 +87,345 @@ change over time`.
 
 **`Step 1: Pass props to the child component`.** Батько `Profile` дописує в тег `person={{ name: 'Lin Lanying',
 imageId: '1bX5QH6' }}` і `size={100}`. Перший проп є об'єктом, другий числом. Примітка поруч нагадує те, що ви читали
-вчора: подвійні дужки є лише об'єктом усередині дужок JSX.
+вчора в розділі `Using "double curlies": CSS and other objects in JSX`: подвійні дужки є лише об'єктом усередині
+дужок JSX.
 
 **`Step 2: Read props inside the child component`.** Дитина читає пропси записом `function Avatar({ person, size })`.
-Приклад показує `Avatar` з трьома різними науковцями й розмірами. Допоміжна функція `getImageUrl` з файла `utils.js`
-збирає адресу картинки, і для теми вона не важлива.
+Приклад показує `Avatar` з трьома різними науковцями й розмірами. Допоміжна функція `getImageUrl` у прикладі сторінки
+лежить в окремому файлі `utils.js` і збирає адресу картинки з поля `imageId`. Для теми вона не важлива, тому ми
+поклали її в той самий файл, що й компоненти:
+
+Файл `spa/src/lab/f1-d03/avatar-scientists.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/avatar-scientists.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Person = { name: string; imageId: string }
+
+function getImageUrl(person: Person, size = 's') {
+  return (
+    'https://react.dev/images/docs/scientists/' +
+    person.imageId +
+    size +
+    '.jpg'
+  );
+}
+
+function Avatar({ person, size }: { person: Person; size: number }) {
+  return (
+    <img
+      className="avatar"
+      src={getImageUrl(person)}
+      alt={person.name}
+      width={size}
+      height={size}
+    />
+  );
+}
+
+function Profile() {
+  return (
+    <div>
+      <Avatar
+        size={100}
+        person={{
+          name: 'Katsuko Saruhashi',
+          imageId: 'YfeOqp2'
+        }}
+      />
+      <Avatar
+        size={80}
+        person={{
+          name: 'Aklilu Lemma',
+          imageId: 'OKS67lh'
+        }}
+      />
+      <Avatar
+        size={50}
+        person={{
+          name: 'Lin Lanying',
+          imageId: '1bX5QH6'
+        }}
+      />
+    </div>
+  );
+}
+
+test('три науковці', () => {
+  const { container } = render(<Profile />)
+  // querySelectorAll знаходить усі теги img, і для кожного друкуємо його розмітку окремим рядком.
+  container.querySelectorAll('img').forEach((img) => console.log(img.outerHTML))
+})
+```
+
+Функції `getImageUrl`, `Avatar` і `Profile` взято зі сторінки react.dev `Passing Props to a Component`, розділ `Step 2:
+Read props inside the child component`. Тип `Person`, типи параметрів, імпорти й тест дописали ми.
+
+```text
+<img class="avatar" alt="Katsuko Saruhashi" width="100" height="100" src="https://react.dev/images/docs/scientists/YfeOqp2s.jpg">
+<img class="avatar" alt="Aklilu Lemma" width="80" height="80" src="https://react.dev/images/docs/scientists/OKS67lhs.jpg">
+<img class="avatar" alt="Lin Lanying" width="50" height="50" src="https://react.dev/images/docs/scientists/1bX5QH6s.jpg">
+```
+
+Функція `Avatar` одна, а картинки вийшли три різні, бо кожен тег передав їй свої `person` і `size`. Літера `s` перед
+`.jpg` в адресі є запасним значенням параметра `size` функції `getImageUrl`. Воно спрацювало, бо `Avatar` викликає
+`getImageUrl(person)` без другого аргументу.
 
 Далі йде головне речення сторінки: пропси працюють як аргументи функції, але аргумент один, а саме об'єкт `props`.
 Сторінка показує, що записи з `props.person` і з розкладанням у параметрах означають те саме. Ось перевірка на нашому
-прикладі:
+прикладі. Компонент `A` читає поля з об'єкта `props`, а компонент `B` розкладає той самий об'єкт просто в параметрах:
+
+Файл `spa/src/lab/f1-d03/props-or-destructuring.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/props-or-destructuring.test.tsx --disable-console-intercept`:
 
 ```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function A(props: { city: string; size: number }) { return <p>{props.city} {props.size}</p> }
 function B({ city, size }: { city: string; size: number }) { return <p>{city} {size}</p> }
 
-console.log(render(<A city="Львів" size={2} />).container.innerHTML, render(<B city="Львів" size={2} />).container.innerHTML)
+test('props чи розкладання', () => {
+  console.log(render(<A city="Львів" size={2} />).container.innerHTML, render(<B city="Львів" size={2} />).container.innerHTML)
+})
 ```
 
 ```text
 <p>Львів 2</p> <p>Львів 2</p>
 ```
 
-Застереження `Pitfall` просить не забувати фігурні дужки в параметрах. Без них у змінній опиниться весь об'єкт. У
-вашому TypeScript-проєкті компілятор скаже про це раніше, бо тип не збіжиться.
+Обидва компоненти показали ту саму розмітку, отже, обидва записи прочитали ті самі значення.
+
+Застереження `Pitfall` просить не забувати фігурні дужки в параметрах. Без них у змінну потрапить не одне поле, а
+весь об'єкт пропсів. У вашому TypeScript-проєкті компілятор скаже про це ще до запуску. Ось `Avatar`, у якого дужки
+забуто, а тип параметра записано як тип людини:
+
+Файл `spa/src/lab/f1-d03/NoBracesProfile.tsx`, запуск з теки `spa`: `npx tsc --noEmit -p tsconfig.app.json`:
+
+```tsx
+type Person = { name: string; imageId: string }
+
+// Фігурних дужок у параметрах немає, тому в змінну person потрапляє весь об'єкт пропсів.
+function Avatar(person: Person) {
+  return <img alt={person.name} />
+}
+
+export function NoBracesProfile() {
+  return <Avatar person={{ name: 'Lin Lanying', imageId: '1bX5QH6' }} />
+}
+```
+
+```text
+src/lab/f1-d03/NoBracesProfile.tsx(9,18): error TS2322: Type '{ person: { name: string; imageId: string; }; }' is not assignable to type 'IntrinsicAttributes & Person'.
+  Property 'person' does not exist on type 'IntrinsicAttributes & Person'.
+```
+
+Компілятор порівняв об'єкт пропсів із тегу, `{ person: {...} }`, з типом єдиного параметра, `Person`. У типі `Person`
+поля `person` немає, тому тег не пройшов перевірку. Слово `IntrinsicAttributes` у типах React позначає проп `key`,
+який React дозволяє будь-якому компоненту. Про цей проп розповість день 4, а для цієї помилки він не важливий. Після
+досліду видаліть цей файл:
+поки він лежить у проєкті, команда `tsc` із перевірки практики теж показуватиме цю помилку.
 
 ### `Specifying a default value for a prop`
 
 Запис `function Avatar({ person, size = 100 })` дає пропу запасне значення. Сторінка уточнює межу, яку легко
 пропустити: значення спрацьовує, коли пропа немає або передано `size={undefined}`, але не спрацьовує для `size={null}`
-і `size={0}`. Лекція показує всі чотири випадки запуском.
+і `size={0}`. Лекція показує всі чотири випадки запуском у розділі «Значення за замовчуванням».
 
 ### `Forwarding props with the JSX spread syntax`
 
 Компонент `Profile` отримує чотири пропи й усі чотири передає в `Avatar`, повторюючи кожну назву. **Spread syntax**,
-тобто запис розгортання `{...props}`, робить те саме коротше. Сторінка прямо просить уживати його стримано: якщо він є
-майже в кожному компоненті, щось не так, і часто варто поділити компоненти й передавати розмітку через `children`.
-Сторінка не каже про порядок записів у тегу, тому подивіться лекцію: пізніший запис замінює раніший.
+тобто запис розгортання `{...props}`, робить те саме коротше. У прикладі нижче обидва записи стоять поруч:
+`ProfileLong` перелічує пропи по одному, а `ProfileShort` розгортає весь об'єкт. Сторінка не показує, що робить сам
+`Avatar` з пропами `isSepia` і `thickBorder`, тому наш `Avatar` нічого не малює, а лише друкує те, що отримав:
+
+Файл `spa/src/lab/f1-d03/forward-spread.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/forward-spread.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+type AvatarProps = { person: string; size: number; isSepia: boolean; thickBorder: boolean }
+
+// Наш Avatar нічого не малює, а лише друкує пропси, які отримав.
+function Avatar(props: AvatarProps) {
+  console.log(props)
+  return null
+}
+
+function ProfileLong({ person, size, isSepia, thickBorder }: AvatarProps) {
+  return (
+    <div className="card">
+      <Avatar
+        person={person}
+        size={size}
+        isSepia={isSepia}
+        thickBorder={thickBorder}
+      />
+    </div>
+  );
+}
+
+function ProfileShort(props: AvatarProps) {
+  return (
+    <div className="card">
+      <Avatar {...props} />
+    </div>
+  );
+}
+
+test('усі пропси далі', () => {
+  render(<ProfileLong person="Lin Lanying" size={100} isSepia={false} thickBorder />)
+  render(<ProfileShort person="Lin Lanying" size={100} isSepia={false} thickBorder />)
+})
+```
+
+Обидва варіанти `Profile` взято зі сторінки react.dev `Passing Props to a Component`, розділ `Forwarding props with the
+JSX spread syntax`. Там вони мають ту саму назву `Profile`, а ми дали їм різні назви, щоб покласти в один файл. Тип
+`AvatarProps`, наш `Avatar` і тест дописали ми. На сторінці `person` є об'єктом, а в нас для стислості рядком.
+
+```text
+{ person: 'Lin Lanying', size: 100, isSepia: false, thickBorder: true }
+{ person: 'Lin Lanying', size: 100, isSepia: false, thickBorder: true }
+```
+
+`Avatar` отримав однаковий об'єкт в обох випадках, отже, `{...props}` справді передав усі чотири пропи. Атрибут
+`thickBorder` без значення дав `true`, як пояснює лекція в розділі «Значення в лапках і значення в дужках».
+
+Сторінка прямо просить уживати цей запис стримано: якщо він є майже в кожному компоненті, щось не так, і часто варто
+поділити компоненти й передавати розмітку через `children`, про який ідеться в наступному розділі сторінки. Сторінка
+не каже, що буде, коли той самий проп записано в тегу двічі, наприклад `<Stamp {...data} color="red" />`. Це показує
+лекція в розділі «Передати все далі: `{...props}`»: пізніший запис замінює раніший.
 
 ### `Passing JSX as children`
 
-Коли в тег власного компонента вкладено розмітку, батько отримує її в пропі `children`. Приклад показує `Card`, яка
-обгортає `{children}` у `<div className="card">`, і `Profile`, який кладе всередину `Avatar`. Сторінка пропонує
-замінити `Avatar` на текст, щоб побачити, що `Card` не потрібно знати, що саме в ній лежить. Вона описує такий
+Коли в тег власного компонента вкладено розмітку, компонент цього тега отримує її в пропі `children`. Приклад показує
+`Card`, яка обгортає `{children}` у `<div className="card">`, і `Profile`, який кладе всередину `Card` компонент
+`Avatar`. Сторінка пропонує замінити `Avatar` на текст, щоб побачити, що `Card` не потрібно знати, що саме в ній
+лежить. Ми зробили обидва варіанти в одному тесті. Функції `getImageUrl` і `Avatar` ті самі, що в прикладі з трьома
+науковцями вище:
+
+Файл `spa/src/lab/f1-d03/card-children.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/card-children.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { test } from 'vitest'
+
+type Person = { name: string; imageId: string }
+
+function getImageUrl(person: Person, size = 's') {
+  return (
+    'https://react.dev/images/docs/scientists/' +
+    person.imageId +
+    size +
+    '.jpg'
+  );
+}
+
+function Avatar({ person, size }: { person: Person; size: number }) {
+  return (
+    <img
+      className="avatar"
+      src={getImageUrl(person)}
+      alt={person.name}
+      width={size}
+      height={size}
+    />
+  );
+}
+
+function Card({ children }: { children: ReactNode }) {
+  return (
+    <div className="card">
+      {children}
+    </div>
+  );
+}
+
+function Profile() {
+  return (
+    <Card>
+      <Avatar
+        size={100}
+        person={{
+          name: 'Katsuko Saruhashi',
+          imageId: 'YfeOqp2'
+        }}
+      />
+    </Card>
+  );
+}
+
+test('Card з різним умістом', () => {
+  console.log(render(<Profile />).container.innerHTML)
+  console.log(render(<Card>Просто текст</Card>).container.innerHTML)
+})
+```
+
+Функції `Card` і `Profile` взято зі сторінки react.dev `Passing Props to a Component`, розділ `Passing JSX as
+children`. Типи, імпорти й тест дописали ми. Тип `ReactNode` означає все, що React уміє показати, і докладно його
+пояснить день 6.
+
+```text
+<div class="card"><img class="avatar" alt="Katsuko Saruhashi" width="100" height="100" src="https://react.dev/images/docs/scientists/YfeOqp2s.jpg"></div>
+<div class="card">Просто текст</div>
+```
+
+Перший рядок показує картинку всередині рамки, а другий показує в тій самій рамці текст. Код `Card` між двома
+показами не змінився: рамка просто поставила `{children}` туди, де він стоїть у її розмітці. Сторінка описує такий
 компонент як компонент із порожнім місцем, яке батько заповнює своєю розміткою.
 
-Сторінка не каже, яку форму має `children`: рядок, один елемент, масив або `undefined`. Цю таблицю наведено в лекції.
+Сторінка не каже, яку форму має `children`: рядок, один елемент, масив або `undefined`. Це показує лекція в розділі
+«Яку форму має `children`».
 
 ### `How props change over time`
 
 Приклад `Clock` отримує `color` і `time`, а `App` навколо нього щосекунди передає новий час і міняє колір через список
-вибору. У файлі `App` є хук `useTime` і `useState`, яких ви ще не вчили. Сьогодні не вчитуйтеся в них, бо важливо лише
-те, що батько передає нові пропси.
+вибору. У файлі `App` стоять хуки: `useState` з React і `useTime`, який сторінка сама склала з хуків React `useState`
+і `useEffect`. Хуками називають функції з назвою на `use`, через які компонент просить React про щось, як пояснював
+розбір читання до дня 11 фази 0. Як працюють ці хуки, ви ще не вчили, тому сьогодні не вчитуйтеся в `App`: важливо
+лише те, що батько передає нові пропси.
+
+У тесті роль батька може зіграти функція `rerender` з Testing Library, яку лекція показує в розділі «Як тоді щось
+змінюється на екрані». Вона показує той самий компонент ще раз із новими пропсами. Ось `Clock` зі сторінки, якому ми
+тричі передаємо пропси так, як їх передавав би `App`:
+
+Файл `spa/src/lab/f1-d03/clock-props.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/clock-props.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Clock({ color, time }: { color: string; time: string }) {
+  return (
+    <h1 style={{ color: color }}>
+      {time}
+    </h1>
+  );
+}
+
+test('нові пропси від батька', () => {
+  const { container, rerender } = render(<Clock color="lightcoral" time="12:00:00" />)
+  console.log(container.innerHTML)
+  rerender(<Clock color="lightcoral" time="12:00:01" />)
+  console.log(container.innerHTML)
+  rerender(<Clock color="midnightblue" time="12:00:02" />)
+  console.log(container.innerHTML)
+})
+```
+
+Функцію `Clock` взято зі сторінки react.dev `Passing Props to a Component`, розділ `How props change over time`. Тип
+пропсів і тест дописали ми. Час ми записали рядками вручну, а `App` на сторінці бере його з годинника комп'ютера.
+
+```text
+<h1 style="color: lightcoral;">12:00:00</h1>
+<h1 style="color: lightcoral;">12:00:01</h1>
+<h1 style="color: midnightblue;">12:00:02</h1>
+```
+
+Другий показ змінив лише час, бо так щосекунди робить `App`. Третій змінив і колір, як після вибору в списку. Сам
+`Clock` нічого не змінював: кожного разу він отримав новий об'єкт пропсів і показав його.
 
 Сторінка робить тут два твердження, які разом знімають уявну суперечність. По-перше, компонент може отримувати різні
 пропси з часом, бо вони відображають дані на певну мить, а не лише початкові. По-друге, пропси незмінні, а слово
@@ -96,7 +434,7 @@ immutable там пояснено як «незмінний». Якщо комп
 Стан ви вивчатимете в день 7.
 
 Сторінка не каже, що React заморожує об'єкт пропсів у режимі розробки й не заморожує в збірці. Це показує запуск у
-лекції.
+лекції, розділ «Що станеться, якщо спробувати».
 
 ### `Recap` і `Challenges`
 
@@ -106,11 +444,18 @@ immutable там пояснено як «незмінний». Якщо комп
 | Вправа | Що вона тренує | Чи робити сьогодні |
 |--------|----------------|--------------------|
 | `Extract a component` | виділити компонент і продумати його пропси | так, бо рішення показує два варіанти набору пропсів |
-| `Adjust the image size based on a prop` | обчислити значення з пропа | за бажанням, бо там є `window.devicePixelRatio` |
+| `Adjust the image size based on a prop` | обчислити значення з пропа | за бажанням, бо результат видно лише в браузері |
 | `Passing JSX in a children prop` | рамка з `children` і додатковим пропом | так, бо це та сама ідея, що й рамка в практиці дня |
 
-**Навіщо це вам.** Рамка `Card` у практиці дня є прямим застосуванням розділу `Passing JSX as children`. Перевірка з
-замороженими даними в `StatusCard.test.tsx` існує через розділ `How props change over time`.
+Друга вправа просить вибирати розмір файла картинки за пропом `size`, а перевіряють її, відкриваючи картинку в новій
+вкладці браузера. Друге рішення цієї вправи бере ще `window.devicePixelRatio`. Це властивість браузера, яка каже,
+скільки точок екрана припадає на один піксель сторінки. На екранах із густими точками вона більша за одиницю, і тоді
+рішення бере більшу картинку, щоб вона не була розмитою.
+
+**Навіщо це вам.** Рамка `Card` у практиці дня є прямим застосуванням розділу `Passing JSX as children`. Перевірка в
+`StatusCard.test.tsx`, назва якої починається словами «не змінює пропсів», існує через розділ `How props change over
+time`. Вона передає картці дані, заморожені функцією `Object.freeze`, тому спроба компонента змінити пропси кинула б
+помилку, і перевірка не пройшла б.
 
 ## `Conditional Rendering`
 
@@ -124,48 +469,341 @@ immutable там пояснено як «незмінний». Якщо комп
 ### `Conditionally returning JSX`
 
 Компонент `Item` отримує `name` і `isPacked`. Інструкція `if` повертає рядок списку з позначкою ✅, а наступний
-`return` повертає рядок без неї. Це саме той запис, який ви сьогодні вживаєте для гілок `loading` і `error`.
+`return` повертає рядок без неї. Це саме той запис, який ви сьогодні вживаєте для гілок `loading` і `error`. Ось
+приклад сторінки цілком:
+
+Файл `spa/src/lab/f1-d03/packing-if.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/packing-if.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Item({ name, isPacked }: { name: string; isPacked: boolean }) {
+  if (isPacked) {
+    return <li className="item">{name} ✅</li>;
+  }
+  return <li className="item">{name}</li>;
+}
+
+function PackingList() {
+  return (
+    <section>
+      <h1>Sally Ride's Packing List</h1>
+      <ul>
+        <Item
+          isPacked={true}
+          name="Space suit"
+        />
+        <Item
+          isPacked={true}
+          name="Helmet with a golden leaf"
+        />
+        <Item
+          isPacked={false}
+          name="Photo of Tam"
+        />
+      </ul>
+    </section>
+  );
+}
+
+test('if і return', () => {
+  const { container } = render(<PackingList />)
+  container.querySelectorAll('li').forEach((li) => console.log(li.outerHTML))
+})
+```
+
+Функції `Item` і `PackingList` взято зі сторінки react.dev `Conditional Rendering`, розділ `Conditionally returning
+JSX`. Типи пропсів, імпорти й тест дописали ми.
+
+```text
+<li class="item">Space suit ✅</li>
+<li class="item">Helmet with a golden leaf ✅</li>
+<li class="item">Photo of Tam</li>
+```
+
+Дві речі зі списку зібрано, тому для них спрацював `if`, і рядок отримав позначку. Для третьої умова хибна, тому
+функція дійшла до другого `return`.
+
+У наступних прикладах сторінка змінює лише `Item`, а `PackingList` лишає тим самим. Тому далі ми не повторюємо
+`PackingList`, а ставимо ті самі три теги `Item` просто в тесті, усередині `<ul>`.
 
 ### `Conditionally returning nothing with null`
 
-Компонент мусить щось повернути, тому щоб не показати нічого, повертають `null`. Сторінка додає, що так роблять
-нечасто: розробник, який вставить такий компонент, може здивуватися, що той нічого не показав. Частіше рішення приймає
-батько.
+Компонент мусить щось повернути, тому щоб не показати нічого, повертають `null`. Приклад сторінки ховає зібрані речі
+повністю:
+
+Файл `spa/src/lab/f1-d03/packing-null.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/packing-null.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Item({ name, isPacked }: { name: string; isPacked: boolean }) {
+  if (isPacked) {
+    return null;
+  }
+  return <li className="item">{name}</li>;
+}
+
+test('null замість розмітки', () => {
+  const { container } = render(
+    <ul>
+      <Item isPacked={true} name="Space suit" />
+      <Item isPacked={true} name="Helmet with a golden leaf" />
+      <Item isPacked={false} name="Photo of Tam" />
+    </ul>,
+  )
+  console.log(container.innerHTML)
+})
+```
+
+Функцію `Item` взято зі сторінки react.dev `Conditional Rendering`, розділ `Conditionally returning nothing with null`.
+
+```text
+<ul><li class="item">Photo of Tam</li></ul>
+```
+
+Три теги `Item` дали лише один рядок списку: два компоненти повернули `null`, і React нічого на їхньому місці не
+поставив. Сторінка додає, що так роблять нечасто: розробник, який вставить такий компонент, може здивуватися, що той
+нічого не показав. Частіше рішення приймає батько, який просто не вставляє тег дитини.
 
 ### `Conditionally including JSX`: тернарний оператор
 
-Попередній запис повторює `<li className="item">` двічі, і зміну довелося б робити у двох місцях. Сторінка показує
-**тернарний оператор** `умова ? а : б`, який вибирає одне з двох значень прямо в розмітці. Вона читає цей запис так:
-якщо `isPacked` істинне, показати перше значення, інакше друге. Вона також радить не зловживати цим записом: коли
-розмітка стає заплутаною, виділіть дочірній компонент або змінну.
+Запис з `if` повторює `<li className="item">` двічі, і зміну класу довелося б робити у двох місцях. Сторінка показує
+**тернарний оператор** `умова ? а : б`, який вибирає одне з двох значень прямо в розмітці:
+
+Файл `spa/src/lab/f1-d03/packing-ternary.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/packing-ternary.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Item({ name, isPacked }: { name: string; isPacked: boolean }) {
+  return (
+    <li className="item">
+      {isPacked ? name + ' ✅' : name}
+    </li>
+  );
+}
+
+test('тернарний оператор', () => {
+  const { container } = render(
+    <ul>
+      <Item isPacked={true} name="Space suit" />
+      <Item isPacked={true} name="Helmet with a golden leaf" />
+      <Item isPacked={false} name="Photo of Tam" />
+    </ul>,
+  )
+  container.querySelectorAll('li').forEach((li) => console.log(li.outerHTML))
+})
+```
+
+Функцію `Item` взято зі сторінки react.dev `Conditional Rendering`, розділ `Conditional (ternary) operator (? :)`.
+
+```text
+<li class="item">Space suit ✅</li>
+<li class="item">Helmet with a golden leaf ✅</li>
+<li class="item">Photo of Tam</li>
+```
+
+Вивід збігся з виводом прикладу з `if`, а тег `<li>` записано один раз. Сторінка читає цей запис так: якщо `isPacked`
+істинне, показати перше значення, інакше друге. Вона також радить не зловживати цим записом: коли розмітка стає
+заплутаною, виділіть дочірній компонент або змінну.
 
 ### `Are these two examples fully equivalent?`
 
 Це згорнутий блок із додатковою думкою. Запитання таке: чи є різниця між двома `return` із `<li>` і одним `<li>` з
-тернарним оператором всередині? Читач із досвідом роботи в об'єктному стилі може подумати, що це два різні екземпляри.
-Сторінка відповідає, що записи рівнозначні, бо елементи не мають власного стану і не є вузлами документа, а є лише
-описом. Докладніше про це розповідає `Preserving and Resetting State`, який чекає на вас у день 12.
+тернарним оператором всередині? Читач із досвідом роботи в об'єктному стилі може подумати, що перший запис створює два
+різні екземпляри `<li>`. Сторінка відповідає, що записи рівнозначні, бо елементи не мають власного стану і не є
+вузлами документа, а є лише описом. Однаковий вивід двох прикладів вище це підтверджує. Докладніше про це розповідає
+`Preserving and Resetting State`, який чекає на вас у день 12.
 
 ### `Logical AND operator (&&)`
 
-Запис `{isPacked && '✅'}` сторінка читає так: якщо `isPacked`, показати позначку, інакше нічого. Вона пояснює механізм
-спрощено: якщо ліва частина істинна, вираз дає праву, а якщо хибна, весь вираз стає `false`. Далі йде образ, який
-варто прочитати буквально: React вважає `false` порожнім місцем у дереві, так само як `null` і `undefined`, і нічого
-там не показує.
+Запис `{isPacked && '✅'}` сторінка читає так: якщо `isPacked`, показати позначку, інакше нічого:
+
+Файл `spa/src/lab/f1-d03/packing-and.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/packing-and.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Item({ name, isPacked }: { name: string; isPacked: boolean }) {
+  return (
+    <li className="item">
+      {name} {isPacked && '✅'}
+    </li>
+  );
+}
+
+test('оператор &&', () => {
+  const { container } = render(
+    <ul>
+      <Item isPacked={true} name="Space suit" />
+      <Item isPacked={true} name="Helmet with a golden leaf" />
+      <Item isPacked={false} name="Photo of Tam" />
+    </ul>,
+  )
+  // JSON.stringify бере текст у лапки, щоб було видно пробіли в кінці.
+  container.querySelectorAll('li').forEach((li) => console.log(li.outerHTML, '| текст:', JSON.stringify(li.textContent)))
+})
+```
+
+Функцію `Item` взято зі сторінки react.dev `Conditional Rendering`, розділ `Logical AND operator (&&)`.
+
+```text
+<li class="item">Space suit ✅</li> | текст: "Space suit ✅"
+<li class="item">Helmet with a golden leaf ✅</li> | текст: "Helmet with a golden leaf ✅"
+<li class="item">Photo of Tam </li> | текст: "Photo of Tam "
+```
+
+Для незібраної речі `&&` дав `false`, і React нічого на його місці не показав. Але пробіл між `{name}` і `{isPacked
+&& '✅'}` є звичайним текстом розмітки, тому він лишився, і текст третього рядка закінчується пробілом. На екрані його
+не видно, а запит Testing Library за текстом прибирає пробіли на краях, як пояснив розбір до дня 1 цієї фази, розділ
+`TextMatch`.
+
+Сторінка пояснює механізм спрощено: якщо ліва частина істинна, вираз дає праву, а якщо хибна, весь вираз стає
+`false`. Далі йде образ «порожнього місця» (hole). Без образу він означає таке: React вважає `false` місцем у дереві,
+на якому нічого не треба показувати, так само як `null` і `undefined`.
 
 Це пояснення неточне для будь-якої лівої частини, яка не є логічним значенням, і застереження нижче його уточнює.
 
 **Застереження `Pitfall`: `Don't put numbers on the left side of &&`.** Це пастка дня. Сторінка каже, що для перевірки
 JavaScript перетворює ліву частину на логічне значення, але якщо там стоїть `0`, весь вираз отримує значення `0`, і
 React його показує. Приклад на сторінці: `messageCount && <p>New messages</p>`. Виправлення: `messageCount > 0 &&
-<p>New messages</p>`. Повну таблицю значень, а не лише нуль, наведено в лекції. Сторінка не згадує `NaN`, для якого
-відбувається те саме.
+<p>New messages</p>`. Ось обидва записи в компоненті:
+
+Файл `spa/src/lab/f1-d03/message-count.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/message-count.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Inbox({ messageCount }: { messageCount: number }) {
+  return <div>{messageCount && <p>New messages</p>}</div>
+}
+function FixedInbox({ messageCount }: { messageCount: number }) {
+  return <div>{messageCount > 0 && <p>New messages</p>}</div>
+}
+
+test('число ліворуч від &&', () => {
+  console.log(render(<Inbox messageCount={0} />).container.innerHTML)
+  console.log(render(<FixedInbox messageCount={0} />).container.innerHTML)
+  console.log(render(<FixedInbox messageCount={3} />).container.innerHTML)
+})
+```
+
+Вирази `messageCount && <p>New messages</p>` і `messageCount > 0 && <p>New messages</p>` взято зі сторінки react.dev
+`Conditional Rendering`, розділ `Logical AND operator (&&)`. Компоненти `Inbox` і `FixedInbox` навколо них дописали
+ми.
+
+```text
+<div>0</div>
+<div></div>
+<div><p>New messages</p></div>
+```
+
+У першому рядку `&&` повернув саму ліву частину, число `0`, і React показав його як текст. У другому рядку ліворуч
+стоїть порівняння, яке дає `false`, тому блок порожній. Третій рядок показує, що виправлений запис не зламав випадок,
+коли повідомлення є. Повну таблицю значень, а не лише нуль, наведено в лекції, розділ «Чому `&&` показує нуль».
+Сторінка не згадує `NaN`, для якого відбувається те саме.
 
 ### `Conditionally assigning JSX to a variable`
 
 Коли скорочені записи заважають, беруть змінну `let`, у звичайному `if` кладуть у неї текст або розмітку, а в JSX
-вставляють цю змінну. Сторінка називає цей спосіб найдовшим і найгнучкішим. Наприкінці вона заспокоює: якщо способів
-здається забагато, виберіть один і повертайтеся сюди, коли знадобляться інші.
+вставляють цю змінну:
+
+Файл `spa/src/lab/f1-d03/packing-variable.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/packing-variable.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Item({ name, isPacked }: { name: string; isPacked: boolean }) {
+  let itemContent = name;
+  if (isPacked) {
+    itemContent = name + " ✅";
+  }
+  return (
+    <li className="item">
+      {itemContent}
+    </li>
+  );
+}
+
+test('змінна', () => {
+  const { container } = render(
+    <ul>
+      <Item isPacked={true} name="Space suit" />
+      <Item isPacked={true} name="Helmet with a golden leaf" />
+      <Item isPacked={false} name="Photo of Tam" />
+    </ul>,
+  )
+  container.querySelectorAll('li').forEach((li) => console.log(li.outerHTML))
+})
+```
+
+Функцію `Item` взято зі сторінки react.dev `Conditional Rendering`, розділ `Conditionally assigning JSX to a variable`.
+
+```text
+<li class="item">Space suit ✅</li>
+<li class="item">Helmet with a golden leaf ✅</li>
+<li class="item">Photo of Tam</li>
+```
+
+Вивід знову той самий. Сторінка називає цей спосіб найдовшим і найгнучкішим, бо перед `return` можна написати скільки
+завгодно звичайного коду.
+
+Далі сторінка кладе в ту саму змінну не текст, а розмітку `<del>`, яка закреслює текст. Тут TypeScript вимагає
+одного уточнення. Запис `let itemContent = name` дає змінній тип `string`, бо компілятор бере тип з першого значення.
+Тоді присвоєння розмітки `tsc` не пропускає: `TS2322: Type 'Element' is not assignable to type 'string'`. Тому змінній
+треба одразу дати ширший тип `ReactNode`, тобто все, що React уміє показати:
+
+Файл `spa/src/lab/f1-d03/packing-variable-del.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/packing-variable-del.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { test } from 'vitest'
+
+function Item({ name, isPacked }: { name: string; isPacked: boolean }) {
+  let itemContent: ReactNode = name;
+  if (isPacked) {
+    itemContent = (
+      <del>
+        {name + " ✅"}
+      </del>
+    );
+  }
+  return (
+    <li className="item">
+      {itemContent}
+    </li>
+  );
+}
+
+test('змінна з розміткою', () => {
+  const { container } = render(
+    <ul>
+      <Item isPacked={true} name="Space suit" />
+      <Item isPacked={false} name="Photo of Tam" />
+    </ul>,
+  )
+  container.querySelectorAll('li').forEach((li) => console.log(li.outerHTML))
+})
+```
+
+Функцію `Item` взято зі сторінки react.dev `Conditional Rendering`, розділ `Conditionally assigning JSX to a variable`.
+Тип `ReactNode` біля `itemContent` дописали ми.
+
+```text
+<li class="item"><del>Space suit ✅</del></li>
+<li class="item">Photo of Tam</li>
+```
+
+Наприкінці сторінка заспокоює: якщо способів здається забагато, виберіть один і повертайтеся сюди, коли знадобляться
+інші.
 
 ### `Recap` і `Challenges`
 
@@ -186,53 +824,63 @@ React його показує. Приклад на сторінці: `messageCou
 **Де читати:** [testing-library.com/docs/queries/about](https://testing-library.com/docs/queries/about). Сервер цього
 матеріалу називається `testing-library-docs`.
 
-**Що це за текст.** Загальний огляд сторінки вже є в розборі читання до дня 1 цієї фази. Сьогодні картка просить
-звернути увагу на `getByRole`, `queryBy` і `within`. Докладно ці функції описано на інших сторінках, тому нижче вони
-мають власні підрозділи.
+**Що це за текст.** Загальний огляд сторінки вже є в розборі читання до дня 1 цієї фази, і там же розібрано
+`getByRole`, `within` і порівняння тексту. Сьогодні картка просить звернути увагу на `getByRole`, `queryBy` і
+`within`. Тому нижче розбір не повторює пояснень, а показує ці запити на розмітці, схожій на сьогоднішню картку, і
+додає те, чого там не було: роль `alert` і метод `toHaveTextContent`.
 
 **Якщо часу мало,** прочитайте таблицю в `Types of Queries`.
 
 ### `Types of Queries`: `queryBy`
 
-Таблиця на сторінці показує, що робить кожен запит, коли кількість знайденого не дорівнює одному. Запит `queryBy…`
-повертає `null`, коли нічого не знайдено, і тому сторінка рекомендує його для перевірки того, що елемента немає. Запит
-`getBy…` у такому разі кидає помилку. Обидва кидають помилку, коли знайдено кілька елементів.
+Таблицю цього розділу переказує розбір до дня 1 цієї фази, розділ `Types of Queries`. Для сьогоднішнього дня з неї
+важливий один рядок. Запит `queryBy…` повертає `null`, коли нічого не знайдено, а `getBy…` у такому разі кидає
+помилку. Тому перевірку того, що елемента **немає**, пишуть через `queryBy…`. Обидва запити кидають помилку, коли
+знайдено кілька елементів.
 
-Сьогодні ви вживаєте `queryByText("0")` у прикладі на пастку плану.
+Сьогодні ви вживаєте `queryByText("0")` у прикладі на пастку дня: картка без нових листів не повинна показувати
+число `0`.
 
 ### `getByRole`: окрема сторінка `ByRole`
 
 **Де читати:** [testing-library.com/docs/queries/byrole](https://testing-library.com/docs/queries/byrole).
 
-**Роль** описує, чим елемент є для людини, зокрема для тієї, яка користується програмою читання екрана. Запит
-`getByRole` знаходить елемент за цією роллю. Сторінка каже, що запит враховує ролі, вбудовані в теги, тому `<article>`
-має роль `article`, а `<h3>` має роль `heading`, і атрибут `role` для них дописувати не треба.
+Що таке роль і доступне ім'я, пояснює розбір до дня 1 цієї фази, розділ `getByRole`, `level` і `name`. Сторінка
+`ByRole` каже, що запит враховує ролі, вбудовані в теги, тому `<article>` має роль `article`, а `<h3>` має роль
+`heading`, і атрибут `role` для них дописувати не треба. Ось запити з вашої практики на картці з одного заголовка:
+
+Файл `spa/src/lab/f1-d03/role-article.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/role-article.test.tsx --disable-console-intercept`:
 
 ```tsx
-render(<article><h3>Скринька</h3></article>)
-console.log(
-  screen.getByRole('article').nodeName,
-  screen.getByRole('heading', { level: 3, name: 'Скринька' }).nodeName,
-  screen.queryByRole('heading', { level: 2 }),
-)
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('ролі article і heading', () => {
+  render(<article><h3>Скринька</h3></article>)
+  console.log(
+    screen.getByRole('article').nodeName,
+    screen.getByRole('heading', { level: 3, name: 'Скринька' }).nodeName,
+    screen.queryByRole('heading', { level: 2 }),
+  )
+})
 ```
 
 ```text
 ARTICLE H3 null
 ```
 
-Два параметри запиту трапляються у ваших перевірках.
-
-- **`name`** порівнює доступне ім'я елемента. Для заголовка це його текст. Сторінка пояснює доступне ім'я коротко: у
-  простих випадках це підпис поля форми, текст кнопки або значення `aria-label`.
-- **`level`** задає рівень заголовка. Сторінка каже, що він працює лише для ролі `heading`. Спроба вжити його з іншою
-  роллю дає помилку `Role "alert" cannot have "level" property.`
+Перший запит знайшов `<article>`. Другий знайшов заголовок третього рівня з доступним ім'ям «Скринька», тобто з таким
+текстом. Третій шукав заголовок другого рівня, не знайшов його й повернув `null`. Налаштування `level` працює лише з
+роллю `heading`, а з будь-якою іншою роллю запит кидає помилку, як показав розбір до дня 1 цієї фази.
 
 **`role="alert"`** у практиці дня ви дописуєте самі, бо в тега `<p>` такої ролі немає. За описом MDN, ця роль позначає
-важливе повідомлення, і програма читання екрана оголошує його, щойно воно з'являється чи змінюється. MDN уточнює, що
-роль призначена для вмісту, який показується динамічно, а не для того, що є на сторінці одразу після завантаження. У
-вашому завданні `Showcase` показує помилку одразу, бо це лише демонстрація трьох станів, а в справжньому застосунку
-картка помилки з'явиться після невдалого запиту. З програмою читання екрана ми цього не перевіряли, тому спираємося на
+важливе повідомлення, яке треба оголосити негайно. Програма читання екрана оголошує його тоді, коли вміст елемента з
+цією роллю змінюється. MDN уточнює дві речі. Перша: роль призначена для вмісту, який з'являється після дій
+користувача, а не для того, що є на сторінці одразу після завантаження. Друга: найнадійніше, коли сам елемент з роллю
+вже стоїть на сторінці, а змінюється лише текст у ньому, бо елемент, який з'явився одразу разом із текстом, часто не
+оголошується. У вашому завданні `Showcase` показує помилку одразу, бо це лише демонстрація трьох станів, а в
+справжньому застосунку картка помилки з'явиться після невдалого запиту. З програмою читання екрана ми цього не
+перевіряли, тому спираємося на
 [сторінку MDN](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/alert_role).
 
 ### `within`: окрема сторінка
@@ -241,10 +889,17 @@ ARTICLE H3 null
 [testing-library.com/docs/dom-testing-library/api-within](https://testing-library.com/docs/dom-testing-library/api-within).
 На сторінці `About` ця функція лише згадана.
 
-Функція бере вузол документа й повертає ті самі запити, але обмежені цим вузлом. Сторінка каже, що `within` є іншою
-назвою функції `getQueriesForElement`. Функція потрібна, коли той самий текст є в кількох місцях:
+Що робить `within`, показав розбір до дня 1 цієї фази на екрані погоди. Сторінка `within` додає одне: `within` є
+іншою назвою функції `getQueriesForElement`, тому в чужому коді ви можете зустріти обидві. Ось той самий прийом на
+розмітці з двома секціями, де текст `2 кг` стоїть у двох місцях: у секції Львова і в абзаці поза секціями. Секції
+мають `aria-label`, бо без підпису `<section>` не отримує ролі `region`, як показав той самий розбір:
+
+Файл `spa/src/lab/f1-d03/within-regions.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/within-regions.test.tsx --disable-console-intercept`:
 
 ```tsx
+import { render, screen, within } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Two() {
   return (
     <>
@@ -255,10 +910,12 @@ function Two() {
   )
 }
 
-render(<Two />)
-try { screen.getByText('2 кг') } catch (e) { console.log((e as Error).message.split('\n')[0]) }
-console.log(within(screen.getByRole('region', { name: 'Львів' })).getByText('2 кг').nodeName)
-console.log(within(screen.getByRole('region', { name: 'Одеса' })).queryByText('2 кг'))
+test('within', () => {
+  render(<Two />)
+  try { screen.getByText('2 кг') } catch (e) { console.log((e as Error).message.split('\n')[0]) }
+  console.log(within(screen.getByRole('region', { name: 'Львів' })).getByText('2 кг').nodeName)
+  console.log(within(screen.getByRole('region', { name: 'Одеса' })).queryByText('2 кг'))
+})
 ```
 
 ```text
@@ -273,16 +930,26 @@ null
 
 ### `TextMatch`: власний текст елемента
 
-Розбір до дня 1 уже пояснював, що рядок у запиті має збігтися повністю. Сьогодні важливо уточнити, із чим він
-порівнюється. Запит `getByText` порівнює **власний текст** елемента, тобто текстові вузли, які лежать просто в ньому,
-без тексту вкладених елементів.
+Розбір до дня 1 цієї фази, розділ `TextMatch`, уже пояснював дві речі. Перша: рядок у запиті має збігтися повністю.
+Друга: запит `getByText` порівнює **власний текст** елемента, тобто текстові вузли, які лежать просто в ньому, без
+тексту вкладених елементів, а сусідні текстові вузли склеює в один рядок. Сьогодні те саме трапляється в картці
+помилки, де текст складено з рядка й виразу. Тест нижче ще й перевіряє частину тексту методом `toHaveTextContent`,
+про який ідеться під виводом:
+
+Файл `spa/src/lab/f1-d03/alert-text.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d03/alert-text.test.tsx --disable-console-intercept`:
 
 ```tsx
-render(<p role="alert">Помилка: {"Немає зв'язку"}</p>)
-const alert = screen.getByRole('alert')
-console.log(alert.childNodes.length)
-console.log(screen.getByText("Помилка: Немає зв'язку").nodeName)
-console.log(screen.queryByText('Помилка'))
+import { render, screen } from '@testing-library/react'
+import { expect, test } from 'vitest'
+
+test('власний текст і toHaveTextContent', () => {
+  render(<p role="alert">Помилка: {"Немає зв'язку"}</p>)
+  const alert = screen.getByRole('alert')
+  console.log(alert.childNodes.length)
+  console.log(screen.getByText("Помилка: Немає зв'язку").nodeName)
+  console.log(screen.queryByText('Помилка'))
+  expect(alert).toHaveTextContent('Немає')
+})
 ```
 
 ```text
@@ -293,11 +960,15 @@ null
 
 Вираз у дужках дав окремий текстовий вузол, тому вузлів два, але запит склеює їх і знаходить абзац за всім текстом.
 Частина тексту `Помилка` не знаходить нічого, бо збіг має бути повним. Лекція показує, чим це небезпечно в прикладі на
-нуль: цифра `0` поруч з іншим текстом у тому самому елементі запитом `queryByText("0")` не знаходиться.
+нуль, у розділі «Як перевірити, що нуля немає»: цифра `0` поруч з іншим текстом у тому самому елементі запитом
+`queryByText("0")` не знаходиться.
 
 Для перевірки частини тексту існує метод `toHaveTextContent`. Він належить не до цієї сторінки, а до бібліотеки
-`jest-dom`, яку ви поставили в день 11 фази 0. Запис `expect(alert).toHaveTextContent('Немає')` проходить, бо рядок
-порівнюється з частиною всього тексту елемента, разом із вкладеними.
+`jest-dom`, яку ви поставили в практиці дня 11 фази 0. Якщо передати йому рядок, він шукає цей рядок як частину всього
+тексту елемента, разом із текстом вкладених елементів, і з урахуванням великих і малих літер. Тому останній рядок
+тесту, `expect(alert).toHaveTextContent('Немає')`, пройшов: під виводом Vitest надрукував `Tests  1 passed (1)`. Якби
+перевірка не пройшла, Vitest позначив би тест як невдалий і надрукував би `Tests  1 failed (1)`. Так буває, наприклад,
+з рядком `'немає'` з малої літери, бо великі й малі літери метод розрізняє.
 
 **Навіщо це вам.** У `examples.test.tsx` ви вживаєте саме ці запити: `within`, `getByRole` з `name`, `queryByText` і
 `getAllByRole`. Запит `getAllByRole` є тим самим `getByRole`, але повертає масив.
@@ -366,10 +1037,11 @@ Design Process` і таблицю нижче.
 
 ### Вправа про порядок перевірок
 
-Варто подумати над вправою 54. Вона запитує, чому не можна зробити першою умовою функції порівняння рядків, адже стан
-може бути й числом. Функція порівняння рядків не працює з числом. Отже, перевіряти треба так, щоб перевірка підходила
-до будь-якого варіанта. У TypeScript цю задачу розв'язує спільне поле `status`, яке є в кожному варіанті, тому читати
-його дозволено завжди.
+Варто подумати над вправою 54. Вона запитує, чому першою умовою функції показу не можна поставити `(string=? "resting"
+x)`, тобто порівняння стану з рядком `"resting"`, адже стан може бути й числом. Функція `string=?` приймає лише рядки:
+у розділі `6.5` книжка показує, що виклик із числом зупиняє програму повідомленням `string=?: expects a string, given
+10`. Отже, перша перевірка має бути такою, яку можна застосувати до будь-якого варіанта. У TypeScript цю задачу
+розв'язує спільне поле `status`, яке є в кожному варіанті `InboxState`, тому читати його компілятор дозволяє завжди.
 
 ### Як це лягає на ваш код
 
@@ -389,8 +1061,11 @@ Itemizations`](https://htdp.org/2023-8-14/Book/part_one.html#%28part._sec~3adesi
 варіант є скінченним проміжком, приклади беруть і на його межах, і всередині. Для кількості непрочитаних листів межею
 є нуль, і саме на ньому стоїть пастка дня.
 
-**Навіщо це вам.** Тип `InboxState` є таким описом із трьома варіантами. Перший рядок `recipe.test.tsx` перевіряє
-наявність усіх трьох, а прихована перевірка `@ts-expect-error` перевіряє, що неможливі стани компілятор не пропускає.
+**Навіщо це вам.** Тип `InboxState` є таким описом із трьома варіантами. Перший тест `recipe.test.tsx` перевіряє
+наявність усіх трьох. Останній тест `StatusCard.test.tsx` містить рядки з неможливими станами, наприклад стан
+`loading` з полем `error`, і над кожним стоїть коментар `// @ts-expect-error`. Як пояснював розбір читання до дня 10
+фази 0, розділ `The Design Process`, такий коментар каже компілятору, що в наступному рядку очікується помилка. Якщо
+ваш тип пропустить неможливий стан, помилки не буде, і `tsc` сам повідомить, що коментар зайвий.
 
 ## Перевірте себе
 
