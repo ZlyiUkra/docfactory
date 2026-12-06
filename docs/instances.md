@@ -9049,7 +9049,7 @@ The User Manual, MQL5, NumPy and the TradingView REST APIs are not here.
 
 **Порт** 8963, сервер `dukascopy-node-docs`. Підняти: `./df dukascopy-node serve`. Адреса: `http://127.0.0.1:8963/mcp`.
 
-**Обсяг.** Документів: 1 898, фрагментів: 4 384.
+**Обсяг.** Документів: 1 909, фрагментів: 4 405.
 
 **Опис.**
 
@@ -9062,7 +9062,7 @@ CSV. Тики можна отримати як є або зібраними у �
 
 **Склад (так його описано моделі, англійською).**
 
-Documents of the dukascopy-node documentation -- the site dukascopy-node.app as of version 1.51.1 with the guides, the
+Documents of the dukascopy-node documentation -- the site dukascopy-node.app as of version 1.52.0 with the guides, the
 configuration, the CLI and Node.js API reference and the page of every instrument, the README of every stable npm
 version, the README of the old package dukascopy-cli, the changelog, the GitHub release notes, the examples and the
 TypeScript source of the library, and the npm registry history. The documentation of the Dukascopy trading platform
