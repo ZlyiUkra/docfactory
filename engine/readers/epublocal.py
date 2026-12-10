@@ -10,6 +10,9 @@
                `<p class="noindent1_code">`. Без поля глава лягає одним розділом без підзаголовків, а
                код розсипається на абзаци по рядку. Тег `pre` збирає абзаци, що йдуть підряд, в один
                блок коду; `code_lang` — мова, якою такий блок підписується (```` ```csharp ````).
+               Тег, відмінний від `pre`, дістає й `<div>` з тим самим класом: у книжці Mauboussin «The
+               Success Equation» (HBR Press) назви глав і розділів — `<div class="chap-title">`,
+               `<div class="sec1-title">`, і без цього читач не знаходить у ній жодного заголовка.
                `titles` — об'єкт «назва глави, як її видобуто → назва документа»: у тій самій книжці
                перший заголовок глави читається як «CHAPTER 2Creational Design Patterns…». Без цих
                трьох полів усе, як і було.
@@ -51,6 +54,8 @@ def _reclass(html: str, classes: dict, code_lang: str) -> str:
             html = re.sub(rf"(?:{one}\s*)+", block, html, flags=re.S)
         else:
             html = re.sub(one, rf"<{tag}>\1</{tag}>", html, flags=re.S)
+            div = rf'<div\b[^>]*\bclass="{re.escape(cls)}"[^>]*>(.*?)</div>'
+            html = re.sub(div, rf"<{tag}>\1</{tag}>", html, flags=re.S)
     return html
 
 

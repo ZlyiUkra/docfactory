@@ -4686,8 +4686,13 @@ Finance, Vishwas і Patel, дві книжки Sperandeo, книжка й два
 Zhu), про технічний аналіз, волатильність протягом дня і потік ордерів на валютному ринку (Menkhoff і Taylor; Neely, Weller і Ulrich;
 Andersen і Bollerslev; Evans і Lyons), про калібрування ймовірностей моделі (Niculescu-Mizil і Caruana) і аналіз ESMA щодо бінарних
 опціонів. 10.12.2026 додано ще дві роботи з PDF, завантажених браузером: López de Prado, Causal Factor Investing, і Wald, Sequential
-Tests of Statistical Hypotheses (скан 1945 року, розпізнаний OCR). Усього 1227 документів і 7937 фрагментів; новий читач
-`epub-toc`, читач `pdf-outline` отримав поля `titles` і `page_titles`.
+Tests of Statistical Hypotheses (скан 1945 року, розпізнаний OCR). Того ж дня з файлів користувача додано ще вісім книжок, розділ
+і чернетку: Carver Systematic Trading, Grinold і Kahn Active Portfolio Management 2-ге вид., Isichenko Quantitative Portfolio
+Management, збірник MacLean, Thorp і Ziemba про критерій Келлі з розділом Ziemba і MacLean, Bouchaud та ін. Trades, Quotes and
+Prices, Mauboussin The Success Equation, Dacorogna та ін. An Introduction to High-Frequency Finance (скан, розпізнаний OCR) і
+перші сторінки розділів Harris Trading and Exchanges з авторської чернетки 2002 року; 3-тє видання Hyndman і Athanasopoulos
+Forecasting: Principles and Practice узято з сайту otexts.com. Усього 1490 документів і 14190 фрагментів; новий читач
+`epub-toc`, читач `pdf-outline` отримав поля `titles` і `page_titles`, а поле `classes` читача `epub-local` тепер бере й `<div>`.
 
 - порт `8978`; запис у Claude Code — `quant-trading-docs`, адреса `http://127.0.0.1:8978/mcp`; інструменти `search_docs` і `read_section`;
 - версій немає: кожна книжка — одне видання;

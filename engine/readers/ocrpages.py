@@ -9,7 +9,10 @@
               більший за номер у книжці (для рядка «сторінки книжки N–M»); `skip_lines` — вирази
               рядків, що випадають (колонтитули); `min_score` — найнижча впевненість розпізнавання
               (типово 0.5); `name_prefix` — початок імені кожного документа (типово id джерела);
-              `version` — мітка версії.
+              `version` — мітка версії. `skip` — вираз назв із `page_titles`, що документом не стають:
+              названа сторінка все одно закінчує попередній документ. Так у скані Dacorogna «An
+              Introduction to High-Frequency Finance» подяки, список літератури й покажчик не йдуть у
+              пошук і не дописуються в кінець передмови чи останньої глави.
 
 Навіщо. Деякі книжки існують лише сканом без текстового шару, як-от DjVu «Beyond Cracking the Coding
 Interview». Розпізнавання 646 сторінок займає годину процесора, тож воно робиться один раз окремо,
@@ -82,6 +85,7 @@ def ocr_pages(source: dict, ctx) -> list[Item]:
     offset = int(source.get("page_offset", 0))
     min_score = float(source.get("min_score", 0.5))
     skip = [re.compile(r) for r in source.get("skip_lines") or ()]
+    drop = re.compile(source["skip"], re.I) if source.get("skip") else None
     lead = f"{_markup.slug(source.get('name_prefix') or source['id'])}-"
     starts = sorted(titles)
 
@@ -93,6 +97,8 @@ def ocr_pages(source: dict, ctx) -> list[Item]:
     items, names = [], set()
     for i, first in enumerate(starts):
         end = starts[i + 1] if i + 1 < len(starts) else total + 1
+        if drop and drop.search(titles[first]):
+            continue
         lines = []
         for n in range(first, end):
             lines += page_lines(n) + [""]
