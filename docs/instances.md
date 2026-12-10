@@ -366,7 +366,7 @@
 | [`dukascopy-node`](#dukascopy-node) | 8963 | Завантажуєте безкоштовну історію цін Dukascopy (тики, свічки, CSV чи JSON) через dukascopy-node: параметри, id інструментів і найраніші дати, кеш, обмеження частоти, помилки. |
 | [`mql4`](#mql4) | 8975 | Пишете або читаєте торгового робота, індикатор чи скрипт для MetaTrader 4 на MQL4: OrderSend і робота з ордерами, MarketInfo, iMA та інші індикатори з параметром shift, start() проти OnTick(), #property strict; довідка терміналу MT4: види ордерів, формули вбудованих індикаторів, тестер стратегій і три способи моделювання; підручник MQL4 Tutorial. |
 | [`mql5`](#mql5) | 8958 | Пишете торгового робота, індикатор чи скрипт для MetaTrader 5 на MQL5: торгові функції, індикатори, події, ONNX і OpenCL, нейромережі на MQL5; довідка терміналу: види наказів, формули вбудованих індикаторів, тестер стратегій. |
-| [`quant-trading`](#quant-trading) | 8978 | Будуєте торгову систему з правилами й перевіряєте її: ризик в одиницях R і очікуваний прибуток, розмір позиції, стоп-лос і тейк-профіт, walk-forward, перепідгонка під історію, deflated Sharpe, Kelly, форекс з плечем; книжки Tharp, Carver, Aronson, Pardo, Chan, Hilpisch і статті Bailey; правило 2B Сперандео, поняття ICT і Smart Money (зняття ліквідності, fair value gap), хвилі Еліотта; метод Вайкоффа: фази накопичення й розподілу, spring, upthrust, sign of strength, зусилля й результат (Villahermosa, Weis, Wyckoff Analytics, книжки самого Вайкоффа); чи правило не виграло випадково, коли правил перепробувано багато (data snooping, Reality Check, поріг t > 3), чи працює технічний аналіз на валютах, ритм волатильності протягом дня і потік ордерів, калібрування ймовірностей моделі, ціна бінарних опціонів для клієнта (аналіз ESMA). |
+| [`quant-trading`](#quant-trading) | 8978 | Будуєте торгову систему з правилами й перевіряєте її: ризик в одиницях R і очікуваний прибуток, розмір позиції, стоп-лос і тейк-профіт, walk-forward, перепідгонка під історію, deflated Sharpe, Kelly, форекс з плечем; книжки Tharp, Carver, Aronson, Pardo, Chan, Hilpisch і статті Bailey; правило 2B Сперандео, поняття ICT і Smart Money (зняття ліквідності, fair value gap), хвилі Еліотта; метод Вайкоффа: фази накопичення й розподілу, spring, upthrust, sign of strength, зусилля й результат (Villahermosa, Weis, Wyckoff Analytics, книжки самого Вайкоффа); чи правило не виграло випадково, коли правил перепробувано багато (data snooping, Reality Check, поріг t > 3), коли тест можна зупинити і вирішити (послідовний тест Вальда), чому правило без причинного механізму підозріле, чи працює технічний аналіз на валютах, ритм волатильності протягом дня і потік ордерів, калібрування ймовірностей моделі, ціна бінарних опціонів для клієнта (аналіз ESMA). |
 
 ### Навчальні матеріали й архітектура
 
@@ -9127,11 +9127,11 @@ Networks for Algorithmic Trading with MQL5. MQL4, Pine Script and Python are not
 
 ### quant-trading
 
-**Коли піднімати.** Будуєте торгову систему з правилами й перевіряєте її: ризик в одиницях R і очікуваний прибуток, розмір позиції, стоп-лос і тейк-профіт, walk-forward, перепідгонка під історію, deflated Sharpe, Kelly, форекс з плечем; книжки Tharp, Carver, Aronson, Pardo, Chan, Hilpisch і статті Bailey; правило 2B Сперандео, поняття ICT і Smart Money (зняття ліквідності, fair value gap), хвилі Еліотта; метод Вайкоффа: фази накопичення й розподілу, spring, upthrust, sign of strength, зусилля й результат (Villahermosa, Weis, Wyckoff Analytics, книжки самого Вайкоффа); чи правило не виграло випадково, коли правил перепробувано багато (data snooping, Reality Check, поріг t > 3), чи працює технічний аналіз на валютах, ритм волатильності протягом дня і потік ордерів, калібрування ймовірностей моделі, ціна бінарних опціонів для клієнта (аналіз ESMA).
+**Коли піднімати.** Будуєте торгову систему з правилами й перевіряєте її: ризик в одиницях R і очікуваний прибуток, розмір позиції, стоп-лос і тейк-профіт, walk-forward, перепідгонка під історію, deflated Sharpe, Kelly, форекс з плечем; книжки Tharp, Carver, Aronson, Pardo, Chan, Hilpisch і статті Bailey; правило 2B Сперандео, поняття ICT і Smart Money (зняття ліквідності, fair value gap), хвилі Еліотта; метод Вайкоффа: фази накопичення й розподілу, spring, upthrust, sign of strength, зусилля й результат (Villahermosa, Weis, Wyckoff Analytics, книжки самого Вайкоффа); чи правило не виграло випадково, коли правил перепробувано багато (data snooping, Reality Check, поріг t > 3), коли тест можна зупинити і вирішити (послідовний тест Вальда), чому правило без причинного механізму підозріле, чи працює технічний аналіз на валютах, ритм волатильності протягом дня і потік ордерів, калібрування ймовірностей моделі, ціна бінарних опціонів для клієнта (аналіз ESMA).
 
 **Порт** 8978, сервер `quant-trading-docs`. Підняти: `./df quant-trading serve`. Адреса: `http://127.0.0.1:8978/mcp`.
 
-**Обсяг.** Документів: 1 206, фрагментів: 7 677.
+**Обсяг.** Документів: 1 227, фрагментів: 7 937.
 
 **Опис.**
 
@@ -9146,12 +9146,13 @@ Networks for Algorithmic Trading with MQL5. MQL4, Pine Script and Python are not
 
 **Склад (так його описано моделі, англійською).**
 
-Documents of seventeen books, three short guides, one translated article series, eleven papers and one regulator's
+Documents of eighteen books, three short guides, one translated article series, twelve papers and one regulator's
 analysis on systematic and discretionary trading (Tharp, Carver, Aronson, Pardo, Chan, Hilpisch, Vishwas and Patel,
 Sperandeo, LumiTraders on ICT, Frost and Prechter on Elliott waves, the Wyckoff method by Wyckoff himself,
-Villahermosa, Weis, Wyckoff Analytics and Hutson in Russian, Bailey and López de Prado; papers on data snooping and
-multiple testing, technical analysis and order flow in the foreign exchange market, intraday volatility, calibrated
-probabilities, and the ESMA analysis of binary options). Platform and library documentation is not here.
+Villahermosa, Weis, Wyckoff Analytics and Hutson in Russian, Bailey and López de Prado, López de Prado's Causal Factor
+Investing; papers on data snooping and multiple testing, Wald's sequential tests, technical analysis and order flow in
+the foreign exchange market, intraday volatility, calibrated probabilities, and the ESMA analysis of binary options).
+Platform and library documentation is not here.
 
 **Далі в [README](../instances/quant-trading/README.md):** Що всередині; Обмеження текстів; Як читаються файли; Текст
 російською; Корпус лише локально; Як запустити.

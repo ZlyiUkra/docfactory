@@ -4685,8 +4685,9 @@ Finance, Vishwas і Patel, дві книжки Sperandeo, книжка й два
 09.12.2026 додано вісім статей із вільного доступу: про перевірку багатьох правил одразу (Sullivan, Timmermann і White; Harvey, Liu і
 Zhu), про технічний аналіз, волатильність протягом дня і потік ордерів на валютному ринку (Menkhoff і Taylor; Neely, Weller і Ulrich;
 Andersen і Bollerslev; Evans і Lyons), про калібрування ймовірностей моделі (Niculescu-Mizil і Caruana) і аналіз ESMA щодо бінарних
-опціонів. Усього 1206 документів і 7677 фрагментів; новий читач `epub-toc`, читач `pdf-outline` отримав поля `titles` і
-`page_titles`.
+опціонів. 10.12.2026 додано ще дві роботи з PDF, завантажених браузером: López de Prado, Causal Factor Investing, і Wald, Sequential
+Tests of Statistical Hypotheses (скан 1945 року, розпізнаний OCR). Усього 1227 документів і 7937 фрагментів; новий читач
+`epub-toc`, читач `pdf-outline` отримав поля `titles` і `page_titles`.
 
 - порт `8978`; запис у Claude Code — `quant-trading-docs`, адреса `http://127.0.0.1:8978/mcp`; інструменти `search_docs` і `read_section`;
 - версій немає: кожна книжка — одне видання;

@@ -50,7 +50,7 @@ Stocks and Bonds (5-те вид., 1926; перше — 1922), 14 докумен�
 Overfitting (2017); Bailey, López de Prado, The Deflated Sharpe Ratio (2014); Bailey, López de Prado, The Sharpe Ratio Efficient
 Frontier (2012); Bailey, Borwein, Salehipour, López de Prado, Zhu, Backtest Overfitting in Financial Markets (2016).
 
-**Статті з вільного доступу, додані 09.12.2026** (усього 95 документів). Вони пояснюють, як відрізнити справжню перевагу правила
+**Статті з вільного доступу, додані 09–10.12.2026** (усього 116 документів). Вони пояснюють, як відрізнити справжню перевагу правила
 від везіння, коли правил перепробувано багато, що відомо про короткі горизонти на валютному ринку, як перевірити, чи ймовірність,
 яку дає модель, збігається з частотою виграшів, і скільки коштують бінарні опціони роздрібному клієнтові. Кожну статтю взято з
 легального безкоштовного джерела: сторінки автора, репозиторію університету, сайту центрального банку чи регулятора. Де вільно
@@ -66,21 +66,26 @@ Frontier (2012); Bailey, Borwein, Salehipour, López de Prado, Zhu, Backtest Ove
 | Evans, Lyons, Order Flow and Exchange Rate Dynamics (робоча версія 1999; Journal of Political Economy, 2002) | сторінка автора, Georgetown | 12 |
 | Niculescu-Mizil, Caruana, Predicting Good Probabilities with Supervised Learning (ICML, 2005) | сторінка автора, Cornell | 2 |
 | ESMA, Product Intervention Analysis: Measure on Binary Options (2018) | сайт ESMA | 8 |
+| López de Prado, Causal Factor Investing: Can Factor Investing Become Scientific? (Cambridge Elements, 2023), додано 10.12.2026 | Cambridge Core, відкритий доступ, CC BY-NC 4.0 | 13 |
+| Wald, Sequential Tests of Statistical Hypotheses (Annals of Mathematical Statistics, 1945), додано 10.12.2026 | Project Euclid, відкритий доступ | 8 |
 
-Шість статей того самого списку сюди не потрапили. Wald, Sequential Tests of Statistical Hypotheses (1945, Project Euclid) і
-López de Prado, Causal Factor Investing (Cambridge, 2023, відкритий доступ за ліцензією CC BY-NC 4.0) лежать вільно, але сайти
-показують запитові без браузера перевірку «чи ви людина». Їх можна завантажити браузером і додати файлами в `raw/local/`. White,
-A Reality Check for Data Snooping (2000) і Thorp, The Kelly Criterion in Blackjack, Sports Betting, and the Stock Market знайдено
-лише як копії на сторінках навчальних курсів, а не в автора чи видавця. До того ж PDF Thorp — це скан без текстового шару. Для
-Hansen, A Test for Superior Predictive Ability (2005) і Politis, Romano, The Stationary Bootstrap (1994) легальної вільної копії
-не знайшлося.
+Дві останні сайти віддають лише браузерові: запитові без браузера вони показують перевірку «чи ви людина». Тому їхні PDF
+завантажив користувач браузером, і вони лежать у `raw/local/` як книжки з файлів. Wald — це скан JSTOR без текстового шару: його
+сторінки один раз розпізнано скриптом `out/ocr/ocr_pdf.py` (PDFium малює сторінку в 300 dpi, rapidocr-onnxruntime читає) у теку
+`out/ocr/wald`, а читає їх `ocr-pages`. Формули після розпізнавання розсипаються, тому цитату з Wald треба звіряти зі сторінкою
+скану.
 
-Усього 1206 документів, з них пошук будує 7677 фрагментів. Фрагмент — це невеликий шматок тексту, який знаходить пошук. Документ
+Чотири статті того самого списку сюди не потрапили. White, A Reality Check for Data Snooping (2000) і Thorp, The Kelly Criterion
+in Blackjack, Sports Betting, and the Stock Market знайдено лише як копії на сторінках навчальних курсів, а не в автора чи
+видавця. До того ж PDF Thorp — це скан без текстового шару. Для Hansen, A Test for Superior Predictive Ability (2005) і Politis,
+Romano, The Stationary Bootstrap (1994) легальної вільної копії не знайшлося.
+
+Усього 1227 документів, з них пошук будує 7937 фрагментів. Фрагмент — це невеликий шматок тексту, який знаходить пошук. Документ
 книжки — глава чи розділ за закладками PDF або змістом EPUB, документ статті чи книжки без закладок — шматок у чотири сторінки (у
 двох коротких посібниках — у три) з назвою «pp. N–M». Книжки López de Prado (Advances in Financial Machine Learning) і Jansen лежать у примірнику `tree-models`, а книжки про
 навчання з підкріпленням для фінансів — у `reinforcement-learning`.
 
-Замір `quality` на 09.12.2026, уже зі статтями з вільного доступу, дав ті самі числа, що й 20.11.2026. Запити назвами з книжок знаходять потрібне 10 із 10, а модель зазвичай питає саме так.
+Замір `quality` на 10.12.2026, уже зі статтями з вільного доступу, дав ті самі числа, що й 20.11.2026. Запити назвами з книжок знаходять потрібне 10 із 10, а модель зазвичай питає саме так.
 Запити своїми словами знаходять потрібне 7 із 10.
 
 ## Обмеження текстів
@@ -147,16 +152,17 @@ Hutson лише там, де слово пишеться однаково обо
 **корпус, індекс і файли книжок у git не потрапляють** (`corpus/`, `index/`, `raw/` і `out/` у `.gitignore`). У git лежать лише
 налаштування примірника, а сервер працює лише на цій машині.
 
-**Де тексти.** Вони лежать в архіві `~/archives/docfactory/quant-trading-corpus-2026-12-09-papers.tar.gz` разом із паспортом,
-сховищем сирого (статті Bailey, статті з вільного доступу і скани Вайкоффа з Internet Archive), файлами книжок у `raw/local/` і
-сторінками Sperandeo в `out/ocr/` (стара тека `sperandeo` зі скану і нова `sperandeo-pdf`). Копія лежить на Windows:
-`C:\Distr\quant-trading-corpus-2026-12-09-papers.tar.gz`. Архів звірено з диском файл за файлом, а копію — за SHA-256.
+**Де тексти.** Вони лежать в архіві `~/archives/docfactory/quant-trading-corpus-2026-12-10-wald-cfi.tar.gz` разом із паспортом,
+сховищем сирого (статті Bailey, статті з вільного доступу і скани Вайкоффа з Internet Archive), файлами книжок і PDF, завантаженими
+браузером, у `raw/local/` і розпізнаними сторінками в `out/ocr/`: Sperandeo (стара тека `sperandeo` зі скану і нова
+`sperandeo-pdf`) і Wald (тека `wald` разом зі скриптом `ocr_pdf.py`, який її записав). Копія лежить на Windows:
+`C:\Distr\quant-trading-corpus-2026-12-10-wald-cfi.tar.gz`. Архів звірено з диском файл за файлом, а копію — за SHA-256.
 Сервер підіймається з кешу `index/passages.json` і колекції Qdrant, тому тексти йому не потрібні.
 
 **Як повернути тексти** перед оновленням:
 
 ```
-tar -xzf ~/archives/docfactory/quant-trading-corpus-2026-12-09-papers.tar.gz -C instances/quant-trading
+tar -xzf ~/archives/docfactory/quant-trading-corpus-2026-12-10-wald-cfi.tar.gz -C instances/quant-trading
 ./df quant-trading smoke
 ```
 
