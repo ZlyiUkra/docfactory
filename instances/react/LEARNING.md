@@ -2263,27 +2263,33 @@ Kraken WS v2, `wss://ws.kraken.com/v2` (примірник `kraken-spot`): та�
   `offline` на `window` — підказка, а не гарантія). Binance закриває з'єднання з `stream.binance.com` через 24 години
   (розраховуйте на те саме й для `data-stream.binance.vision`), тож перепідключення — не рідкісна аварія, а щоденна
   подія.
+- **Лекція:** [Лекція. Фаза 3, день 7. Стор поза React і перепідключення](lectures/f3-d07-store-reconnect.md).
+- **Розбір читання:** [Розбір читання. Фаза 3, день 7](reading/f3-d07-reading.md).
 - **Читати:** `useSyncExternalStore` (розділи «Subscribing to an external store», «Subscribing to a browser API»,
   «Extracting the logic to a custom Hook» і обидва розділи Troubleshooting), `Reusing Logic with Custom Hooks`; у
   примірнику `mdn` — `Navigator: onLine property`, `Page Visibility API`; блог AWS Architecture — «Exponential Backoff
   And Jitter» (поза корпусом); у примірнику `binance-spot` — `WebSocket Streams for Binance` (розділ «General WSS
   information»); для порівняння з готовою бібліотекою — у примірнику `partysocket` — `partykit:
-  packages/partysocket/src/ws.ts` (розділи «type Options», «const DEFAULT», «ReconnectingWebSocket._getNextDelay()»:
-  затримка росте множником 1,3 до стелі в 10 с без джитера на кожну спробу; до 1.1.18 випадковою була лише базова
-  затримка, одна на весь модуль, з 1.1.19 вона стала 3 с); як радить сама біржа — у примірнику `kraken-spot` —
+  packages/partysocket/src/ws.ts` (розділи «type Options», «const DEFAULT», «ReconnectingWebSocket._getNextDelay()»: у
+  версії 1.3.0 перша повторна спроба чекає 3 с, кожна наступна в 1,3 раза довше до стелі в 10 с, без джитера, а
+  лічильник скидається після 5 с стабільного з'єднання); як радить сама біржа — у примірнику `kraken-spot` —
   `Reconnection and resilience` (розділи «Reconnection with backoff», «Re-subscribing after reconnect»).
 - **Сервери MCP:** `react-docs`, `mdn-docs`, `binance-spot-docs`, `kraken-spot-docs`, `partysocket-docs`.
-- **Зробити:** 1) модуль `priceStore` з `subscribe`, `getSnapshot`, станом з'єднання й незмінними записами;
-  2) хуки `usePrice(symbol)` і `useConnectionStatus()`; 3) перепідключення з повним джитером і стелею, кожна
-  затримка — у лог; 4) індикатор стану в шапці; 5) ціна BTC у списку й у шапці одночасно; 6) службова функція,
-  що закриває сокет стору кодом 4000, — викликати її з консолі п'ять разів поспіль, не чекаючи відновлення.
-- **Перевірити себе:** у «Мережі» одне з'єднання на два компоненти; лог кроку 6 показує п'ять різних затримок, що
-  загалом ростуть і не перевищують стелі; профайлер під час потоку показує рендери лише рядків, ціна яких
-  змінилася; індикатор проходить «перепідключаюсь» → «на зв'язку».
-- **Пастка:** `getSnapshot`, що щоразу повертає новий об'єкт (`return { ...prices }`). React бачить «зміну» на
-  кожному виклику й падає з помилкою «The result of getSnapshot should be cached» або йде в нескінченні рендери.
-  Друга пастка — `subscribe`, оголошена всередині компонента: React відписується й підписується заново на кожному
-  рендері.
+- **Зробити:** 1) Збережіть заготовки в нову теку уроку `src/lessons/f3-d07/`. Модуль `priceStore` з `subscribe`,
+  `getSnapshot`, станом з'єднання й незмінними записами: функція `createPriceStore` у `price-store.ts` і `withTicker`
+  у `data.ts`; 2) Хуки `usePrice(symbol)` і `useConnectionStatus()` у `hooks.ts`; 3) Перепідключення з повним джитером
+  і стелею (`nextDelay` у `data.ts`), кожна затримка — у журнал; 4) Індикатор стану в шапці: `StatusBadge` і
+  `statusText`; 5) Ціна BTC у списку й у шапці одночасно: готові `Header.tsx` і `CoinsPage.tsx` читають ваш стор; 6)
+  Службова функція `drop`, що закриває сокет стору кодом 4000, — викликати її з консолі як `priceStore.drop()` п'ять
+  разів поспіль, не чекаючи відновлення. Запишіть побачене в `observations.ts` і порівняйте командою `node
+  src/lessons/f3-d07/compare.ts`.
+- **Перевірити себе:** Команда `npx vitest run src/lessons/f3-d07` проходить без жодного падіння. У «Мережі» одне
+  з'єднання на два компоненти; журнал кроку 6 показує п'ять різних затримок, що загалом ростуть і не перевищують
+  стелі; профайлер під час потоку показує рендери лише рядків, ціна яких змінилася; індикатор проходить
+  «перепідключаюсь» → «на зв'язку». У нашому запуску паузи були 83, 1087, 3882, 791 і 6418 мс.
+- **Пастка:** `getSnapshot`, що щоразу повертає новий об'єкт (`return { ...prices }`). React бачить «зміну» на кожному
+  виклику й падає з помилкою «The result of getSnapshot should be cached» або йде в нескінченні рендери. Друга пастка
+  — `subscribe`, оголошена всередині компонента: React відписується й підписується заново на кожному рендері.
 
 ### День 8. Сотні повідомлень на секунду
 
