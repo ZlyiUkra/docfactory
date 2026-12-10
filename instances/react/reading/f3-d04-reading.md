@@ -27,11 +27,12 @@ refetched react» і «Example react/react-router loader ensureQueryData contact
 уривки.
 
 Приклади на сторінках написано на TypeScript без типів, тобто так, ніби це JavaScript, а ваш проєкт написано на
-TypeScript зі строгою перевіркою. Вікна з кодом на сторінках ми не запускали. Твердження, біля яких стоять слова «наш
-запуск», перевірено на TanStack Query 5.108.4, React Router 8.5.3 і React 19.3.1 у Vitest 5.1.0 із середовищем jsdom,
-тобто без справжнього браузера. Об'єкт наших запусків описано в лекції: домашня бібліотека зі сторінкою автора. Код,
-який дав кожен результат, і справжній вивід стоять у лекції поруч із ним. Код документації й прикладів TanStack Query
-поширюється за ліцензією MIT, тому приклади наведено дослівно.
+TypeScript зі строгою перевіркою. Вікна з кодом на сторінках ми не запускали, крім прикладів розділу `Query Matching
+with invalidateQueries`: їх зібрано в один дослід, і його вивід стоїть у тому розділі. Твердження, біля яких стоять
+слова «наш запуск», перевірено на TanStack Query 5.108.4, React Router 8.5.3 і React 19.3.1 у Vitest 5.1.0 із
+середовищем jsdom, тобто без справжнього браузера. Об'єкт наших запусків описано в лекції: домашня бібліотека зі
+сторінкою автора. Код, який дав кожен результат, і справжній вивід стоять у лекції поруч із ним. Код документації й
+прикладів TanStack Query поширюється за ліцензією MIT, тому приклади наведено дослівно.
 
 ## `Query Options`
 
@@ -49,6 +50,8 @@ TypeScript зі строгою перевіркою. Вікна з кодом н
 TypeScript: можна описати всі опції запиту в одному місці й отримати для них виведення типів і перевірку.
 
 Перший приклад:
+
+Уривок, окремо не запускається:
 
 ```ts
 import { queryOptions } from '@tanstack/react-query'
@@ -98,6 +101,8 @@ queryClient.setQueryData(groupOptions(42).queryKey, newGroups)
 ### Перевизначення опцій у компоненті
 
 Другий приклад показує, що опис можна доповнити на місці виклику, розгорнувши його в новий об'єкт:
+
+Уривок, окремо не запускається:
 
 ```ts
 // Type inference still works, so query.data will be the return type of select instead of queryFn
@@ -167,6 +172,8 @@ Query», розділ «Неактивні дані: `gcTime`».
 
 Приклад розділу:
 
+Уривок, окремо не запускається:
+
 ```tsx
 import { noop } from '@tanstack/react-query'
 
@@ -234,6 +241,8 @@ const prefetchTodos = async () => {
 
 Приклад розділу написано для іншого маршрутизатора, TanStack Router, а не для React Router. Тому назви полів
 відрізняються від ваших: `beforeLoad`, `routeContext`, `component`, `errorComponent`. Головне в ньому лоадер:
+
+Уривок, окремо не запускається:
 
 ```tsx
   loader: async ({
@@ -311,6 +320,8 @@ Router це межа помилок маршруту, яку пояснювал�
 
 Файл створює клієнт запитів і маршрутизатор. Клієнт має налаштування за замовчуванням:
 
+Уривок, окремо не запускається:
+
 ```tsx
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -334,6 +345,8 @@ const queryClient = new QueryClient({
 ### `src/services/contacts/queries.ts`
 
 Цього файла у версії 5.103.3 немає. У 5.108.4 тут зібрано всі описи запитів:
+
+Уривок, окремо не запускається:
 
 ```ts
 export const contactsQueries = {
@@ -377,6 +390,8 @@ export const contactsQueries = {
 
 Лоадер сторінки контакту:
 
+Уривок, окремо не запускається:
+
 ```tsx
 export const loader =
   (queryClient: QueryClient) =>
@@ -401,6 +416,8 @@ export const loader =
 
 Компонент сторінки:
 
+Уривок, окремо не запускається:
+
 ```tsx
 export default function Contact() {
   const { contactId } = useLoaderData<ReturnType<typeof loader>>()
@@ -412,6 +429,8 @@ export default function Contact() {
 не з'являється, бо лоадер уже поклав дані в кеш.
 
 Дія сторінки, тобто функція, яку маршрутизатор викликає, коли людина надсилає форму «улюблений контакт»:
+
+Уривок, окремо не запускається:
 
 ```tsx
 export const action =
@@ -498,6 +517,110 @@ export const action =
 
 Останній приклад передає замість ключа функцію `predicate`, яка отримує кожен запис кешу й повертає `true` або
 `false`. Так можна вибрати записи за будь-якою умовою, наприклад за версією в ключі. У плані цього не потрібно.
+
+**Наш запуск.** Приклади розділу показують виклик `invalidateQueries` поруч із компонентами, які читають записи
+через `useQuery`, тому окремо вони не запускаються. Ми зібрали чотири виклики розділу в один дослід. Замість
+компонентів дослід кладе в кеш записи з тими самими ключами методом `setQueryData`, який записує дані в кеш за ключем.
+Для кожного виклику дослід створює новий клієнт із шістьма свіжими записами, викликає `invalidateQueries` так, як
+написано на сторінці, і друкує стан кожного запису. Поле `state.isInvalidated` запису є позначкою «застарілий вручну»:
+її ставить саме `invalidateQueries`. Файл написано на JavaScript, а не на TypeScript, бо умову
+`query.queryKey[1]?.version` з останнього прикладу TypeScript не пропускає: він не знає, що другий елемент ключа є
+об'єктом із полем `version`, і повідомляє помилку `TS2339`.
+
+Файл `spa/src/lab/f3-d04/docs/invalidation.test.js`, запуск з теки `spa`: `npx vitest run src/lab/f3-d04/docs/invalidation.test.js --reporter=verbose --disable-console-intercept`:
+
+```js
+// Чотири виклики invalidateQueries зі сторінки Query Invalidation, розділ Query Matching with invalidateQueries.
+// Замість компонентів з useQuery кладемо в кеш записи з тими самими ключами
+// й дивимося, які з них позначено застарілими.
+import { QueryClient } from '@tanstack/react-query'
+import { test } from 'vitest'
+
+const KEYS = [
+  ['todos'],
+  ['todos', { page: 1 }],
+  ['todos', { type: 'done' }],
+  ['todos', { version: 20 }],
+  ['todos', { version: 10 }],
+  ['todos', { version: 5 }],
+]
+
+// Новий клієнт із шістьма свіжими записами, один виклик invalidateQueries і стан кожного запису після нього.
+function check(title, invalidate) {
+  const queryClient = new QueryClient()
+  for (const key of KEYS) queryClient.setQueryData(key, 'дані')
+  invalidate(queryClient)
+  console.log(title)
+  for (const query of queryClient.getQueryCache().getAll()) {
+    const mark = query.state.isInvalidated ? 'застарілий' : 'не зачеплено'
+    console.log(`  ${JSON.stringify(query.queryKey)}: ${mark}`)
+  }
+}
+
+test('Query Matching with invalidateQueries', () => {
+  check("queryKey: ['todos']", (queryClient) => {
+    queryClient.invalidateQueries({ queryKey: ['todos'] })
+  })
+  check("queryKey: ['todos', { type: 'done' }]", (queryClient) => {
+    queryClient.invalidateQueries({
+      queryKey: ['todos', { type: 'done' }],
+    })
+  })
+  check("queryKey: ['todos'], exact: true", (queryClient) => {
+    queryClient.invalidateQueries({
+      queryKey: ['todos'],
+      exact: true,
+    })
+  })
+  check('predicate: version >= 10', (queryClient) => {
+    queryClient.invalidateQueries({
+      predicate: (query) =>
+        query.queryKey[0] === 'todos' && query.queryKey[1]?.version >= 10,
+    })
+  })
+})
+```
+
+```text
+$ npx vitest run src/lab/f3-d04/docs/invalidation.test.js --reporter=verbose --disable-console-intercept
+queryKey: ['todos']
+  ["todos"]: застарілий
+  ["todos",{"page":1}]: застарілий
+  ["todos",{"type":"done"}]: застарілий
+  ["todos",{"version":20}]: застарілий
+  ["todos",{"version":10}]: застарілий
+  ["todos",{"version":5}]: застарілий
+queryKey: ['todos', { type: 'done' }]
+  ["todos"]: не зачеплено
+  ["todos",{"page":1}]: не зачеплено
+  ["todos",{"type":"done"}]: застарілий
+  ["todos",{"version":20}]: не зачеплено
+  ["todos",{"version":10}]: не зачеплено
+  ["todos",{"version":5}]: не зачеплено
+queryKey: ['todos'], exact: true
+  ["todos"]: застарілий
+  ["todos",{"page":1}]: не зачеплено
+  ["todos",{"type":"done"}]: не зачеплено
+  ["todos",{"version":20}]: не зачеплено
+  ["todos",{"version":10}]: не зачеплено
+  ["todos",{"version":5}]: не зачеплено
+predicate: version >= 10
+  ["todos"]: не зачеплено
+  ["todos",{"page":1}]: не зачеплено
+  ["todos",{"type":"done"}]: не зачеплено
+  ["todos",{"version":20}]: застарілий
+  ["todos",{"version":10}]: застарілий
+  ["todos",{"version":5}]: не зачеплено
+ ✓ src/lab/f3-d04/docs/invalidation.test.js > Query Matching with invalidateQueries
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+Вивід збігається з тим, що обіцяє сторінка. Ключ `['todos']` зачепив усі шість записів, бо кожен ключ починається з
+`'todos'`. Довший ключ `['todos', { type: 'done' }]` зачепив лише один запис: об'єкт у ключі порівнюється за полями, і
+в записах `{ page: 1 }` чи `{ version: 20 }` поля `type` немає. З `exact: true` зачеплено лише запис, ключ якого
+збігся повністю. Функція `predicate` вибрала записи з версією 20 і 10 і пропустила версію 5, а записи без версії
+теж пропустила, бо в них умова `version >= 10` не виконується.
 
 Посилання `Query Filters` наприкінці веде на сторінку з усіма полями, якими можна вибирати записи. Поле
 `refetchType`, яке лекція пояснює окремо, описано в довіднику методу `invalidateQueries` класу `QueryClient`: воно

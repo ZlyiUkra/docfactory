@@ -72,6 +72,112 @@
 Щоб це запрацювало, лоадер і компонент мають називати ті самі дані тим самим ключем. Звідси перша частина сьогоднішньої
 роботи: описати кожен запит один раз.
 
+## Файли дослідів
+
+Кожен приклад коду в цій лекції є цілим файлом. Над кожним блоком коду написано, куди його покласти, а над кожним
+тестом ще й команду, яка його запускає. Усі файли лежать у теці `spa/src/lab/f3-d04/`, тобто в теці дослідів
+сьогоднішнього дня у вашому проєкті `spa`. Команди запускайте з теки `spa`.
+
+Спершу два допоміжні файли, якими користуються всі досліди. Перший описує дані бібліотеки й містить функцію запиту
+`getJson`, таку саму, як учора. Вона робить GET-запит, тобто просить сервер віддати дані за адресою, і повертає
+розібраний JSON. Якщо сервер відповів статусом не з діапазону 200–299, функція кидає помилку. Другий параметр,
+`signal`, є сигналом скасування: через нього бібліотека може зупинити запит, який більше нікому не потрібен.
+
+Файл `spa/src/lab/f3-d04/api.ts`:
+
+```ts
+// Типи даних бібліотеки й функція запиту до API.
+export type Author = { id: number; name: string; years: string }
+export type Book = { id: number; title: string }
+
+// GET-запит до API: повертає розібраний JSON або кидає помилку зі статусом відповіді.
+export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(path, { signal })
+  if (!res.ok) throw new Error(`${path}: ${res.status}`)
+  return (await res.json()) as T
+}
+```
+
+Другий файл замінює мережу. Досліди виконуються в jsdom, а там справжнього сервера немає. Тому файл підміняє глобальну
+функцію `fetch` власною. Функцію `vi.stubGlobal` дає Vitest: вона на час тесту замінює глобальне значення, тут
+`fetch`, на подане.
+
+- Підмінений `fetch` відповідає через задану кількість мілісекунд даними з об'єкта `server` і записує в масив `log`
+  старт і відповідь кожного запиту. Наприкінці тест друкує цей журнал.
+- Функція `now` повертає мілісекунди від останнього виклику `resetClock`, округлені до десятків. Округлення потрібне,
+  бо таймери jsdom спрацьовують на кілька мілісекунд пізніше, і без нього журнал щоразу був би трохи інший.
+- Параметр `delay` функції `installFakeApi` задає затримку відповіді для всіх адрес, а параметр `byPath` задає окрему
+  затримку для окремих адрес. Дослід про некритичні дані скористається ним, щоб книжки відповідали повільніше за
+  автора.
+- Об'єкт `server` тест може змінити посеред досліду, ніби на сервері хтось додав запис. Адреси з множини `failing`
+  відповідають помилкою зі статусом 500.
+- Відповідь віддає копію даних, зроблену функцією `structuredClone`. Тому зміна об'єкта `server` після відповіді не
+  змінює даних, які вже лежать у кеші.
+- Якщо запит скасовано сигналом, підмінений `fetch` зупиняє таймер, пише в журнал «скасовано» і завершує проміс
+  помилкою, як це робить справжній `fetch`.
+
+Файл `spa/src/lab/f3-d04/fake-api.ts`:
+
+```ts
+// Підмінений fetch для дослідів у jsdom: справжньої мережі там немає.
+// Кожна відповідь приходить через заданий час, а журнал записує старт, відповідь і скасування.
+import { vi } from 'vitest'
+
+export const log: string[] = []
+let t0 = 0
+export const now = () => Math.round((performance.now() - t0) / 10) * 10
+export function resetClock() {
+  t0 = performance.now()
+  log.length = 0
+}
+
+// «База» сервера. Тест може змінити її, ніби хтось інший додав запис.
+export const server = {
+  authors: [] as { id: number; name: string; years: string }[],
+  books: {} as Record<string, { id: number; title: string }[]>,
+  failing: new Set<string>(), // адреси, які відповідають статусом 500
+}
+function reset() {
+  server.authors = [
+    { id: 1, name: 'Леся Українка', years: '1871–1913' },
+    { id: 2, name: 'Іван Франко', years: '1856–1916' },
+  ]
+  server.books = {
+    '1': [{ id: 11, title: 'Лісова пісня' }, { id: 12, title: 'Камінний господар' }],
+    '2': [{ id: 21, title: 'Захар Беркут' }],
+  }
+  server.failing.clear()
+}
+
+// delay: затримка за замовчуванням; byPath: окремі затримки для певних адрес.
+export function installFakeApi(delay = 500, byPath: Record<string, number> = {}) {
+  reset()
+  vi.stubGlobal('fetch', (path: string, init?: RequestInit) => {
+    log.push(`${now()} мс: старт ${path}`)
+    const ms = byPath[path] ?? delay
+    return new Promise<Response>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        log.push(`${now()} мс: відповідь ${path}`)
+        if (server.failing.has(path)) return resolve(Response.json({ error: 'boom' }, { status: 500 }))
+        const parts = path.split('/') // ['', 'api', 'authors', '1', 'books']
+        const body =
+          parts.length === 3
+            ? server.authors
+            : parts.length === 4
+              ? server.authors.find((a) => String(a.id) === parts[3])
+              : server.books[parts[3]]
+        resolve(Response.json(structuredClone(body)))
+      }, ms)
+      init?.signal?.addEventListener('abort', () => {
+        clearTimeout(timer)
+        log.push(`${now()} мс: скасовано ${path}`)
+        reject(init.signal!.reason)
+      })
+    })
+  })
+}
+```
+
 ## Один опис запиту: `queryOptions`
 
 У вчорашній лекції ключ і функцію запиту ви писали просто в компоненті. Тепер їх потребують два місця: лоадер і
@@ -79,8 +185,9 @@
 Тому ключ, функцію запиту і `staleTime` кладуть в одну функцію, яка отримує номер автора й повертає готовий опис
 запиту. Таку функцію документація називає просто функцією опцій запиту, бо вона повертає об'єкт опцій для `useQuery`.
 
+Файл `spa/src/lab/f3-d04/queries.ts`:
+
 ```ts
-// src/library/queries.ts
 // Опис запитів бібліотеки: ключ, функція запиту й staleTime в одному місці.
 // Цими функціями користуються і лоадери, і компоненти, тому ключі в них завжди однакові.
 import { queryOptions } from '@tanstack/react-query'
@@ -110,7 +217,7 @@ export function booksQuery(authorId: string) {
 
 Розберемо файл по рядках.
 
-- Функція `getJson` і типи `Author` та `Book` прийшли з учорашнього файла `api.ts` без змін. `getJson` робить
+- Функція `getJson` і типи `Author` та `Book` прийшли з файла `api.ts`, показаного вище. `getJson` робить
   GET-запит, повертає розібраний JSON і кидає помилку, якщо сервер відповів статусом не з діапазону 200–299.
 - Стала `STALE_MS` дорівнює 30 000 мілісекунд, тобто 30 секундам. Знак `_` у числі лише відділяє тисячі для читача.
   Це значення `staleTime`: скільки мілісекунд після приходу дані вважаються свіжими, тобто такими, які бібліотека
@@ -132,11 +239,12 @@ export function booksQuery(authorId: string) {
 Перевіримо це на нашому описі. `getQueryData` — метод клієнта запитів, який просто читає запис кешу за ключем і
 повертає його дані або `undefined`, якщо запису немає.
 
+Файл `spa/src/lab/f3-d04/query-types.ts`, запуск з теки `spa`: `npx tsc --noEmit --ignoreConfig --strict --target es2023 --module esnext --moduleResolution bundler --skipLibCheck --pretty false src/lab/f3-d04/query-types.ts`:
+
 ```ts
-// src/library/tscheck/types4.ts
 // Що знає TypeScript про дані в кеші, коли ключ узято з queryOptions.
 import { QueryClient } from '@tanstack/react-query'
-import { authorQuery } from '../queries'
+import { authorQuery } from './queries'
 
 const queryClient = new QueryClient()
 
@@ -149,9 +257,16 @@ console.log(author?.title)
 ```
 
 ```text
-$ npx tsc --noEmit --pretty false -p tsconfig.lab4.json
-src/library/tscheck/types4.ts(12,21): error TS2339: Property 'title' does not exist on type 'Author'.
+$ npx tsc --noEmit --ignoreConfig --strict --target es2023 --module esnext --moduleResolution bundler --skipLibCheck --pretty false src/lab/f3-d04/query-types.ts
+src/lab/f3-d04/query-types.ts(12,21): error TS2339: Property 'title' does not exist on type 'Author'.
 ```
+
+Команда перевіряє лише цей файл і файли, які він імпортує. Лекція «TypeScript: основи» у фазі 0 пояснювала, що з
+назвою файла в команді `tsc` не читає `tsconfig.json` і просить прапорець `--ignoreConfig`. Тому потрібні налаштування
+передано прапорцями. `--strict` вмикає суворі перевірки. `--target es2023` і `--module esnext` кажуть, для якої версії
+JavaScript і якого виду модулів перевіряти код. `--moduleResolution bundler` шукає імпортовані файли так, як це робить
+Vite. `--skipLibCheck` не перевіряє типи всередині встановлених пакетів, щоб перевірка займала секунди. Запис
+`(12,21)` означає рядок 12 і символ 21 у цьому рядку: саме там стоїть `title`.
 
 Звернення до `author?.name` пройшло перевірку, а `author?.title` дало помилку: TypeScript знає, що в записі автора
 лежить `Author`, хоча ми ніде не писали цього типу біля `getQueryData`. Без `queryOptions` метод повернув би
@@ -172,8 +287,9 @@ src/library/tscheck/types4.ts(12,21): error TS2339: Property 'title' does not ex
 Приклад `react/react-router` зі сховища TanStack Query робить це функцією, яка отримує клієнт і повертає лоадер. Так
 само зробимо й ми:
 
+Файл `spa/src/lab/f3-d04/loaders.ts`:
+
 ```ts
-// src/library/loaders.ts
 // Лоадер сторінки автора. Він не ходить у мережу сам, а просить кеш.
 import type { QueryClient } from '@tanstack/react-query'
 import type { LoaderFunctionArgs } from 'react-router'
@@ -238,36 +354,42 @@ export function authorLoader(queryClient: QueryClient) {
 маршрутів, і передати в лоадер. Учора файл маршрутів експортував готовий масив `routes`. Сьогодні він експортує
 функцію, яка отримує клієнт і будує масив:
 
+Файл `spa/src/lab/f3-d04/routes.tsx`:
+
 ```tsx
-// src/library/routes4.tsx
 import type { QueryClient } from '@tanstack/react-query'
 import type { RouteObject } from 'react-router'
 import { authorLoader } from './loaders'
-import { AuthorPage4, Layout4 } from './pages4'
+import { AuthorPage, Layout } from './pages'
 
 // Дерево маршрутів будують для конкретного клієнта запитів, бо лоадер сторінки автора звертається до його кешу.
 export function createRoutes(queryClient: QueryClient): RouteObject[] {
   return [
     {
       path: '/',
-      Component: Layout4,
+      Component: Layout,
       children: [
         { index: true, element: <p>Головна сторінка</p> },
-        { path: 'authors/:authorId', loader: authorLoader(queryClient), Component: AuthorPage4 },
+        { path: 'authors/:authorId', loader: authorLoader(queryClient), Component: AuthorPage },
       ],
     },
   ]
 }
 ```
 
+Вхідний файл застосунку створює клієнт і передає його і в маршрути, і в провайдер. Досліди лекції цього файла не
+запускають: вони будують маршрутизатор у пам'яті самі. Файл показує, як ці частини з'єднуються в справжньому
+застосунку.
+
+Файл `spa/src/lab/f3-d04/main.tsx`:
+
 ```tsx
-// src/library/main4.tsx
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { createRoutes } from './routes4'
+import { createRoutes } from './routes'
 
 // Спершу клієнт, потім маршрутизатор: лоадерам потрібен той самий клієнт, що й компонентам.
 const queryClient = new QueryClient()
@@ -291,14 +413,15 @@ createRoot(document.getElementById('root')!).render(
 Компонент сторінки автора майже такий самий, як учора. Він бере номер автора з адреси й читає обидва записи хуком
 `useQuery`, але опції запиту бере з тих самих функцій опису:
 
+Файл `spa/src/lab/f3-d04/pages.tsx`:
+
 ```tsx
-// src/library/pages4.tsx
 // Сторінка автора, яка читає ті самі записи кешу, що їх наповнив лоадер.
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { NavLink, Outlet, useParams } from 'react-router'
 import { authorQuery, booksQuery } from './queries'
 
-export function Layout4() {
+export function Layout() {
   return (
     <>
       <nav>
@@ -311,7 +434,7 @@ export function Layout4() {
   )
 }
 
-export function AuthorPage4() {
+export function AuthorPage() {
   const { authorId } = useParams()
   const queryClient = useQueryClient()
   const author = useQuery(authorQuery(authorId!))
@@ -361,16 +484,17 @@ export function AuthorPage4() {
 бібліотека рахує вік даних за `Date.now()`, як пояснювала вчорашня лекція, а чекати 31 секунду в тесті не хочеться.
 Наприкінці тест клацає кнопку «Оновити з сервера».
 
+Файл `spa/src/lab/f3-d04/flow.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d04/flow.test.tsx --reporter=verbose --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/flow.test.tsx
 // @vitest-environment jsdom
 // Лоадер плюс кеш: скільки запитів дає перше відкриття, повернення до і після staleTime та кнопка «Оновити з сервера».
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, test, vi } from 'vitest'
-import { authorLoader } from '../loaders'
-import { AuthorPage4, Layout4 } from '../pages4'
+import { authorLoader } from './loaders'
+import { AuthorPage, Layout } from './pages'
 import { installFakeApi, log, now, resetClock } from './fake-api'
 
 const wait = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)))
@@ -382,9 +506,9 @@ test('лоадер плюс кеш', async () => {
   vi.setSystemTime(T0)
   const queryClient = new QueryClient()
   const router = createMemoryRouter(
-    [{ path: '/', Component: Layout4, children: [
+    [{ path: '/', Component: Layout, children: [
       { index: true, element: <p>Головна сторінка</p> },
-      { path: 'authors/:authorId', loader: authorLoader(queryClient), Component: AuthorPage4 },
+      { path: 'authors/:authorId', loader: authorLoader(queryClient), Component: AuthorPage },
     ] }],
     { initialEntries: ['/'] },
   )
@@ -412,7 +536,7 @@ test('лоадер плюс кеш', async () => {
 ```
 
 ```text
-$ npx vitest run src/library/lab/flow.test.tsx --reporter=verbose --disable-console-intercept
+$ npx vitest run src/lab/f3-d04/flow.test.tsx --reporter=verbose --disable-console-intercept
 перше відкриття о 10:00:00:
   10 мс: старт /api/authors/1
   10 мс: старт /api/authors/1/books
@@ -432,7 +556,7 @@ $ npx vitest run src/library/lab/flow.test.tsx --reporter=verbose --disable-cons
   10 мс: старт /api/authors/1/books
   510 мс: відповідь /api/authors/1
   510 мс: відповідь /api/authors/1/books
- ✓ src/library/lab/flow.test.tsx > лоадер плюс кеш
+ ✓ src/lab/f3-d04/flow.test.tsx > лоадер плюс кеш
  Test Files  1 passed (1)
       Tests  1 passed (1)
 ```
@@ -473,15 +597,16 @@ $ npx vitest run src/library/lab/flow.test.tsx --reporter=verbose --disable-cons
 варіанти в одному досліді. Компонент тут простіший: він показує лише ім'я автора. Тест двічі клацає посилання на
 автора, о 10:00:00 і о 10:00:31, і щоразу пише, що на екрані через 50 мс після клацання і скільки запитів пішло.
 
+Файл `spa/src/lab/f3-d04/variants.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d04/variants.test.tsx --reporter=verbose --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/variants.test.tsx
 // @vitest-environment jsdom
 // Три способи написати лоадер для того самого компонента: скільки запитів і що на екрані через 50 мс після клацання.
 import { QueryClient, QueryClientProvider, queryOptions, useQuery } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, NavLink, Outlet, RouterProvider, useParams, type LoaderFunctionArgs } from 'react-router'
 import { afterEach, test, vi } from 'vitest'
-import { getJson, type Author } from '../api'
+import { getJson, type Author } from './api'
 import { installFakeApi, log, resetClock } from './fake-api'
 
 const wait = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)))
@@ -564,19 +689,19 @@ for (const v of VARIANTS) {
 ```
 
 ```text
-$ npx vitest run src/library/lab/variants.test.tsx --reporter=verbose --disable-console-intercept
+$ npx vitest run src/lab/f3-d04/variants.test.tsx --reporter=verbose --disable-console-intercept
 query з staleTime: 'static':
   клацання о 10:00:00: через 50 мс «Головна сторінка», запитів 1
   клацання о 10:00:31: через 50 мс «Леся Українка», запитів 1
- ✓ src/library/lab/variants.test.tsx > query з staleTime: 'static'
+ ✓ src/lab/f3-d04/variants.test.tsx > query з staleTime: 'static'
 query без static, staleTime 30 с з опису:
   клацання о 10:00:00: через 50 мс «Головна сторінка», запитів 1
   клацання о 10:00:31: через 50 мс «Головна сторінка», запитів 1
- ✓ src/library/lab/variants.test.tsx > query без static, staleTime 30 с з опису
+ ✓ src/lab/f3-d04/variants.test.tsx > query без static, staleTime 30 с з опису
 query з staleTime: 'static', а в описі staleTime немає:
   клацання о 10:00:00: через 50 мс «Головна сторінка», запитів 2
   клацання о 10:00:31: через 50 мс «Леся Українка», запитів 1
- ✓ src/library/lab/variants.test.tsx > query з staleTime: 'static', а в описі staleTime немає
+ ✓ src/lab/f3-d04/variants.test.tsx > query з staleTime: 'static', а в описі staleTime немає
  Test Files  1 passed (1)
       Tests  3 passed (3)
 ```
@@ -621,15 +746,16 @@ prefetch`: `staleTime`, переданий у `query`, діє лише для ц
 перетворює ключ на рядок функцією `hashKey` і порівнює вже рядки. У такому рядку число 1 і рядок "1" записано
 по-різному: `["authors",1]` і `["authors","1"]`.
 
+Файл `spa/src/lab/f3-d04/keys.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d04/keys.test.tsx --reporter=verbose --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/keys4.test.tsx
 // @vitest-environment jsdom
 // Лоадер пише номер автора числом, компонент рядком: два ключі, два записи, два запити.
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { act, render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, useParams } from 'react-router'
 import { test } from 'vitest'
-import { getJson, type Author } from '../api'
+import { getJson, type Author } from './api'
 import { installFakeApi, log, resetClock } from './fake-api'
 
 test('ключ числом і ключ рядком', async () => {
@@ -672,14 +798,14 @@ test('ключ числом і ключ рядком', async () => {
 ```
 
 ```text
-$ npx vitest run src/library/lab/keys4.test.tsx --reporter=verbose --disable-console-intercept
+$ npx vitest run src/lab/f3-d04/keys.test.tsx --reporter=verbose --disable-console-intercept
 через 600 мс на екрані: Завантаження автора…
 10 мс: старт /api/authors/1
 510 мс: відповідь /api/authors/1
 650 мс: старт /api/authors/1
 1160 мс: відповідь /api/authors/1
 записи кешу: ["authors",1]  ["authors","1"]
- ✓ src/library/lab/keys4.test.tsx > ключ числом і ключ рядком
+ ✓ src/lab/f3-d04/keys.test.tsx > ключ числом і ключ рядком
  Test Files  1 passed (1)
       Tests  1 passed (1)
 ```
@@ -708,15 +834,16 @@ Integration`, розділ `Router Integration`, розрізняє два ви�
 
 У досліді нижче автор відповідає за 300 мс, а книжки за 900 мс. Лоадер чекає лише автора.
 
+Файл `spa/src/lab/f3-d04/secondary.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d04/secondary.test.tsx --reporter=verbose --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/secondary.test.tsx
 // @vitest-environment jsdom
 // Лоадер чекає автора, а книжки лише запускає: сторінка з'являється раніше, книжки доходять пізніше.
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { act, render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, useParams } from 'react-router'
 import { test } from 'vitest'
-import { authorQuery, booksQuery } from '../queries'
+import { authorQuery, booksQuery } from './queries'
 import { installFakeApi, log, now, resetClock } from './fake-api'
 
 test('критичні й некритичні дані', async () => {
@@ -761,7 +888,7 @@ test('критичні й некритичні дані', async () => {
 ```
 
 ```text
-$ npx vitest run src/library/lab/secondary.test.tsx --reporter=verbose --disable-console-intercept
+$ npx vitest run src/lab/f3-d04/secondary.test.tsx --reporter=verbose --disable-console-intercept
 10 мс: старт /api/authors/1/books
 10 мс: старт /api/authors/1
 100 мс: на екрані «Відкриваю…»
@@ -769,7 +896,7 @@ $ npx vitest run src/library/lab/secondary.test.tsx --reporter=verbose --disable
 410 мс: на екрані «Леся УкраїнкаЗавантаження книжок…»
 910 мс: відповідь /api/authors/1/books
 1000 мс: на екрані «Леся УкраїнкаЛісова пісня, Камінний господар»
- ✓ src/library/lab/secondary.test.tsx > критичні й некритичні дані
+ ✓ src/lab/f3-d04/secondary.test.tsx > критичні й некритичні дані
  Test Files  1 passed (1)
       Tests  1 passed (1)
 ```
@@ -804,12 +931,13 @@ $ npx vitest run src/library/lab/secondary.test.tsx --reporter=verbose --disable
 Записи без спостерігачів бібліотека називає неактивними. Запис автора 2 саме такий: його ніхто не показує. Метод
 запису `isActive()` каже, чи є в нього спостерігачі, а `isStale()` каже, чи дані застарілі.
 
+Файл `spa/src/lab/f3-d04/invalidate.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d04/invalidate.test.tsx --reporter=verbose --disable-console-intercept`:
+
 ```ts
-// src/library/lab/invalidate.test.tsx
 // Що робить invalidateQueries з активним записом, з неактивним і з записом, ключ якого починається інакше.
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { test } from 'vitest'
-import { authorQuery, booksQuery } from '../queries'
+import { authorQuery, booksQuery } from './queries'
 import { installFakeApi, log, resetClock } from './fake-api'
 
 test('invalidateQueries', async () => {
@@ -848,7 +976,7 @@ test('invalidateQueries', async () => {
 ```
 
 ```text
-$ npx vitest run src/library/lab/invalidate.test.tsx --reporter=verbose --disable-console-intercept
+$ npx vitest run src/lab/f3-d04/invalidate.test.tsx --reporter=verbose --disable-console-intercept
 до виклику:
   ["authors","1"] активний, свіжий
   ["authors","1","books"] активний, свіжий
@@ -873,7 +1001,7 @@ $ npx vitest run src/library/lab/invalidate.test.tsx --reporter=verbose --disabl
   ["authors","1","books"] активний, застарілий
   ["authors","2"] неактивний, застарілий
   запити: 0 мс: старт /api/authors/1, 0 мс: старт /api/authors/1/books, 0 мс: старт /api/authors/2
- ✓ src/library/lab/invalidate.test.tsx > invalidateQueries
+ ✓ src/lab/f3-d04/invalidate.test.tsx > invalidateQueries
  Test Files  1 passed (1)
       Tests  1 passed (1)
 ```
@@ -952,15 +1080,19 @@ staleTime: 'static' })`, а сам метод приберуть у наступ
 
 ## Як перевірити самому
 
-Усі досліди лекції запускаються з теки `spa/` однією командою на файл, наприклад:
+Усі досліди лекції запускаються з теки `spa`, кожен своєю командою, наприклад:
+
+Команди для термінала, з теки `spa`:
 
 ```bash
-npx vitest run src/library/lab/flow.test.tsx --reporter=verbose --disable-console-intercept
+npx vitest run src/lab/f3-d04/flow.test.tsx --reporter=verbose --disable-console-intercept
+npx vitest run src/lab/f3-d04 --reporter=verbose --disable-console-intercept
 ```
 
-Прапорець `--disable-console-intercept` просить Vitest друкувати `console.log` тестів просто в термінал, як пояснювала
-лекція «Компоненти й модулі» у фазі 1. Числа мілісекунд у вашому запуску можуть відрізнятися на 10–20 мс, бо таймери
-jsdom не точні до мілісекунди. Кількість запитів і порядок рядків журналу мають збігтися.
+Перша команда запускає один дослід, друга всі досліди теки. Прапорець `--disable-console-intercept` просить Vitest
+друкувати `console.log` тестів просто в термінал, як пояснювала лекція «Компоненти й модулі» у фазі 1. Числа
+мілісекунд у вашому запуску можуть відрізнятися на 10–20 мс, бо таймери jsdom не точні до мілісекунди. Кількість
+запитів і порядок рядків журналу мають збігтися.
 
 У браузері ту саму перевірку робить вкладка «Мережа» (Network) інструментів розробника Chrome. Відкрийте застосунок із
 лоадером і кешем, поставте прапорець `Disable cache`, щоб браузер не брав відповіді з власного кешу HTTP, і рахуйте
