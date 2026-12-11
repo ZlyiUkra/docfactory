@@ -531,8 +531,8 @@ Performance інструментів розробника Chrome має пере
 Команди для термінала, з теки `spa`:
 
 ```bash
-npx vite build --config src/lab/f3-d08/vite.halls.config.ts npx vite preview --config
-src/lab/f3-d08/vite.halls.config.ts
+npx vite build --config src/lab/f3-d08/vite.halls.config.ts
+npx vite preview --config src/lab/f3-d08/vite.halls.config.ts
 ```
 
 Перша команда збирає сторінку в `spa/dist/f3-d08-halls`, друга відкриває цю збірку за адресою, яку надрукує. Далі
@@ -1412,9 +1412,11 @@ $ npx vitest run src/lab/f3-d08/cache-pitfall.test.tsx --reporter=verbose --disa
 Команди для термінала, з теки `spa`:
 
 ```bash
-node src/lab/f3-d08/rate.mjs node src/lab/f3-d08/klines.mjs npx vitest run src/lab/f3-d08 --reporter=verbose
---disable-console-intercept npx vite build --config src/lab/f3-d08/vite.halls.config.ts npx vite preview --config
-src/lab/f3-d08/vite.halls.config.ts
+node src/lab/f3-d08/rate.mjs
+node src/lab/f3-d08/klines.mjs
+npx vitest run src/lab/f3-d08 --reporter=verbose --disable-console-intercept
+npx vite build --config src/lab/f3-d08/vite.halls.config.ts
+npx vite preview --config src/lab/f3-d08/vite.halls.config.ts
 ```
 
 Перші дві команди потребують мережі й показують справжній ринок, тому ваші числа будуть іншими. Третя запускає всі

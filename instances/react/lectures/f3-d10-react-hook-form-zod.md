@@ -587,8 +587,10 @@ $ npx vitest run src/lab/f3-d10/set-error.test.tsx --reporter=verbose --disable-
 Команди для термінала, з теки `spa`:
 
 ```bash
-node src/lab/f3-d10/parse.ts node src/lab/f3-d10/infer-types.ts npx tsc --noEmit -p tsconfig.app.json npx vitest run
-src/lab/f3-d10 --reporter=verbose --disable-console-intercept
+node src/lab/f3-d10/parse.ts
+node src/lab/f3-d10/infer-types.ts
+npx tsc --noEmit -p tsconfig.app.json
+npx vitest run src/lab/f3-d10 --reporter=verbose --disable-console-intercept
 ```
 
 Перші дві команди перевіряють схему без React. Третя покаже навмисну помилку типу з `infer-types.ts`; помилки з файлів

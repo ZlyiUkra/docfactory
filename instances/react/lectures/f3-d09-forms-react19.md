@@ -824,8 +824,8 @@ export default defineConfig({
 Команди для термінала, з теки `spa`:
 
 ```bash
-npx vite build --config src/lab/f3-d09/vite.renew.config.ts npx vite preview --config
-src/lab/f3-d09/vite.renew.config.ts
+npx vite build --config src/lab/f3-d09/vite.renew.config.ts
+npx vite preview --config src/lab/f3-d09/vite.renew.config.ts
 ```
 
 Скрипт відкривав адресу без параметра і з `?button=locking`, знаходив кнопку і надсилав командою протоколу
@@ -864,8 +864,10 @@ Chrome повторив jsdom: звичайна кнопка — два звер
 Команди для термінала, з теки `spa`:
 
 ```bash
-npx vitest run src/lab/f3-d09 --reporter=verbose --disable-console-intercept npx tsc --noEmit -p tsconfig.app.json npx
-vite build --config src/lab/f3-d09/vite.renew.config.ts npx vite preview --config src/lab/f3-d09/vite.renew.config.ts
+npx vitest run src/lab/f3-d09 --reporter=verbose --disable-console-intercept
+npx tsc --noEmit -p tsconfig.app.json
+npx vite build --config src/lab/f3-d09/vite.renew.config.ts
+npx vite preview --config src/lab/f3-d09/vite.renew.config.ts
 ```
 
 Перша команда запускає всі досліди з jsdom. Друга перевіряє типи і, серед іншого, покаже помилку дослідного файла
