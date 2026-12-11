@@ -2590,25 +2590,34 @@ Kraken WS v2, `wss://ws.kraken.com/v2` (примірник `kraken-spot`): та�
 
 - **Навіщо.** «Чим серверний компонент відрізняється від SSR» — питання, яке ставлять постійно й плутають усі.
 - **Що це.** Серверний компонент виконується заздалегідь в окремому середовищі: «Server Components can run once at
-  build time on your CI server, or they can be run for each request using a web server» (`Server Components`).
-  Його код у браузер не їде взагалі; він може бути `async` і читати базу, але не має стану й обробників.
-  `'use client'` позначає модуль, з якого починається клієнтська частина; пропси через цю межу проходять мережею
-  і мусять серіалізуватися. `'use server'` позначає Server Functions — функції на сервері, які клієнт викликає
-  мережею; до вересня 2024 усі вони звалися Server Actions. Кожна Server Function — публічний ендпойнт: «Always
-  treat arguments to Server Functions as untrusted input and authorize any mutations» (`use server`, розділ
-  Caveats). Вразливості React, оголошені в грудні 2025, стосуються саме серверних компонентів; SPA на Vite їх не
-  зачіпають: «If your app does not use a framework, bundler, or bundler plugin that supports React Server
-  Components, your app is not affected by this vulnerability» (блог React у корпусі, «Critical Security
-  Vulnerability in React Server Components», 03.12.2025, і «Denial of Service and Source Code Exposure in React
-  Server Components», 11.12.2025).
-- **Читати:** `Server Components`, `use client` (зокрема розділ «Serializable types returned by Server
-  Components»), `use server`, `Server Functions`.
-- **Сервери MCP:** `react-docs`.
-- **Зробити:** 1) пів сторінки своїми словами: чим серверний компонент відрізняється від SSR; 2) таблиця з восьми
-  значень — рядок, `Date`, функція, екземпляр класу, проміс, `Map`, JSX, `Symbol` — що з них можна передати через
-  межу `'use client'`, і звірити з довідкою.
-- **Перевірити себе:** у тексті є обидві тези: SSR малює HTML із **будь-яких** компонентів і потім шле їхній код у
-  браузер; серверний компонент свого коду в браузер не шле зовсім. Таблиця збіглася з довідкою.
+  build time on your CI server, or they can be run for each request using a web server» (`Server Components`). Його
+  код у браузер не їде взагалі; він може бути `async` і читати базу, але не має стану й обробників. `'use client'`
+  позначає модуль, з якого починається клієнтська частина; пропси через цю межу проходять мережею і мусять
+  серіалізуватися. `'use server'` позначає Server Functions — функції на сервері, які клієнт викликає мережею; до
+  вересня 2024 усі вони звалися Server Actions. Кожна Server Function — публічний ендпойнт: «Always treat arguments to
+  Server Functions as untrusted input and authorize any mutations» (`use server`, розділ Caveats). Вразливості React,
+  оголошені в грудні 2025, стосуються саме серверних компонентів; SPA на Vite їх не зачіпають: «If your app does not
+  use a framework, bundler, or bundler plugin that supports React Server Components, your app is not affected by this
+  vulnerability» (блог React у корпусі, «Critical Security Vulnerability in React Server Components», 03.12.2025, і
+  «Denial of Service and Source Code Exposure in React Server Components», 11.12.2025).
+- **Лекція:** [Лекція. Фаза 4, день 3. Серверні компоненти, межа клієнта, Server
+  Functions](lectures/f4-d03-server-components.md).
+- **Розбір читання:** [Розбір читання. Фаза 4, день 3](reading/f4-d03-reading.md).
+- **Читати:** `Server Components`, `use client` (зокрема розділ «Serializable types returned by Server Components»),
+  `use server`, `Server Functions`; у примірнику `vite` — README `@vitejs/plugin-rsc`, розділи `Getting Started` і
+  `Basic Concepts`.
+- **Сервери MCP:** `react-docs`, `vite-docs`.
+- **Зробити:** 1) Поставте `@vitejs/plugin-rsc`, збережіть заготовки в нову теку уроку `src/lessons/f4-d03/` і
+  перенесіть `'use client'` зі списку монет на форму сигналу; перевірте потік RSC командою `curl -s
+  http://127.0.0.1:5194/index.rsc`; 2) Таблиця з восьми значень — рядок, `Date`, функція, екземпляр класу, проміс,
+  `Map`, JSX, `Symbol` — у `crossing.ts`: що з них можна передати через межу `'use client'`; звірте з довідкою і з
+  `curl -s http://127.0.0.1:5194/values`; 3) Напишіть `parseAlert` за рецептом і перевіряйте нею аргументи Server
+  Function `addAlert`; викличте її командою `curl` з числом замість рядка; 4) Пів сторінки своїми словами в
+  `explain.ts`: чим серверний компонент відрізняється від SSR.
+- **Перевірити себе:** Команда `npx vitest run src/lessons/f4-d03` проходить без жодного падіння. У тексті є обидві
+  тези: SSR малює HTML із **будь-яких** компонентів і потім шле їхній код у браузер; серверний компонент свого коду в
+  браузер не шле зовсім. Таблиця збіглася з довідкою і з `/values`. У нашому запуску браузер завантажив з модулів
+  застосунку лише `WatchForm.tsx` і `actions.ts`, а виклик `addAlert` з числом повернув «Відхилено».
 - **Пастка:** «серверний компонент = SSR». Друга пастка — вважати Server Function внутрішньою функцією: її може
   викликати будь-хто з будь-якими аргументами.
 
