@@ -1,20 +1,125 @@
 # Лекція. Фаза 2, день 6. `useDeferredValue`
 
 Учора поле перестало гальмувати, коли ви перенесли оновлення списку в перехід. Для цього знадобилася функція `set`
-того стану, від якого залежить список. Часто такої функції у вас немає: значення приходить у ваш компонент пропсом
-від батька або повертається з чужого хука. Сьогодні ви побачите хук `useDeferredValue`, який дає той самий результат
-без доступу до `set`, і поміряєте третє число INP. Читання займе близько 50 хвилин.
+того стану, від якого залежить список. Часто такої функції у вас немає: значення приходить у ваш компонент пропсом від
+батька або повертається з чужого хука. Сьогодні ви побачите хук `useDeferredValue`, який дає той самий результат без
+доступу до `set`, і поміряєте третє число INP. Скільки займає кожна частина, сказано в розділі «Як читати цю лекцію».
 
-Числа в лекції отримано тим самим способом, що й учора: React 19.3.1, Vite 8.3.6, бібліотека `web-vitals` 6.2.3,
-браузер `chrome-headless-shell` версії 157, тобто Chromium без вікна, на одному ноутбуці під WSL. Літери набирали
+Числа в лекції отримано тим самим способом, що й учора: React 19.3.1, Vite 8.3.6, браузер `chrome-headless-shell`
+версії 158, тобто Chromium без вікна, на одному ноутбуці під WSL. Літери набирали
 справжні події клавіатури, які скрипт надсилав командою протоколу інструментів розробника `Input.dispatchKeyEvent`, а
 процесор уповільнювала команда `Emulation.setCPUThrottlingRate` у чотири рази. Якщо біля числа не сказано іншого, його
 отримано на збірці для профілювання (`vite build --mode profile`), і це медіана кількох прогонів, а скільки їх було,
 сказано біля кожної таблиці. Вікна Chrome DevTools ми не відкривали. Числа цієї лекції не порівнюйте напряму з
-учорашніми: об'єкт інший, і того вечора той самий цикл на комп'ютері рахував майже вдвічі повільніше, ніж напередодні.
+учорашніми, бо об'єкт інший.
 
 Практика дня переробляє ваш учорашній список. Щоб не показувати розв'язку, лекція бере інший об'єкт: аркуш зразків
 шрифту.
+
+Приклади цієї лекції можна запустити самому. Вони лежать у теці `spa/src/lab/f2-d06/`. Сама тека є сторінкою для
+браузера: у ній лежать `index.html` і `main.tsx`, а дані, аркуш, панелі й редактор лежать у підтеці `specimens/`.
+Параметр адреси `?v=` обирає варіант панелі. Скрипти `type.mjs` і `initial.mjs` виконує Node, і їм потрібен Chrome,
+запущений із відкритим протоколом інструментів розробника, як пояснила вчорашня лекція. Над кожним прикладом стоїть
+команда, яка його запускає, і тека, з якої її виконують. Частина прикладів навмисно порушує правила. Тому, коли ви
+закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f2-d06/` разом із теками збірок усередині неї.
+Практика дня лежить в іншій теці, `spa/src/lessons/f2-d06/`, і від цього не постраждає.
+
+Збірку для профілювання й продакшн-збірку лабораторії дають такі команди, з теки `spa`. Налаштування лабораторії такі
+самі, як учора:
+
+```bash
+npx vite build src/lab/f2-d06 --config src/lab/f2-d06/lab.config.ts --mode profile --outDir dist-p
+npx vite preview src/lab/f2-d06 --config src/lab/f2-d06/lab.config.ts --outDir dist-p --port 5221
+npx vite build src/lab/f2-d06 --config src/lab/f2-d06/lab.config.ts --outDir dist-prod
+npx vite preview src/lab/f2-d06 --config src/lab/f2-d06/lab.config.ts --outDir dist-prod --port 5222
+```
+
+Файл `spa/src/lab/f2-d06/lab.config.ts`:
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// Налаштування лабораторії: у режимі profile React береться зі збірки для профілювання.
+export default defineConfig(({ mode }) => ({
+  plugins: [react()],
+  resolve: mode === 'profile' ? { alias: { 'react-dom/client': 'react-dom/profiling' } } : {},
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.ts',
+  },
+}))
+```
+
+Файл `spa/src/lab/f2-d06/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
+
+Файл `main.tsx` огортає редактор у `<Profiler>` і ставить двох спостерігачів, як учора: записи браузера про події
+складаються в масив `window.__events`, а зміни атрибута `data-phrase` аркуша в масив `window.__phrases`. Початкову
+фразу й варіант панелі редактор отримує з адреси сторінки:
+
+Файл `spa/src/lab/f2-d06/main.tsx`:
+
+```tsx
+import { Profiler, type ProfilerOnRenderCallback } from 'react'
+import { createRoot } from 'react-dom/client'
+import { counters } from './specimens/counters'
+import { PhraseEditor, type Variant } from './specimens/Editor'
+
+declare global {
+  interface Window {
+    __counters: typeof counters
+    __events: { name: string; interactionId: number; startTime: number; processingStart: number; processingEnd: number; duration: number }[]
+    __phrases: { phrase: string; changed: number; frame: number }[]
+    __typingStart: number
+  }
+}
+window.__counters = counters
+
+// Записи браузера про події, як у лекції «useTransition і перший замір INP».
+window.__events = []
+new PerformanceObserver((list) => {
+  for (const e of list.getEntries() as PerformanceEventTiming[]) {
+    if (e.interactionId === 0) continue
+    const { name, interactionId, startTime, processingStart, processingEnd, duration } = e
+    window.__events.push({ name, interactionId, startTime, processingStart, processingEnd, duration })
+  }
+}).observe({ type: 'event', durationThreshold: 16, buffered: true })
+
+// Коли аркуш у документі справді змінився і коли після цього настав наступний кадр.
+window.__phrases = []
+new MutationObserver((records) => {
+  for (const record of records) {
+    const row = { phrase: (record.target as HTMLElement).dataset.phrase ?? '', changed: performance.now(), frame: 0 }
+    window.__phrases.push(row)
+    requestAnimationFrame(() => {
+      const channel = new MessageChannel()
+      channel.port1.onmessage = () => {
+        row.frame = performance.now()
+      }
+      channel.port2.postMessage(null)
+    })
+  }
+}).observe(document.getElementById('root')!, { subtree: true, attributes: true, attributeFilter: ['data-phrase'] })
+
+const onRender: ProfilerOnRenderCallback = (_id, phase, actual) => {
+  counters.renderMs.push({ phase, actual, at: performance.now() })
+}
+
+const params = new URLSearchParams(window.location.search)
+const variant = params.get('v') ?? 'urgent'
+
+createRoot(document.getElementById('root')!).render(
+  <Profiler id="screen" onRender={onRender}>
+    <PhraseEditor variant={variant as Variant} initial={params.get('phrase') ?? ''} />
+  </Profiler>,
+)
+```
 
 **Після лекції ви зможете пояснити:**
 
@@ -27,6 +132,30 @@
 - що дає параметр `initialValue` з React 19;
 - коли брати перехід, а коли відкладене значення.
 
+## Як читати цю лекцію
+
+Лекція довга, тому її поділено на дві частини. Кожна частина розрахована на один підхід. Між частинами можна
+зупинитися на годину чи на день: кожна наступна починає з кількох речень про те, що з попередніх для неї потрібне.
+Перша частина закінчується розділом «Що винести з частини» з кількома твердженнями, які варто забрати з собою, і
+короткою зупинкою із запитаннями лише за цією частиною. Друга частина закінчується запитаннями за всю лекцію.
+
+Час у таблиці пораховано за обсягом тексту, по тисячі символів за хвилину, з округленням до п'яти хвилин угору. У час
+першої частини входить вступ лекції і цей розділ, у час другої розділи від «Перевірте себе» до кінця. Запуск коду з
+лекції іде понад цей час.
+
+| Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
+|---|---|---|---|---|
+| 1 | Відкладене значення і як воно працює | значення, яке приходить пропсом; як ми міряли; що робить `useDeferredValue`; два виклики на одну літеру; що робить React усередині; фоновий рендер переривається; третє число INP | 35 хвилин | відкласти значення з пропса хуком `useDeferredValue` і пояснити лічильниками, чому поле перестало гальмувати |
+| 2 | Межі хука й порівняння з іншими способами | чому без `memo` користі немає; напівпрозорість застарілих даних; коли перехід, а коли відкладене значення; відмінності від debounce і throttle; параметр `initialValue`; ще три застереження; третє число в журналі; запитання за всю лекцію | 30 хвилин | вибрати між переходом, відкладеним значенням і debounce та показати застарілі дані напівпрозорістю |
+
+**Разом на всю лекцію:** 65 хвилин.
+
+## Частина 1 з 2. Відкладене значення і як воно працює
+
+Ця частина починає з аркуша зразків шрифту, панель якого отримує фразу пропсом і тому не може скористатися переходом.
+Ви побачите, що робить хук `useDeferredValue`, з якими значеннями React викликає панель на кожну літеру і як фоновий
+рендер переривається так само, як учорашній перехід.
+
 ## Значення, яке ви не змінюєте
 
 Видавництво робить сторінку вибору шрифту. Угорі є поле, куди людина вводить фразу. Нижче стоїть аркуш із трьохсот
@@ -34,10 +163,12 @@
 накресленнями, а метрикою тут буде число, обчислене з фрази та назви гарнітури. Саме метрика робить зразок дорогим.
 
 Аркуш зробила інша команда. Поле й стан фрази живуть у компоненті редактора, а панель зразків отримує фразу пропсом.
-Ось дані й аркуш, разом із рядками заміру, які рахують виклики компонентів:
+Ось дані й аркуш, разом із рядками заміру, які рахують виклики компонентів. Об'єкт `counters` лежить в окремому файлі,
+а компонент `LabelSpecimenSheet` знадобиться в розділі про `memo`:
 
-```tsx
-// data.ts
+Файл `spa/src/lab/f2-d06/specimens/data.ts`:
+
+```ts
 export const FONTS: string[] = Array.from({ length: 300 }, (_, i) => `Гарнітура ${i + 1}`)
 
 // Метрика зразка: число, обчислене з тексту сталою кількістю кроків.
@@ -50,8 +181,27 @@ export function metric(text: string): string {
 }
 ```
 
+Файл `spa/src/lab/f2-d06/specimens/counters.ts`:
+
+```ts
+// Звичайний об'єкт поза React, у який сторінка складає заміри.
+export const counters = {
+  sheetCalls: 0, // скільки разів React викликав компонент аркуша
+  specimenCalls: 0, // скільки разів React викликав компонент зразка
+  sheetCommits: [] as { phrase: string; at: number }[], // рендери аркуша, що дійшли до коміту
+  panelRenders: [] as string[], // кожен виклик панелі, зокрема покинутий
+  panelCommits: [] as string[], // кожен коміт панелі
+  renderMs: [] as { phase: string; actual: number; at: number }[], // onRender
+}
+```
+
+Файл `spa/src/lab/f2-d06/specimens/Sheet.tsx`:
+
 ```tsx
-// Sheet.tsx
+import { memo, useEffect } from 'react'
+import { counters } from './counters'
+import { FONTS, metric } from './data'
+
 function Specimen({ phrase, font }: { phrase: string; font: string }) {
   counters.specimenCalls++ // виконується щоразу, коли React викликає компонент
   return (
@@ -77,6 +227,21 @@ export function PlainSpecimenSheet({ phrase }: { phrase: string }) {
 }
 
 export const SpecimenSheet = memo(PlainSpecimenSheet)
+
+// Аркуш, який для порожньої фрази показує короткий напис замість трьохсот зразків.
+export function LabelSpecimenSheet({ phrase }: { phrase: string }) {
+  counters.sheetCalls++
+  useEffect(() => {
+    counters.sheetCommits.push({ phrase, at: performance.now() })
+  })
+  return (
+    <ul id="sheet" data-phrase={phrase}>
+      {phrase === ''
+        ? <li>Введіть фразу, щоб побачити зразки.</li>
+        : FONTS.map((font) => <Specimen key={font} phrase={phrase} font={font} />)}
+    </ul>
+  )
+}
 ```
 
 Тут `counters` є звичайним об'єктом поза React, у який сторінка досліду складає заміри. Рядки, що змінюють його під
@@ -87,8 +252,14 @@ export const SpecimenSheet = memo(PlainSpecimenSheet)
 
 Редактор тримає стан фрази й передає його в панель. Варіант панелі обирає параметр адреси сторінки:
 
+Файл `spa/src/lab/f2-d06/specimens/Editor.tsx`:
+
 ```tsx
-// Editor.tsx
+import { useState } from 'react'
+import { DebouncedPanel, DeferredPanel, InitialPanel, LabelPanel, UrgentPanel } from './Panels'
+
+export type Variant = 'urgent' | 'deferred' | 'nomemo' | 'nomemolabel' | 'debounce' | 'initial'
+
 export function PhraseEditor({ variant, initial }: { variant: Variant; initial: string }) {
   const [phrase, setPhrase] = useState(initial)
   return (
@@ -99,19 +270,24 @@ export function PhraseEditor({ variant, initial }: { variant: Variant; initial: 
       {variant === 'urgent' && <UrgentPanel phrase={phrase} />}
       {variant === 'deferred' && <DeferredPanel phrase={phrase} memoized />}
       {variant === 'nomemo' && <DeferredPanel phrase={phrase} memoized={false} />}
+      {variant === 'nomemolabel' && <LabelPanel phrase={phrase} />}
       {variant === 'debounce' && <DebouncedPanel phrase={phrase} />}
       {variant === 'initial' && <InitialPanel phrase={phrase} />}
     </>
   )
 }
+```
 
-// Panels.tsx: перший варіант панелі просто передає фразу аркушу
+Частина файла `spa/src/lab/f2-d06/specimens/Panels.tsx`, окремо не запускається:
+
+```tsx
+// Перший варіант панелі просто передає фразу аркушу.
 export function UrgentPanel({ phrase }: { phrase: string }) {
   return <SpecimenSheet phrase={phrase} />
 }
 ```
 
-Решту варіантів панелі лекція покаже там, де вперше бере з них число.
+Панелі лежать у файлі `Panels.tsx`. Решту варіантів панелі лекція покаже там, де вперше бере з них число.
 
 Тепер уявіть, що ви пишете панель. Учорашнє рішення вам недоступне. Щоб загорнути оновлення в перехід, потрібно
 викликати `setPhrase` усередині `startTransition`, а `setPhrase` живе в редакторі. Ваш компонент бачить лише готове
@@ -120,41 +296,175 @@ export function UrgentPanel({ phrase }: { phrase: string }) {
 
 ### Як ми міряли
 
-Скрипт заміру той самий, що вчора. Функцію набору показано в розділі «Як ми набирали слово» вчорашньої лекції, а
-спостерігача записів Event Timing і поле `inp` у розділах «Записи браузера» та «Одне число на сторінку». Ми набирали
-слово «атлас» з літерою кожні 150 мс. Поле `inp` дорівнює найдовшій взаємодії прогону, і саме з нього взято кожне
-число INP у цій лекції. Решту полів скрипт рахує так. Віднімання прибирає те, що набігло під час першого показу
-аркуша: один виклик аркуша, триста викликів зразка й один коміт:
+Скрипт заміру той самий, що вчора, лише без друку поля по кадрах і таблиць. Функцію набору пояснено в розділі «Як ми
+набирали слово» вчорашньої лекції, а спостерігача записів Event Timing і поле `inp` у розділах «Записи браузера» та
+«Одне число на сторінку»:
+
+Файл `spa/src/lab/f2-d06/type.mjs`:
 
 ```js
-rows.push({
-  inp: ints.length ? Math.max(...ints.map((x) => x.duration)) : 0,
-  maxDelay: ints.length ? Math.max(...ints.map((x) => x.inputDelay)) : 0, // найдовша затримка вводу
-  sheetCalls: b.c.sheetCalls - 1,
-  specimenCalls: b.c.specimenCalls - 300,
-  sheetCommits: b.c.sheetCommits.length - 1,
-  domChanges: b.sheetLog.map((x) => x.phrase).join(','), // які фрази показував аркуш у документі
-  toSheet: +(last.frame - b.typingStart).toFixed(0), // від початку набору до кадру з останньою фразою
-  renderMax: +Math.max(0, ...b.c.renderMs.slice(1).map((x) => x.actual)).toFixed(0),
-})
+// Той самий скрипт набору, що в лекції «useTransition і перший замір INP», для сторінки зразків шрифту.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+// Виклик: node type.mjs АДРЕСА ВАРІАНТ УПОВІЛЬНЕННЯ ІНТЕРВАЛ_МС СЛОВО ПРОГОНІВ
+//   наприклад: node src/lab/f2-d06/type.mjs http://localhost:5221/ urgent 4 150 атлас 7
+const [base, variant, rate, interval, word, runsArg] = process.argv.slice(2)
+const port = process.env.CDP_PORT ?? '9222'
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// Підключення до однієї вкладки; кожен прогін відкриває нову вкладку.
+async function openTab() {
+  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id) pending.get(msg.id)?.(msg.result)
+  })
+  const send = (method, params = {}) => new Promise((r) => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params })) })
+  const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value
+  const close = async () => { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`) }
+  return { send, evaluate, close }
+}
+
+const KEYS = { а: ['KeyF', 70], т: ['KeyN', 78], л: ['KeyK', 75], с: ['KeyC', 67] }
+
+async function typeWord(page, word, intervalMs, holdMs = 50) {
+  const jobs = []
+  ;[...word].forEach((ch, i) => {
+    const [code, vk] = KEYS[ch] ?? ['KeyA', ch.toUpperCase().charCodeAt(0)]
+    const base = { key: ch, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }
+    // натискання: браузер створює події клавіші й сам вставляє літеру в поле
+    jobs.push(
+      sleep(i * intervalMs).then(() =>
+        page.send('Input.dispatchKeyEvent', { type: 'keyDown', text: ch, unmodifiedText: ch, ...base }),
+      ),
+    )
+    // відпускання тієї самої клавіші через holdMs мілісекунд
+    jobs.push(
+      sleep(i * intervalMs + holdMs).then(() => page.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base })),
+    )
+  })
+  await Promise.all(jobs)
+}
+
+// Зводить сирі записи браузера в одну взаємодію на клавішу.
+function interactions(events) {
+  const byId = new Map()
+  for (const e of events) byId.set(e.interactionId, [...(byId.get(e.interactionId) ?? []), e])
+  const rows = []
+  for (const [id, list] of byId) {
+    const worst = list.reduce((a, b) => (b.duration > a.duration ? b : a))
+    const down = list.filter((e) => e.name !== 'keyup')
+    const src = down.length ? down : list
+    const start = Math.min(...src.map((e) => e.startTime))
+    const pStart = Math.min(...src.map((e) => e.processingStart))
+    const pEnd = Math.max(...src.map((e) => e.processingEnd))
+    const dur = Math.max(...src.map((e) => e.duration))
+    rows.push({
+      id,
+      start: +start.toFixed(1),
+      inputDelay: +(pStart - start).toFixed(1), // затримка вводу
+      processing: +(pEnd - pStart).toFixed(1), // робота обробників
+      presentation: +(start + dur - pEnd).toFixed(1), // затримка до кадру
+      duration: worst.duration,
+    })
+  }
+  return rows.sort((a, b) => a.start - b.start)
+}
+
+const median = (xs) => {
+  const s = [...xs].sort((a, b) => a - b)
+  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2
+}
+
+const rows = []
+const details = []
+let lastPanel = ''
+for (let run = 0; run < Number(runsArg); run++) {
+  const page = await openTab()
+  await page.send('Emulation.setCPUThrottlingRate', { rate: Number(rate) })
+  await page.send('Page.navigate', { url: `${base}?v=${variant}` })
+  await page.evaluate(`new Promise((r) => { const wait = () => (document.getElementById('phrase') ? setTimeout(r, 500) : setTimeout(wait, 50)); wait() })`)
+  await page.evaluate(`document.getElementById('phrase').focus(); window.__typingStart = performance.now()`)
+  await typeWord(page, word, Number(interval))
+  // чекаємо, доки аркуш покаже набране слово, і ще секунду
+  await page.evaluate(`new Promise((r) => {
+    const end = performance.now() + 6000
+    const done = () => document.getElementById('sheet')?.dataset.phrase === document.getElementById('phrase').value
+    const wait = () => (done() || performance.now() > end ? setTimeout(r, 1000) : setTimeout(wait, 50))
+    wait()
+  })`)
+  const b = await page.evaluate(`({ c: window.__counters, events: window.__events, sheetLog: window.__phrases, typingStart: window.__typingStart })`)
+  const ints = interactions(b.events)
+  lastPanel = b.c.panelRenders.join(' ') + '  ||  ' + b.c.panelCommits.join(' | ')
+  details.push(
+    `${run} ` +
+      ints.map((x) => `${x.inputDelay}+${x.processing}+${x.presentation}=${x.duration}`).join(' | ') +
+      '  || onRender: ' +
+      b.c.renderMs.slice(1).map((x) => `${x.actual.toFixed(0)}@${(x.at - b.typingStart).toFixed(0)}`).join(' ') +
+      ' || клавіші: ' +
+      ints.map((x) => (x.start - b.typingStart).toFixed(0)).join(' '),
+  )
+  const last = b.sheetLog.at(-1) // остання зміна аркуша, яку бачив спостерігач
+  rows.push({
+    inp: ints.length ? Math.max(...ints.map((x) => x.duration)) : 0,
+    maxDelay: ints.length ? Math.max(...ints.map((x) => x.inputDelay)) : 0, // найдовша затримка вводу
+    sheetCalls: b.c.sheetCalls - 1,
+    specimenCalls: b.c.specimenCalls - 300,
+    sheetCommits: b.c.sheetCommits.length - 1,
+    domChanges: b.sheetLog.map((x) => x.phrase).join(','), // які фрази показував аркуш у документі
+    toSheet: last ? +(last.frame - b.typingStart).toFixed(0) : 0, // від початку набору до кадру з останньою фразою
+    renderMax: +Math.max(0, ...b.c.renderMs.slice(1).map((x) => x.actual)).toFixed(0),
+  })
+  await page.close()
+}
+for (const line of details) console.log(line)
+const num = (k) => rows.map((r) => r[k])
+for (const k of ['inp', 'maxDelay', 'renderMax', 'specimenCalls', 'sheetCalls', 'sheetCommits', 'toSheet']) {
+  console.log(k.padEnd(15), 'медіана', median(num(k)), '| від', Math.min(...num(k)), 'до', Math.max(...num(k)))
+}
+console.log('domChanges:', [...new Set(num('domChanges'))].join(' / '))
+console.log('рендери панелі останнього прогону:', lastPanel)
+```
+
+Ми набирали слово «атлас» з літерою кожні 150 мс, наприклад командою
+`node src/lab/f2-d06/type.mjs http://localhost:5221/ urgent 4 150 атлас 7`. Поле `inp` дорівнює найдовшій взаємодії
+прогону, і саме з нього взято кожне число INP у цій лекції. Решту полів скрипт рахує так. Віднімання прибирає те, що
+набігло під час першого показу аркуша: один виклик аркуша, триста викликів зразка й один коміт:
+
+Частина файла `spa/src/lab/f2-d06/type.mjs`, окремо не запускається:
+
+```js
+  rows.push({
+    inp: ints.length ? Math.max(...ints.map((x) => x.duration)) : 0,
+    maxDelay: ints.length ? Math.max(...ints.map((x) => x.inputDelay)) : 0, // найдовша затримка вводу
+    sheetCalls: b.c.sheetCalls - 1,
+    specimenCalls: b.c.specimenCalls - 300,
+    sheetCommits: b.c.sheetCommits.length - 1,
+    domChanges: b.sheetLog.map((x) => x.phrase).join(','), // які фрази показував аркуш у документі
+    toSheet: last ? +(last.frame - b.typingStart).toFixed(0) : 0, // від початку набору до кадру з останньою фразою
+    renderMax: +Math.max(0, ...b.c.renderMs.slice(1).map((x) => x.actual)).toFixed(0),
+  })
 ```
 
 Поле `renderMax` бере найдовший `actualDuration` за прогін з функції `onRender` компонента `<Profiler>`, яким огорнуто
 весь екран. Поле `domChanges` заповнює спостерігач `MutationObserver`, який записує кожну зміну атрибута
 `data-phrase` в аркуші. Медіану й межі кожного поля скрипт друкує тим самим рядком, що вчора.
 
-Сім прогонів панелі без відкладання надрукували:
+Сім прогонів панелі без відкладання надрукували серед інших такі рядки:
 
 ```text
-inp             медіана 1344 | від 1080 до 1728
-maxDelay        медіана 729.9 | від 492.3 до 1202.7
-renderMax       медіана 283 | від 229 до 357
+inp             медіана 848 | від 664 до 1096
+maxDelay        медіана 261.9 | від 223 до 498.9
+renderMax       медіана 176 | від 162 до 216
 specimenCalls   медіана 1500 | від 1500 до 1500
 sheetCalls      медіана 5 | від 5 до 5
 sheetCommits    медіана 5 | від 5 до 5
 ```
 
-Отже, число «до» для цієї сторінки: INP 1344 мс, оцінка «погано». Рендер аркуша триває близько 283 мс, і кожна
+Отже, число «до» для цієї сторінки: INP 848 мс, оцінка «погано». Рендер аркуша триває близько 176 мс, і кожна
 літера чекає не лише власного рендеру, а й рендерів попередніх літер. Чому так стається, вчора пояснив розділ «Три
 частини кожної літери».
 
@@ -162,12 +472,16 @@ sheetCommits    медіана 5 | від 5 до 5
 
 Хук приймає значення й повертає його відкладену копію:
 
+Частина файла `spa/src/lab/f2-d06/specimens/Panels.tsx`, окремо не запускається:
+
 ```ts
-const deferredPhrase = useDeferredValue(phrase)
+  const deferredPhrase = useDeferredValue(phrase)
 ```
 
 **Відкладене значення** спершу лишається старим, а потім наздоганяє справжнє. Довідник описує це словами «lags
 behind», тобто «відстає». Ось панель, яка ним користується:
+
+Частина файла `spa/src/lab/f2-d06/specimens/Panels.tsx`, окремо не запускається:
 
 ```tsx
 export function DeferredPanel({ phrase, memoized }: { phrase: string; memoized: boolean }) {
@@ -198,13 +512,13 @@ export function DeferredPanel({ phrase, memoized }: { phrase: string; memoized: 
 рендерить з новим значенням `phrase`, але зі старим `deferredPhrase`. Потім у фоні React пробує ще один рендер, у
 якому новими є обидва значення.
 
-Масив `panelRenders` показує це прямо. Скрипт склеює обидва масиви останнього прогону в один рядок і друкує його
-після медіан:
+Масив `panelRenders` показує це прямо. Скрипт склеює обидва масиви кожного прогону в один рядок, а після медіан друкує
+рядок останнього прогону словами `рендери панелі останнього прогону:`:
+
+Частина файла `spa/src/lab/f2-d06/type.mjs`, окремо не запускається:
 
 ```js
-lastPanel = b.c.panelRenders.join(' ') + '  ||  ' + b.c.panelCommits.join(' | ')
-// ...після циклу прогонів
-console.log('рендери панелі останнього прогону:', lastPanel)
+  lastPanel = b.c.panelRenders.join(' ') + '  ||  ' + b.c.panelCommits.join(' | ')
 ```
 
 Ось що він надрукував для останнього з семи прогонів панелі з `memo`. Тут слова на початку рядка прибрано, а кожен
@@ -257,7 +571,7 @@ phrase="атлас" deferred="атлас" opacity=1
 панелі з відкладеним значенням ці рядки такі:
 
 ```text
-specimenCalls   медіана 944 | від 680 до 1097
+specimenCalls   медіана 1088 | від 1061 до 1200
 sheetCalls      медіана 5 | від 5 до 5
 sheetCommits    медіана 1 | від 1 до 1
 ```
@@ -268,12 +582,12 @@ sheetCommits    медіана 1 | від 1 до 1
 | Що рахуємо за одне слово | Без відкладання | З відкладеним значенням |
 |--------------------------|-----------------|-------------------------|
 | викликів компонента аркуша | 5 | 5 |
-| викликів компонента зразка | 1500 | 944, у різних прогонах від 680 до 1097 |
+| викликів компонента зразка | 1500 | 1088, у різних прогонах від 1061 до 1200 |
 | рендерів аркуша, що дійшли до коміту | 5 | 1 |
 | що показував аркуш | «а», «ат», «атл», «атла», «атлас» | лише «атлас» |
 
 Стовпець справа є доказом переривання. React п'ять разів починав рендерити аркуш і лише раз довів його до коміту. З
-944 викликів зразка 300 належать останньому рендеру, а решта належать чотирьом покинутим спробам.
+1088 викликів зразка 300 належать останньому рендеру, а решта належать чотирьом покинутим спробам.
 
 Компонент аркуша викликано п'ять разів, а не десять, хоча панель React викликав одинадцять разів. У терміновому
 рендері аркуш отримує стару фразу, і `memo` бачить ті самі пропси, тому React пропускає аркуш. Аркуш викликають лише
@@ -281,17 +595,17 @@ sheetCommits    медіана 1 | від 1 до 1
 
 Ось як це виглядало в часі в одному з прогонів. Цей рядок друкує для кожного прогону той самий код, що й учора, його
 показано в розділі «Простежимо одну літеру» вчорашньої лекції: для кожної взаємодії три частини та їхня сума, потім
-усі коміти з `onRender` і моменти клавіш. Запис `4@20` означає, що рендер
-тривав 4 мс, а коміт стався на 20-й мілісекунді від початку набору. Рядок довгий, тому тут його розірвано на два:
+усі коміти з `onRender` і моменти клавіш. Запис `4@34` означає, що рендер тривав 4 мс, а коміт стався на 34-й
+мілісекунді від початку набору. Рядок довгий, тому тут його розірвано на два:
 
 ```text
-4 0.6+18.8+20.6=40 | 0.3+5.2+10.5=16 | 3.4+5.5+7.1=16 | 3.2+5.6+7.2=16
-  || onRender: 4@20 0@157 1@310 0@460 0@610 228@874 || клавіші: 3 152 302 602
+4 12.3+19.8+15.9=48 | 1.1+5.4+9.5=16 | 4.9+4.5+6.6=16 | 6.1+3.7+6.2=16 | 4.2+4.5+7.3=16
+  || onRender: 4@34 0@160 0@313 0@462 1@611 190@861 || клавіші: 4 153 304 453 603
 ```
 
-Усі взаємодії тривали від 16 до 40 мс. Скрипт записує лише ті, що тривали щонайменше 16 мс, тому їх може бути менше за
-п'ять. Маленькі коміти одразу за клавішами є терміновими рендерами: вони оновлюють поле й напівпрозорість. Один
-великий коміт настав приблизно через 272 мс після останньої клавіші: це фоновий рендер для «атлас».
+Усі взаємодії тривали від 16 до 48 мс. Скрипт записує лише ті, що тривали щонайменше 16 мс, тому в інших прогонах їх
+буває менше за п'ять. Маленькі коміти одразу за клавішами є терміновими рендерами: вони оновлюють поле й
+напівпрозорість. Один великий коміт настав через 258 мс після останньої клавіші: це фоновий рендер для «атлас».
 
 Те саме вчора показав перехід. Різниця не в механізмі, а в тому, де ви про нього просите: перехід позначає оновлення
 стану, а відкладене значення позначає місце, де значення читають.
@@ -304,20 +618,20 @@ sheetCommits    медіана 1 | від 1 до 1
 
 | Що міряємо | Без відкладання | З відкладеним значенням |
 |------------|-----------------|-------------------------|
-| INP, слово з літерою кожні 150 мс | 1344 мс, розкид 1080–1728 | 40 мс, розкид 32–56 |
-| найдовша затримка вводу | 729.9 мс | 5 мс |
-| `actualDuration` найдовшого рендеру | 283 мс | 228 мс |
-| від початку набору до кадру з аркушем «атлас» | 1697 мс | 957 мс |
+| INP, слово з літерою кожні 150 мс | 848 мс, розкид 664–1096 | 48 мс, розкид 40–56 |
+| найдовша затримка вводу | 261.9 мс | 12.3 мс |
+| `actualDuration` найдовшого рендеру | 176 мс | 183 мс |
+| від початку набору до кадру з аркушем «атлас» | 1098 мс | 896 мс |
 
-На продакшн-збірці п'ять прогонів дали медіану INP 1512 мс без відкладання і 72 мс з відкладеним
-значенням. Код той самий, змінилася лише адреса збірки.
+На продакшн-збірці, тобто з адресою `http://localhost:5222/`, п'ять прогонів дали медіану INP 840 мс без відкладання
+і 48 мс з відкладеним значенням. Код той самий, змінилася лише адреса збірки.
 
 Читайте таблицю так само, як учорашню.
 
-- **INP впав з оцінки «погано» до оцінки «добре».** Найдовша затримка вводу з відкладеним значенням дорівнює кільком
-  мілісекундам: клавіша чекала лише кінця поточної частини фонового рендеру.
-- **Рендер аркуша не став швидшим по суті.** Медіани `actualDuration` різняться, але розкиди прогонів, від 229 до 357
-  мс і від 216 до 320 мс, перекриваються. Довідник каже прямо: хук не пришвидшує рендер списку, він лише дозволяє
+- **INP впав з оцінки «погано» до оцінки «добре».** Найдовша затримка вводу з відкладеним значенням дорівнює близько
+  12 мс: клавіша чекала лише кінця поточної частини фонового рендеру.
+- **Рендер аркуша не став швидшим.** Медіани `actualDuration`, 176 і 183 мс, майже однакові, а розкиди прогонів, від
+  162 до 216 мс і від 173 до 190 мс, перекриваються. Довідник каже прямо: хук не пришвидшує рендер списку, він лише дозволяє
   поставити цей рендер нижче за клавіші.
 - **Слово з'явилося на аркуші раніше.** React не доводив до кінця проміжні аркуші для «а», «ат», «атл» і «атла», яких
   людина й так не встигла б прочитати.
@@ -325,13 +639,58 @@ sheetCommits    медіана 1 | від 1 до 1
 Запам'ятайте й межу інструмента з лекції «Профайлер»: функція `onRender` бачить лише рендери, що дійшли до коміту.
 Покинуті фонові рендери в `actualDuration` не потрапляють.
 
+## Що винести з частини 1
+
+- Перехід потребує функції `set`, тому для значення з пропса чи чужого хука беруть `useDeferredValue`.
+- На кожну зміну значення React викликає компонент двічі: терміновий рендер отримує старе відкладене значення, а
+  фоновий нове.
+- Фоновий рендер має пріоритет переходу: React виконує його частинами, а нова клавіша його перериває.
+- Покинуті фонові рендери виконують тіла компонентів, але не доходять до коміту, тому лічильник викликів більший за
+  кількість рендерів на екрані.
+- Хук не пришвидшує рендер повільної частини, він лише ставить цей рендер нижче за клавіші, тому INP падає.
+
+## Зупинка після частини 1: перевірте себе
+
+**1. Чому компонент панелі з чужим значенням `phrase` не може скористатися переходом?**
+
+<details><summary>Відповідь</summary>
+
+Щоб загорнути оновлення в перехід, потрібна функція `set` того стану, а вона живе в редакторі. Панель бачить лише
+значення, тому вона відкладає саме його хуком `useDeferredValue`.
+
+</details>
+
+**2. Що означають записи `а/` і `а/а` у масиві рендерів панелі?**
+
+<details><summary>Відповідь</summary>
+
+Перший є терміновим рендером: поле вже має «а», а відкладене значення ще порожнє. Другий є фоновим рендером, у якому
+хук повернув нове значення.
+
+</details>
+
+**3. Чому з відкладеним значенням до коміту дійшов лише один рендер аркуша за слово?**
+
+<details><summary>Відповідь</summary>
+
+Кожна нова клавіша переривала фоновий рендер для попередньої фрази, тож довести його до кінця React зміг лише після
+останньої літери.
+
+</details>
+
+## Частина 2 з 2. Межі хука й порівняння з іншими способами
+
+Перша частина показала, що відкладене значення знижує INP, якщо повільна частина вміє пропустити рендер. Ця частина
+перевіряє цю умову, показує, як позначити застарілі дані, і порівнює хук з переходом, debounce і параметром
+`initialValue`.
+
 ## Без `memo` користі немає
 
 Тепер та сама панель з аркушем без `memo`: редактор передає `memoized={false}`, і панель малює `PlainSpecimenSheet`.
-Сім прогонів надрукували:
+Це варіант `nomemo`. Сім прогонів надрукували серед інших такі рядки:
 
 ```text
-inp             медіана 1136 | від 880 до 1256
+inp             медіана 584 | від 552 до 776
 specimenCalls   медіана 1800 | від 1800 до 1800
 sheetCalls      медіана 6 | від 6 до 6
 sheetCommits    медіана 6 | від 6 до 6
@@ -339,11 +698,12 @@ sheetCommits    медіана 6 | від 6 до 6
 
 | Варіант | INP, мс | Викликів аркуша | Викликів зразка | Рендерів аркуша, що дійшли до коміту |
 |---------|---------|-----------------|-----------------|--------------------------------------|
-| без відкладання, аркуш у `memo` | 1344 | 5 | 1500 | 5 |
-| відкладене значення, аркуш у `memo` | 40 | 5 | 944 | 1 |
-| відкладене значення, аркуш без `memo` | 1136 | 6 | 1800 | 6 |
+| без відкладання, аркуш у `memo` | 848 | 5 | 1500 | 5 |
+| відкладене значення, аркуш у `memo` | 48 | 5 | 1088 | 1 |
+| відкладене значення, аркуш без `memo` | 584 | 6 | 1800 | 6 |
 
-Без `memo` відкладене значення майже нічого не дало: 1136 мс проти 1344 мс, і розкиди прогонів перекриваються.
+Без `memo` відкладене значення дало мало: 584 мс проти 848 мс без хука, тобто оцінка лишилася «погано», а з `memo` було
+48 мс.
 Подивіться, що стається з однією літерою.
 
 1. Клавіша оновлює стан редактора. Терміновий рендер викликає редактор, а за замовчуванням React викликає й усіх його
@@ -351,7 +711,7 @@ sheetCommits    медіана 6 | від 6 до 6
 2. Панель отримує від хука стару фразу й передає її аркушу. Аркуш без `memo` не порівнює пропсів, тому React рендерить
    усі триста зразків зі старою фразою. Цей рендер терміновий і перервати його не можна.
 3. Фоновий рендер мав би відрендерити аркуш з новою фразою, але під час швидкого набору він навіть не починався.
-   Терміновий рендер тривав понад 200 мс, за цей час надходила наступна клавіша, а термінове оновлення React
+   Терміновий рендер тривав близько 180 мс, за цей час надходила наступна клавіша, а термінове оновлення React
    виконує першим.
 
 Рядок рендерів панелі з останнього прогону це показує: `/ а/ ат/ атл/ атла/ атлас/ атлас/атлас`. Записів із новим
@@ -368,16 +728,34 @@ React рендерити аркуш. Він лише дає аркушу в те
 кожного компонента рівноцінне `memo`, а лекція «Мемоізація і React Compiler — один замір» показала, як він це робить.
 Цього досліду з компілятором ми не запускали, тому перевіряйте у своїй гілці лічильником викликів, а не здогадом.
 
-Є ще одна обставина, яку варто знати для практики. Цю помилку видно не завжди. Перший варіант нашої сторінки для
-порожньої фрази показував короткий напис, а не триста зразків. Тіло списку в аркуші було таким:
+Є ще одна обставина, яку варто знати для практики. Цю помилку видно не завжди. Компонент `LabelSpecimenSheet` з файла
+`Sheet.tsx` для порожньої фрази показує короткий напис, а не триста зразків. Тіло його списку таке:
+
+Частина файла `spa/src/lab/f2-d06/specimens/Sheet.tsx`, окремо не запускається:
 
 ```tsx
-{phrase === ''
-  ? <li>Введіть фразу, щоб побачити зразки.</li>
-  : FONTS.map((font) => <Specimen key={font} phrase={phrase} font={font} />)}
+      {phrase === ''
+        ? <li>Введіть фразу, щоб побачити зразки.</li>
+        : FONTS.map((font) => <Specimen key={font} phrase={phrase} font={font} />)}
 ```
 
-Тоді сім прогонів панелі без `memo` дали медіану INP 24 мс, розкид від 24 до 32 мс, і 982 виклики зразка за слово.
+Варіант `nomemolabel` малює цей аркуш без `memo` у панелі `LabelPanel` з відкладеним значенням:
+
+Частина файла `spa/src/lab/f2-d06/specimens/Panels.tsx`, окремо не запускається:
+
+```tsx
+export function LabelPanel({ phrase }: { phrase: string }) {
+  const deferredPhrase = useDeferredValue(phrase)
+  counters.panelRenders.push(`${phrase}/${deferredPhrase}`)
+  return (
+    <section style={{ opacity: phrase !== deferredPhrase ? 0.5 : 1 }}>
+      <LabelSpecimenSheet phrase={deferredPhrase} />
+    </section>
+  )
+}
+```
+
+Сім прогонів цього варіанта дали медіану INP 16 мс, розкид від 16 до 24 мс, і 862 виклики зразка за слово.
 Причина в тому, що в терміновому рендері аркуш рендерив стару порожню фразу, а вона нічого не коштувала. Помилка
 вилізла, щойно стара фраза стала дорогою. У списку з фільтром порожній фільтр показує весь список, тобто найдорожчий
 стан, тому там ви її побачите одразу.
@@ -395,6 +773,8 @@ React рендерити аркуш. Він лише дає аркушу в те
 
 Хук не дає прапорця на зразок `isPending`. Ознакою того, що аркуш старий, є саме різниця двох значень, і довідник
 показує це в розділі `Indicating that the content is stale`:
+
+Уривок, окремо не запускається:
 
 ```tsx
 const isStale = phrase !== deferredPhrase
@@ -446,6 +826,8 @@ throttle блокує клавішу так само, лише в інший м�
 
 Обидві відмінності ми перевірили. Для цього зробили панель із debounce на 300 мс:
 
+Частина файла `spa/src/lab/f2-d06/specimens/Panels.tsx`, окремо не запускається:
+
 ```tsx
 export function DebouncedPanel({ phrase }: { phrase: string }) {
   const [shown, setShown] = useState(phrase)
@@ -466,59 +848,60 @@ export function DebouncedPanel({ phrase }: { phrase: string }) {
 Панель без відкладання в тих самих режимах подано для порівняння. Кожне число є медіаною полів `inp`, `maxDelay` і
 `toSheet`. Серії першого режиму для панелі без відкладання й панелі з відкладеним значенням є тими самими сімома
 прогонами, що й вище. Решта серій мають по п'ять прогонів, а панель без відкладання з літерою кожні 400 мс і без
-уповільнення по три. Нижче стоять рядки медіан, які надрукував скрипт, під назвою кожної серії. Назва складається з
-номера, варіанта панелі, уповільнення та інтервалу, якщо він не 150 мс:
+уповільнення по три. Нижче стоять рядки медіан, які надрукував скрипт. Над рядками кожної серії ми дописали її назву:
+номер, варіант панелі, уповільнення та інтервал, якщо він не 150 мс. Серію з інтервалом 400 мс дає команда на кшталт
+`node src/lab/f2-d06/type.mjs http://localhost:5221/ debounce 4 400 атлас 5`:
 
 ```text
 01-urgent-4x
-  inp             медіана 1344 | від 1080 до 1728
-  maxDelay        медіана 729.9 | від 492.3 до 1202.7
-  toSheet         медіана 1697 | від 1386 до 2185
+  inp             медіана 848 | від 664 до 1096
+  maxDelay        медіана 261.9 | від 223 до 498.9
+  toSheet         медіана 1098 | від 1055 до 1461
 02-deferred-4x
-  inp             медіана 40 | від 32 до 56
-  maxDelay        медіана 5 | від 3.4 до 6.2
-  toSheet         медіана 957 | від 928 до 1160
-04-debounce-4x
-  inp             медіана 56 | від 48 до 112
-  maxDelay        медіана 1.1 | від 0.6 до 6.1
-  toSheet         медіана 1258 | від 1223 до 1436
-05-urgent-4x-400
-  inp             медіана 440 | від 360 до 472
-  maxDelay        медіана 1.1 | від 1 до 1.6
-  toSheet         медіана 2044 | від 1912 до 2078
-06-deferred-4x-400
-  inp             медіана 128 | від 64 до 176
-  maxDelay        медіана 61.8 | від 29.3 до 94.2
-  toSheet         медіана 2162 | від 2132 до 2348
-07-debounce-4x-400
-  inp             медіана 328 | від 304 до 384
-  maxDelay        медіана 258.9 | від 240.6 до 304.7
-  toSheet         медіана 2374 | від 2294 до 2542
-08-urgent-1x
-  inp             медіана 120 | від 104 до 152
-  maxDelay        медіана 0.6 | від 0.5 до 0.9
-  toSheet         медіана 697 | від 693 до 707
-09-deferred-1x
-  inp             медіана 24 | від 16 до 24
-  maxDelay        медіана 0.5 | від 0.3 до 0.8
-  toSheet         медіана 710 | від 676 до 732
-10-debounce-1x
-  inp             медіана 16 | від 16 до 16
-  maxDelay        медіана 0.4 | від 0.3 до 0.5
-  toSheet         медіана 980 | від 978 до 1016
+  inp             медіана 48 | від 40 до 56
+  maxDelay        медіана 12.3 | від 9.5 до 16
+  toSheet         медіана 896 | від 878 до 963
+03-debounce-4x
+  inp             медіана 48 | від 40 до 56
+  maxDelay        медіана 11 | від 9 до 13.9
+  toSheet         медіана 1149 | від 1143 до 1165
+04-urgent-4x-400
+  inp             медіана 272 | від 264 до 360
+  maxDelay        медіана 9.1 | від 9.1 до 16.6
+  toSheet         медіана 1855 | від 1855 до 1873
+05-deferred-4x-400
+  inp             медіана 48 | від 40 до 56
+  maxDelay        медіана 11.4 | від 8.6 до 15.5
+  toSheet         медіана 1901 | від 1890 до 1939
+06-debounce-4x-400
+  inp             медіана 176 | від 168 до 200
+  maxDelay        медіана 133.9 | від 128.1 до 158.3
+  toSheet         медіана 2159 | від 2150 до 2217
+07-urgent-1x
+  inp             медіана 64 | від 64 до 72
+  maxDelay        медіана 0.6 | від 0.4 до 0.8
+  toSheet         медіана 658 | від 658 до 672
+08-deferred-1x
+  inp             медіана 16 | від 16 до 24
+  maxDelay        медіана 4.9 | від 0.9 до 9.6
+  toSheet         медіана 664 | від 661 до 667
+09-debounce-1x
+  inp             медіана 16 | від 0 до 24
+  maxDelay        медіана 0.8 | від 0 до 1.2
+  toSheet         медіана 962 | від 954 до 980
 ```
 
 | Режим | Панель | INP, мс | Найдовша затримка вводу, мс | Від початку набору до аркуша, мс |
 |-------|--------|---------|-----------------------------|-------------------------------------|
-| 4×, літера кожні 150 мс | без відкладання | 1344 | 729.9 | 1697 |
-| 4×, літера кожні 150 мс | відкладене значення | 40 | 5 | 957 |
-| 4×, літера кожні 150 мс | debounce 300 мс | 56 | 1.1 | 1258 |
-| 4×, літера кожні 400 мс | без відкладання | 440 | 1.1 | 2044 |
-| 4×, літера кожні 400 мс | відкладене значення | 128 | 61.8 | 2162 |
-| 4×, літера кожні 400 мс | debounce 300 мс | 328 | 258.9 | 2374 |
-| 1×, літера кожні 150 мс | без відкладання | 120 | 0.6 | 697 |
-| 1×, літера кожні 150 мс | відкладене значення | 24 | 0.5 | 710 |
-| 1×, літера кожні 150 мс | debounce 300 мс | 16 | 0.4 | 980 |
+| 4×, літера кожні 150 мс | без відкладання | 848 | 261.9 | 1098 |
+| 4×, літера кожні 150 мс | відкладене значення | 48 | 12.3 | 896 |
+| 4×, літера кожні 150 мс | debounce 300 мс | 48 | 11 | 1149 |
+| 4×, літера кожні 400 мс | без відкладання | 272 | 9.1 | 1855 |
+| 4×, літера кожні 400 мс | відкладене значення | 48 | 11.4 | 1901 |
+| 4×, літера кожні 400 мс | debounce 300 мс | 176 | 133.9 | 2159 |
+| 1×, літера кожні 150 мс | без відкладання | 64 | 0.6 | 658 |
+| 1×, літера кожні 150 мс | відкладене значення | 16 | 4.9 | 664 |
+| 1×, літера кожні 150 мс | debounce 300 мс | 16 | 0.8 | 962 |
 
 Рядки читаються так.
 
@@ -527,14 +910,12 @@ export function DebouncedPanel({ phrase }: { phrase: string }) {
   300 мс очікування.
 - **Літера кожні 400 мс, уповільнення 4×.** Тепер таймер спрацьовував між літерами, і рендер аркуша починався
   посеред набору. Рендер після таймера є звичайним терміновим оновленням, тому клавіша, яка приходила під час нього,
-  чекала його кінця: найдовша затримка вводу 258.9 мс. З відкладеним значенням фоновий рендер тепер часто
-  встигав закінчитися між літерами, і клавіша все ж чекала до 61.8 мс. Рендер React ділить на частини по
-  кілька мілісекунд, але коміт, тобто запис готового аркуша в документ, і подальше малювання браузер виконує одним
-  шматком. Яку саме частину чекала клавіша, ми не розбирали. INP тут гірший, ніж за швидкого набору, проте вдвічі
-  кращий, ніж з debounce.
+  чекала його кінця: найдовша затримка вводу 133.9 мс. З відкладеним значенням фоновий рендер тепер встигав
+  закінчитися між літерами: до коміту дійшли всі п'ять рендерів аркуша, а найдовша затримка вводу лишилася 11.4 мс.
+  INP тут такий самий, як за швидкого набору, і майже вчетверо кращий, ніж з debounce.
 - **Без уповільнення.** Рендер аркуша коротший, і відкладене значення наздоганяло поле майже одразу: аркуш з'явився
-  на 710-й мілісекунді, а без хука на 697-й. Debounce і тут чекав свої 300 мс, і аркуш з'явився на
-  980-й мілісекунді, бо затримку задано числом, а не швидкістю пристрою.
+  на 664-й мілісекунді, а без хука на 658-й. Debounce і тут чекав свої 300 мс, і аркуш з'явився на
+  962-й мілісекунді, бо затримку задано числом, а не швидкістю пристрою.
 
 Врізка довідника закінчується тим, коли debounce і throttle лишаються корисними: коли робота відбувається не під час
 рендеру. Приклад довідника стосується мережі. Відкладене значення не зменшує кількості запитів, і застереження
@@ -551,6 +932,8 @@ React 19 додав хуку другий параметр, `initialValue`. До
 компонента. Якщо його передати, перший рендер отримає `initialValue`, а рендер зі справжнім значенням React запланує
 у фоні.
 
+Частина файла `spa/src/lab/f2-d06/specimens/Panels.tsx`, окремо не запускається:
+
 ```tsx
 export function InitialPanel({ phrase }: { phrase: string }) {
   const deferredPhrase = useDeferredValue(phrase, '') // перший рендер отримає порожній рядок
@@ -562,59 +945,96 @@ export function InitialPanel({ phrase }: { phrase: string }) {
 ```
 
 Сторінку з цією панеллю ми відкривали з фразою «атлас» в адресі. Початкове значення стану редактор отримує з
-параметра адреси `phrase`:
+параметра адреси `phrase`. Ось кінець файла `main.tsx`, показаного на початку лекції:
+
+Частина файла `spa/src/lab/f2-d06/main.tsx`, окремо не запускається:
 
 ```tsx
 const params = new URLSearchParams(window.location.search)
-// ...
-<PhraseEditor variant={variant as Variant} initial={params.get('phrase') ?? ''} />
+const variant = params.get('v') ?? 'urgent'
+
+createRoot(document.getElementById('root')!).render(
+  <Profiler id="screen" onRender={onRender}>
+    <PhraseEditor variant={variant as Variant} initial={params.get('phrase') ?? ''} />
+  </Profiler>,
+)
 ```
 
-Після відкриття сторінки скрипт чекав чотири секунди, а потім читав зі сторінки момент першого малювання й лічильники
-та друкував один рядок на прогін:
+Скрипт `initial.mjs` відкриває сторінку з уповільненням у чотири рази, чекає чотири секунди, а потім читає зі
+сторінки момент першого малювання й лічильники та друкує один рядок на прогін:
+
+Файл `spa/src/lab/f2-d06/initial.mjs`:
 
 ```js
-const r = await evaluate(
-  page,
-  `JSON.stringify({
-    fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null,
-    renders: __counters.panelRenders,
-    commits: __counters.sheetCommits.map((c) => c.phrase + '@' + c.at.toFixed(0)),
-    specimens: __counters.specimenCalls,
-  })`,
-)
-const o = JSON.parse(r)
-console.log(
-  `${variant} | FCP ${o.fcp?.toFixed(0)} мс | рендери панелі: ${o.renders.join(' ')} | ` +
-    `коміти аркуша: ${o.commits.join(' ')} | викликів зразка: ${o.specimens}`,
-)
+// Відкриває сторінку з фразою в адресі й друкує момент першого малювання та лічильники.
+// Виклик: node initial.mjs АДРЕСА ВАРІАНТ ПРОГОНІВ, наприклад: node src/lab/f2-d06/initial.mjs http://localhost:5221/ initial 5
+const [base, variant, runs] = process.argv.slice(2)
+const port = process.env.CDP_PORT ?? '9222'
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+for (let run = 0; run < Number(runs); run++) {
+  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id) pending.get(m.id)?.(m.result) })
+  const page = { send: (method, params = {}) => new Promise((r) => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params })) }) }
+  const evaluate = async (p, expression) => (await p.send('Runtime.evaluate', { expression, returnByValue: true })).result.value
+  await page.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  await page.send('Page.navigate', { url: `${base}?v=${variant}&phrase=${encodeURIComponent('атлас')}` })
+  await sleep(4000)
+  const r = await evaluate(
+    page,
+    `JSON.stringify({
+      fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null,
+      renders: __counters.panelRenders,
+      commits: __counters.sheetCommits.map((c) => c.phrase + '@' + c.at.toFixed(0)),
+      specimens: __counters.specimenCalls,
+    })`,
+  )
+  const o = JSON.parse(r)
+  console.log(
+    `${variant} | FCP ${o.fcp?.toFixed(0)} мс | рендери панелі: ${o.renders.join(' ')} | ` +
+      `коміти аркуша: ${o.commits.join(' ')} | викликів зразка: ${o.specimens}`,
+  )
+  ws.close()
+  await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+}
+```
+
+Команди, з теки `spa`:
+
+```bash
+node src/lab/f2-d06/initial.mjs http://localhost:5221/ initial 5
+node src/lab/f2-d06/initial.mjs http://localhost:5221/ deferred 5
 ```
 
 **FCP** (First Contentful Paint, перше змістовне малювання) є моментом, коли браузер уперше намалював текст чи
 зображення сторінки. Запис `first-contentful-paint` браузер створює сам. Те саме ми зробили з панеллю
 `DeferredPanel`, яка викликає хук без другого параметра. Усі числа в рядках є мілісекундами від початку
-завантаження сторінки. По п'ять прогонів з уповільненням у чотири рази надрукували:
+завантаження сторінки. По п'ять прогонів надрукували:
 
 ```text
-initial | FCP 548 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@1161 | викликів зразка: 300
-initial | FCP 320 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@842 | викликів зразка: 300
-initial | FCP 368 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@896 | викликів зразка: 300
-initial | FCP 332 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@844 | викликів зразка: 300
-initial | FCP 300 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@784 | викликів зразка: 300
-deferred | FCP 916 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@924 | викликів зразка: 300
-deferred | FCP 716 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@719 | викликів зразка: 300
-deferred | FCP 848 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@858 | викликів зразка: 300
-deferred | FCP 1256 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@1268 | викликів зразка: 300
-deferred | FCP 768 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@771 | викликів зразка: 300
+initial | FCP 108 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@443 | викликів зразка: 300
+initial | FCP 112 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@429 | викликів зразка: 300
+initial | FCP 108 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@291 | викликів зразка: 300
+initial | FCP 108 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@427 | викликів зразка: 300
+initial | FCP 196 мс | рендери панелі: атлас/ атлас/атлас | коміти аркуша: атлас@680 | викликів зразка: 300
+deferred | FCP 512 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@521 | викликів зразка: 300
+deferred | FCP 468 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@471 | викликів зразка: 300
+deferred | FCP 412 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@414 | викликів зразка: 300
+deferred | FCP 392 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@395 | викликів зразка: 300
+deferred | FCP 408 мс | рендери панелі: атлас/атлас | коміти аркуша: атлас@411 | викликів зразка: 300
 ```
 
 | Панель | FCP, медіана, мс | Рендери панелі | Коли аркуш «атлас» дійшов до коміту, медіана, мс |
 |--------|------------------|----------------|--------------------------------------------------|
-| з `initialValue` `''` | 332 | `атлас/` і `атлас/атлас` | 844 |
-| без `initialValue` | 848 | лише `атлас/атлас` | 858 |
+| з `initialValue` `''` | 108 | `атлас/` і `атлас/атлас` | 429 |
+| без `initialValue` | 412 | лише `атлас/атлас` | 414 |
 
 З `initialValue` перший рендер повернув порожній рядок, панель показала напис, і браузер намалював сторінку з полем
-більш ніж удвічі раніше. Аркуш з'явився приблизно тоді ж, коли й без параметра, але тепер він рендерився після
+майже вчетверо раніше. Аркуш з'явився приблизно тоді ж, коли й без параметра, але тепер він рендерився після
 першого кадру, у фоні, і поле вже можна було бачити. Без параметра перший рендер одразу рахував триста зразків, і до
 його кінця сторінка була порожньою.
 
@@ -641,8 +1061,8 @@ INP. Сьогодні з'являється третє. Умови запиші�
 Timing, а ви запишіть той спосіб, яким міряли самі:
 
 ```text
-| дата | «атлас», літера кожні 150 мс, аркуш оновлюється терміново; продакшн, 4×, Event Timing | — | 1512 мс | — | — |
-| дата | Те саме, useDeferredValue у панелі, аркуш у memo, напівпрозорість | — | 72 мс | — | — |
+| дата | «атлас», літера кожні 150 мс, аркуш оновлюється терміново; продакшн, 4×, Event Timing | — | 840 мс | — | — |
+| дата | Те саме, useDeferredValue у панелі, аркуш у memo, напівпрозорість | — | 48 мс | — | — |
 ```
 
 Порядок дій той самий, що вчора: зібрати застосунок і відкрити зібрану сторінку, увімкнути уповільнення в чотири
@@ -654,21 +1074,21 @@ Timing, а ви запишіть той спосіб, яким міряли са
 ## Типові хибні уявлення
 
 **«`useDeferredValue` відкладає значення на якийсь час, як `setTimeout`».** Сталої затримки немає. Фоновий рендер
-починається одразу після термінового, і без уповільнення аркуш з'являвся на 710-й мілісекунді від початку набору,
-майже тоді ж, що й без хука, а з debounce на 300 мс на 980-й.
+починається одразу після термінового, і без уповільнення аркуш з'являвся на 664-й мілісекунді від початку набору,
+майже тоді ж, що й без хука, а з debounce на 300 мс на 962-й.
 
-**«Досить відкласти значення, і список перестане гальмувати».** Без `memo` на аркуші INP був 1136 мс, а викликів
+**«Досить відкласти значення, і список перестане гальмувати».** Без `memo` на аркуші INP був 584 мс, а викликів
 зразка 1800 проти 1500 без хука. Терміновий рендер має пропускати повільний компонент.
 
 **«Хук пришвидшує рендер».** Кожен рендер аркуша, що дійшов до коміту, так само викликав триста зразків, а медіани
-`actualDuration`, 283 мс без хука і 228 мс з ним, лежать у розкидах одна одної. Змінилося лише те, коли рендер
+`actualDuration`, 176 мс без хука і 183 мс з ним, лежать у розкидах одна одної. Змінилося лише те, коли рендер
 відбувається і чи можна його перервати.
 
 **«React рендерить компонент один раз на літеру».** Компонент з хуком React викликав двічі на кожну літеру: спершу зі
 старим відкладеним значенням, потім з новим. Під час набору п'яти літер панель викликано одинадцять разів.
 
-**«Debounce робить те саме, тільки простіше».** З літерою кожні 400 мс debounce дав INP 328 мс проти
-128 мс, бо рендер після таймера не можна перервати.
+**«Debounce робить те саме, тільки простіше».** З літерою кожні 400 мс debounce дав INP 176 мс проти
+48 мс, бо рендер після таймера не можна перервати.
 
 **«Щоб показати, що список старий, треба окремий стан `isLoading`».** Досить порівняти `phrase !== deferredPhrase`.
 Окремий стан тільки додасть ще один рендер.
@@ -712,8 +1132,8 @@ Timing, а ви запишіть той спосіб, яким міряли са
 
 </details>
 
-**3. Колега відклав значення, але поле гальмує так само. Лічильник показує 1800 викликів зразка за слово замість
-1500. Що сталося?**
+**3. Колега відклав значення, але поле гальмує так само. Лічильник показує 1800 викликів зразка за слово, а не
+1500, як без хука. Що сталося?**
 
 <details><summary>Відповідь</summary>
 
@@ -728,9 +1148,9 @@ Timing, а ви запишіть той спосіб, яким міряли са
 
 <details><summary>Відповідь</summary>
 
-Перша відмінність: немає сталої затримки. Без уповільнення аркуш з'являвся на 710-й мілісекунді від початку
-набору з відкладеним значенням і на 980-й з debounce. Друга відмінність: фоновий рендер можна перервати. З літерою
-кожні 400 мс debounce дав INP 328 мс, бо клавіша чекала кінця рендеру, а відкладене значення 128 мс.
+Перша відмінність: немає сталої затримки. Без уповільнення аркуш з'являвся на 664-й мілісекунді від початку
+набору з відкладеним значенням і на 962-й з debounce. Друга відмінність: фоновий рендер можна перервати. З літерою
+кожні 400 мс debounce дав INP 176 мс, бо клавіша чекала кінця рендеру, а відкладене значення 48 мс.
 
 </details>
 
@@ -750,8 +1170,8 @@ Timing, а ви запишіть той спосіб, яким міряли са
 <details><summary>Відповідь</summary>
 
 З `initialValue` перший рендер отримує задане значення, наприклад порожній рядок, і може показати дешеву заглушку.
-Рендер зі справжнім значенням React планує у фоні, після першого кадру. У нашому замірі перше малювання настало на 332
-мс замість 848 мс. Він не допоможе, якщо компонент рендерить `initialValue` так само дорого, як справжнє значення.
+Рендер зі справжнім значенням React планує у фоні, після першого кадру. У нашому замірі перше малювання настало на 108
+мс замість 412 мс. Він не допоможе, якщо компонент рендерить `initialValue` так само дорого, як справжнє значення.
 
 </details>
 
