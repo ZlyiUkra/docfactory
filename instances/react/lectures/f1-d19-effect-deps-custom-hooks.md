@@ -15,6 +15,17 @@
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
 
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d19/`. Файл, ім'я
+якого закінчується на `.test.tsx`, Vitest запускає як тест, а над ним стоїть команда, яка запускає його з теки `spa`.
+Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log` одразу, без
+службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок Vitest ми не
+показуємо. Кілька файлів теки не є тестами: у них лежить замінник служби доставки, а в підтеці `lint` лежать файли, які
+перевіряють лінтер і компілятор. Частина прикладів навмисно порушує правила, і `tsc` та лінтер знайдуть ці порушення,
+коли перевірятимуть увесь `spa/src`. Перевірка практики цього дня ще й шукає в теці `src` коментарі `eslint-disable`,
+а кілька прикладів лекції містять такі коментарі навмисно. Тому видаліть теку `spa/src/lab/f1-d19/`, щойно закінчите з
+лекцією й розбором читання дня, і в будь-якому разі до того, як запускатимете перевірку практики. Практика дня лежить в
+іншій теці, `spa/src/lessons/f1-d19/`, і від цього не постраждає.
+
 Практика дня просить прибрати об'єкт чи функцію зі списку залежностей у заготовці дня й написати хуки
 `useOnlineStatus` і `useDebouncedValue`. Щоб не показувати готового розв'язку, лекція бере той самий канал служби доставки, що й
 попередня лекція, а хуки пише інші: ширину вікна, зворотний відлік і читання каналу. Для відкладеного значення лекція
@@ -45,11 +56,11 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Як прибрати залежність | канал, який відкривається від кожної літери; чому об'єкт і функція в списку запускають ефект щоразу; список описує код; п'ять запитань і запуск кожного способу | 30 хвилин | прибрати зайву залежність, змінивши код: обробником, двома ефектами, оновлювачем, подією ефекту або об'єктом усередині ефекту |
-| 2 | Коментар у лінті й власний хук | застаріле значення за вимкненим лінтом; друга шкода коментаря і як знайти такі коментарі; власний хук; чому важлива назва; спільна логіка, а не спільний стан; хук виконується разом із компонентом; хук, який отримує функцію; типи власного хука | 25 хвилин | знайти й виправити ефект із вимкненим лінтом і винести ефект у власний хук із правильними типами |
+| 1 | Як прибрати залежність | канал, який відкривається від кожної літери; чому об'єкт і функція в списку запускають ефект щоразу; список описує код; п'ять запитань і запуск кожного способу | 40 хвилин | прибрати зайву залежність, змінивши код: обробником, двома ефектами, оновлювачем, подією ефекту або об'єктом усередині ефекту |
+| 2 | Коментар у лінті й власний хук | застаріле значення за вимкненим лінтом; друга шкода коментаря і як знайти такі коментарі; власний хук; чому важлива назва; спільна логіка, а не спільний стан; хук виконується разом із компонентом; хук, який отримує функцію; типи власного хука | 30 хвилин | знайти й виправити ефект із вимкненим лінтом і винести ефект у власний хук із правильними типами |
 | 3 | Хук на практиці | що має робити відкладене значення; хук `useMount` і межі лінту; перевірка хука тестом; рецепт; типові хибні уявлення; запитання за всю лекцію | 20 хвилин | описати поведінку власного хука прикладами й перевірити її тестом |
 
-**Разом на всю лекцію:** 75 хвилин.
+**Разом на всю лекцію:** 90 хвилин.
 
 ## Частина 1 з 3. Як прибрати залежність
 
@@ -64,8 +75,10 @@
 `onPosition` задає функцію, яку канал викличе при новій відстані. Функція `step` виконує одну дію тесту й друкує все,
 що за цю дію потрапило в журнал. Функція `reportOpened` друкує, скільки разів канал відкрито від початку тесту.
 
+Файл `spa/src/lab/f1-d19/tracking.ts`:
+
 ```ts
-// src/tracking.ts
+// Замінник служби доставки: журнал дій, лічильник відкриттів і канали без справжньої мережі.
 export const SERVER = 'wss://delivery.example'
 
 export type Options = { server: string; orderId: string }
@@ -123,34 +136,13 @@ export function reportOpened(name: string) {
 }
 ```
 
-Компоненти й тести лекції лежать в одному файлі `src/deps.test.tsx`, а всі наступні приклади дописуються в нього ж.
-Файл починається так:
-
-```tsx
-// src/deps.test.tsx
-// @vitest-environment jsdom
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
-import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
-import { afterEach, beforeEach, test, vi } from 'vitest'
-import {
-  createTracking, reportOpened, resetOpened, say, sendPosition, SERVER, step, type Options,
-} from './tracking'
-
-// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
-afterEach(cleanup)
-// Кожен тест рахує відкриття каналу з нуля.
-beforeEach(resetOpened)
-```
-
-Другий рядок файлу просить Vitest запускати його під jsdom. Команда
-`npx vitest run src/deps.test.tsx --disable-console-intercept` запускає файл, а прапорець у кінці прибирає службові
-рядки навколо `console.log`.
-
-Перевірка дня шукає в теці `src` коментарі `eslint-disable`, а ця лекція показує такі коментарі навмисно. Тому
-запускайте приклади лекції в окремій копії проєкту, а не в `spa`, де лежить ваша практика.
+Кожен дослід лекції лежить в окремому файлі тесту, а замінник служби всі вони беруть із файла `tracking.ts` рядком
+`import`.
 
 На сторінці кур'єра з'явилося поле нотатки. Канал тепер приймає об'єкт із налаштуваннями, тому зручно зібрати цей
 об'єкт перед ефектом:
+
+Частина файла `spa/src/lab/f1-d19/object-dep.test.tsx`, окремо не запускається:
 
 ```tsx
 function ObjectDep({ orderId }: { orderId: string }) {
@@ -170,7 +162,33 @@ function ObjectDep({ orderId }: { orderId: string }) {
 Список тут збігається з кодом: ефект читає `options`, і `options` стоїть у списку. Тест показує компонент і вводить у
 поле три символи:
 
+Файл `spa/src/lab/f1-d19/object-dep.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/object-dep.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createTracking, reportOpened, resetOpened, SERVER } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+// Кожен тест рахує відкриття каналу з нуля.
+beforeEach(resetOpened)
+
+function ObjectDep({ orderId }: { orderId: string }) {
+  const [note, setNote] = useState('')
+  const options = { server: SERVER, orderId }
+
+  useEffect(() => {
+    const tracking = createTracking(options)
+    tracking.open()
+    return () => tracking.close()
+  }, [options])
+
+  return <input aria-label="нотатка" value={note} onChange={(e) => setNote(e.target.value)} />
+}
+
 // Вводить у поле нотатки три символи, кожен окремою подією.
 function typeThree() {
   for (const value of ['к', 'ко', 'код']) {
@@ -194,7 +212,17 @@ test('об’єкт у залежностях', () => {
 за тим, чи це той самий об'єкт, а не за вмістом. Цей тест порівнює два об'єкти з однаковими полями й два однакові
 рядки:
 
+Файл `spa/src/lab/f1-d19/compare.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/compare.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { cleanup } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { SERVER } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 test('порівняння', () => {
   const first = { server: SERVER, orderId: 'A-17' }
   const second = { server: SERVER, orderId: 'A-17' }
@@ -212,7 +240,27 @@ test('порівняння', () => {
 `const options = ...` створює новий об'єкт. Для React це змінена залежність. Те саме стосується функції, яку оголошено
 в тілі компонента, бо функція теж є об'єктом:
 
+Файл `spa/src/lab/f1-d19/function-dep.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/function-dep.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createTracking, reportOpened, resetOpened, SERVER } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+// Кожен тест рахує відкриття каналу з нуля.
+beforeEach(resetOpened)
+
+// Вводить у поле нотатки три символи, кожен окремою подією.
+function typeThree() {
+  for (const value of ['к', 'ко', 'код']) {
+    fireEvent.change(screen.getByLabelText('нотатка'), { target: { value } })
+  }
+}
+
 function FunctionDep({ orderId }: { orderId: string }) {
   const [note, setNote] = useState('')
   function buildOptions() {
@@ -241,13 +289,34 @@ test('функція в залежностях', () => {
 
 Число те саме, що й для об'єкта: кожен рендер створив нову функцію `buildOptions`, і React побачив змінену залежність.
 
-Лінт це помічає, але лише як попередження, і воно дуже точне. Покладіть компонент `ObjectDep` в окремий файл
-`src/lint/ObjectDep.tsx`. Перед словом `function` допишіть `export`, а над компонентом поставте два рядки імпорту:
-перший бере `useEffect` і `useState` з `react`, другий бере `createTracking` і `SERVER` з `../tracking`. Команда
-`npx eslint src/lint/ObjectDep.tsx; echo "код завершення $?"` друкує шлях до файлу, а під ним такі рядки:
+Лінт це помічає, але лише як попередження, і воно дуже точне. Ось компонент `ObjectDep` в окремому
+файлі:
+
+Файл `spa/src/lab/f1-d19/lint/ObjectDep.tsx`:
+
+```tsx
+import { useEffect, useState } from 'react'
+import { createTracking, SERVER } from '../tracking'
+export function ObjectDep({ orderId }: { orderId: string }) {
+  const [note, setNote] = useState('')
+  const options = { server: SERVER, orderId }
+
+  useEffect(() => {
+    const tracking = createTracking(options)
+    tracking.open()
+    return () => tracking.close()
+  }, [options])
+
+  return <input aria-label="нотатка" value={note} onChange={(e) => setNote(e.target.value)} />
+}
+```
+
+Команда `npx eslint src/lab/f1-d19/lint/ObjectDep.tsx; echo "код завершення $?"`, запущена з теки `spa`, друкує шлях до
+файлу, а під ним такі рядки:
 
 ```text
-  6:9  warning  The 'options' object makes the dependencies of useEffect Hook (at line 12) change on every render. Move it inside the useEffect callback. Alternatively, wrap the initialization of 'options' in its own useMemo() Hook  react-hooks/exhaustive-deps
+src/lab/f1-d19/lint/ObjectDep.tsx
+  5:9  warning  The 'options' object makes the dependencies of useEffect Hook (at line 11) change on every render. Move it inside the useEffect callback. Alternatively, wrap the initialization of 'options' in its own useMemo() Hook  react-hooks/exhaustive-deps
 ✖ 1 problem (0 errors, 1 warning)
 код завершення 0
 ```
@@ -280,6 +349,8 @@ test('функція в залежностях', () => {
 Форма надсилає заявку. Стан `sent` стає `true`, а ефект, який реагує на нього, показує сповіщення в поточній темі.
 Тема реактивна, тому лінт вимагає записати її в список:
 
+Частина файла `spa/src/lab/f1-d19/signup.test.tsx`, окремо не запускається:
+
 ```tsx
 function SignupEffect({ theme }: { theme: string }) {
   const [sent, setSent] = useState(false)
@@ -295,7 +366,28 @@ function SignupEffect({ theme }: { theme: string }) {
 Лінт більше не скаржиться. Другий компонент тримає той самий код у функції `handleClick`, яку викликає кнопка. Тест
 клацає кнопку в кожному компоненті один раз, а потім двічі змінює тему:
 
+Файл `spa/src/lab/f1-d19/signup.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/signup.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { say, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function SignupEffect({ theme }: { theme: string }) {
+  const [sent, setSent] = useState(false)
+  useEffect(() => {
+    if (sent) {
+      say(`надіслано, сповіщення в темі ${theme}`)
+    }
+  }, [sent, theme])
+  return <button onClick={() => setSent(true)}>надіслати</button>
+}
+
 function SignupHandler({ theme }: { theme: string }) {
   function handleClick() {
     say(`надіслано, сповіщення в темі ${theme}`)
@@ -333,7 +425,18 @@ test('заявка', () => {
 Каталог завантажує товари категорії й відгуки вибраного товару. Якщо обидва запити лежать в одному ефекті, список
 містить обидва значення. Другий компонент розділяє запити на два ефекти. Тест змінює лише товар:
 
+Файл `spa/src/lab/f1-d19/catalog.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/catalog.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { say, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 type CatalogProps = { category: string; productId: number }
 
 function OneEffect({ category, productId }: CatalogProps) {
@@ -378,6 +481,8 @@ test('запити каталогу', () => {
 Сторінка веде історію відстаней. Функція в `onPosition` читає `history`, щоб дописати нове число, тому лінт вимагає
 `history` у списку:
 
+Частина файла `spa/src/lab/f1-d19/history.test.tsx`, окремо не запускається:
+
 ```tsx
 function HistoryRead({ orderId }: { orderId: string }) {
   const [history, setHistory] = useState<number[]>([])
@@ -396,6 +501,8 @@ function HistoryRead({ orderId }: { orderId: string }) {
 ```
 
 Кожне нове число змінює `history`, а отже, перезапускає канал. Спробуємо прибрати `history` зі списку, вимкнувши лінт:
+
+Частина файла `spa/src/lab/f1-d19/history.test.tsx`, окремо не запускається:
 
 ```tsx
 function HistoryStale({ orderId }: { orderId: string }) {
@@ -417,6 +524,8 @@ function HistoryStale({ orderId }: { orderId: string }) {
 
 Тепер зробимо правильно, передавши оновлювач:
 
+Частина файла `spa/src/lab/f1-d19/history.test.tsx`, окремо не запускається:
+
 ```tsx
 function HistoryUpdater({ orderId }: { orderId: string }) {
   const [history, setHistory] = useState<number[]>([])
@@ -436,7 +545,66 @@ function HistoryUpdater({ orderId }: { orderId: string }) {
 
 Тест показує кожен із трьох компонентів і надсилає три відстані: 5, 4 і 3.
 
+Файл `spa/src/lab/f1-d19/history.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/history.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createTracking, reportOpened, resetOpened, sendPosition, SERVER } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+// Кожен тест рахує відкриття каналу з нуля.
+beforeEach(resetOpened)
+
+function HistoryRead({ orderId }: { orderId: string }) {
+  const [history, setHistory] = useState<number[]>([])
+
+  useEffect(() => {
+    const tracking = createTracking({ server: SERVER, orderId })
+    tracking.onPosition((km) => {
+      setHistory([...history, km])
+    })
+    tracking.open()
+    return () => tracking.close()
+  }, [orderId, history])
+
+  return <p role="status">{history.join(' ')}</p>
+}
+
+function HistoryStale({ orderId }: { orderId: string }) {
+  const [history, setHistory] = useState<number[]>([])
+
+  useEffect(() => {
+    const tracking = createTracking({ server: SERVER, orderId })
+    tracking.onPosition((km) => {
+      setHistory([...history, km])
+    })
+    tracking.open()
+    return () => tracking.close()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId])
+
+  return <p role="status">{history.join(' ')}</p>
+}
+
+function HistoryUpdater({ orderId }: { orderId: string }) {
+  const [history, setHistory] = useState<number[]>([])
+
+  useEffect(() => {
+    const tracking = createTracking({ server: SERVER, orderId })
+    tracking.onPosition((km) => {
+      setHistory((previous) => [...previous, km])
+    })
+    tracking.open()
+    return () => tracking.close()
+  }, [orderId])
+
+  return <p role="status">{history.join(' ')}</p>
+}
+
 function sendThree(History: typeof HistoryRead, name: string) {
   render(<History orderId="A-17" />)
   for (const km of [5, 4, 3]) {
@@ -468,7 +636,17 @@ test('оновлювач', () => sendThree(HistoryUpdater, 'оновлювач')
 рендер, рендер змінює залежність, і ефект запускається знову. Щоб дочекатися кінця тесту, цей компонент обмежує цикл
 двома сотнями кроків:
 
+Файл `spa/src/lab/f1-d19/loop.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/loop.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test, vi } from 'vitest'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 let loopCalls = 0
 
 function Loop() {
@@ -529,7 +707,27 @@ test('цикл', () => {
 
 **Об'єкт залежить від пропсів чи стану.** Перенесіть його створення всередину ефекту:
 
+Файл `spa/src/lab/f1-d19/object-inside.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/object-inside.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createTracking, reportOpened, resetOpened, SERVER, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+// Кожен тест рахує відкриття каналу з нуля.
+beforeEach(resetOpened)
+
+// Вводить у поле нотатки три символи, кожен окремою подією.
+function typeThree() {
+  for (const value of ['к', 'ко', 'код']) {
+    fireEvent.change(screen.getByLabelText('нотатка'), { target: { value } })
+  }
+}
+
 function ObjectInside({ orderId }: { orderId: string }) {
   const [note, setNote] = useState('')
 
@@ -562,7 +760,27 @@ test('об’єкт в ефекті', () => {
 
 **Об'єкт не залежить ні від чого.** Винесіть його поза компонент, і тоді рендер його не створює наново:
 
+Файл `spa/src/lab/f1-d19/object-outside.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/object-outside.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createTracking, reportOpened, resetOpened, SERVER } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+// Кожен тест рахує відкриття каналу з нуля.
+beforeEach(resetOpened)
+
+// Вводить у поле нотатки три символи, кожен окремою подією.
+function typeThree() {
+  for (const value of ['к', 'ко', 'код']) {
+    fireEvent.change(screen.getByLabelText('нотатка'), { target: { value } })
+  }
+}
+
 const FIXED_OPTIONS = { server: SERVER, orderId: 'A-17' }
 
 function ObjectOutside() {
@@ -594,7 +812,20 @@ test('об’єкт поза компонентом', () => {
 впливає. Перший компонент нижче записує в список сам об'єкт. Другий компонент дістає прості значення до ефекту й
 записує в список саме їх:
 
+Файл `spa/src/lab/f1-d19/prop-object.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/prop-object.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createTracking, reportOpened, resetOpened, SERVER, step, type Options } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+// Кожен тест рахує відкриття каналу з нуля.
+beforeEach(resetOpened)
+
 function PropObject({ options }: { options: Options }) {
   useEffect(() => {
     const tracking = createTracking(options)
@@ -652,7 +883,27 @@ test('поля з пропса', () => {
 **А як щодо `useMemo`?** Попередження лінту пропонує загорнути об'єкт у цей хук. Він запам'ятовує об'єкт, поки його
 вхідні значення не зміняться, і наш запуск справді дав один запуск ефекту:
 
+Файл `spa/src/lab/f1-d19/object-memo.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/object-memo.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useMemo, useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createTracking, reportOpened, resetOpened, SERVER } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+// Кожен тест рахує відкриття каналу з нуля.
+beforeEach(resetOpened)
+
+// Вводить у поле нотатки три символи, кожен окремою подією.
+function typeThree() {
+  for (const value of ['к', 'ко', 'код']) {
+    fireEvent.change(screen.getByLabelText('нотатка'), { target: { value } })
+  }
+}
+
 function ObjectMemo({ orderId }: { orderId: string }) {
   const [note, setNote] = useState('')
   const options = useMemo(() => ({ server: SERVER, orderId }), [orderId])
@@ -728,6 +979,8 @@ useMemo, показ і три символи | відкрито разів: 1
 
 Тепер подивімося на найгірший спосіб розв'язати проблему зі списком. Лічильник щосекунди додає крок до суми:
 
+Частина файла `spa/src/lab/f1-d19/elapsed.test.tsx`, окремо не запускається:
+
 ```tsx
 function Elapsed({ step }: { step: number }) {
   const [total, setTotal] = useState(0)
@@ -748,7 +1001,32 @@ function Elapsed({ step }: { step: number }) {
 Автор хотів один інтервал, тому поставив порожній масив і заглушив лінт. Тест чекає п'ять секунд, змінює крок на 10 і
 чекає ще п'ять. Функція `vi.useFakeTimers` підміняє таймери, тому тест пересуває час вручну й не чекає насправді:
 
+Файл `spa/src/lab/f1-d19/elapsed.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/elapsed.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useEffectEvent, useState } from 'react'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, test, vi } from 'vitest'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function Elapsed({ step }: { step: number }) {
+  const [total, setTotal] = useState(0)
+  function tick() {
+    setTotal(total + step)
+  }
+
+  useEffect(() => {
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return <p role="status">{total}</p>
+}
+
 function tenSeconds(Counter: typeof Elapsed, name: string) {
   vi.useFakeTimers()
   const view = render(<Counter step={1} />)
@@ -765,7 +1043,25 @@ function tenSeconds(Counter: typeof Elapsed, name: string) {
 }
 
 test('вимкнений лінт', () => tenSeconds(Elapsed, 'вимкнений лінт'))
+
+function ElapsedFixed({ step }: { step: number }) {
+  const [total, setTotal] = useState(0)
+  const onTick = useEffectEvent(() => {
+    setTotal((previous) => previous + step)
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => onTick(), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <p role="status">{total}</p>
+}
+
+test('подія ефекту', () => tenSeconds(ElapsedFixed, 'подія ефекту'))
 ```
+
+Перший тест цього файла друкує:
 
 ```text
 вимкнений лінт | через 5 секунд на екрані: 1
@@ -787,6 +1083,8 @@ test('вимкнений лінт', () => tenSeconds(Elapsed, 'вимкнени�
 створено, а застаріле значення виникає, коли функція пережила цей рендер. Коментар нічого не змінив у цій логіці. Він
 лише заборонив інструменту сказати про це. Правильний запис поєднує оновлювач і подію ефекту:
 
+Частина файла `spa/src/lab/f1-d19/elapsed.test.tsx`, окремо не запускається:
+
 ```tsx
 function ElapsedFixed({ step }: { step: number }) {
   const [total, setTotal] = useState(0)
@@ -805,6 +1103,8 @@ function ElapsedFixed({ step }: { step: number }) {
 test('подія ефекту', () => tenSeconds(ElapsedFixed, 'подія ефекту'))
 ```
 
+Другий тест того самого файла друкує:
+
 ```text
 подія ефекту | через 5 секунд на екрані: 5
 подія ефекту | ще через 5 секунд із кроком 10: 55
@@ -819,8 +1119,10 @@ test('подія ефекту', () => tenSeconds(ElapsedFixed, 'подія еф�
 Коментар дає і другу шкоду. Він вимикає правило для рядка зі списком цього ефекту, тому нове значення, яке хтось
 допише сюди через місяць, теж лишиться без попередження. Ось такий випадок: ефект читає `orderId`, а список порожній.
 
+Файл `spa/src/lab/f1-d19/lint/Suppressed.tsx`:
+
 ```tsx
-// src/lint/Suppressed.tsx
+// Коментар нижче вимикає правило для списку залежностей.
 import { useEffect } from 'react'
 import { createTracking, SERVER } from '../tracking'
 
@@ -836,17 +1138,19 @@ export function Suppressed({ orderId }: { orderId: string }) {
 }
 ```
 
-Команда `npx eslint src/lint/Suppressed.tsx` нічого не друкує, бо коментар вимкнув правило для цього рядка. Тому
-перевірка дня просить знайти в проєкті такі коментарі пошуком. Команда `grep -rn "eslint-disable" src/lint` друкує
-файл, номер рядка й сам коментар:
+Команда `npx eslint src/lab/f1-d19/lint/Suppressed.tsx` нічого не друкує, бо коментар вимкнув правило для цього рядка.
+Тому перевірка дня просить знайти в проєкті такі коментарі пошуком. Команда `grep -rn "eslint-disable"
+src/lab/f1-d19/lint` друкує файл, номер рядка й сам коментар. У теці лежить і файл `Unused.tsx`, про який ідеться нижче,
+тому рядків два:
 
 ```text
-src/lint/Suppressed.tsx:10:    // eslint-disable-next-line react-hooks/exhaustive-deps
+src/lab/f1-d19/lint/Unused.tsx:10:    // eslint-disable-next-line react-hooks/exhaustive-deps
+src/lab/f1-d19/lint/Suppressed.tsx:10:    // eslint-disable-next-line react-hooks/exhaustive-deps
 ```
 
 Є ще два корисні запуски ESLint. Параметр `--no-inline-config` ігнорує всі такі коментарі й показує приховані
-попередження. Команда `npx eslint src/lint/Suppressed.tsx --no-inline-config` друкує шлях до файлу, а під ним такі
-рядки:
+попередження. Команда `npx eslint src/lab/f1-d19/lint/Suppressed.tsx --no-inline-config` друкує шлях до файлу, а під ним
+такі рядки:
 
 ```text
   11:6  warning  React Hook useEffect has a missing dependency: 'orderId'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
@@ -856,8 +1160,10 @@ src/lint/Suppressed.tsx:10:    // eslint-disable-next-line react-hooks/exhaustiv
 А коментар, який більше нічого не приховує, сам дає попередження, бо ESLint за замовчуванням повідомляє про непотрібні
 директиви. У цьому файлі `orderId` уже стоїть у списку, тому коментарю нічого приховувати:
 
+Файл `spa/src/lab/f1-d19/lint/Unused.tsx`:
+
 ```tsx
-// src/lint/Unused.tsx
+// Тут коментареві нічого приховувати.
 import { useEffect } from 'react'
 import { createTracking, SERVER } from '../tracking'
 
@@ -873,7 +1179,7 @@ export function Unused({ orderId }: { orderId: string }) {
 }
 ```
 
-Команда `npx eslint src/lint/Unused.tsx` друкує шлях до файлу, а під ним такі рядки:
+Команда `npx eslint src/lab/f1-d19/lint/Unused.tsx` друкує шлях до файлу, а під ним такі рядки:
 
 ```text
   10:5  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/exhaustive-deps')
@@ -882,8 +1188,8 @@ export function Unused({ orderId }: { orderId: string }) {
 ```
 
 Усі ці попередження не зупиняють команду: вона завершується кодом 0. Параметр `--max-warnings 0` перетворює
-попередження на провал команди. Команда `npx eslint src/lint/Unused.tsx --max-warnings 0; echo "код завершення $?"`
-наприкінці друкує такі рядки:
+попередження на провал команди. Команда `npx eslint src/lab/f1-d19/lint/Unused.tsx --max-warnings 0; echo "код
+завершення $?"` наприкінці друкує такі рядки:
 
 ```text
 ESLint found too many warnings (maximum: 0).
@@ -897,6 +1203,8 @@ ESLint found too many warnings (maximum: 0).
 Сторінка показує ширину вікна на лінійці, а макет обирає вузький чи широкий вигляд за цією самою шириною. Кожному
 компоненту потрібні той самий стан і той самий ефект. Логіку можна скопіювати, але її можна й винести. **Власний хук**
 є функцією, назва якої починається з `use` і великої літери і яка сама викликає інші хуки:
+
+Частина файла `spa/src/lab/f1-d19/window-width.test.tsx`, окремо не запускається:
 
 ```tsx
 function useWindowWidth(): number {
@@ -927,7 +1235,39 @@ function Layout() {
 стоїть у списку, а саме цей прийом ви щойно бачили на об'єкті. Тест показує обидва компоненти, змінює ширину вікна й
 прибирає компоненти:
 
+Файл `spa/src/lab/f1-d19/window-width.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/window-width.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, test, vi } from 'vitest'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function useWindowWidth(): number {
+  const [width, setWidth] = useState(window.innerWidth)
+
+  useEffect(() => {
+    function handleResize() {
+      setWidth(window.innerWidth)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  return width
+}
+function Ruler() {
+  const width = useWindowWidth()
+  return <p role="status">Ширина: {width}</p>
+}
+function Layout() {
+  const width = useWindowWidth()
+  return <p role="status">{width < 600 ? 'Вузький макет' : 'Широкий макет'}</p>
+}
+
 // Збирає текст усіх елементів із role="status" в один рядок.
 function statusTexts() {
   return screen.getAllByRole('status').map((element) => element.textContent).join(' | ')
@@ -969,8 +1309,10 @@ test('ширина вікна', () => {
 цю функцію не можна викликати в умові чи циклі. Перейменуємо хук на `getWindowWidth`, подивимося також на маленьку
 літеру й додамо функцію `useSorted`, яка не викликає хуків:
 
+Файл `spa/src/lab/f1-d19/lint/names.ts`:
+
 ```ts
-// src/lint/names.ts
+// Три функції з різними назвами для правила rules-of-hooks.
 import { useState } from 'react'
 
 export function getWindowWidth() {
@@ -988,7 +1330,7 @@ export function useSorted(items: number[]) {
 }
 ```
 
-Команда `npx eslint src/lint/names.ts` друкує шлях до файлу, а під ним такі рядки:
+Команда `npx eslint src/lab/f1-d19/lint/names.ts` друкує шлях до файлу, а під ним такі рядки:
 
 ```text
    5:19  error  React Hook "useState" is called in function "getWindowWidth" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use"  react-hooks/rules-of-hooks
@@ -1006,7 +1348,22 @@ export function useSorted(items: number[]) {
 `підписок на resize: 2` показує дві окремі підписки. Значення збіглися, бо обидва хуки читають одне вікно. Щоб
 побачити різницю, потрібен хук, який має різні вхідні дані:
 
+Файл `spa/src/lab/f1-d19/countdown.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/countdown.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, test, vi } from 'vitest'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+// Збирає текст усіх елементів із role="status" в один рядок.
+function statusTexts() {
+  return screen.getAllByRole('status').map((element) => element.textContent).join(' | ')
+}
+
 function useCountdown(seconds: number): number {
   const [left, setLeft] = useState(seconds)
 
@@ -1064,7 +1421,17 @@ test('відлік', () => {
 
 Тіло власного хука є частиною тіла компонента. Цей тест записує в журнал кожне виконання обох тіл:
 
+Файл `spa/src/lab/f1-d19/trace.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/trace.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { say, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 function useTrace(value: string) {
   say(`тіло хука: ${value}`)
   return value
@@ -1098,6 +1465,8 @@ test('тіло хука', () => {
 Хук каналу добре приймати номер замовлення й функцію, яка реагує на відстань. Перша спроба записує обидва значення в
 список:
 
+Частина файла `spa/src/lab/f1-d19/tracking-hook.test.tsx`, окремо не запускається:
+
 ```tsx
 function useTrackingBad(orderId: string, onPosition: (km: number) => void) {
   useEffect(() => {
@@ -1112,7 +1481,29 @@ function useTrackingBad(orderId: string, onPosition: (km: number) => void) {
 Компонент передає функцію прямо в аргументі, тому кожен рендер дає нову функцію, і ми знову прийшли до знайомої
 проблеми. Виправлення загортає отриману функцію в подію ефекту всередині хука:
 
+Файл `spa/src/lab/f1-d19/tracking-hook.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/tracking-hook.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useEffectEvent } from 'react'
+import { act, cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createTracking, reportOpened, resetOpened, say, sendPosition, SERVER, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+// Кожен тест рахує відкриття каналу з нуля.
+beforeEach(resetOpened)
+
+function useTrackingBad(orderId: string, onPosition: (km: number) => void) {
+  useEffect(() => {
+    const tracking = createTracking({ server: SERVER, orderId })
+    tracking.onPosition(onPosition)
+    tracking.open()
+    return () => tracking.close()
+  }, [orderId, onPosition])
+}
+
 function useTracking(orderId: string, onPosition: (km: number) => void) {
   const handlePosition = useEffectEvent(onPosition)
 
@@ -1166,7 +1557,17 @@ test('хук із подією ефекту', () => {
 різними типами, допомагає дженерик, який пояснила лекція «TypeScript: дженерики». Функції `subscribeChannel` і
 `sendToChannel` нижче імітують окремий канал повідомлень, який передає рядки:
 
+Файл `spa/src/lab/f1-d19/generic.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/generic.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useEffectEvent, useState } from 'react'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 const channelListeners = new Map<string, Set<(raw: string) => void>>()
 
 function subscribeChannel(channelId: string, listener: (raw: string) => void) {
@@ -1217,20 +1618,37 @@ test('дженерик', () => {
 виклик хука повертає число, а другий повертає масив із двох частин.
 
 Компілятор вивів `T` із функції `parse`: для `Number` результат має тип `number | null`, а для другого виклику
-`string[] | null`. Допишіть у тіло `Prices` рядок `const wrong: string | null = price` або виклик `price.toFixed(2)`
-без перевірки, і команда `npx tsc --noEmit -p tsconfig.app.json` після шляху до файлу надрукує такі помилки:
+`string[] | null`. Перевірмо це рядком `const wrong: string | null = price` і викликом `price.toFixed(2)` без перевірки. Щоб не повторювати
+сам хук, файл нижче лише оголошує його тип словом `declare`: компілятору досить типу, а тіло хука йому не потрібне.
+
+Файл `spa/src/lab/f1-d19/generic-errors.tsx`:
+
+```tsx
+// Оголошення хука з досліду generic.test.tsx: тип такий самий, а тіло тут не потрібне, бо файл перевіряє лише tsc.
+declare function useChannelValue<T>(channelId: string, parse: (raw: string) => T): T | null
+
+export function Prices() {
+  const price = useChannelValue('ціна', Number)
+  const wrong: string | null = price
+  return <p role="status">{price.toFixed(2)} {wrong}</p>
+}
+```
+
+Команда `npx tsc --noEmit -p tsconfig.app.json --pretty false`, запущена з теки `spa`, друкує про цей файл:
 
 ```text
-error TS2322: Type 'number | null' is not assignable to type 'string | null'.
+src/lab/f1-d19/generic-errors.tsx(6,9): error TS2322: Type 'number | null' is not assignable to type 'string | null'.
   Type 'number' is not assignable to type 'string'.
-error TS18047: 'price' is possibly 'null'.
+src/lab/f1-d19/generic-errors.tsx(7,28): error TS18047: 'price' is possibly 'null'.
 ```
 
 Ще одна пастка стосується хуків, які повертають масив на кшталт `useState`. Запис `return [on, toggle]` дає тип
 масиву, де кожен елемент може бути і прапорцем, і функцією:
 
+Файл `spa/src/lab/f1-d19/lint/toggle.tsx`:
+
 ```tsx
-// src/lint/toggle.tsx
+// Хук повертає масив без as const.
 import { useState } from 'react'
 
 function useToggle() {
@@ -1245,10 +1663,10 @@ export function Switch() {
 }
 ```
 
-Команда `npx tsc --noEmit -p tsconfig.app.json` після шляху до файлу друкує таку помилку:
+Команда `npx tsc --noEmit -p tsconfig.app.json --pretty false` друкує про цей файл таку помилку:
 
 ```text
-error TS2322: Type 'boolean | (() => void)' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
+src/lab/f1-d19/lint/toggle.tsx(12,18): error TS2322: Type 'boolean | (() => void)' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
   Type 'boolean' is not assignable to type 'MouseEventHandler<HTMLButtonElement>'.
 ```
 
@@ -1308,15 +1726,17 @@ error TS2322: Type 'boolean | (() => void)' is not assignable to type 'MouseEven
 
 Ми написали власну реалізацію для перевірки, але не показуємо її, бо це ваше завдання. Людина вводить `к` на 0-й
 мілісекунді, `ки` на 100-й і `киї` на 200-й, а затримка становить 300 мілісекунд. Тест кожні 100 мілісекунд дивиться на
-екран і записує в журнал кожне нове значення. Цей тест не показує, як написано хук. Коли ви напишете власний хук,
-покладіть його в копію проєкту поруч із тестом, і тест надрукує такий самий журнал:
+екран і записує в журнал кожне нове значення. Цей тест не показує, як написано хук. Тест бере ваш хук із файла практики
+`spa/src/lessons/f1-d19/useDebouncedValue.ts`, тому запускайте його тоді, коли хук готовий. Тоді тест надрукує такий
+самий журнал:
+
+Файл `spa/src/lab/f1-d19/debounce.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/debounce.test.tsx --disable-console-intercept`:
 
 ```tsx
-// src/debounce.test.tsx
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, test, vi } from 'vitest'
-import { useDebouncedValue } from './useDebouncedValue'
+import { useDebouncedValue } from '../../lessons/f1-d19/useDebouncedValue'
 
 // Назва реалізації, яка стоїть на початку рядка журналу.
 const LABEL = 'із прибиранням'
@@ -1351,6 +1771,22 @@ test('журнал екрана', () => {
   console.log(`${LABEL} | ${journal.join(', ')}`)
   vi.useRealTimers()
 })
+
+test('два виклики', () => {
+  vi.useFakeTimers()
+  const view = render(<><Shown value="" delayMs={300} /><Shown value="" delayMs={800} /></>)
+  view.rerender(<><Shown value="кава" delayMs={300} /><Shown value="чай" delayMs={800} /></>)
+  const texts = () => screen.getAllByRole('status').map((element) => element.textContent).join(' | ')
+  act(() => {
+    vi.advanceTimersByTime(300)
+  })
+  console.log('через 300 мс |', texts())
+  act(() => {
+    vi.advanceTimersByTime(500)
+  })
+  console.log('через 800 мс |', texts())
+  vi.useRealTimers()
+})
 ```
 
 Ми запустили цей тест для двох власних реалізацій, і різниця між ними полягає лише в прибиранні в ефекті:
@@ -1367,6 +1803,8 @@ React навмисно потребує саме другої поведінки
 
 Два компоненти з різними значеннями й затримками 300 і 800 мілісекунд поводяться незалежно. Наступний тест лежить у
 тому самому файлі й показує обидва значення окремими елементами:
+
+Частина файла `spa/src/lab/f1-d19/debounce.test.tsx`, окремо не запускається:
 
 ```tsx
 test('два виклики', () => {
@@ -1400,8 +1838,10 @@ test('два виклики', () => {
 ефект добре виглядає всередині хука. Ім'я хука має називати конкретну справу: `useWindowWidth`, `useChatRoom`. Назви
 `useMount` чи `useEffectOnce` описують лише час запуску, і саме про такі хуки сторінка попереджає окремо:
 
+Файл `spa/src/lab/f1-d19/lint/mount.ts`:
+
 ```ts
-// src/lint/mount.ts
+// Хук, назва якого описує лише час запуску.
 import { useEffect } from 'react'
 
 export function useMount(fn: () => void) {
@@ -1414,8 +1854,10 @@ export function useMount(fn: () => void) {
 Лінт бачить проблему всередині хука, а компонент, який викликає такий хук і читає в ньому пропс, лишається без жодного
 попередження. Ось такий компонент:
 
+Файл `spa/src/lab/f1-d19/lint/MountUser.tsx`:
+
 ```tsx
-// src/lint/MountUser.tsx
+// Компонент читає пропс через useMount.
 import { say } from '../tracking'
 import { useMount } from './mount'
 
@@ -1425,10 +1867,11 @@ export function MountUser({ orderId }: { orderId: string }) {
 }
 ```
 
-Команда `npx eslint src/lint/mount.ts src/lint/MountUser.tsx` друкує шлях лише до файлу `mount.ts`, а під ним такі
-рядки:
+Команда `npx eslint src/lab/f1-d19/lint/mount.ts src/lab/f1-d19/lint/MountUser.tsx` друкує шлях лише до файлу
+`mount.ts`, а під ним такі рядки:
 
 ```text
+src/lab/f1-d19/lint/mount.ts
   7:6  warning  React Hook useEffect has a missing dependency: 'fn'. Either include it or remove the dependency array. If 'fn' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
 ✖ 1 problem (0 errors, 1 warning)
 ```
@@ -1437,8 +1880,10 @@ export function MountUser({ orderId }: { orderId: string }) {
 правило `exhaustive-deps` перевіряє лише відомі йому хуки: `useEffect`, `useMemo`, `useCallback` та інші. Ось хук зі
 списком залежностей другим аргументом і компонент, який його викликає:
 
+Файл `spa/src/lab/f1-d19/lint/delayed.ts`:
+
 ```ts
-// src/lint/delayed.ts
+// Хук приймає список залежностей другим аргументом.
 import { useEffect, type DependencyList } from 'react'
 
 export function useDelayedEffect(effect: () => void, deps: DependencyList) {
@@ -1449,8 +1894,10 @@ export function useDelayedEffect(effect: () => void, deps: DependencyList) {
 }
 ```
 
+Файл `spa/src/lab/f1-d19/lint/DelayedUser.tsx`:
+
 ```tsx
-// src/lint/DelayedUser.tsx
+// Компонент передає хуку порожній список.
 import { say } from '../tracking'
 import { useDelayedEffect } from './delayed'
 
@@ -1462,8 +1909,10 @@ export function DelayedUser({ orderId }: { orderId: string }) {
 }
 ```
 
-Команда `npx eslint src/lint/DelayedUser.tsx` нічого не друкує, хоча ефект читає `orderId`. Такий хук можна додати в
-перевірку налаштуванням. Допишіть у масив файлу `eslint.config.js` ще один об'єкт:
+Команда `npx eslint src/lab/f1-d19/lint/DelayedUser.tsx` нічого не друкує, хоча ефект читає `orderId`. Такий хук можна
+додати в перевірку налаштуванням. У проєкті для цього дописують у масив файлу `eslint.config.js` ще один об'єкт:
+
+Уривок, окремо не запускається:
 
 ```js
 {
@@ -1476,7 +1925,13 @@ export function DelayedUser({ orderId }: { orderId: string }) {
 },
 ```
 
-Та сама команда тепер показує, що лінт почав перевіряти компонент, який викликає такий хук:
+Щоб не міняти `eslint.config.js` заради досліду, те саме налаштування можна передати одній команді параметром `--rule`:
+
+```bash
+npx eslint src/lab/f1-d19/lint/DelayedUser.tsx --rule '{"react-hooks/exhaustive-deps": ["warn", {"additionalHooks": "(useDelayedEffect)"}]}'
+```
+
+Команда з цим параметром показує, що лінт почав перевіряти компонент, який викликає такий хук:
 
 ```text
   8:6  warning  React Hook useDelayedEffect has a missing dependency: 'orderId'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
@@ -1491,7 +1946,30 @@ README плагіна радить вживати цей параметр дуж
 Testing Library має функцію `renderHook`, яка викликає хук у маленькому тестовому компоненті. Властивість
 `result.current` містить результат останнього рендеру:
 
+Файл `spa/src/lab/f1-d19/render-hook.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/render-hook.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { act, cleanup, renderHook } from '@testing-library/react'
+import { afterEach, test, vi } from 'vitest'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function useCountdown(seconds: number): number {
+  const [left, setLeft] = useState(seconds)
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setLeft((current) => Math.max(current - 1, 0))
+    }, 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return left
+}
+
 test('renderHook', () => {
   vi.useFakeTimers()
   const { result } = renderHook(() => useCountdown(3))
@@ -1516,7 +1994,16 @@ renderHook | через 7 секунд: 0
 Для вашого хука про мережу знайте про межу jsdom. Там `navigator.onLine` завжди `true`, а подія `offline`, надіслана
 вручну, це значення не змінює:
 
+Файл `spa/src/lab/f1-d19/online-jsdom.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/online-jsdom.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { cleanup } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 test('мережа в jsdom', () => {
   console.log('jsdom | navigator.onLine:', navigator.onLine)
   let received = 0

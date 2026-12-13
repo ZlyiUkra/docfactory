@@ -40,14 +40,103 @@
 
 **Застереження `Pitfall`.** Тут стоїть коментар `eslint-ignore-next-line`, і так само він написаний у главі
 попереднього дня. Це неправильна назва директиви. Ми перевірили запуском: такий коментар нічого не вимикає, і лінт
-далі дає попередження, а вимикає його лише `eslint-disable-next-line`.
+далі дає попередження, а вимикає його лише `eslint-disable-next-line`. Ось файл для цієї перевірки в теці дослідів
+лекції:
+
+Файл `spa/src/lab/f1-d19/lint/Ignored.tsx`:
+
+```tsx
+// Коментар нижче має неправильну назву директиви: eslint-ignore замість eslint-disable.
+import { useEffect } from 'react'
+import { createTracking, SERVER } from '../tracking'
+
+export function Ignored({ orderId }: { orderId: string }) {
+  useEffect(() => {
+    const tracking = createTracking({ server: SERVER, orderId })
+    tracking.open()
+    return () => tracking.close()
+    // eslint-ignore-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return null
+}
+```
+
+Команда `npx eslint src/lab/f1-d19/lint/Ignored.tsx`, запущена з теки `spa`, друкує під шляхом до файлу таке попередження:
 
 ```text
-13:6  warning  React Hook useEffect has a missing dependency: 'orderId'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  11:6  warning  React Hook useEffect has a missing dependency: 'orderId'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
 ```
 
 **`Why is suppressing the dependency linter so dangerous?`.** Цей згорнутий блок показує лічильник, застряглий на
-значенні 1, і пояснює: React назавжди використовує функцію першого рендеру. Лекція показала такий самий запуск
+значенні 1, і пояснює: React назавжди використовує функцію першого рендеру. Ось цей приклад у файлі тесту. Він лежить
+у файлі `.test.jsx`, тобто на JavaScript, як на сторінці, а тест перемотує штучний час замість справжнього очікування:
+
+Файл `spa/src/lab/f1-d19/docs-timer.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d19/docs-timer.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState, useEffect } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+// Код узято зі сторінки Removing Effect Dependencies, згорнутий блок Why is suppressing the dependency linter so
+// dangerous?. Прибрано лише export default.
+function Timer() {
+  const [count, setCount] = useState(0);
+  const [increment, setIncrement] = useState(1);
+
+  function onTick() {
+	setCount(count + increment);
+  }
+
+  useEffect(() => {
+    const id = setInterval(onTick, 1000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <>
+      <h1>
+        Counter: {count}
+        <button onClick={() => setCount(0)}>Reset</button>
+      </h1>
+      <hr />
+      <p>
+        Every second, increment by:
+        <button disabled={increment === 0} onClick={() => {
+          setIncrement(i => i - 1);
+        }}>–</button>
+        <b>{increment}</b>
+        <button onClick={() => {
+          setIncrement(i => i + 1);
+        }}>+</button>
+      </p>
+    </>
+  );
+}
+
+test('лічильник із вимкненим лінтом', () => {
+  vi.useFakeTimers() // штучний час: таймери рухаються лише тоді, коли тест їх перемотує
+  render(<Timer />)
+  // Заголовок містить і напис кнопки Reset, тому його прибираємо з тексту.
+  const counter = () => screen.getByRole('heading').textContent.replace('Reset', '').trim()
+  act(() => { vi.advanceTimersByTime(3000) })
+  console.log('через 3 секунди:', counter())
+  fireEvent.click(screen.getByRole('button', { name: '+' }))
+  act(() => { vi.advanceTimersByTime(3000) })
+  console.log('крок 2, ще через 3 секунди:', counter(), '| крок на екрані:', screen.getByRole('paragraph').querySelector('b').textContent)
+  vi.useRealTimers()
+})
+```
+
+```text
+через 3 секунди: Counter: 1
+крок 2, ще через 3 секунди: Counter: 1 | крок на екрані: 2
+```
+
+Лічильник показав 1 і після зміни кроку на 2, бо інтервал щоразу викликає функцію `onTick` першого рендеру. Лекція показала такий самий запуск
 таблицею кроків. Глава радить ставитися до цього попередження так, як до помилки компіляції.
 
 ### `Removing unnecessary dependencies`
