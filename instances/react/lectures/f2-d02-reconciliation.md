@@ -3,16 +3,46 @@
 Лекція «Спільний стан і скидання стану» дала вам таблицю: той самий тип і ключ на тій самій позиції зберігають стан, а
 інший тип чи ключ його скидають. Сьогодні ви дивитеся на те саме правило зсередини. Ви побачите, що саме React
 порівнює, чому він не шукає найкращого способу змінити сторінку, у яких випадках правило дає неочевидний результат і
-скільки коштує кожен варіант. Читання займе близько 50 хвилин.
+скільки коштує кожен варіант. Скільки займає кожна частина, сказано в розділі «Як читати цю лекцію».
 
-Приклади запущено в браузері Chrome 157 без вікна, на продакшн-збірці `vite build` з React 19.3.1, якщо поруч не
-сказано іншого. Вивід під прикладами справжній. Ті самі записи ми запустили ще й на сервері розробки `vite`, і
-результат «стан лишився чи зник» не змінився в жодному. Числа часу отримано окремо, на збірці для профілювання, і
-умови заміру названо там, де стоять ці числа. Розширення React Developer Tools у лекції не запускалося, тому лекція
-нічого не каже про його вікно.
+Досліди про стан і про вузли документа запущено з React 19.3.1 у Vitest 5.1 під jsdom, тобто в імітації браузера
+всередині Node. Ті самі записи раніше запускали в Chrome на продакшн-збірці й на сервері розробки. Результат «стан
+лишився чи зник» не змінився в жодному з них, а таблиця з тисячею рядків у Vitest вийшла до останньої цифри такою
+самою, як у Chrome. Досліди з фокусом, прокруткою й ціною змін потребують справжнього браузера, бо jsdom не рахує
+розмірів і не малює сторінки. Тому вони є сторінками для браузера й запускалися в Chrome 158 без вікна. Вивід під
+прикладами справжній. Числа часу отримано на збірці для профілювання, і умови заміру названо там, де стоять ці числа.
+Розширення React Developer Tools у лекції не запускалося, тому лекція нічого не каже про його вікно.
 
 Практика дня просить зробити поле вводу в різних обгортках і форму з умовою `isEditing`. Щоб не показувати готового
 розв'язку, лекція бере інший об'єкт: екран контролера в музеї, де кнопка рахує відвідувачів.
+
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f2-d02/`. Файл, ім'я
+якого закінчується на `.test.tsx`, Vitest запускає як тест. Прапорець `--disable-console-intercept` у командах Vitest
+просить друкувати кожен `console.log` одразу, без службового заголовка над ним. Сторінки для браузера лежать у теці
+`spa/src/lab/f2-d02/browser/`, кожна у власній теці з файлами `index.html` і `main.tsx`. Їх збирає команда
+`npx vite build`, а команда `npx vite preview` віддає зібране й друкує адресу, яку відкривають у Chrome. Рядки, які
+друкує сторінка, видно на вкладці Console інструментів розробника. Над кожним прикладом стоїть команда, яка його
+запускає, і тека, з якої її виконують. У блоках виводу стоять лише рядки, які надрукував сам код, а службові рядки
+Vitest і Vite ми не показуємо. Частина прикладів навмисно порушує правила лінту. Тому, коли ви закінчите з лекцією й
+розбором читання дня, видаліть теку `spa/src/lab/f2-d02/`. Практика дня лежить в іншій теці, `spa/src/lessons/f2-d02/`,
+і від цього не постраждає.
+
+Сторінки для браузера збирають із налаштуваннями лабораторії. Вони такі самі, як у лекції «Профайлер»: у режимі
+`profile` React береться зі збірки для профілювання, а без режиму збірка звичайна.
+
+Файл `spa/src/lab/f2-d02/lab.config.ts`:
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// Налаштування лабораторії: у режимі profile React береться зі збірки для профілювання,
+// так само як у лекції «Профайлер».
+export default defineConfig(({ mode }) => ({
+  plugins: [react()],
+  resolve: mode === 'profile' ? { alias: { 'react-dom/client': 'react-dom/profiling' } } : {},
+}))
+```
 
 **Після лекції ви зможете пояснити:**
 
@@ -26,22 +56,99 @@
 - скільки коштує скидання великого піддерева й чому число `actualDuration` показує лише частину ціни;
 - як передбачити наперед, чи виживе стан, за кілька запитань.
 
+## Як читати цю лекцію
+
+Лекція довга, тому її поділено на дві частини. Кожна частина розрахована на один підхід. Між частинами можна
+зупинитися на годину чи на день: кожна наступна починає з кількох речень про те, що з попередніх для неї потрібне.
+Перша частина закінчується розділом «Що винести з частини» з кількома твердженнями, які варто забрати з собою, і
+короткою зупинкою із запитаннями лише за цією частиною. Друга частина закінчується запитаннями за всю лекцію.
+
+Час у таблиці пораховано за обсягом тексту, по тисячі символів за хвилину, з округленням до п'яти хвилин угору. У час
+першої частини входить вступ лекції і цей розділ, у час другої розділи від «Перевірте себе» до кінця. Запуск коду з
+лекції іде понад цей час.
+
+| Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
+|---|---|---|---|---|
+| 1 | Тип, позиція й ключ | дві скарги на один екран; чому React не шукає найкращої зміни; з чим React порівнює нові елементи; покроковий приклад святкового режиму; порядок прибирань і ефектів; що зникає разом зі старими вузлами; що вважається тим самим типом; що таке позиція; ключ поза списком і вихід для обох скарг | 40 хвилин | передбачити, чи збереже компонент стан після зміни обгортки, типу чи сусідів, і пояснити чому |
+| 2 | Списки й ціна змін | три етапи зіставлення списку; що рухається, а що лишається; числа на тисячі рядків для трьох видів ключа; що відчуває перенесений вузол; скільки коштує скидання і чому `actualDuration` показує лише частину ціни; як передбачити самому; типові хибні уявлення; запитання за всю лекцію | 35 хвилин | пояснити, скільки вузлів перенесе React і скільки коштує скидання великого піддерева, і перевірити це заміром |
+
+**Разом на всю лекцію:** 75 хвилин.
+
+## Частина 1 з 2. Тип, позиція й ключ
+
+Ця частина починає з двох скарг контролера музею: в одному випадку лічильник обнулився, а в другому перейшов до іншого
+залу. Ви побачите, з чим React порівнює нові елементи, що для нього означають «той самий тип» і «та сама позиція», і
+як ключ розв'язує обидві скарги.
+
 ## Дві скарги на один екран
 
 Контролер у музеї натискає кнопку, коли проходить відвідувач. Кнопка належить компоненту `Turnstile`, тобто турнікету,
-і зберігає лічильник у власному стані:
+і зберігає лічильник у власному стані. Поруч лежить банер `Banner`, який знадобиться пізніше:
+
+Файл `spa/src/lab/f2-d02/museum.tsx`:
 
 ```tsx
-function Turnstile({ hall }: { hall: string }) {
+import { useState } from 'react'
+
+export function Turnstile({ hall }: { hall: string }) {
   const [count, setCount] = useState(0)
   return <button onClick={() => setCount(count + 1)}>{hall}: пройшло {count}</button>
+}
+
+export function Banner() {
+  return <p>Свято в музеї</p>
+}
+```
+
+Досліди цієї лекції повторюють ті самі дії контролера: тричі клацнути кнопку, перемкнути екран, подивитися на кнопку й
+перемкнути назад. Ці дії зібрано у файлі `toggle.ts`. Функція `toggleTwice` отримує функцію `view`, яка за значенням
+`on` повертає екран до перемикання чи після нього. Функція `report` друкує все одним рядком, а `countAfter` повертає
+лише число на кнопці після першого перемикання. Порівняння `after === before` каже, чи лишився в документі той самий
+вузол кнопки.
+
+Файл `spa/src/lab/f2-d02/toggle.ts`:
+
+```ts
+import { fireEvent, render, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+
+// Тричі клацає турнікет, перемикає екран туди й назад і повертає, що бачив контролер.
+export function toggleTwice(view: (on: boolean) => ReactElement) {
+  const { rerender, unmount } = render(view(false))
+  const before = screen.getByRole('button')
+  for (let i = 0; i < 3; i++) fireEvent.click(before)
+  const textBefore = before.textContent
+  rerender(view(true))
+  const after = screen.getByRole('button')
+  const textAfter = after.textContent
+  rerender(view(false))
+  const textBack = screen.getByRole('button').textContent
+  unmount()
+  return { textBefore, textAfter, textBack, same: after === before }
+}
+
+// Друкує один рядок у вигляді «назва | до | після | назад | кнопка та сама».
+export function report(label: string, view: (on: boolean) => ReactElement) {
+  const r = toggleTwice(view)
+  console.log(`${label} | до: ${r.textBefore} | після: ${r.textAfter} | назад: ${r.textBack} | кнопка та сама: ${r.same}`)
+}
+
+// Повертає лише число на кнопці після першого перемикання.
+export function countAfter(view: (on: boolean) => ReactElement) {
+  return Number(toggleTwice(view).textAfter?.match(/\d+$/)?.[0])
 }
 ```
 
 Екран умикає святковий режим, який обгортає турнікет іншим тегом зі своїм оформленням. Також контролер може перемикати
 екран між двома залами:
 
+Файл `spa/src/lab/f2-d02/complaints.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/complaints.test.tsx --disable-console-intercept`:
+
 ```tsx
+import { test } from 'vitest'
+import { Turnstile } from './museum'
+import { report } from './toggle'
+
 function Festive({ festive }: { festive: boolean }) {
   return festive
     ? <section className="festive"><Turnstile hall="Схід" /></section>
@@ -51,6 +158,11 @@ function Festive({ festive }: { festive: boolean }) {
 function Halls({ hall }: { hall: string }) {
   return <div>{hall === 'Схід' ? <Turnstile hall="Схід" /> : <Turnstile hall="Захід" />}</div>
 }
+
+test('дві скарги', () => {
+  report('святковий режим', (on) => <Festive festive={on} />)
+  report('зміна залу', (on) => <Halls hall={on ? 'Захід' : 'Схід'} />)
+})
 ```
 
 Контролер тричі натискає кнопку й перемикає екран. Ось що він бачить:
@@ -84,11 +196,29 @@ reconciliation.
 - Автор коду сам підказує атрибутом `key`, який елемент лишається тим самим між рендерами.
 
 Перше припущення пояснює речі, які інакше здаються дивними. React не заглядає всередину елементів різних типів, навіть
-якщо вміст там однаковий. Ось дві обгортки, які дають однаковий документ, бо обидві повертають `<div>`:
+якщо вміст там однаковий. Ось дві обгортки `FrameA` і `FrameB`, які дають однаковий документ, бо обидві повертають
+`<div>`. Другий запис цього досліду знадобиться в наступному розділі: там турнікет спускається на один рівень глибше.
+
+Файл `spa/src/lab/f2-d02/frames.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/frames.test.tsx --disable-console-intercept`:
 
 ```tsx
+import { test } from 'vitest'
+import type { ReactNode } from 'react'
+import { Turnstile } from './museum'
+import { report } from './toggle'
+
 function FrameA({ children }: { children: ReactNode }) { return <div>{children}</div> }
 function FrameB({ children }: { children: ReactNode }) { return <div>{children}</div> }
+
+test('однаковий документ і зайвий рівень', () => {
+  report('FrameA і FrameB', (on) => (on ? <FrameA><Turnstile hall="Схід" /></FrameA> : <FrameB><Turnstile hall="Схід" /></FrameB>))
+  report('на рівень нижче', (on) => (on ? <div><div><Turnstile hall="Схід" /></div></div> : <div><Turnstile hall="Схід" /></div>))
+})
+```
+
+```text
+FrameA і FrameB | до: Схід: пройшло 3 | після: Схід: пройшло 0 | назад: Схід: пройшло 0 | кнопка та сама: false
+на рівень нижче | до: Схід: пройшло 3 | після: Схід: пройшло 0 | назад: Схід: пройшло 0 | кнопка та сама: false
 ```
 
 Запис `on ? <FrameA><Turnstile /></FrameA> : <FrameB><Turnstile /></FrameB>` дав лічильник 0 і нову кнопку після
@@ -123,8 +253,9 @@ React не зберігає два окремі дерева елементів,
 З цієї логіки випливають три наслідки.
 
 **Порівняння йде рівень за рівнем.** React порівнює дітей лише з дітьми того самого батька. Він не шукає компонент на
-інших рівнях, тому запис `on ? <div><div><Turnstile /></div></div> : <div><Turnstile /></div>` дав лічильник 0:
-турнікет спустився на один рівень, і React цього не шукав.
+інших рівнях, тому запис `on ? <div><div><Turnstile /></div></div> : <div><Turnstile /></div>` дав лічильник 0, як
+показав рядок «на рівень нижче» у досліді з обгортками вище. Турнікет спустився на один рівень, і React цього не
+шукав.
 
 **Рішення зупиняється на першій різниці типів.** Якщо обгортка стала іншим типом, то нижче React нічого не порівнює.
 Усі компоненти під нею створюються наново, навіть якщо вони мають точно такий самий тип і пропси.
@@ -149,7 +280,48 @@ React не зберігає два окремі дерева елементів,
 зберігається, тому повернення до `<div>` дало 0, а не 3.
 
 Порядок із шостого кроку перевірено окремо. Компонент-батько й компонент-дитина мають по одному ефекту, і кожен рядок
-нижче записано в журнал саме тоді, коли він стався. Батька позначено ключем `A`, а потім ключ змінено на `B`:
+нижче записано в журнал саме тоді, коли він стався. Батька позначено ключем `A`, а потім ключ змінено на `B`.
+Прибирання батька ще й читає з документа текст дитини, щоб побачити, що там стоїть у цей момент:
+
+Файл `spa/src/lab/f2-d02/order.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/order.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { useEffect } from 'react'
+import { test } from 'vitest'
+
+const log: string[] = []
+
+function Child({ name }: { name: string }) {
+  log.push(`рендер дитини ${name}`)
+  useEffect(() => {
+    log.push(`ефект дитини ${name}`)
+    return () => {
+      log.push(`прибирання дитини ${name}`)
+    }
+  }, [name])
+  return <span id="child">{name}</span>
+}
+
+function Parent({ name }: { name: string }) {
+  log.push(`рендер батька ${name}`)
+  useEffect(() => {
+    log.push(`ефект батька ${name}`)
+    return () => {
+      // Прибирання читає документ: що в ньому стоїть у цей момент?
+      log.push(`прибирання батька ${name}, вузол у документі: ${document.getElementById('child')?.textContent}`)
+    }
+  }, [name])
+  return <Child name={name} />
+}
+
+test('порядок при зміні ключа батька', () => {
+  const { rerender } = render(<Parent key="A" name="A" />)
+  log.length = 0
+  rerender(<Parent key="B" name="B" />)
+  console.log(log.join('\n'))
+})
+```
 
 ```text
 рендер батька B
@@ -170,7 +342,92 @@ React не зберігає два окремі дерева елементів,
 
 Стан є лише частиною втрат. Частину пам'яті тримає сам браузер у вузлах документа. Ми поклали всередину обгортки поле
 вводу без стану React і область із власною прокруткою, поставили курсор у поле, виділили там символи, а потім змінили
-клас на тій самій обгортці в одному запуску і тег обгортки в другому:
+клас на тій самій обгортці в одному запуску і тег обгортки в другому. Функція `flushSync` з пакета `react-dom` змушує
+React виконати оновлення одразу, щоб наступний рядок коду вже бачив новий документ. Докладно її вивчає наступний день.
+
+Файл `spa/src/lab/f2-d02/browser/lost/main.tsx`:
+
+```tsx
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+
+// Поле без стану React і область із власною прокруткою: їх пам'ять тримає сам браузер.
+function Notes() {
+  return (
+    <>
+      <input aria-label="нотатка" />
+      <div className="scroll" style={{ height: 50, overflow: 'auto' }}>
+        <div style={{ height: 500 }}>довгий текст</div>
+      </div>
+    </>
+  )
+}
+
+type Variant = 'plain' | 'class' | 'tag'
+
+function Wrapper({ variant }: { variant: Variant }) {
+  return variant === 'tag'
+    ? <section className="festive"><Notes /></section>
+    : <div className={variant === 'class' ? 'festive' : undefined}><Notes /></div>
+}
+
+// Готує поле й прокрутку, змінює обгортку й читає, що лишилося.
+function check(next: Variant) {
+  const box = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(box)
+  flushSync(() => root.render(<Wrapper variant="plain" />))
+  const input = box.querySelector('input')!
+  input.value = 'нотатка'
+  input.focus()
+  input.setSelectionRange(2, 5)
+  box.querySelector('.scroll')!.scrollTop = 100
+  flushSync(() => root.render(<Wrapper variant={next} />))
+  const result = {
+    focus: document.activeElement!.tagName,
+    text: box.querySelector('input')!.value || 'порожньо',
+    selection: box.querySelector('input')!.selectionStart,
+    scroll: box.querySelector('.scroll')!.scrollTop,
+  }
+  root.unmount()
+  box.remove()
+  return result
+}
+
+const sameTag = check('class')
+const otherTag = check('tag')
+console.log('елемент у фокусі:', sameTag.focus, '|', otherTag.focus)
+console.log('текст у полі без стану React:', sameTag.text, '|', otherTag.text)
+console.log('початок виділення в полі:', sameTag.selection, '|', otherTag.selection)
+console.log('прокрутка області:', sameTag.scroll, '|', otherTag.scroll)
+```
+
+Файл `index.html` цієї й інших сторінок лабораторії однаковий: він має елемент `#root` і підключає `main.tsx`.
+
+Файл `spa/src/lab/f2-d02/browser/lost/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
+
+Збірка й перегляд, з теки `spa`:
+
+```bash
+npx vite build src/lab/f2-d02/browser/lost --config src/lab/f2-d02/lab.config.ts
+npx vite preview src/lab/f2-d02/browser/lost --config src/lab/f2-d02/lab.config.ts
+```
+
+Сторінка надрукувала в консоль чотири рядки. Перше значення в кожному належить зміні класу, друге зміні тега:
+
+```text
+елемент у фокусі: INPUT | BODY
+текст у полі без стану React: нотатка | порожньо
+початок виділення в полі: 2 | 0
+прокрутка області: 100 | 0
+```
+
+Те саме в таблиці:
 
 | Що перевіряли | Той самий тег, інший клас | Інший тег |
 |---------------|---------------------------|-----------|
@@ -187,9 +444,19 @@ React не зберігає два окремі дерева елементів,
 
 Лекція «Компоненти й модулі» показала, що елемент є об'єктом із полем `type`. Для тегів це рядок на кшталт `'div'`, а
 для компонентів це сама функція. React порівнює тип строгою рівністю. Лекція «Значення й посилання» пояснила, що
-функції порівнюються за посиланням, а не за вмістом. Перевірмо, що з цього випливає:
+функції порівнюються за посиланням, а не за вмістом. Перевірмо, що з цього випливає.
+
+Функція `memo` створює обгортку над компонентом, а докладно її вивчає день «Мемоізація і React Compiler». Кожен рядок
+досліду стоїть у коді як `on ? <перший /> : <другий />` усередині `<div>`. Перед перемиканням лічильник дорівнює 3.
+
+Файл `spa/src/lab/f2-d02/types.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/types.test.tsx --disable-console-intercept`:
 
 ```tsx
+import { memo, useState, type ReactNode } from 'react'
+import { test } from 'vitest'
+import { Turnstile } from './museum'
+import { countAfter } from './toggle'
+
 const SameFunction = Turnstile
 const Remembered = memo(Turnstile)
 
@@ -198,10 +465,35 @@ function TwinOne({ hall }: { hall: string }) {
   return <button onClick={() => setCount(count + 1)}>{hall}: пройшло {count}</button>
 }
 // TwinTwo має точно такий самий код
+function TwinTwo({ hall }: { hall: string }) {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>{hall}: пройшло {count}</button>
+}
+
+function FrameA({ children }: { children: ReactNode }) { return <div>{children}</div> }
+function FrameB({ children }: { children: ReactNode }) { return <div>{children}</div> }
+
+test('що вважається тим самим типом', () => {
+  const rows: [string, (on: boolean) => ReactNode][] = [
+    ['SameFunction і Turnstile', (on) => (on ? <SameFunction hall="Схід" /> : <Turnstile hall="Схід" />)],
+    ['TwinOne і TwinTwo', (on) => (on ? <TwinOne hall="Схід" /> : <TwinTwo hall="Схід" />)],
+    ['Remembered і Turnstile', (on) => (on ? <Remembered hall="Схід" /> : <Turnstile hall="Схід" />)],
+    ['FrameA і FrameB', (on) => (on ? <FrameA><Turnstile hall="Схід" /></FrameA> : <FrameB><Turnstile hall="Схід" /></FrameB>)],
+  ]
+  for (const [label, view] of rows) {
+    console.log(label.padEnd(25), 'лічильник після перемикання:', countAfter((on) => <div>{view(on)}</div>))
+  }
+})
 ```
 
-Функція `memo` створює обгортку над компонентом, а докладно її вивчає день «Мемоізація і React Compiler». Кожен рядок
-таблиці стоїть у коді як `on ? <перший /> : <другий />` усередині `<div>`. Перед перемиканням лічильник дорівнює 3.
+```text
+SameFunction і Turnstile  лічильник після перемикання: 3
+TwinOne і TwinTwo         лічильник після перемикання: 0
+Remembered і Turnstile    лічильник після перемикання: 0
+FrameA і FrameB           лічильник після перемикання: 0
+```
+
+Те саме в таблиці, разом із причиною:
 
 | Перший і другий запис | Лічильник після перемикання | Чому |
 |-----------------------|-----------------------------|------|
@@ -215,17 +507,58 @@ function TwinOne({ hall }: { hall: string }) {
 дає `false`, і React знищує все піддерево. Ту саму помилку дає функція, яка створює компонент, якщо викликати її під
 час рендеру:
 
+Файл `spa/src/lab/f2-d02/inside.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/inside.test.tsx --disable-console-intercept`:
+
 ```tsx
-function Page() {
-  const Framed = withBorder(Counter)   // withBorder повертає нову функцію-компонент
-  return <Framed />
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useState, type ComponentType } from 'react'
+import { test } from 'vitest'
+
+function Counter() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>пройшло {count}</button>
 }
+
+// Повертає нову функцію-компонент, яка малює рамку навколо переданого компонента.
+function withBorder(Inner: ComponentType) {
+  return function Bordered() {
+    return <div className="border"><Inner /></div>
+  }
+}
+
+// Помилка навмисна: withBorder викликано під час рендеру, тож тип щоразу новий.
+function Page({ title }: { title: string }) {
+  const Framed = withBorder(Counter)   // withBorder повертає нову функцію-компонент
+  return <section><h1>{title}</h1><Framed /></section>
+}
+
+test('компонент, створений під час рендеру', () => {
+  const { rerender } = render(<Page title="Зал 1" />)
+  for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button'))
+  console.log('до рендеру батька:', screen.getByRole('button').textContent)
+  rerender(<Page title="Зал 2" />)
+  console.log('після рендеру батька:', screen.getByRole('button').textContent)
+})
 ```
 
-Такий запис теж дав лічильник 0 після рендеру батька. Він трапляється частіше, бо вкладеної функції в коді не видно.
-Лінт вашого проєкту ловить обидва випадки: він повідомляє помилку `Cannot create components during render` від правила
-`react-hooks/static-components`. Двійників, `memo` і зміну обгортки він не помічає, бо вони є коректним кодом, а лінт
-не знає, чи хотіли ви зберегти стан. Запис зі зміною тега `<section>` на `<div>` не дав жодного повідомлення.
+```text
+до рендеру батька: пройшло 3
+після рендеру батька: пройшло 0
+```
+
+Такий запис дав лічильник 0 після рендеру батька, хоча батько лише змінив заголовок. Він трапляється частіше за
+вкладене оголошення, бо вкладеної функції в коді не видно. Лінт вашого проєкту ловить обидва випадки. Команда
+`npx eslint src/lab/f2-d02/inside.test.tsx` з теки `spa` надрукувала, серед іншого, такі рядки:
+
+```text
+  20:36  error  Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+```
+
+Наприкінці повідомлення стоїть назва правила, `react-hooks/static-components`. Двійників, `memo` і зміну обгортки він не помічає, бо вони є коректним кодом, а лінт
+не знає, чи хотіли ви зберегти стан. Файли `types.test.tsx` і `complaints.test.tsx`, де є двійники, `memo` і зміна тега
+`<section>` на `<div>`, не дали жодного повідомлення.
 
 ## Що таке позиція
 
@@ -245,6 +578,47 @@ function Page() {
 | `{on ? [<Turnstile key="t" />] : <Turnstile key="t" />}` | 3 | масив є єдиною дитиною, його елементи стають дітьми `<div>`, ключ збігся |
 | `{on ? [<Turnstile key="t" />] : <Turnstile key="t" />}<p>сусід</p>` | 0 | масив займає перше місце як окрема група |
 
+Таблицю дав такий дослід. Підписи в ньому коротші за записи в таблиці, а порядок рядків той самий. Константа `t` тут
+є одним і тим самим елементом турнікета, щоб записи були коротшими.
+
+Файл `spa/src/lab/f2-d02/positions.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/positions.test.tsx --disable-console-intercept`:
+
+```tsx
+import { Fragment, type ReactNode } from 'react'
+import { test } from 'vitest'
+import { Banner, Turnstile } from './museum'
+import { countAfter } from './toggle'
+
+const t = <Turnstile hall="Схід" />
+
+test('що таке позиція', () => {
+  const rows: [string, (on: boolean) => ReactNode][] = [
+    ['{on && <Banner />}<Turnstile />', (on) => <>{on && <Banner />}{t}</>],
+    ['{on && <Turnstile />}{!on && <Turnstile />}', (on) => <>{on && t}{!on && t}</>],
+    ['{list.map(...)}<Turnstile />', (on) => <>{(on ? ['а', 'б', 'в'] : ['а']).map((x) => <p key={x}>{x}</p>)}{t}</>],
+    ['{on ? <><Turnstile /></> : <Turnstile />}', (on) => (on ? <>{t}</> : t)],
+    ['той самий фрагмент і сусід <p>', (on) => <>{on ? <>{t}</> : t}<p>сусід</p></>],
+    ['фрагмент із ключем', (on) => (on ? <Fragment key="x">{t}</Fragment> : t)],
+    ['[<Turnstile key="t" />] і <Turnstile key="t" />', (on) => (on ? [<Turnstile key="t" hall="Схід" />] : <Turnstile key="t" hall="Схід" />)],
+    ['той самий масив і сусід <p>', (on) => <>{on ? [<Turnstile key="t" hall="Схід" />] : <Turnstile key="t" hall="Схід" />}<p>сусід</p></>],
+  ]
+  for (const [label, view] of rows) {
+    console.log(label.padEnd(48), countAfter((on) => <div>{view(on)}</div>))
+  }
+})
+```
+
+```text
+{on && <Banner />}<Turnstile />                  3
+{on && <Turnstile />}{!on && <Turnstile />}      0
+{list.map(...)}<Turnstile />                     3
+{on ? <><Turnstile /></> : <Turnstile />}        3
+той самий фрагмент і сусід <p>                   0
+фрагмент із ключем                               0
+[<Turnstile key="t" />] і <Turnstile key="t" />  3
+той самий масив і сусід <p>                      0
+```
+
 Третій рядок дає корисний висновок. Лекція про спільний стан попереджала, що поява нового сусіда може зсунути
 компонент, але список перед компонентом цього не робить. Причина в тому, що запис `<div>{list}<Turnstile /></div>` має
 рівно двох дітей: масив і турнікет. Хоч би скільки рядків було в масиві, турнікет лишається другим.
@@ -257,9 +631,24 @@ function Page() {
 
 Ключ змінює порівняння не лише в списках. Згадаймо запис, де банер зсуває турнікет:
 
+Файл `spa/src/lab/f2-d02/banner-key.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/banner-key.test.tsx --disable-console-intercept`:
+
 ```tsx
-on ? <div><Banner /><Turnstile /></div> : <div><Turnstile /></div>                   // лічильник 0
-on ? <div><Banner /><Turnstile key="t" /></div> : <div><Turnstile key="t" /></div>   // лічильник 3
+import { test } from 'vitest'
+import { Banner, Turnstile } from './museum'
+import { countAfter } from './toggle'
+
+test('ключ поза списком', () => {
+  console.log('без ключа:', countAfter((on) =>
+    on ? <div><Banner /><Turnstile hall="Схід" /></div> : <div><Turnstile hall="Схід" /></div>))
+  console.log('з ключем: ', countAfter((on) =>
+    on ? <div><Banner /><Turnstile key="t" hall="Схід" /></div> : <div><Turnstile key="t" hall="Схід" /></div>))
+})
+```
+
+```text
+без ключа: 0
+з ключем:  3
 ```
 
 Без ключа турнікет змінив номер, і на старому місці опинився інший тип. Із ключем React шукає турнікет за ключем серед
@@ -270,9 +659,22 @@ on ? <div><Banner /><Turnstile key="t" /></div> : <div><Turnstile key="t" /></di
 Друга скарга тепер теж має пояснення й вихід. Лекція про спільний стан уже описала цей вихід, тому тут лише запуск.
 Святковому режиму потрібен незмінний тег обгортки, а залам потрібен ключ:
 
+Файл `spa/src/lab/f2-d02/fixes.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/fixes.test.tsx --disable-console-intercept`:
+
 ```tsx
-<div className={festive ? 'festive' : undefined}><Turnstile hall="Схід" /></div>
-<div><Turnstile key={hall} hall={hall} /></div>
+import { test } from 'vitest'
+import { Turnstile } from './museum'
+import { report } from './toggle'
+
+test('вихід для обох скарг', () => {
+  report('святковий, одна обгортка', (festive) => (
+    <div className={festive ? 'festive' : undefined}><Turnstile hall="Схід" /></div>
+  ))
+  report('зміна залу, key', (on) => {
+    const hall = on ? 'Захід' : 'Схід'
+    return <div><Turnstile key={hall} hall={hall} /></div>
+  })
+})
 ```
 
 ```text
@@ -283,6 +685,56 @@ on ? <div><Banner /><Turnstile key="t" /></div> : <div><Turnstile key="t" /></di
 Останній запис показує межу ключа. Повернення до східного залу дало 0, а не 3, бо ключ не зберігає стан десь окремо, а
 лише вирішує, чи лишається екземпляр. Старий екземпляр видалено. Щоб кожен зал пам'ятав свій лічильник, стан треба
 підняти у батька, як показала лекція про спільний стан.
+
+## Що винести з частини 1
+
+- React не шукає найменшої зміни між деревами, бо це надто дорого. Він бере швидке правило, яке спирається на тип і
+  ключ.
+- Узгодження відбувається під час рендеру: React порівнює нові елементи із записами дітей того самого батька, рівень
+  за рівнем.
+- Інший тип на позиції видаляє старий запис разом з усім під ним. Зникає стан, а у вузлах документа ще й фокус,
+  введений текст і прокрутка.
+- Новий рендер іде раніше за прибирання старого піддерева, тому прибирання вже не бачить старих вузлів у документі.
+- Тип порівнюється строгою рівністю. Два імені однієї функції дають той самий тип, а двійники з однаковим кодом,
+  обгортка `memo` чи компонент, створений під час рендеру, дають інший.
+- Позиція є номером серед дітей одного батька. Значення `false` займає місце, масив займає одне місце, а фрагмент без
+  ключа пропускається лише тоді, коли він єдина дитина.
+- Ключ замінює номер для будь-якої дитини, але діє лише всередині одного батька й не зберігає стану видаленого
+  екземпляра.
+
+## Зупинка після частини 1: перевірте себе
+
+**1. Святковий режим міняє `<div>` на `<section>` навколо турнікета. Чому лічильник обнулився і як це виправити?**
+
+<details><summary>Відповідь</summary>
+
+Тип обгортки змінився, тому React видалив старий запис разом із турнікетом і його станом. Виправлення: лишити той
+самий тег і змінювати лише клас.
+
+</details>
+
+**2. Чому `TwinOne` і `TwinTwo` з однаковим кодом не зберігають стан при перемиканні?**
+
+<details><summary>Відповідь</summary>
+
+React порівнює тип строгою рівністю, а це дві різні функції. Однаковий код нічого не змінює.
+
+</details>
+
+**3. Чому прибирання ефекту старого батька не може прочитати старі вузли з документа?**
+
+<details><summary>Відповідь</summary>
+
+Новий рендер і коміт нового піддерева відбуваються раніше за прибирання старого. У нашому досліді прибирання батька
+`A` вже бачило в документі вузол `B`.
+
+</details>
+
+## Частина 2 з 2. Списки й ціна змін
+
+Перша частина пояснила, як React вирішує долю однієї дитини за типом, позицією й ключем. Тепер дітей багато. Ви
+побачите, як React зіставляє список, скільки вузлів він переносить за різних ключів і скільки мілісекунд коштує
+скидання великого піддерева.
 
 ## Як React зіставляє список
 
@@ -329,7 +781,42 @@ on ? <div><Banner /><Turnstile key="t" /></div> : <div><Turnstile key="t" /></di
 | `c` | 2 | 3 | перенести |
 
 Людина бачить в обох випадках одне перенесення, а React у другому робить три. Об'єкт `MutationObserver`, який записує
-зміни документа й уже знайомий вам із лекції «Списки й ключі», підтверджує це:
+зміни документа й уже знайомий вам із лекції «Списки й ключі», підтверджує це. Він повідомляє про зміни не одразу, а
+в мікрозавданні після оновлення, тому тест перед читанням журналу чекає `await Promise.resolve()`.
+
+Файл `spa/src/lab/f2-d02/moves.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/moves.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function List({ items }: { items: string[] }) {
+  return <ul>{items.map((x) => <li key={x}>{x}</li>)}</ul>
+}
+
+// Записує, які вузли React забрав і вставив під час одного оновлення списку.
+async function moves(next: string[]) {
+  const { container, rerender, unmount } = render(<List items={['a', 'b', 'c', 'd']} />)
+  const log: string[] = []
+  const observer = new MutationObserver((records) => {
+    for (const r of records) {
+      r.removedNodes.forEach((n) => log.push('забрано ' + n.textContent))
+      r.addedNodes.forEach((n) => log.push('вставлено ' + n.textContent))
+    }
+  })
+  observer.observe(container.querySelector('ul')!, { childList: true })
+  rerender(<List items={next} />)
+  await Promise.resolve() // записи спостерігача приходять у мікрозавданні
+  observer.disconnect()
+  unmount()
+  return log.join(', ')
+}
+
+test('скільки вузлів переносить React', async () => {
+  console.log('a в кінець:', await moves(['b', 'c', 'd', 'a']))
+  console.log('d на початок:', await moves(['d', 'a', 'b', 'c']))
+})
+```
 
 ```text
 a в кінець: забрано a, вставлено a
@@ -341,7 +828,104 @@ d на початок: забрано a, вставлено a, забрано b,
 Лекція «Списки й ключі» порахувала видалення першого рядка під jsdom і попередила, що в браузері числа не
 перераховувала. Тут те саме зроблено в Chrome для шести дій. Рядок складається з `<li>` і `<span>`, а компонент рядка
 має власний стан. Кожна клітинка має вигляд «змінено текстів / вставлено / забрано / створено елементів». Вузол, який
-просто перенесено, вважається і вставленим, і забраним.
+просто перенесено, вважається і вставленим, і забраним. Змінені тексти й вузли рахує `MutationObserver`, а створені
+елементи рахує функція `vi.spyOn`: вона підміняє `document.createElement` спостерігачем, який запам'ятовує кожен
+виклик.
+
+Файл нижче повторює цей дослід у Vitest. Його вивід до останньої цифри збігся з таблицею, отриманою в Chrome:
+
+Файл `spa/src/lab/f2-d02/thousand.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/thousand.test.tsx --disable-console-intercept`:
+
+```tsx
+import { render } from '@testing-library/react'
+import { useState } from 'react'
+import { test, vi } from 'vitest'
+
+type Item = { id: number; name: string }
+type KeyKind = 'id' | 'index' | 'random'
+
+let rowCalls = 0
+
+// Рядок має власний стан, як рядок справжнього списку з позначкою «вибрано».
+function Row({ name }: { name: string }) {
+  rowCalls++
+  const [picked] = useState(false)
+  return <li className={picked ? 'picked' : undefined}><span>{name}</span></li>
+}
+
+function List({ items, keyKind }: { items: Item[]; keyKind: KeyKind }) {
+  return (
+    <ul>
+      {items.map((item, index) => {
+        const key = keyKind === 'id' ? item.id : keyKind === 'index' ? index : Math.random()
+        return <Row key={key} name={item.name} />
+      })}
+    </ul>
+  )
+}
+
+const start: Item[] = Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `рядок ${i}` }))
+const extra: Item = { id: 1000, name: 'новий рядок' }
+const actions: [string, (list: Item[]) => Item[]][] = [
+  ['додати в кінець', (list) => [...list, extra]],
+  ['додати на початок', (list) => [extra, ...list]],
+  ['перший перенести в кінець', (list) => [...list.slice(1), list[0]]],
+  ['останній перенести на початок', (list) => [list[list.length - 1], ...list.slice(0, -1)]],
+  ['розвернути весь список', (list) => [...list].reverse()],
+  ['нічого не змінювати', (list) => [...list]],
+]
+
+// Повертає «змінено текстів / вставлено / забрано / створено елементів» для однієї дії.
+async function measure(keyKind: KeyKind, change: (list: Item[]) => Item[]) {
+  const { container, rerender, unmount } = render(<List items={start} keyKind={keyKind} />)
+  let texts = 0
+  let added = 0
+  let removed = 0
+  const observer = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'characterData') texts++
+      added += r.addedNodes.length
+      removed += r.removedNodes.length
+    }
+  })
+  observer.observe(container.querySelector('ul')!, { childList: true, subtree: true, characterData: true })
+  const create = vi.spyOn(document, 'createElement')
+  rowCalls = 0
+  rerender(<List items={change(start)} keyKind={keyKind} />)
+  const created = create.mock.calls.length
+  create.mockRestore()
+  await Promise.resolve()
+  observer.disconnect()
+  unmount()
+  return { cell: `${texts} / ${added} / ${removed} / ${created}`, calls: rowCalls }
+}
+
+test('шість дій над тисячею рядків', async () => {
+  const calls = new Set<number>()
+  console.log('дія'.padEnd(30), '| key={id}'.padEnd(20), '| key={index}'.padEnd(20), '| key={Math.random()}')
+  for (const [label, change] of actions) {
+    const cells = []
+    for (const kind of ['id', 'index', 'random'] as const) {
+      const r = await measure(kind, change)
+      cells.push(r.cell)
+      calls.add(r.calls)
+    }
+    console.log(label.padEnd(30), '|', cells[0].padEnd(17), '|', cells[1].padEnd(17), '|', cells[2])
+  }
+  console.log('викликів функції рядка за одну дію:', [...calls].sort().join(' або '))
+})
+```
+
+```text
+дія                            | key={id}           | key={index}        | key={Math.random()}
+додати в кінець                | 0 / 1 / 0 / 2     | 0 / 1 / 0 / 2     | 0 / 1001 / 1000 / 2002
+додати на початок              | 0 / 1 / 0 / 2     | 1000 / 1 / 0 / 2  | 0 / 1001 / 1000 / 2002
+перший перенести в кінець      | 0 / 1 / 1 / 0     | 1000 / 0 / 0 / 0  | 0 / 1000 / 1000 / 2000
+останній перенести на початок  | 0 / 999 / 999 / 0 | 1000 / 0 / 0 / 0  | 0 / 1000 / 1000 / 2000
+розвернути весь список         | 0 / 999 / 999 / 0 | 1000 / 0 / 0 / 0  | 0 / 1000 / 1000 / 2000
+нічого не змінювати            | 0 / 0 / 0 / 0     | 0 / 0 / 0 / 0     | 0 / 1000 / 1000 / 2000
+викликів функції рядка за одну дію: 1000 або 1001
+```
 
 | Дія над 1000 рядків | `key={id}` | `key={index}` | `key={Math.random()}` |
 |---------------------|------------|---------------|-----------------------|
@@ -367,18 +951,92 @@ d на початок: забрано a, вставлено a, забрано b,
 чужого імені, як показала лекція «Списки й ключі». Спершу правильність, а ціну міряють окремо.
 
 **Випадковий ключ є найгіршим у кожному рядку.** Він видаляє весь список і будує його знову навіть тоді, коли нічого
-не змінилося. Лінт вашого проєкту тут допомагає: на `key={Math.random()}` він дав помилку `Cannot call impure function
-during render` від правила `react-hooks/purity`. На `key={index}` лінт не сказав нічого, бо такий запис інколи є
+не змінилося. Лінт вашого проєкту тут допомагає: на `Math.random()` у ключі він дав помилку `Cannot call impure function
+during render` від правила `react-hooks/purity`. Команда `npx eslint src/lab/f2-d02/thousand.test.tsx` з теки `spa`
+надрукувала, серед іншого, такий рядок:
+
+```text
+  21:80  error  Error: Cannot call impure function during render
+```
+ На `key={index}` лінт не сказав нічого, бо такий запис інколи є
 коректним.
 
 Ще один стовпчик у цю таблицю не поміщається, бо він однаковий скрізь. Функція рядка викликалася 1000 разів, а коли
-рядків ставало більше, то 1001 раз, за будь-якого ключа й навіть у рядку «нічого не змінювати». Ключ не зменшує
+рядків ставало більше, то 1001 раз, за будь-якого ключа й навіть у рядку «нічого не змінювати». Це видно з
+останнього рядка виводу. Ключ не зменшує
 кількість викликів компонентів: він лише вирішує, що робити із записами й вузлами після цих викликів. Зменшувати
 кількість викликів вчить день про мемоізацію.
 
 ### Що відчуває перенесений вузол
 
-Перенесення не є безкоштовним і для самого вузла. Ми перевірили в Chrome дві властивості на списку `a b c d`.
+Перенесення не є безкоштовним і для самого вузла. Ми перевірили в Chrome дві властивості на списку `a b c d`. Кожен
+елемент має поле й власну прокручувану область. Сторінка прокручує всі області на 100 пікселів, ставить фокус у поле
+`a` чи `d`, переставляє список і читає, де фокус і скільки прокрутки лишилося.
+
+Файл `spa/src/lab/f2-d02/browser/moved/main.tsx`:
+
+```tsx
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+
+// Кожен елемент списку має поле й власну прокручувану область.
+function List({ items }: { items: string[] }) {
+  return (
+    <ul>
+      {items.map((x) => (
+        <li key={x} id={x}>
+          <input aria-label={x} />
+          <div className="scroll" style={{ height: 30, overflow: 'auto' }}>
+            <div style={{ height: 300 }}>{x}</div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const START = ['a', 'b', 'c', 'd']
+const ORDERS: [string, string[]][] = [
+  ['d на початок', ['d', 'a', 'b', 'c']],
+  ['a в кінець', ['b', 'c', 'd', 'a']],
+]
+
+function run(order: string[], focusOn: string) {
+  const box = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(box)
+  flushSync(() => root.render(<List items={START} />))
+  box.querySelectorAll<HTMLElement>('.scroll').forEach((s) => (s.scrollTop = 100))
+  const input = box.querySelector<HTMLInputElement>(`#${focusOn} input`)!
+  input.focus()
+  flushSync(() => root.render(<List items={order} />))
+  const scroll = START.map((x) => box.querySelector(`#${x} .scroll`)!.scrollTop)
+  const kept = document.activeElement === input
+  root.unmount()
+  box.remove()
+  return { kept, scroll }
+}
+
+for (const [label, order] of ORDERS) {
+  for (const focusOn of ['a', 'd']) {
+    const r = run(order, focusOn)
+    console.log(`${label}, фокус у полі ${focusOn}: фокус лишився ${r.kept}, scrollTop a b c d: ${r.scroll.join(' ')}`)
+  }
+}
+```
+
+Збірка й перегляд, з теки `spa`:
+
+```bash
+npx vite build src/lab/f2-d02/browser/moved --config src/lab/f2-d02/lab.config.ts
+npx vite preview src/lab/f2-d02/browser/moved --config src/lab/f2-d02/lab.config.ts
+```
+
+```text
+d на початок, фокус у полі a: фокус лишився true, scrollTop a b c d: 0 0 0 100
+d на початок, фокус у полі d: фокус лишився true, scrollTop a b c d: 0 0 0 100
+a в кінець, фокус у полі a: фокус лишився true, scrollTop a b c d: 0 100 100 100
+a в кінець, фокус у полі d: фокус лишився true, scrollTop a b c d: 0 100 100 100
+```
 
 **Фокус.** Ми ставили фокус у поле всередині одного з елементів, а потім переставляли список. Поле зберегло фокус у
 всіх чотирьох запусках, зокрема коли його вузол перенесено. Зняття вузла з документа за стандартом HTML скидає фокус,
@@ -405,41 +1063,162 @@ during render` від правила `react-hooks/purity`. На `key={index}` л
 
 - збірка для профілювання: `vite build --mode profile`, де `react-dom/client` підміняється на `react-dom/profiling`,
   бо лише вона рахує `actualDuration` у зібраному коді;
-- уповільнення процесора в чотири рази, задане командою браузера `Emulation.setCPUThrottlingRate`;
+- уповільнення процесора в чотири рази, задане командою браузера `Emulation.setCPUThrottlingRate`; у вікні Chrome те
+  саме дає поле **CPU** на вкладці Performance, як пояснила лекція «Профайлер»;
 - 5000 рядків, кожен із `<li>`, `<span>`, `<button>` і власним станом;
 - медіана 30 перемикань, а для додавання в список медіана 15 додавань; перші два проходи відкинуто;
-- два окремі запуски браузера, тому в клітинці стоїть два числа; комп'ютер у цей час виконував й іншу роботу.
+- два окремі запуски браузера, тому в клітинці стоїть два числа.
 
-Для заміру оновлення запускалося через функцію `flushSync`, яка змушує React виконати роботу негайно. Докладно її
-вивчає наступний день, а тут вона потрібна лише щоб точно побачити кінець роботи.
+Для заміру оновлення запускалося через функцію `flushSync`, з якою ви вже зустрілися вище. Тут вона потрібна, щоб
+точно побачити кінець роботи React.
+
+Файл `spa/src/lab/f2-d02/browser/cost/main.tsx`:
+
+```tsx
+import { Profiler, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+
+const ROWS = Number(new URLSearchParams(location.search).get('rows') ?? 5000)
+type Item = { id: number; name: string }
+type KeyKind = 'id' | 'index' | 'random'
+type Mode = 'class' | 'tag' | 'key'
+
+function Row({ name }: { name: string }) {
+  const [on, setOn] = useState(false)
+  return <li><span>{name}</span><button onClick={() => setOn(!on)}>{on ? 'так' : 'ні'}</button></li>
+}
+
+function Rows({ items, keyKind }: { items: Item[]; keyKind: KeyKind }) {
+  return (
+    <ul>
+      {items.map((item, index) => (
+        <Row key={keyKind === 'id' ? item.id : keyKind === 'index' ? index : Math.random()} name={item.name} />
+      ))}
+    </ul>
+  )
+}
+
+// Обгортка змінюється одним із трьох способів: клас, тег або ключ.
+function Screen({ mode, flip, items, keyKind }: { mode: Mode; flip: boolean; items: Item[]; keyKind: KeyKind }) {
+  const rows = <Rows items={items} keyKind={keyKind} />
+  if (mode === 'tag') return flip ? <section>{rows}</section> : <div>{rows}</div>
+  if (mode === 'key') return <div key={flip ? 'x' : 'y'}>{rows}</div>
+  return <div className={flip ? 'a' : 'b'}>{rows}</div>
+}
+
+const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+const makeItems = (n: number): Item[] => Array.from({ length: n }, (_, i) => ({ id: i, name: `рядок ${i}` }))
+
+// Виконує кілька оновлень і повертає медіани трьох чисел; перші два проходи відкидає.
+function measure(label: string, runs: number, propsFor: (step: number) => Parameters<typeof Screen>[0]) {
+  const box = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(box)
+  let actual = 0
+  const show = (step: number) => (
+    <Profiler id="screen" onRender={(_id, _phase, ms) => (actual = ms)}>
+      <Screen {...propsFor(step)} />
+    </Profiler>
+  )
+  flushSync(() => root.render(show(0)))
+  const a: number[] = []
+  const work: number[] = []
+  const layout: number[] = []
+  for (let step = 1; step <= runs + 2; step++) {
+    const t0 = performance.now()
+    flushSync(() => root.render(show(step)))
+    const t1 = performance.now()
+    void document.body.offsetHeight // браузер мусить порахувати стилі й розміри
+    const t2 = performance.now()
+    if (step > 2) {
+      a.push(actual)
+      work.push(t1 - t0)
+      layout.push(t2 - t1)
+    }
+  }
+  root.unmount()
+  box.remove()
+  const f = (x: number) => (ROWS >= 1000 ? Math.round(x).toString() : x.toFixed(1))
+  console.log(`${label} | actualDuration ${f(median(a))} | уся робота ${f(median(work))} | компонування ${f(median(layout))}`)
+}
+
+const base = makeItems(ROWS)
+// Для додавання на початок кожен крок має на один рядок більше, новий рядок стоїть першим.
+const grown = (step: number): Item[] => [
+  ...Array.from({ length: step }, (_, i) => ({ id: ROWS + step - i, name: `новий ${step - i}` })),
+  ...base,
+]
+
+measure('той самий тег, інший клас', 30, (s) => ({ mode: 'class', flip: s % 2 === 1, items: base, keyKind: 'id' }))
+measure('інший тег обгортки', 30, (s) => ({ mode: 'tag', flip: s % 2 === 1, items: base, keyKind: 'id' }))
+measure('інший key обгортки', 30, (s) => ({ mode: 'key', flip: s % 2 === 1, items: base, keyKind: 'id' }))
+for (const keyKind of ['id', 'index', 'random'] as const) {
+  measure(`додати рядок на початок, key ${keyKind}`, 15, (s) => ({ mode: 'class', flip: false, items: grown(s), keyKind }))
+}
+console.log('готово, рядків:', ROWS)
+```
+
+Збірка й перегляд, з теки `spa`:
+
+```bash
+npx vite build src/lab/f2-d02/browser/cost --config src/lab/f2-d02/lab.config.ts --mode profile
+npx vite preview src/lab/f2-d02/browser/cost --config src/lab/f2-d02/lab.config.ts
+```
+
+Сторінка починає міряти одразу після відкриття, тому уповільнення вмикають до перезавантаження сторінки. Перший запуск
+надрукував:
+
+```text
+той самий тег, інший клас | actualDuration 33 | уся робота 65 | компонування 0
+інший тег обгортки | actualDuration 71 | уся робота 169 | компонування 437
+інший key обгортки | actualDuration 68 | уся робота 159 | компонування 427
+додати рядок на початок, key id | actualDuration 39 | уся робота 74 | компонування 18
+додати рядок на початок, key index | actualDuration 30 | уся робота 79 | компонування 177
+додати рядок на початок, key random | actualDuration 68 | уся робота 449 | компонування 464
+готово, рядків: 5000
+```
+
+Другий запуск дав друге число в кожній клітинці таблиці нижче.
 
 Стовпчики означають таке. **`actualDuration`** є числом, яке компонент `<Profiler>` передає у свій колбек: скільки
 зайняв рендер піддерева. **Уся робота React** є часом до повернення з `flushSync`, тобто разом зі внесенням змін у
 документ. **Компонування** є часом, який браузер витратив на стилі й обчислення розмірів, коли ми попросили в нього
-висоту елемента. Малювання на екрані сюди не входить.
+висоту елемента рядком `document.body.offsetHeight`. Малювання на екрані сюди не входить.
 
 | Зміна над 5000 рядків, мс | `actualDuration` | Уся робота React | Компонування |
 |---------------------------|------------------|------------------|--------------|
-| той самий тег, інший клас | 35 і 31 | 66 і 60 | 0 і 0 |
-| інший тег обгортки | 76 і 76 | 185 і 183 | 464 і 472 |
-| інший `key` обгортки | 76 і 74 | 180 і 177 | 474 і 465 |
-| додати рядок на початок, `key={id}` | 33 і 36 | 66 і 69 | 17 і 18 |
-| додати рядок на початок, `key={index}` | 35 і 32 | 86 і 82 | 178 і 187 |
-| додати рядок на початок, випадковий `key` | 72 і 79 | 642 і 706 | 576 і 597 |
+| той самий тег, інший клас | 33 і 37 | 65 і 75 | 0 і 0 |
+| інший тег обгортки | 71 і 76 | 169 і 184 | 437 і 537 |
+| інший `key` обгортки | 68 і 69 | 159 і 164 | 427 і 438 |
+| додати рядок на початок, `key={id}` | 39 і 41 | 74 і 80 | 18 і 19 |
+| додати рядок на початок, `key={index}` | 30 і 31 | 79 і 83 | 177 і 182 |
+| додати рядок на початок, випадковий `key` | 68 і 73 | 449 і 479 | 464 і 458 |
 
 Перший висновок стосується ціни скидання. Зміна тега чи ключа обгортки над таким великим деревом коштує загалом
-близько 650 мс проти близько 65 мс для оновлення, тобто приблизно вдесятеро дорожче. Клас у цьому досліді не змінює
+від 590 до 720 мс проти 65–75 мс для оновлення, тобто приблизно вдесятеро дорожче. Клас у цьому досліді не змінює
 жодного стилю, тому компонування в першому рядку дорівнює нулю. Зміна класу, яка справді щось міняє на сторінці,
 коштувала б більше.
 
 Другий висновок стосується самого числа. За `actualDuration` скидання виглядає лише удвічі дорожчим, а за всією
-роботою вдесятеро. Для випадкового ключа різниця ще більша: 72 мс проти понад 1200 мс загалом. Причина в тому, що
+роботою вдесятеро. Для випадкового ключа різниця ще більша: близько 70 мс проти понад 900 мс загалом. Причина в тому, що
 `actualDuration` міряє лише рендер, а видалення й вставка вузлів та компонування браузера у це число не входять. Отже,
 день «Профайлер» показує вам лише частину ціни таких змін, і для цього випадку потрібен ще запис продуктивності в
 браузері.
 
-Третій висновок обмежує перші два. Той самий дослід на 50 рядках дав 1,1 мс для оновлення й близько 12 мс для скидання
-за того самого уповільнення. Це менше за 16,7 мс, тобто менше за час одного кадру при 60 кадрах на секунду. Отже, для
+Третій висновок обмежує перші два. Той самий дослід на 50 рядках, тобто сторінка з адресою, що закінчується на
+`?rows=50`, дав за того самого уповільнення 1,3 мс для оновлення й близько 10 мс для скидання:
+
+```text
+той самий тег, інший клас | actualDuration 0.9 | уся робота 1.3 | компонування 0.0
+інший тег обгортки | actualDuration 1.4 | уся робота 3.5 | компонування 6.6
+інший key обгортки | actualDuration 1.3 | уся робота 3.1 | компонування 6.1
+додати рядок на початок, key id | actualDuration 0.9 | уся робота 1.2 | компонування 0.9
+додати рядок на початок, key index | actualDuration 0.5 | уся робота 1.7 | компонування 3.5
+додати рядок на початок, key random | actualDuration 1.4 | уся робота 4.0 | компонування 8.6
+готово, рядків: 50
+```
+
+Скидання тут складається з роботи React і компонування: 3,5 і 6,6 мс для зміни тега. Це менше за 16,7 мс, тобто менше за час одного кадру при 60 кадрах на секунду. Отже, для
 невеликого піддерева, наприклад форми з десятком полів, ціна скидання не є причиною відмовлятися від ключа. Точну
 відповідь для вашого екрана дасть лише ваш власний замір.
 
@@ -502,7 +1281,7 @@ during render` від правила `react-hooks/purity`. На `key={index}` л
 ## Як це проявиться далі в React
 
 - **День «Пакетування оновлень».** Там ви побачите, що кілька викликів `set` дають один рендер, а отже, одне
-  узгодження. Функція `flushSync` з нашого заміру стане там головною темою.
+  узгодження. Функція `flushSync` з наших дослідів стане там головною темою.
 - **День «Мемоізація і React Compiler».** Сьогоднішній рядок про 1000 викликів без змін у документі є саме тією
   роботою, яку намагається зменшити `memo`. Також пам'ятайте, що обгортка `memo` є окремим типом, тому її треба
   застосовувати один раз, поза компонентом.

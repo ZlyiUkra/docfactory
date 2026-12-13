@@ -10,9 +10,14 @@ and Resetting State`, а наприкінці `Reconciliation`. Такий по�
 читанні немає.
 
 Приклади в документації написано на JavaScript. Обидві глави є на сервері `react-docs`, тому їх можна шукати там за
-назвою. Вікна з кодом на сторінці `Preserving and Resetting State` ми не запускали, а приклади-посилання на CodePen у
-другій главі не відкривали. Числа в цьому розборі взято з запусків лекції в Chrome 157 без вікна на продакшн-збірці.
-Там, де використано jsdom, тобто імітацію браузера всередині Node, це сказано поруч.
+назвою. Приклади-посилання на CodePen у другій главі ми не відкривали. Числа в цьому розборі взято з дослідів лекції.
+
+Приклади з документації можна запустити самому. Вони лежать у тій самій теці, що й приклади лекції,
+`spa/src/lab/f2-d02/`, а над кожним стоїть команда, яка його запускає. Приклад, узятий зі сторінки документації,
+записано у файл із закінченням `.test.jsx`, тобто звичайним JavaScript, як на самій сторінці. Тому `tsc` такого файла не
+перевіряє. Коментар на початку прикладу каже, що в ньому змінено порівняно зі сторінкою. Запускає ці файли Vitest під
+jsdom, тобто в імітації браузера всередині Node. Після розбору теку `spa/src/lab/f2-d02/` видаліть, як сказано в
+лекції.
 
 ## `Preserving and Resetting State`
 
@@ -38,7 +43,62 @@ and Resetting State`, а наприкінці `Reconciliation`. Такий по�
 Глава починає з твердження, що стан зберігає React, а не сам компонент, і пов'язує цей стан із позицією.
 
 Перший приклад зберігає один елемент у змінній `counter` і вставляє його двічі. Елемент один, а лічильників на екрані
-два, і в кожного свій стан. Ми перевірили те саме під jsdom: клацання першої кнопки дало вміст кнопок `1,0`. Під кутом
+два, і в кожного свій стан. Ми запустили цей приклад і клацнули першу кнопку:
+
+Файл `spa/src/lab/f2-d02/docs-counter-twice.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/docs-counter-twice.test.jsx --disable-console-intercept`:
+
+```jsx
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { test } from 'vitest'
+
+// Компоненти взято з розділу «State is tied to a position in the render tree» сторінки
+// «Preserving and Resetting State» без змін, лише без export default. Тест клацає першу кнопку.
+function App() {
+  const counter = <Counter />;
+  return (
+    <div>
+      {counter}
+      {counter}
+    </div>
+  );
+}
+
+function Counter() {
+  const [score, setScore] = useState(0);
+  const [hover, setHover] = useState(false);
+
+  let className = 'counter';
+  if (hover) {
+    className += ' hover';
+  }
+
+  return (
+    <div
+      className={className}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+    >
+      <h1>{score}</h1>
+      <button onClick={() => setScore(score + 1)}>
+        Add one
+      </button>
+    </div>
+  );
+}
+
+test('один елемент на двох позиціях', () => {
+  render(<App />)
+  fireEvent.click(screen.getAllByRole('button')[0])
+  console.log('лічильники після клацання першої кнопки:', screen.getAllByRole('heading').map((h) => h.textContent).join(','))
+})
+```
+
+```text
+лічильники після клацання першої кнопки: 1,0
+```
+
+Заголовки лічильників показали `1,0`. Під кутом
 алгоритму це очікувано. Лекція пояснила, що елемент є лише описом, а стан лежить у записі React для позиції. Один опис
 на двох позиціях дає два записи.
 
@@ -70,7 +130,7 @@ and Resetting State`, а наприкінці `Reconciliation`. Такий по�
 
 Під кутом алгоритму це перше припущення зі сторінки `Reconciliation`: різні типи дають різні дерева, тому React не
 порівнює їхній вміст. Лекція показала наслідки, про які глава не каже. Фокус, виділення й прокрутка теж зникають, бо
-вузли документа нові. Ціна на 5000 рядків становила близько 650 мс проти близько 65 мс для оновлення за чотирикратного
+вузли документа нові. Ціна на 5000 рядків становила від 590 до 720 мс проти 65–75 мс для оновлення за чотирикратного
 уповільнення процесора.
 
 **Застереження про вкладені компоненти.** Компонент `MyTextField` оголошено всередині `MyComponent`, і поле втрачає
@@ -91,7 +151,68 @@ and Resetting State`, а наприкінці `Reconciliation`. Такий по�
 компонентів мало.
 
 **`Option 2: Resetting state with a key`.** На обох гілках стоїть `Counter` зі своїм `key`. Глава наголошує, що ключі
-є не лише для списків. Це третій крок вашої практики. У примітці сказано, що ключі не є глобальними й визначають
+є не лише для списків. Це третій крок вашої практики. Ми запустили цей приклад, двічі додали очко гравцеві Taylor і
+двічі перемкнули гравця:
+
+Файл `spa/src/lab/f2-d02/docs-scoreboard-key.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/docs-scoreboard-key.test.jsx --disable-console-intercept`:
+
+```jsx
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { test } from 'vitest'
+
+// Компоненти взято з розділу «Option 2: Resetting state with a key» без змін, лише без export default
+// і без класів оформлення. Тест двічі додає очко Taylor, а потім двічі перемикає гравця.
+function Scoreboard() {
+  const [isPlayerA, setIsPlayerA] = useState(true);
+  return (
+    <div>
+      {isPlayerA ? (
+        <Counter key="Taylor" person="Taylor" />
+      ) : (
+        <Counter key="Sarah" person="Sarah" />
+      )}
+      <button onClick={() => {
+        setIsPlayerA(!isPlayerA);
+      }}>
+        Next player!
+      </button>
+    </div>
+  );
+}
+
+function Counter({ person }) {
+  const [score, setScore] = useState(0);
+  return (
+    <div>
+      <h1>{person}'s score: {score}</h1>
+      <button onClick={() => setScore(score + 1)}>
+        Add one
+      </button>
+    </div>
+  );
+}
+
+test('ключ скидає стан на тій самій позиції', () => {
+  render(<Scoreboard />)
+  const heading = () => screen.getByRole('heading').textContent
+  fireEvent.click(screen.getByText('Add one'))
+  fireEvent.click(screen.getByText('Add one'))
+  console.log('до перемикання:', heading())
+  fireEvent.click(screen.getByText('Next player!'))
+  console.log('інший гравець:', heading())
+  fireEvent.click(screen.getByText('Next player!'))
+  console.log('знову Taylor:', heading())
+})
+```
+
+```text
+до перемикання: Taylor's score: 2
+інший гравець: Sarah's score: 0
+знову Taylor: Taylor's score: 0
+```
+
+Повернення до Taylor дало 0, а не 2, бо екземпляр із ключем `Taylor` видалено, коли на позиції з'явився `Sarah`. У примітці сказано, що ключі не є глобальними й визначають
 позицію лише всередині батька. Лекція показала, що це означає для алгоритму: перехід на інший рівень чи до іншого
 батька скидає стан навіть за того самого ключа.
 
@@ -183,9 +304,50 @@ React усе одно будує його наново.
 
 **`DOM Elements Of The Same Type`.** Якщо тег той самий, React лишає той самий вузол і змінює лише атрибути, які
 змінилися. Глава показує два приклади. Зміна `className` не чіпає `title`. Зміна `color` у `style` не чіпає
-`fontWeight`. Ми перевірили це в Chrome через `MutationObserver`. Зміна класу дала один запис для атрибута `class`,
-вузол лишився тим самим, а `title` записів не дав. Зміна кольору дала один запис для атрибута `style`, де значення
-стало `color: green; font-weight: bold;`. Цей об'єкт записує зміну атрибута `style` цілою, тому змінилася лише одна
+`fontWeight`. Ми перевірили це в Chrome через `MutationObserver`, а потім ще раз у Vitest таким файлом:
+
+Файл `spa/src/lab/f2-d02/docs-same-tag.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/docs-same-tag.test.jsx --disable-console-intercept`:
+
+```jsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Пари елементів узято з розділу «DOM Elements Of The Same Type» глави «Reconciliation».
+// Тест записує спостерігачем, які атрибути змінив React і чи лишився вузол тим самим.
+async function changes(before, after) {
+  const { container, rerender, unmount } = render(before)
+  const node = container.firstChild
+  const log = []
+  const observer = new MutationObserver((records) => {
+    for (const r of records) log.push(`${r.type} ${r.attributeName ?? ''}`.trim())
+  })
+  observer.observe(container, { attributes: true, childList: true, subtree: true })
+  rerender(after)
+  await Promise.resolve()
+  observer.disconnect()
+  const same = container.firstChild === node
+  const style = node.getAttribute('style')
+  unmount()
+  return `записи: ${log.join(', ')} | вузол той самий: ${same}` + (style ? ` | style="${style}"` : '')
+}
+
+test('той самий тег змінює лише атрибути', async () => {
+  console.log('className:', await changes(<div className="before" title="stuff" />, <div className="after" title="stuff" />))
+  console.log('style:    ', await changes(
+    <div style={{color: 'red', fontWeight: 'bold'}} />,
+    <div style={{color: 'green', fontWeight: 'bold'}} />,
+  ))
+})
+```
+
+```text
+className: записи: attributes class | вузол той самий: true
+style:     записи: attributes style | вузол той самий: true | style="color: green; font-weight: bold;"
+```
+
+Обидва запуски дали те саме. Зміна класу дала один запис для атрибута `class`, вузол лишився тим самим, а `title`
+записів не дав. Зміна кольору дала один запис для атрибута `style`, де значення стало
+`color: green; font-weight: bold;`. Цей об'єкт записує зміну атрибута `style` цілою, тому змінилася лише одна
 властивість чи обидві, він показати не може. Отже, твердження про окрему властивість ми звірили лише з результатом.
 
 **`Component Elements Of The Same Type`.** Якщо тип компонента той самий, екземпляр лишається, а стан зберігається.
@@ -195,8 +357,55 @@ React передає нові пропси, викликає потрібні м
 **`Recursing On Children`.** Слово **recursing** тут означає, що те саме правило застосовується до дітей. React іде
 двома списками дітей одночасно й генерує зміну там, де вони різні. Додавання в кінець працює добре. Додавання на
 початок працює погано: глава показує список зі словами Duke і Villanova, де новий елемент Connecticut стає першим, і
-без ключів React змінює кожну дитину. Наш запуск на тисячі рядків із ключем-індексом, який у цьому сенсі поводиться
-так само, як відсутність ключа, дав 1000 змін тексту проти одного вставленого рядка з ключем `id`.
+без ключів React змінює кожну дитину. Ми запустили обидва списки глави, без ключів і з ключами `2014`, `2015` і `2016`
+з розділу `Keys`:
+
+Файл `spa/src/lab/f2-d02/docs-connecticut.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d02/docs-connecticut.test.jsx --disable-console-intercept`:
+
+```jsx
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Списки взято з розділів «Recursing On Children» і «Keys» глави «Reconciliation».
+// Тест рахує змінені тексти й вставлені вузли, коли Connecticut стає першим.
+async function count(before, after) {
+  const { container, rerender, unmount } = render(before)
+  let texts = 0
+  let added = 0
+  const observer = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'characterData') texts++
+      added += r.addedNodes.length
+    }
+  })
+  observer.observe(container, { childList: true, subtree: true, characterData: true })
+  rerender(after)
+  await Promise.resolve()
+  observer.disconnect()
+  unmount()
+  return `змінено текстів ${texts}, вставлено вузлів ${added}`
+}
+
+test('новий елемент на початку списку', async () => {
+  console.log('без ключів:', await count(
+    <ul><li>Duke</li><li>Villanova</li></ul>,
+    <ul><li>Connecticut</li><li>Duke</li><li>Villanova</li></ul>,
+  ))
+  console.log('з ключами: ', await count(
+    <ul><li key="2015">Duke</li><li key="2016">Villanova</li></ul>,
+    <ul><li key="2014">Connecticut</li><li key="2015">Duke</li><li key="2016">Villanova</li></ul>,
+  ))
+})
+```
+
+```text
+без ключів: змінено текстів 2, вставлено вузлів 1
+з ключами:  змінено текстів 0, вставлено вузлів 1
+```
+
+Без ключів React переписав тексти обох старих рядків і вставив третій рядок у кінець. З ключами він лише вставив новий
+рядок. Наш запуск на тисячі рядків із ключем-індексом, який у цьому сенсі поводиться так само, як відсутність ключа,
+дав 1000 змін тексту проти одного вставленого рядка з ключем `id`.
 
 **`Keys`.** Ключ дає змогу зіставити дітей між рендерами, тому React розуміє, що Connecticut є новим, а Duke і
 Villanova лише зсунулися. Далі глава дає поради.
@@ -229,7 +438,7 @@ Villanova лише зсунулися. Далі глава дає поради.
 
 - Алгоритм не намагається зіставити піддерева різних типів компонентів. Якщо ви чергуєте два типи з дуже схожим
   результатом, глава радить зробити один тип, хоч і додає, що на практиці команда цього проблемою не вважає. Наш замір
-  показав, чому можна не поспішати: на 50 рядках скидання коштувало близько 12 мс за чотирикратного уповільнення,
+  показав, чому можна не поспішати: на 50 рядках скидання коштувало близько 10 мс за чотирикратного уповільнення,
   тобто стало помітним лише на великому дереві.
 - Ключі мають бути стабільними, передбачуваними й унікальними. Значення від `Math.random()` змушує без потреби
   створювати екземпляри й вузли наново, а діти втрачають стан. Наш запуск на тисячі рядків дав 1000 видалень і 1000
