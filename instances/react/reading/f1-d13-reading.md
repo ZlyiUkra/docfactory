@@ -8,7 +8,10 @@
 тримайте поруч, коли пишете код. Специфікацій у сьогоднішньому читанні немає.
 
 Приклади в документації React написані на JavaScript, а ваш проєкт написано на TypeScript. Приклади цього розбору
-запущено на Node 24 або в Vitest під jsdom на React 19.3, а не в браузері.
+запущено на Node 24 або в Vitest під jsdom на React 19.3, а не в браузері. Кожен приклад лежить у тій самій теці
+`spa/src/lab/f1-d13/`, що й приклади лекції. Над файлом стоїть команда, яку виконують із теки `spa`, а під ним те, що
+надрукував запуск. Приклади зі сторінок документації лежать у файлах `.test.jsx`, тобто лишаються на JavaScript, як на
+сторінці, і `tsc` їх не перевіряє. Що саме в них змінено, сказано в коментарі над кодом.
 
 ## `Extracting State Logic into a Reducer`
 
@@ -98,7 +101,58 @@ JavaScript, а сторінка радить класти в нього міні
 
 Аргументів три. Перший є редюсером, другий є значенням, з якого обчислюється початковий стан, а третій необов'язковий
 аргумент `init` є функцією, яка обчислює цей стан. Знак питання в заголовку означає необов'язковий аргумент. Хук
-повертає масив із двох значень: поточний стан і `dispatch`.
+повертає масив із двох значень: поточний стан і `dispatch`. Ось перший приклад довідника у файлі тесту. Тест двічі
+клацає кнопку й друкує абзац:
+
+Файл `spa/src/lab/f1-d13/docs-age.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/docs-age.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useReducer } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код узято з довідника useReducer, розділ Adding a reducer to a component. Прибрано лише export default.
+function reducer(state, action) {
+  if (action.type === 'incremented_age') {
+    return {
+      age: state.age + 1
+    };
+  }
+  throw Error('Unknown action.');
+}
+
+function Counter() {
+  const [state, dispatch] = useReducer(reducer, { age: 42 });
+
+  return (
+    <>
+      <button onClick={() => {
+        dispatch({ type: 'incremented_age' })
+      }}>
+        Increment age
+      </button>
+      <p>Hello! You are {state.age}.</p>
+    </>
+  );
+}
+
+test('Counter із редюсером', async () => {
+  const user = userEvent.setup() // цей об'єкт натискає кнопки замість людини
+  render(<Counter />)
+  await user.click(screen.getByRole('button'))
+  await user.click(screen.getByRole('button'))
+  console.log(screen.getByRole('paragraph').textContent)
+})
+```
+
+```text
+Hello! You are 44.
+```
+
+Початковий вік 42, а кожне клацання надсилає дію `incremented_age`, тому після двох клацань на екрані 44. Наприкінці
+редюсера стоїть `throw Error('Unknown action.')`: так довідник радить зустрічати дію, якої редюсер не знає.
 
 ### `Caveats` до хука
 
@@ -144,7 +198,74 @@ JavaScript, а сторінка радить класти в нього міні
 запис з'являється двічі. Там є речення, яке ставить крапку в більшості суперечок: чистими мають бути лише компонент,
 ініціалізатор і редюсер, а обробники подій чистими бути не зобов'язані, тому React ніколи не викликає їх двічі.
 
-Розділ про старе значення містить ще й таймер `setTimeout`, який теж бачить старе значення. Лекція «Рендер, коміт і
+Розділ про старе значення варто побачити в роботі. Ось обробник із цього розділу в тому самому компоненті. Тест
+клацає кнопку один раз:
+
+Файл `spa/src/lab/f1-d13/docs-old-state.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/docs-old-state.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useReducer } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Редюсер і компонент узято з довідника useReducer, розділ Adding a reducer to a component, а обробник handleClick
+// складено з двох фрагментів розділу I've dispatched an action, but logging gives me the old state value. Рядок із
+// таймером на п'ять секунд прибрано, а решту рядків і коментарі сторінки залишено.
+function reducer(state, action) {
+  if (action.type === 'incremented_age') {
+    return {
+      age: state.age + 1
+    };
+  }
+  throw Error('Unknown action.');
+}
+
+function Counter() {
+  const [state, dispatch] = useReducer(reducer, { age: 42 });
+
+  function handleClick() {
+    console.log(state.age);  // 42
+
+    const action = { type: 'incremented_age' };
+    dispatch(action); // Request a re-render with 43
+    console.log(state.age);  // Still 42!
+
+    const nextState = reducer(state, action);
+    console.log(state);     // { age: 42 }
+    console.log(nextState); // { age: 43 }
+  }
+
+  return (
+    <>
+      <button onClick={handleClick}>
+        Increment age
+      </button>
+      <p>Hello! You are {state.age}.</p>
+    </>
+  );
+}
+
+test('стан у працюючому обробнику', async () => {
+  const user = userEvent.setup() // цей об'єкт натискає кнопки замість людини
+  render(<Counter />)
+  await user.click(screen.getByRole('button'))
+  console.log('на екрані після клацання:', screen.getByRole('paragraph').textContent)
+})
+```
+
+```text
+42
+42
+{ age: 42 }
+{ age: 43 }
+на екрані після клацання: Hello! You are 43.
+```
+
+Обидва рядки `state.age` надрукували 42, бо обробник бачить знімок свого рендеру. Виклик `reducer(state, action)` дав
+43 заздалегідь, і екран після клацання показує те саме число. Розділ містить ще й таймер `setTimeout`, який теж бачить
+старе значення. Лекція «Рендер, коміт і
 знімок стану» пояснила, чому так: кожен рендер має свій знімок.
 
 **Навіщо це вам.** Пастки практики майже збігаються з цією таблицею. Коли тест падає, спершу подивіться сюди: за
@@ -183,7 +304,10 @@ type keyword` пояснює, чому імпорт типу без слова `
 самий, `nodejs-docs`.
 
 Цей файл ви не змінюєте, але варто знати, що він робить. Функція `spawnSync` запускає окрему програму й чекає
-завершення. Значення `process.execPath` є шляхом до поточного Node. Ось той самий запис на нашому файлі:
+завершення. Значення `process.execPath` є шляхом до поточного Node. Ось той самий запис на файлі `check.ts` з лекції, який лежить у тій самій
+теці:
+
+Файл `spa/src/lab/f1-d13/spawn-check.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/spawn-check.test.ts --disable-console-intercept`:
 
 ```ts
 // @vitest-environment node
@@ -192,8 +316,8 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { test } from 'vitest'
 
-test('x', () => {
-  const file = fileURLToPath(new URL('../nd/check.ts', import.meta.url))
+test('окремий процес', () => {
+  const file = fileURLToPath(new URL('./check.ts', import.meta.url))
   const run = spawnSync(process.execPath, [file], { encoding: 'utf-8' })
   console.log({ status: run.status, stdout: run.stdout, stderr: run.stderr })
   console.log('window у цьому файлі:', typeof globalThis.window)

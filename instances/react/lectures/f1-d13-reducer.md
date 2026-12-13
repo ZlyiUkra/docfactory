@@ -3,7 +3,7 @@
 Вчора ви зібрали стан в одному батькові. Коли такого стану стає багато, з'являється нова проблема: правила його зміни
 розкидано по обробниках, і легко забути одне поле. Ця лекція пояснює редюсер, тобто функцію, у якій стоять усі такі
 правила. Ви побачите, коли саме React її викликає, чому вона мусить бути чистою і як перевірити її без браузера.
-Читання займе близько 45 хвилин.
+Скільки займає кожна частина, сказано в розділі «Як читати цю лекцію».
 
 Приклади з React запущено на версії 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node. Приклади без
 React запущено в самому Node 24. Вивід під прикладами справжній. Типи перевірено компілятором `tsc` версії 6.0. У
@@ -13,6 +13,15 @@ React запущено в самому Node 24. Вивід під приклад
 вона має версію 6.0. Це вимушене обмеження через ESLint. ESLint читає файли TypeScript через пакет
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
+
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d13/`. Файл, ім'я
+якого закінчується на `.test.tsx` чи `.test.jsx`, Vitest запускає як тест. Файл без React, ім'я якого закінчується
+просто на `.ts`, виконує сам Node командою `node`. Над кожним прикладом стоїть команда, яка його запускає, і тека, з
+якої її виконують. Прапорець `--disable-console-intercept` у командах Vitest просить друкувати кожен `console.log`
+одразу, без службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок
+Vitest ми не показуємо. Частина прикладів навмисно містить помилки, і `tsc` знайде їх, коли перевірятиме увесь
+`spa/src`. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f1-d13/`. Практика дня
+лежить в іншій теці, `spa/src/lessons/f1-d13/`, і від цього не постраждає.
 
 **Після лекції ви зможете пояснити:**
 
@@ -26,11 +35,36 @@ React запущено в самому Node 24. Вивід під приклад
 - що Node робить із файлом `.ts` і які записи він не приймає;
 - коли брати редюсер, а коли досить `useState`.
 
+## Як читати цю лекцію
+
+Лекція довга, тому її поділено на дві частини. Кожна частина розрахована на один підхід. Між частинами можна
+зупинитися на годину чи на день: кожна наступна починає з кількох речень про те, що з попередніх для неї потрібне.
+Перша частина закінчується розділом «Що винести з частини» з кількома твердженнями, які варто забрати з собою, і
+короткою зупинкою із запитаннями лише за цією частиною. Друга частина закінчується запитаннями за всю лекцію.
+
+Час у таблиці пораховано за обсягом тексту, по тисячі символів за хвилину, з округленням до п'яти хвилин угору. У час
+першої частини входить вступ лекції і цей розділ, у час другої розділи від «Перевірте себе» до кінця. Запуск коду з
+лекції іде понад цей час.
+
+| Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
+|---|---|---|---|---|
+| 1 | Від `useState` до редюсера | пральна машина, яка забуває час; перехід до редюсера за три кроки; коли React викликає редюсер і що отримує кожна дія; та сама функція `dispatch`; той самий стан і мутація в редюсері; чому редюсер мусить бути чистим; звідки назва | 30 хвилин | переписати компонент із кількома `useState` на редюсер і пояснити, коли й скільки разів React його викликає |
+| 2 | Типи, перевірка й вибір хука | п'ять помилок редюсера, які знаходить `tsc`; редюсер без типів; `dispatch` під час рендеру; перевірка без React і `console.assert`; як Node виконує TypeScript; рецепт; третій аргумент `useReducer`; `useState` чи `useReducer`; запитання за всю лекцію | 25 хвилин | перевірити редюсер без React, прочитати помилки `tsc` у редюсері й вибрати між `useState` і `useReducer` |
+
+**Разом на всю лекцію:** 55 хвилин.
+
+## Частина 1 з 2. Від `useState` до редюсера
+
+Ця частина починає з пральної машини, яка після кнопки «Стоп» показує 90 хвилин без програми. Ви перепишете її на
+редюсер за три кроки, побачите, коли саме React викликає редюсер, і зрозумієте, чому редюсер мусить бути чистим.
+
 ## Пральна машина, яка забуває час
 
 Ви робите панель керування пральною машиною. Людина обирає програму, а програма задає температуру й час. Кнопка
 «Старт» запускає прання, а якщо програму не обрано, панель показує попередження. Кнопка «Стоп» повертає панель у
 початковий стан. Полів стану п'ять, і ви пишете те, що вже вмієте:
+
+Частина файла `spa/src/lab/f1-d13/panel-state.test.tsx`, окремо не запускається:
 
 ```tsx
 function Panel() {
@@ -73,7 +107,9 @@ function Panel() {
 ```
 
 Тест клацає кнопки в такому порядку й друкує панель після кожного клацання. Компонент `Panel` і цей тест лежать в
-одному файлі, ім'я якого закінчується на `.test.tsx`. Команда `npx vitest run` запускає такий файл:
+одному файлі. Ось увесь файл:
+
+Файл `spa/src/lab/f1-d13/panel-state.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/panel-state.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -81,6 +117,44 @@ function Panel() {
 import { useState } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { test } from 'vitest'
+
+function Panel() {
+  const [program, setProgram] = useState('')
+  const [degrees, setDegrees] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+  const [running, setRunning] = useState(false)
+  const [warning, setWarning] = useState<string | null>(null)
+
+  function chooseCotton() {
+    setProgram('Бавовна')
+    setDegrees(60)
+    setMinutes(90)
+    setWarning(null)
+  }
+  function start() {
+    if (program === '') {
+      setWarning('Спершу оберіть програму')
+      return
+    }
+    setRunning(true)
+    setWarning(null)
+  }
+  function stop() {
+    setProgram('')
+    setDegrees(0)
+    setRunning(false)
+    setWarning(null)
+    // setMinutes(0) тут забуто
+  }
+  return (
+    <>
+      <p>{program || 'немає'}, {degrees}°, {minutes} хв, {running ? 'пере' : 'стоїть'}{warning && `, ${warning}`}</p>
+      <button onClick={chooseCotton}>Бавовна</button>
+      <button onClick={start}>Старт</button>
+      <button onClick={stop}>Стоп</button>
+    </>
+  )
+}
 
 test('панель', () => {
   const { container } = render(<Panel />)
@@ -94,8 +168,7 @@ test('панель', () => {
 })
 ```
 
-Решта прикладів із React у цій лекції лежать у таких самих файлах і починаються з тих самих рядків, тільки з `react`
-вони імпортують потрібний хук. Тому далі ми показуємо лише компонент і дії теста. Ось що надрукував цей тест:
+Ось що надрукував цей тест:
 
 ```text
 спочатку немає, 0°, 0 хв, стоїть
@@ -122,6 +195,8 @@ test('панель', () => {
 описує, що зробила людина. За домовленістю в дії є рядок `type` із назвою події, а в інших полях лежать дані, яких без
 події не дізнатися:
 
+Уривок, окремо не запускається:
+
 ```tsx
 <button onClick={() => dispatch({ type: 'start_pressed' })}>Старт</button>
 ```
@@ -139,8 +214,9 @@ test('панель', () => {
 **Редюсер** є функцією, яка отримує поточний стан і дію, а повертає наступний стан. Ось файл, який ми далі
 запускатимемо і в Vitest, і без нього:
 
+Файл `spa/src/lab/f1-d13/washer.ts`:
+
 ```ts
-// файл washer.ts
 export type Washer = {
   program: string
   degrees: number
@@ -205,7 +281,16 @@ export function washerReducer(washer: Washer, action: WasherAction): Washer {
 
 Хук `useReducer` отримує редюсер і початковий стан, а повертає поточний стан і функцію `dispatch`:
 
+Файл `spa/src/lab/f1-d13/panel-reducer.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/panel-reducer.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+// Цей коментар просить Vitest створити імітацію браузера, бо без документа компонент показати ніде.
+import { useReducer } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+import { IDLE, washerReducer } from './washer.ts'
+
 function Panel() {
   const [washer, dispatch] = useReducer(washerReducer, IDLE)
   return (
@@ -217,10 +302,21 @@ function Panel() {
     </>
   )
 }
+
+test('панель', () => {
+  const { container } = render(<Panel />)
+  const panel = () => container.querySelector('p')?.textContent // текст панелі, який зараз стоїть у документі
+  console.log('спочатку', panel())
+  for (const name of ['Старт', 'Бавовна', 'Старт', 'Стоп']) {
+    fireEvent.click(screen.getByText(name)) // клацання по кнопці з таким написом
+    console.log(name.padEnd(8), panel())
+  }
+  cleanup() // прибирає компонент із документа
+})
 ```
 
-Ми замінили в тому самому файлі старий компонент `Panel` новим і додали два імпорти: `import { useReducer } from
-'react'` та `import { IDLE, washerReducer } from './washer.ts'`. Сам тест не змінився, а надрукував він таке:
+Новий компонент лежить у новому файлі разом із тим самим тестом. Замість `useState` файл імпортує `useReducer`, а
+редюсер і початковий стан бере з `washer.ts`. Тест надрукував таке:
 
 ```text
 спочатку немає, 0°, 0 хв, стоїть
@@ -239,6 +335,8 @@ function Panel() {
 
 Новачок часто думає, що `dispatch` одразу викликає редюсер. Подивимося на справжній порядок. Компонент нижче записує
 кожну подію в масив `steps`, а обробник надсилає дві дії:
+
+Частина файла `spa/src/lab/f1-d13/dispatch-order.test.tsx`, окремо не запускається:
 
 ```tsx
 const steps: string[] = [] // журнал, у який кожен учасник дописує рядок
@@ -265,12 +363,42 @@ function Load() {
 
 Тест показує компонент, очищує журнал і клацає кнопку один раз:
 
+Файл `spa/src/lab/f1-d13/dispatch-order.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/dispatch-order.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<Load />)
-steps.length = 0 // перший показ теж дописав рядки, а нас цікавить лише клацання
-fireEvent.click(screen.getByRole('button'))
-console.log(steps.join('\n'))
-console.log(screen.getByRole('button').textContent) // напис на кнопці після клацання
+// @vitest-environment jsdom
+import { useReducer } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+const steps: string[] = [] // журнал, у який кожен учасник дописує рядок
+
+function reducer(n: number, action: { type: 'plus'; by: number }): number {
+  steps.push(`редюсер: стан ${n}, дія ${action.by}`)
+  return n + action.by
+}
+function Load() {
+  steps.push('тіло компонента: початок')
+  const [n, dispatch] = useReducer(reducer, 0)
+  steps.push(`тіло компонента: useReducer дав ${n}`)
+  return (
+    <button onClick={() => {
+      steps.push('обробник: початок')
+      dispatch({ type: 'plus', by: 1 })
+      steps.push('обробник: перший dispatch повернувся')
+      dispatch({ type: 'plus', by: 10 })
+      steps.push(`обробник: кінець, n усе ще ${n}`)
+    }}>кілограмів: {n}</button>
+  )
+}
+
+test('порядок dispatch і редюсера', () => {
+  render(<Load />)
+  steps.length = 0 // перший показ теж дописав рядки, а нас цікавить лише клацання
+  fireEvent.click(screen.getByRole('button'))
+  console.log(steps.join('\n'))
+  console.log(screen.getByRole('button').textContent) // напис на кнопці після клацання
+})
 ```
 
 ```text
@@ -310,7 +438,14 @@ console.log(screen.getByRole('button').textContent) // напис на кноп�
 **Функція `dispatch` одна на весь час життя компонента.** Перевіримо це на окремому компоненті. Він складає кожну
 отриману функцію в `Set`, тобто в колекцію, яка зберігає лише різні значення:
 
+Файл `spa/src/lab/f1-d13/same-dispatch.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/same-dispatch.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useReducer } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 const seen = new Set<unknown>()
 
 function Same() {
@@ -319,10 +454,12 @@ function Same() {
   return <button onClick={() => dispatch()}>{n}</button>
 }
 
-render(<Same />) // перший рендер
-fireEvent.click(screen.getByRole('button')) // другий рендер
-fireEvent.click(screen.getByRole('button')) // третій рендер
-console.log('різних функцій dispatch за три рендери:', seen.size)
+test('одна функція dispatch', () => {
+  render(<Same />) // перший рендер
+  fireEvent.click(screen.getByRole('button')) // другий рендер
+  fireEvent.click(screen.getByRole('button')) // третій рендер
+  console.log('різних функцій dispatch за три рендери:', seen.size)
+})
 ```
 
 ```text
@@ -344,7 +481,14 @@ console.log('різних функцій dispatch за три рендери:', 
 Але те саме правило робить мутацію небезпечною. Редюсер нижче змінює наявний об'єкт і повертає його, а інша дія
 повертає копію. Компонент показує хвилини, яких спочатку 30, а тест клацає дві кнопки й після кожної друкує екран:
 
+Файл `spa/src/lab/f1-d13/mutating-reducer.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/mutating-reducer.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useReducer } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 type W = { minutes: number; running: boolean }
 type A = { type: 'more' } | { type: 'noop' }
 
@@ -364,12 +508,14 @@ function Timer() {
   )
 }
 
-render(<Timer />)
-const shown = () => screen.getByText(/хв/).textContent // що стоїть у документі
-fireEvent.click(screen.getByText('ще'))
-console.log('після «ще»:', shown())
-fireEvent.click(screen.getByText('інше'))
-console.log('після «інше»:', shown())
+test('мутація в редюсері', () => {
+  render(<Timer />)
+  const shown = () => screen.getByText(/хв/).textContent // що стоїть у документі
+  fireEvent.click(screen.getByText('ще'))
+  console.log('після «ще»:', shown())
+  fireEvent.click(screen.getByText('інше'))
+  console.log('після «інше»:', shown())
+})
 ```
 
 ```text
@@ -396,8 +542,13 @@ console.log('після «інше»:', shown())
 першому лічильник стоїть у редюсері, а в другому він стоїть в обробнику, і номер приїжджає в дії. Кожне клацання додає
 один запис, а кнопка показує номери всіх записів. Тест клацає тричі кожен варіант без `<StrictMode>` і з ним:
 
+Файл `spa/src/lab/f1-d13/impure-counter.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/impure-counter.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
 import { StrictMode, useReducer, type ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
 
 type Item = { id: number; name: string }
 type S = { items: Item[] }
@@ -433,10 +584,12 @@ function run(label: string, tree: ReactNode) {
   cleanup()
 }
 
-run('лічильник у редюсері, без StrictMode:', <InReducer />)
-run('лічильник у редюсері, StrictMode:   ', <StrictMode><InReducer /></StrictMode>)
-run('лічильник в обробнику, без StrictMode:', <InHandler />)
-run('лічильник в обробнику, StrictMode:   ', <StrictMode><InHandler /></StrictMode>)
+test('лічильник у редюсері й в обробнику', () => {
+  run('лічильник у редюсері, без StrictMode:', <InReducer />)
+  run('лічильник у редюсері, StrictMode:   ', <StrictMode><InReducer /></StrictMode>)
+  run('лічильник в обробнику, без StrictMode:', <InHandler />)
+  run('лічильник в обробнику, StrictMode:   ', <StrictMode><InHandler /></StrictMode>)
+})
 ```
 
 ```text
@@ -462,11 +615,12 @@ run('лічильник в обробнику, StrictMode:   ', <StrictMode><InH
 | запис у `localStorage` | в ефекті чи обробнику | нічого, бо запис не є частиною стану |
 
 Те, що час не можна читати в редюсері, легко перевірити. Функція `reduce` проганяє той самий журнал дій двічі. Цей
-приклад не потребує React, тому його виконує сам Node командою `node clock.ts`. Як Node читає файл `.ts`, пояснено
+приклад не потребує React, тому його виконує сам Node, а команда стоїть над файлом. Як Node читає файл `.ts`, пояснено
 нижче:
 
+Файл `spa/src/lab/f1-d13/clock.ts`, запуск з теки `spa`: `node src/lab/f1-d13/clock.ts`:
+
 ```ts
-// файл clock.ts
 type T = { at: number }
 const r = (_state: T, _action: { type: 'pressed' }): T => ({ at: Date.now() })
 const log = [{ type: 'pressed' as const }]
@@ -493,17 +647,65 @@ Date.now у редюсері, той самий журнал дав той са�
 Звідси ще одна вигода: журнал дій і чистий редюсер повністю визначають стан. Теорія дня відтворює екран форми одним
 рядком `log.reduce(reducer, INITIAL)`. З нечистим редюсером відтворення не збіглося б.
 
+## Що винести з частини 1
+
+- Редюсер є функцією, яка отримує поточний стан і дію, а повертає наступний стан. Усі правила зміни стану лежать у
+  ній.
+- Дія описує, що зробила людина, а не яким має стати стан. Одна взаємодія людини дає одну дію, навіть якщо вона змінює
+  багато полів.
+- Виклик `dispatch` лише ставить дію в чергу. Редюсер виконується під час наступного рендеру, і кожна дія отримує
+  результат попередньої.
+- Після `dispatch` змінна стану в обробнику лишається старою, а функція `dispatch` та сама в усіх рендерах.
+- Якщо редюсер повертає той самий об'єкт, React пропускає оновлення, тому мутація в редюсері ховає зміну.
+- Редюсер мусить бути чистим, тому лічильник, час і випадкові числа обчислюють в обробнику й передають у дії.
+
+## Зупинка після частини 1: перевірте себе
+
+**1. Обробник надсилає дві дії підряд. Що отримує редюсер на другій дії?**
+
+<details><summary>Відповідь</summary>
+
+Результат першої дії. React проходить чергу під час наступного рендеру й передає кожній дії стан, який повернула
+попередня.
+
+</details>
+
+**2. Редюсер на дію «ще» робить `w.minutes += 10` і повертає `w`. Чому екран не оновився?**
+
+<details><summary>Відповідь</summary>
+
+Редюсер повернув той самий об'єкт. React порівнює новий стан зі старим через `Object.is`, бачить те саме посилання й
+пропускає оновлення.
+
+</details>
+
+**3. Чому під `<StrictMode>` лічильник `nextId++` у редюсері дає номери 2, 4, 6?**
+
+<details><summary>Відповідь</summary>
+
+У режимі `<StrictMode>` React викликає редюсер двічі на кожну дію й один результат відкидає. Зміну змінної поза
+редюсером відкинути нікому, тому лічильник зростає вдвічі швидше.
+
+</details>
+
+## Частина 2 з 2. Типи, перевірка й вибір хука
+
+Перша частина переписала пральну машину на редюсер і пояснила, чому він мусить бути чистим. Ця частина показує, які
+помилки редюсера знаходить компілятор `tsc`, як перевірити редюсер без React і що Node робить із файлом `.ts`, а
+наприкінці допомагає вибрати між `useState` і `useReducer`.
+
 ## Типи: помилки, які знаходить `tsc`
 
 П'ять типових помилок редюсера зручно показати разом. Ми спершу запустили їх, а потім передали компілятору з
 налаштуваннями шаблону Vite. Він, зокрема, вмикає `noFallthroughCasesInSwitch`, тобто заборону переходу між гілками
 `switch` без `return`.
 
-Перші чотири помилки лежать в одному файлі. Команда `node mistakes.ts` виконує його, не дивлячись на типи, тому ми
-бачимо, що редюсер робить під час роботи:
+Перші чотири помилки лежать в одному файлі. Node виконує його, не дивлячись на типи, тому ми бачимо, що
+редюсер робить під час роботи:
+
+Файл `spa/src/lab/f1-d13/mistakes.ts`, запуск з теки `spa`: `node src/lab/f1-d13/mistakes.ts`:
 
 ```ts
-// файл src/mistakes.ts
 type W = { minutes: number; running: boolean }
 type A = { type: 'more' } | { type: 'start_pressed' }
 
@@ -557,10 +759,11 @@ case без return: { minutes: 40, running: true }
 помилка в назві: { minutes: 30, running: false }
 ```
 
-П'ята помилка не дає файлу навіть запуститися, тому вона лежить окремо, а команда цього разу `node redeclare.ts`:
+П'ята помилка не дає файлу навіть запуститися, тому вона лежить в окремому файлі:
+
+Файл `spa/src/lab/f1-d13/redeclare.ts`, запуск з теки `spa`: `node src/lab/f1-d13/redeclare.ts`:
 
 ```ts
-// файл src/redeclare.ts
 function twice(n: number, a: { type: 'one' | 'two' }): number {
   switch (a.type) {
     case 'one':
@@ -582,16 +785,16 @@ SyntaxError: Identifier 'next' has already been declared
 ```
 
 Тепер передамо обидва файли компілятору. Вони лежать у теці `src`, тому команда `npx tsc --noEmit -p
-tsconfig.app.json` їх перевіряє:
+tsconfig.app.json --pretty false`, запущена з теки `spa`, їх перевіряє. Ось її рядки про ці два файли:
 
 ```text
-src/mistakes.ts(11,3): error TS2741: Property 'running' is missing in type '{ minutes: number; }' but required in type 'W'.
-src/mistakes.ts(17,5): error TS7029: Fallthrough case in switch.
-src/mistakes.ts(25,32): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
-src/mistakes.ts(35,10): error TS2678: Type '"start_presed"' is not comparable to type '"more" | "start_pressed"'.
-src/redeclare.ts(5,13): error TS2451: Cannot redeclare block-scoped variable 'next'.
-src/redeclare.ts(8,13): error TS2451: Cannot redeclare block-scoped variable 'next'.
-src/redeclare.ts(9,14): error TS2454: Variable 'next' is used before being assigned.
+src/lab/f1-d13/mistakes.ts(10,3): error TS2741: Property 'running' is missing in type '{ minutes: number; }' but required in type 'W'.
+src/lab/f1-d13/mistakes.ts(16,5): error TS7029: Fallthrough case in switch.
+src/lab/f1-d13/mistakes.ts(24,32): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
+src/lab/f1-d13/mistakes.ts(34,10): error TS2678: Type '"start_presed"' is not comparable to type '"start_pressed" | "more"'.
+src/lab/f1-d13/redeclare.ts(4,13): error TS2451: Cannot redeclare block-scoped variable 'next'.
+src/lab/f1-d13/redeclare.ts(7,13): error TS2451: Cannot redeclare block-scoped variable 'next'.
+src/lab/f1-d13/redeclare.ts(8,14): error TS2454: Variable 'next' is used before being assigned.
 ```
 
 Рядок `TS2451` стоїть двічі, по разу на кожне з двох оголошень, а рядок `TS2454` є наслідком тієї самої помилки.
@@ -613,7 +816,14 @@ src/redeclare.ts(9,14): error TS2454: Variable 'next' is used before being assig
 написано на JavaScript у файлі `.test.jsx`, бо TypeScript такий редюсер не пропустив би. Компонент читає поле зі
 стану:
 
-```js
+Файл `spa/src/lab/f1-d13/untyped.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/untyped.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useReducer } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 function untyped(w, a) {
   switch (a.type) {
     case 'more':
@@ -626,12 +836,14 @@ function Odd() {
   return <button onClick={() => dispatch({ type: 'less' })}>{w.minutes} хв</button>
 }
 
-render(<Odd />)
-try {
-  fireEvent.click(screen.getByRole('button'))
-} catch (error) {
-  console.log('невідомий type:', error.message) // у тесті помилка рендеру долітає сюди
-}
+test('редюсер без типів', () => {
+  render(<Odd />)
+  try {
+    fireEvent.click(screen.getByRole('button'))
+  } catch (error) {
+    console.log('невідомий type:', error.message) // у тесті помилка рендеру долітає сюди
+  }
+})
 ```
 
 ```text
@@ -652,17 +864,26 @@ try {
 
 Той самий запис, що й з `set`, дає ту саму петлю:
 
+Файл `spa/src/lab/f1-d13/loop.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/loop.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useReducer } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Loop() {
   const [n, dispatch] = useReducer((x: number) => x + 1, 0)
   return <button onClick={dispatch()}>{n}</button>
 }
 
-try {
-  render(<Loop />)
-} catch (error) {
-  console.log((error as Error).message) // React зупиняє петлю й кидає помилку
-}
+test('dispatch під час рендеру', () => {
+  try {
+    render(<Loop />)
+  } catch (error) {
+    console.log((error as Error).message) // React зупиняє петлю й кидає помилку
+  }
+})
 ```
 
 ```text
@@ -676,8 +897,9 @@ Too many re-renders. React limits the number of renders to prevent an infinite l
 
 Редюсер не залежить ні від React, ні від браузера, тому перевірити його можна в звичайному файлі:
 
+Файл `spa/src/lab/f1-d13/check.ts`:
+
 ```ts
-// файл check.ts
 import { IDLE, washerReducer } from './washer.ts'
 
 const chosen = washerReducer(IDLE, { type: 'program_chosen', program: 'Бавовна', degrees: 60, minutes: 90 })
@@ -691,10 +913,12 @@ console.log('кінець файла')
 ```
 
 Команда `node check.ts` виконує цей файл. Ми запустили її окремим процесом, як це робить тест `checks.test.ts` у
-практиці, і надрукували те, що повернув запуск:
+практиці, і надрукували те, що повернув запуск. Файл `run-check.ts` лежить поруч із `check.ts`. Запускати його треба з
+цієї самої теки, бо він шукає `check.ts` у теці, з якої його запущено:
+
+Файл `spa/src/lab/f1-d13/run-check.ts`, запуск з теки `spa/src/lab/f1-d13`: `node run-check.ts`:
 
 ```ts
-// файл run-check.ts лежить поруч, а запускає його команда node run-check.ts
 import { spawnSync } from 'node:child_process'
 
 const { status, stdout, stderr } = spawnSync('node', ['check.ts'], { encoding: 'utf8' })
@@ -740,6 +964,8 @@ console.log({ status, stdout, stderr })
 можливість увімкнено без прапорців, а з Node 24.12 документація називає її стабільною. Звідси випливають чотири межі,
 і кожну ми перевірили.
 
+Файл `spa/src/lab/f1-d13/not-number.ts`, запуск з теки `spa`: `node src/lab/f1-d13/not-number.ts`:
+
 ```ts
 const n: number = 'не число'
 console.log(n, typeof n)
@@ -749,7 +975,8 @@ console.log(n, typeof n)
 не число string
 ```
 
-**Node не перевіряє типи.** Він їх лише стирає, тому цей файл працює. Перевіряє типи тільки `tsc`.
+**Node не перевіряє типи.** Він їх лише стирає, тому цей файл працює. Перевіряє типи тільки `tsc`, і про цей файл він
+каже: `Type 'string' is not assignable to type 'number'`.
 
 | Запис | Що каже Node | Як правильно |
 |-------|--------------|--------------|
@@ -791,8 +1018,13 @@ console.log(n, typeof n)
 Хук приймає ще один необов'язковий аргумент. Припустимо, початковий стан треба обчислити функцією `make`. Порівняймо
 два записи на компоненті, який показали й двічі клацнули:
 
+Файл `spa/src/lab/f1-d13/third-arg.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d13/third-arg.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
 import { StrictMode, useReducer, type ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
 
 let renders = 0
 let calls = 0
@@ -826,9 +1058,11 @@ function run(label: string, tree: ReactNode) {
   cleanup()
 }
 
-run('make(start) другим аргументом', <Second />)
-run('make третім аргументом', <Third />)
-run('make третім аргументом у StrictMode', <StrictMode><Third /></StrictMode>)
+test('третій аргумент useReducer', () => {
+  run('make(start) другим аргументом', <Second />)
+  run('make третім аргументом', <Third />)
+  run('make третім аргументом у StrictMode', <StrictMode><Third /></StrictMode>)
+})
 ```
 
 ```text
