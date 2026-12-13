@@ -15,6 +15,14 @@
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
 
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d15/`. Файл, ім'я
+якого закінчується на `.test.tsx`, Vitest запускає як тест, а над ним стоїть команда, яка запускає його з теки `spa`.
+Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log` одразу, без
+службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок Vitest ми не
+показуємо. Частина прикладів навмисно порушує правила, і лінтер знайде ці порушення, коли перевірятиме увесь `spa/src`.
+Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f1-d15/`. Практика дня лежить в
+іншій теці, `spa/src/lessons/f1-d15/`, і від цього не постраждає.
+
 У справжньому браузері запущено інші матеріали цього дня: частину дослідів теорії й частину практики. Для них узято
 Chrome без вікна, тобто браузер Chrome, який працює без вікна на екрані, а керує ним програма. Теорія й практика
 кажуть про такий запуск там, де його зроблено.
@@ -50,11 +58,11 @@ Chrome без вікна, тобто браузер Chrome, який працю�
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Пам'ять без рендеру | лист, який не вдається скасувати; чотири місця для ідентифікатора таймера; як працює `useRef`; той самий об'єкт на кожному рендері; запис видно одразу; стан чи ref; правило не читати й не писати ref під час рендеру | 30 хвилин | зберегти ідентифікатор таймера в ref і вибрати між станом і ref одним запитанням |
-| 2 | Ref на елементи | ref на вузол DOM; у який момент React кладе вузол; чому після `set` елемента ще немає і `flushSync`; функція в атрибуті `ref` для списку; колбек, створений на кожному рендері; ref власному компоненту й `useImperativeHandle` | 20 хвилин | перевести фокус чи прокрутити до елемента через ref, отримати вузли списку функцією в `ref` і передати ref у власний компонент |
+| 1 | Пам'ять без рендеру | лист, який не вдається скасувати; чотири місця для ідентифікатора таймера; як працює `useRef`; той самий об'єкт на кожному рендері; запис видно одразу; стан чи ref; правило не читати й не писати ref під час рендеру | 40 хвилин | зберегти ідентифікатор таймера в ref і вибрати між станом і ref одним запитанням |
+| 2 | Ref на елементи | ref на вузол DOM; у який момент React кладе вузол; чому після `set` елемента ще немає і `flushSync`; функція в атрибуті `ref` для списку; колбек, створений на кожному рендері; ref власному компоненту й `useImperativeHandle` | 30 хвилин | перевести фокус чи прокрутити до елемента через ref, отримати вузли списку функцією в `ref` і передати ref у власний компонент |
 | 3 | Межі ref і таймери | чому не можна вилучати вручну те, чим керує React; що ще може піти не так з таймерами; ref і рецепт; типові хибні уявлення; запитання за всю лекцію | 15 хвилин | прибрати таймер, який пережив компонент, і пояснити, які зміни документа лишити React |
 
-**Разом на всю лекцію:** 65 хвилин.
+**Разом на всю лекцію:** 85 хвилин.
 
 ## Частина 1 з 3. Пам'ять без рендеру
 
@@ -68,6 +76,8 @@ Chrome без вікна, тобто браузер Chrome, який працю�
 Браузерна функція `setTimeout` запускає таймер і повертає його **ідентифікатор**, тобто значення, за яким
 `clearTimeout` пізніше знайде саме цей таймер. Отже, ідентифікатор треба десь зберегти між клацанням «надіслати» й
 клацанням «скасувати». Спершу кладемо його у звичайну змінну:
+
+Частина файла `spa/src/lab/f1-d15/with-let.test.tsx`, окремо не запускається:
 
 ```tsx
 function WithLet() {
@@ -97,19 +107,41 @@ function WithLet() {
 Запис `ReturnType<typeof setTimeout>` бере тип результату функції `setTimeout`, тому вам не треба знати, що саме вона
 повертає. `ReturnType` є вбудованим у TypeScript дженериком, який з типу функції дістає тип її результату. Тест клацає
 кнопки, а час перемотує штучними таймерами Vitest, які показала лекція «Рендер, коміт і знімок стану». Тест лежить в
-одному файлі з компонентом:
+одному файлі з компонентом. Ось увесь файл:
+
+Файл `spa/src/lab/f1-d15/with-let.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/with-let.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { test, vi } from 'vitest'
 
-// status читає текст єдиного абзацу зі статусом, а statuses читає тексти всіх таких абзаців.
+// status читає текст єдиного абзацу зі статусом.
 const status = () => screen.getByRole('status').textContent
-const statuses = () => screen.getAllByRole('status').map((p) => p.textContent).join(' | ')
 
-// Тут стоїть компонент WithLet.
+function WithLet() {
+  const [status, setStatus] = useState('чернетка')
+  let timerId: ReturnType<typeof setTimeout> | null = null
+
+  function send() {
+    setStatus('надсилається')
+    timerId = setTimeout(() => setStatus('надіслано'), 3000)
+  }
+
+  function undo() {
+    if (timerId !== null) clearTimeout(timerId)
+    setStatus('скасовано')
+  }
+
+  return (
+    <>
+      <p role="status">{status}</p>
+      <button onClick={send}>надіслати</button>
+      <button onClick={undo}>скасувати</button>
+    </>
+  )
+}
 
 test('let', () => {
   vi.useFakeTimers() // Відтепер час іде лише тоді, коли тест його перемотує.
@@ -123,8 +155,7 @@ test('let', () => {
 })
 ```
 
-Команда `npx vitest run src/let.test.tsx --disable-console-intercept` запускає цей файл, а прапорець у кінці прибирає
-службові рядки навколо друку. Вона друкує:
+Ось що надрукував цей тест:
 
 ```text
 let | після «надіслати»: надсилається
@@ -156,8 +187,9 @@ let | через 3 секунди: надіслано
 | ref | так | ні | так |
 
 Стан теж дає правильний результат, але просить зайвого рендеру. Заміряємо це на кнопці «нагадати», де стан лежить лише
-для ідентифікатора, а кожне клацання перезапускає таймер. Кожен наступний дослід лекції лежить у власному файлі тесту з
-такими самими першими рядками, тому далі лекція показує лише компоненти й рядки, які стоять усередині `test`.
+для ідентифікатора, а кожне клацання перезапускає таймер.
+
+Частина файла `spa/src/lab/f1-d15/remind.test.tsx`, окремо не запускається:
 
 ```tsx
 let calls = 0 // Рахує виклики компонента лише для цього заміру.
@@ -185,18 +217,49 @@ function RemindInRef() {
 
 Тест показує кожен компонент окремо й тричі клацає його кнопку:
 
+Файл `spa/src/lab/f1-d15/remind.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/remind.test.tsx --disable-console-intercept`:
+
 ```tsx
-vi.useFakeTimers()
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { fireEvent, render } from '@testing-library/react'
+import { test, vi } from 'vitest'
 
-const first = render(<RemindInState />)
-for (let i = 0; i < 3; i++) fireEvent.click(first.getByText('нагадати'))
-console.log('ідентифікатор у стані | викликів компонента після трьох клацань:', calls)
-first.unmount()
+let calls = 0 // Рахує виклики компонента лише для цього заміру.
 
-calls = 0
-const second = render(<RemindInRef />)
-for (let i = 0; i < 3; i++) fireEvent.click(second.getByText('нагадати'))
-console.log('ідентифікатор у ref | викликів компонента після трьох клацань:', calls)
+function RemindInState() {
+  calls++
+  const [timerId, setTimerId] = useState<ReturnType<typeof setTimeout> | null>(null)
+  function remind() {
+    if (timerId !== null) clearTimeout(timerId)
+    setTimerId(setTimeout(() => console.log('нагадування'), 3000)) // Цей виклик просить рендер.
+  }
+  return <button onClick={remind}>нагадати</button>
+}
+
+function RemindInRef() {
+  calls++
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  function remind() {
+    if (timerRef.current !== null) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => console.log('нагадування'), 3000) // Цей запис рендеру не просить.
+  }
+  return <button onClick={remind}>нагадати</button>
+}
+
+test('стан проти ref', () => {
+  vi.useFakeTimers()
+
+  const first = render(<RemindInState />)
+  for (let i = 0; i < 3; i++) fireEvent.click(first.getByText('нагадати'))
+  console.log('ідентифікатор у стані | викликів компонента після трьох клацань:', calls)
+  first.unmount()
+
+  calls = 0
+  const second = render(<RemindInRef />)
+  for (let i = 0; i < 3; i++) fireEvent.click(second.getByText('нагадати'))
+  console.log('ідентифікатор у ref | викликів компонента після трьох клацань:', calls)
+})
 ```
 
 ```text
@@ -210,6 +273,8 @@ console.log('ідентифікатор у ref | викликів компоне
 
 Змінна модуля не загубиться між рендерами, але вона одна на всі копії компонента. Поставимо поруч два листи, надішлемо
 обидва й скасуємо перший:
+
+Частина файла `spa/src/lab/f1-d15/module-variable.test.tsx`, окремо не запускається:
 
 ```tsx
 let moduleTimer: ReturnType<typeof setTimeout> | null = null // Ця змінна одна на всі копії компонента.
@@ -237,17 +302,53 @@ function WithModuleVariable() {
 }
 ```
 
+Файл `spa/src/lab/f1-d15/module-variable.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/module-variable.test.tsx --disable-console-intercept`:
+
 ```tsx
-vi.useFakeTimers()
-render(<><WithModuleVariable /><WithModuleVariable /></>)
-// getAllByText знаходить кнопки обох копій у такому порядку, у якому вони стоять на сторінці.
-const sendButtons = screen.getAllByText('надіслати')
-fireEvent.click(sendButtons[0])
-fireEvent.click(sendButtons[1])
-fireEvent.click(screen.getAllByText('скасувати')[0])
-console.log('змінна модуля | перший скасовано:', statuses())
-act(() => { vi.advanceTimersByTime(3000) })
-console.log('змінна модуля | через 3 секунди:', statuses())
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+// statuses читає тексти всіх абзаців зі статусом.
+const statuses = () => screen.getAllByRole('status').map((p) => p.textContent).join(' | ')
+
+let moduleTimer: ReturnType<typeof setTimeout> | null = null // Ця змінна одна на всі копії компонента.
+
+function WithModuleVariable() {
+  const [status, setStatus] = useState('чернетка')
+
+  function send() {
+    setStatus('надсилається')
+    moduleTimer = setTimeout(() => setStatus('надіслано'), 3000)
+  }
+
+  function undo() {
+    if (moduleTimer !== null) clearTimeout(moduleTimer)
+    setStatus('скасовано')
+  }
+
+  return (
+    <>
+      <p role="status">{status}</p>
+      <button onClick={send}>надіслати</button>
+      <button onClick={undo}>скасувати</button>
+    </>
+  )
+}
+
+test('змінна модуля', () => {
+  vi.useFakeTimers()
+  render(<><WithModuleVariable /><WithModuleVariable /></>)
+  // getAllByText знаходить кнопки обох копій у такому порядку, у якому вони стоять на сторінці.
+  const sendButtons = screen.getAllByText('надіслати')
+  fireEvent.click(sendButtons[0])
+  fireEvent.click(sendButtons[1])
+  fireEvent.click(screen.getAllByText('скасувати')[0])
+  console.log('змінна модуля | перший скасовано:', statuses())
+  act(() => { vi.advanceTimersByTime(3000) })
+  console.log('змінна модуля | через 3 секунди:', statuses())
+})
 ```
 
 ```text
@@ -264,6 +365,8 @@ console.log('змінна модуля | через 3 секунди:', statuses
 Хук `useRef` дає саме потрібну пам'ять. Він повертає звичайний об'єкт JavaScript з одним полем `current`, а React
 зберігає цей об'єкт між рендерами. Такий об'єкт називають **посиланням**, англійською **ref**. Лекція «TypeScript у
 React» уже коротко показала його типи. Заміна в прикладі мінімальна:
+
+Частина файла `spa/src/lab/f1-d15/with-ref.test.tsx`, окремо не запускається:
 
 ```tsx
 let bodies = 0
@@ -295,22 +398,61 @@ function WithRef() {
 
 Тест спершу робить ті самі клацання, що й перший дослід, а потім ставить поруч два листи:
 
-```tsx
-vi.useFakeTimers()
-const view = render(<WithRef />)
-fireEvent.click(screen.getByText('надіслати'))
-fireEvent.click(screen.getByText('скасувати'))
-act(() => { vi.advanceTimersByTime(3000) })
-console.log('ref | через 3 секунди:', status(), '| викликів компонента:', bodies)
-view.unmount()
+Файл `spa/src/lab/f1-d15/with-ref.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/with-ref.test.tsx --disable-console-intercept`:
 
-render(<><WithRef /><WithRef /></>)
-const sendButtons = screen.getAllByText('надіслати')
-fireEvent.click(sendButtons[0])
-fireEvent.click(sendButtons[1])
-fireEvent.click(screen.getAllByText('скасувати')[0])
-act(() => { vi.advanceTimersByTime(3000) })
-console.log('ref | два листи, через 3 секунди:', statuses())
+```tsx
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+// status читає текст єдиного абзацу зі статусом, а statuses читає тексти всіх таких абзаців.
+const status = () => screen.getByRole('status').textContent
+const statuses = () => screen.getAllByRole('status').map((p) => p.textContent).join(' | ')
+
+let bodies = 0
+
+function WithRef() {
+  bodies++
+  const [status, setStatus] = useState('чернетка')
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  function send() {
+    setStatus('надсилається')
+    timerRef.current = setTimeout(() => setStatus('надіслано'), 3000)
+  }
+
+  function undo() {
+    if (timerRef.current !== null) clearTimeout(timerRef.current)
+    setStatus('скасовано')
+  }
+
+  return (
+    <>
+      <p role="status">{status}</p>
+      <button onClick={send}>надіслати</button>
+      <button onClick={undo}>скасувати</button>
+    </>
+  )
+}
+
+test('ref', () => {
+  vi.useFakeTimers()
+  const view = render(<WithRef />)
+  fireEvent.click(screen.getByText('надіслати'))
+  fireEvent.click(screen.getByText('скасувати'))
+  act(() => { vi.advanceTimersByTime(3000) })
+  console.log('ref | через 3 секунди:', status(), '| викликів компонента:', bodies)
+  view.unmount()
+
+  render(<><WithRef /><WithRef /></>)
+  const sendButtons = screen.getAllByText('надіслати')
+  fireEvent.click(sendButtons[0])
+  fireEvent.click(sendButtons[1])
+  fireEvent.click(screen.getAllByText('скасувати')[0])
+  act(() => { vi.advanceTimersByTime(3000) })
+  console.log('ref | два листи, через 3 секунди:', statuses())
+})
 ```
 
 ```text
@@ -327,6 +469,8 @@ ref | два листи, через 3 секунди: скасовано | на�
 
 Сторінка `Referencing Values with Refs` пропонує уявити, що `useRef` міг би бути написаний поверх `useState`: стан, у
 якому лежить об'єкт, а функції `set` ніхто ніколи не викликає. Запуск це підтверджує:
+
+Частина файла `spa/src/lab/f1-d15/identity.test.tsx`, окремо не запускається:
 
 ```tsx
 const seen: { current: { number: number } }[] = [] // Кожен рендер кладе сюди об'єкт, який дав useRef.
@@ -347,16 +491,40 @@ function Identity() {
 
 Тест двічі клацає кнопку, тобто разом із першим показом дає три рендери:
 
+Файл `spa/src/lab/f1-d15/identity.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/identity.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<Identity />)
-fireEvent.click(screen.getByText('ще'))
-fireEvent.click(screen.getByText('ще'))
-console.log(
-  'рендерів:', seen.length,
-  '| той самий об’єкт:', new Set(seen).size === 1, // Set лишає лише різні об'єкти.
-  '| викликів makeLog:', made,
-  '| у current лежить запис №', seen[0].current.number,
-)
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+const seen: { current: { number: number } }[] = [] // Кожен рендер кладе сюди об'єкт, який дав useRef.
+let made = 0 // Рахує виклики makeLog.
+
+function makeLog() {
+  made++
+  return { number: made }
+}
+
+function Identity() {
+  const [n, setN] = useState(0)
+  const log = useRef(makeLog())
+  seen.push(log)
+  return <button onClick={() => setN(n + 1)}>ще</button>
+}
+
+test('той самий об\'єкт', () => {
+  render(<Identity />)
+  fireEvent.click(screen.getByText('ще'))
+  fireEvent.click(screen.getByText('ще'))
+  console.log(
+    'рендерів:', seen.length,
+    '| той самий об’єкт:', new Set(seen).size === 1, // Set лишає лише різні об'єкти.
+    '| викликів makeLog:', made,
+    '| у current лежить запис №', seen[0].current.number,
+  )
+})
 ```
 
 ```text
@@ -371,6 +539,8 @@ console.log(
 ### Запис видно одразу
 
 Значення в ref не є знімком. Запис змінює звичайне поле об'єкта, тому наступний рядок уже бачить нове значення:
+
+Частина файла `spa/src/lab/f1-d15/immediate.test.tsx`, окремо не запускається:
 
 ```tsx
 function Immediate() {
@@ -387,11 +557,34 @@ function Immediate() {
 
 Тест двічі клацає кнопку й наприкінці читає екран:
 
+Файл `spa/src/lab/f1-d15/immediate.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/immediate.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<Immediate />)
-fireEvent.click(screen.getByText('плюс'))
-fireEvent.click(screen.getByText('плюс'))
-console.log('на екрані:', status())
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// status читає текст єдиного абзацу зі статусом.
+const status = () => screen.getByRole('status').textContent
+
+function Immediate() {
+  const [inState, setInState] = useState(0)
+  const inRef = useRef(0)
+  function handle() {
+    setInState(inState + 1)
+    inRef.current = inRef.current + 1
+    console.log('в обробнику | стан:', inState, '| ref:', inRef.current)
+  }
+  return <><button onClick={handle}>плюс</button><p role="status">{inState}</p></>
+}
+
+test('запис видно одразу', () => {
+  render(<Immediate />)
+  fireEvent.click(screen.getByText('плюс'))
+  fireEvent.click(screen.getByText('плюс'))
+  console.log('на екрані:', status())
+})
 ```
 
 ```text
@@ -407,6 +600,8 @@ console.log('на екрані:', status())
 Звідси випливає корисний наслідок для коду, який спрацьовує пізніше. Лекція «Рендер, коміт і знімок стану» показала,
 що таймер бачить змінну стану того рендеру, який його створив. Значення з ref таймер читає в момент спрацювання.
 Користувач почав писати повідомлення, натиснув «надіслати пізніше» й дописав текст:
+
+Частина файла `spa/src/lab/f1-d15/chat.test.tsx`, окремо не запускається:
 
 ```tsx
 function Chat() {
@@ -430,14 +625,43 @@ function Chat() {
 }
 ```
 
+Файл `spa/src/lab/f1-d15/chat.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/chat.test.tsx --disable-console-intercept`:
+
 ```tsx
-vi.useFakeTimers()
-render(<Chat />)
-const field = screen.getByLabelText('чат')
-fireEvent.change(field, { target: { value: 'при' } })
-fireEvent.click(screen.getByText('надіслати пізніше')) // Таймер стартує, коли в полі написано «при».
-fireEvent.change(field, { target: { value: 'привіт' } })
-act(() => { vi.advanceTimersByTime(3000) })
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+function Chat() {
+  const [draft, setDraft] = useState('')
+  const latest = useRef('')
+  function handleChange(value: string) {
+    setDraft(value)
+    latest.current = value
+  }
+  function sendLater() {
+    setTimeout(() => {
+      console.log('зі стану:', draft, '| з ref:', latest.current)
+    }, 3000)
+  }
+  return (
+    <>
+      <input aria-label="чат" value={draft} onChange={(e) => handleChange(e.target.value)} />
+      <button onClick={sendLater}>надіслати пізніше</button>
+    </>
+  )
+}
+
+test('таймер і ref', () => {
+  vi.useFakeTimers()
+  render(<Chat />)
+  const field = screen.getByLabelText('чат')
+  fireEvent.change(field, { target: { value: 'при' } })
+  fireEvent.click(screen.getByText('надіслати пізніше')) // Таймер стартує, коли в полі написано «при».
+  fireEvent.change(field, { target: { value: 'привіт' } })
+  act(() => { vi.advanceTimersByTime(3000) })
+})
 ```
 
 ```text
@@ -470,6 +694,8 @@ act(() => { vi.advanceTimersByTime(3000) })
 Подивімося, що станеться, якщо значення з ref показати на екрані. Компонент рахує натискання клавіш у ref, а
 збереження в стані:
 
+Частина файла `spa/src/lab/f1-d15/bad-draft.test.tsx`, окремо не запускається:
+
 ```tsx
 function BadDraft() {
   const [saves, setSaves] = useState(0)
@@ -486,13 +712,37 @@ function BadDraft() {
 
 Тест тричі змінює значення поля, а потім клацає «зберегти»:
 
+Файл `spa/src/lab/f1-d15/bad-draft.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/bad-draft.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<BadDraft />)
-const field = screen.getByLabelText('лист')
-for (const value of ['а', 'аб', 'абв']) fireEvent.change(field, { target: { value } })
-console.log('три натискання, на екрані:', status())
-fireEvent.click(screen.getByText('зберегти'))
-console.log('після «зберегти», на екрані:', status())
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// status читає текст єдиного абзацу зі статусом.
+const status = () => screen.getByRole('status').textContent
+
+function BadDraft() {
+  const [saves, setSaves] = useState(0)
+  const keys = useRef(0)
+  return (
+    <>
+      <input aria-label="лист" onChange={() => { keys.current = keys.current + 1 }} />
+      <button onClick={() => setSaves(saves + 1)}>зберегти</button>
+      <p role="status">Натискань: {keys.current}, збережень: {saves}</p>
+    </>
+  )
+}
+
+test('ref на екрані', () => {
+  render(<BadDraft />)
+  const field = screen.getByLabelText('лист')
+  for (const value of ['а', 'аб', 'абв']) fireEvent.change(field, { target: { value } })
+  console.log('три натискання, на екрані:', status())
+  fireEvent.click(screen.getByText('зберегти'))
+  console.log('після «зберегти», на екрані:', status())
+})
 ```
 
 ```text
@@ -502,8 +752,8 @@ console.log('після «зберегти», на екрані:', status())
 
 Екран показує неправильне число: користувач натиснув три клавіші, а бачить нуль. Потім він клацає іншу кнопку, і число
 раптом стрибає. React не знає, коли змінюється `ref.current`, тому на екрані лежить значення з тієї миті, коли хтось
-випадково викликав компонент. Лінт не пропустить такий запис. Команда `npx eslint` для файла з цим компонентом друкує
-довге повідомлення, а тут показано лише назву правила й перший рядок повідомлення:
+випадково викликав компонент. Лінт не пропустить такий запис. Команда `npx eslint src/lab/f1-d15/bad-draft.test.tsx`, запущена з
+теки `spa`, друкує довге повідомлення, а тут показано лише назву правила й перший рядок повідомлення:
 
 ```text
 react-hooks/refs Error: Cannot access refs during render
@@ -511,6 +761,8 @@ react-hooks/refs Error: Cannot access refs during render
 
 Правильний запис для такої задачі нічого не читає під час рендеру. Показує лише стан, а значення з ref друкує
 обробник:
+
+Частина файла `spa/src/lab/f1-d15/draft.test.tsx`, окремо не запускається:
 
 ```tsx
 function Draft() {
@@ -530,15 +782,43 @@ function Draft() {
 }
 ```
 
+Файл `spa/src/lab/f1-d15/draft.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/draft.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<Draft />)
-const field = screen.getByLabelText('лист')
-for (const value of ['а', 'аб', 'абв']) {
-  fireEvent.change(field, { target: { value } })
-  console.log('на екрані:', status())
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// status читає текст єдиного абзацу зі статусом.
+const status = () => screen.getByRole('status').textContent
+
+function Draft() {
+  const [saves, setSaves] = useState(0)
+  const keys = useRef(0)
+  function handleInput() {
+    keys.current = keys.current + 1
+    console.log('натискань:', keys.current)
+  }
+  return (
+    <>
+      <input aria-label="лист" onChange={handleInput} />
+      <button onClick={() => setSaves(saves + 1)}>зберегти</button>
+      <p role="status">Збережень: {saves}</p>
+    </>
+  )
 }
-fireEvent.click(screen.getByText('зберегти'))
-console.log('після «зберегти», на екрані:', status())
+
+test('ref лише в обробнику', () => {
+  render(<Draft />)
+  const field = screen.getByLabelText('лист')
+  for (const value of ['а', 'аб', 'абв']) {
+    fireEvent.change(field, { target: { value } })
+    console.log('на екрані:', status())
+  }
+  fireEvent.click(screen.getByText('зберегти'))
+  console.log('після «зберегти», на екрані:', status())
+})
 ```
 
 ```text
@@ -557,6 +837,8 @@ console.log('після «зберегти», на екрані:', status())
 
 Запис під час рендеру ще гірший. Лічильник рендерів здається безневинним:
 
+Частина файла `spa/src/lab/f1-d15/render-counter.test.tsx`, окремо не запускається:
+
 ```tsx
 function RenderCounter() {
   const count = useRef(0)
@@ -568,19 +850,35 @@ function RenderCounter() {
 Тест показує компонент, викликає `rerender`, щоб React виконав ще один рендер, а потім робить те саме в обгортці
 `<StrictMode>`:
 
+Файл `spa/src/lab/f1-d15/render-counter.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/render-counter.test.tsx --disable-console-intercept`:
+
 ```tsx
-import { StrictMode } from 'react'
+// @vitest-environment jsdom
+import { StrictMode, useRef } from 'react'
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
 
-const plain = render(<RenderCounter />)
-console.log('без StrictMode | показ:', status())
-plain.rerender(<RenderCounter />)
-console.log('без StrictMode | ще:', status())
-plain.unmount()
+// status читає текст єдиного абзацу зі статусом.
+const status = () => screen.getByRole('status').textContent
 
-const strict = render(<StrictMode><RenderCounter /></StrictMode>)
-console.log('StrictMode | показ:', status())
-strict.rerender(<StrictMode><RenderCounter /></StrictMode>)
-console.log('StrictMode | ще:', status())
+function RenderCounter() {
+  const count = useRef(0)
+  count.current = count.current + 1
+  return <p role="status">Рендерів: {count.current}</p>
+}
+
+test('запис під час рендеру', () => {
+  const plain = render(<RenderCounter />)
+  console.log('без StrictMode | показ:', status())
+  plain.rerender(<RenderCounter />)
+  console.log('без StrictMode | ще:', status())
+  plain.unmount()
+
+  const strict = render(<StrictMode><RenderCounter /></StrictMode>)
+  console.log('StrictMode | показ:', status())
+  strict.rerender(<StrictMode><RenderCounter /></StrictMode>)
+  console.log('StrictMode | ще:', status())
+})
 ```
 
 ```text
@@ -598,7 +896,11 @@ StrictMode | ще: Рендерів: 4
 Є один виняток. Запис, який виконується лише раз і завжди дає той самий результат, дозволений. Він розв'язує проблему
 дорогого початкового значення, про яку йшлося вище:
 
+Файл `spa/src/lab/f1-d15/lazy-init.tsx`:
+
 ```tsx
+import { useRef } from 'react'
+
 class Player {
   play() {} // Тут стоїть справжня дорога робота. Для прикладу клас порожній.
 }
@@ -669,6 +971,8 @@ export function LazyInit() {
 
 Якщо передати ref в атрибут `ref` вбудованого тега, React покладе туди вузол:
 
+Частина файла `spa/src/lab/f1-d15/coupon-copy.test.tsx`, окремо не запускається:
+
 ```tsx
 function CouponCopy() {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -686,18 +990,40 @@ function CouponCopy() {
 
 Функція `report` друкує, який елемент має фокус і які символи поля виділено:
 
-```tsx
-render(<CouponCopy />)
-const input = screen.getByLabelText<HTMLInputElement>('код')
-const report = (label: string) =>
-  console.log(label, 'у фокусі:', document.activeElement?.tagName, '| виділено:', input.selectionStart, input.selectionEnd)
+Файл `spa/src/lab/f1-d15/coupon-copy.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/coupon-copy.test.tsx --disable-console-intercept`:
 
-report('до клацання,')
-fireEvent.click(screen.getByText('виділити код'))
-report('після клацання,')
-input.blur() // Забирає фокус із поля, щоб перевірити select() окремо.
-input.select()
-report('після blur() і select(),')
+```tsx
+// @vitest-environment jsdom
+import { useRef } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+function CouponCopy() {
+  const inputRef = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input ref={inputRef} defaultValue="KAVA-2026" aria-label="код" readOnly />
+      <button onClick={() => {
+        inputRef.current?.focus()
+        inputRef.current?.select()
+      }}>виділити код</button>
+    </>
+  )
+}
+
+test('фокус і виділення', () => {
+  render(<CouponCopy />)
+  const input = screen.getByLabelText<HTMLInputElement>('код')
+  const report = (label: string) =>
+    console.log(label, 'у фокусі:', document.activeElement?.tagName, '| виділено:', input.selectionStart, input.selectionEnd)
+
+  report('до клацання,')
+  fireEvent.click(screen.getByText('виділити код'))
+  report('після клацання,')
+  input.blur() // Забирає фокус із поля, щоб перевірити select() окремо.
+  input.select()
+  report('після blur() і select(),')
+})
 ```
 
 ```text
@@ -721,6 +1047,8 @@ report('після blur() і select(),')
 **коміт**, коли React вносить зміни в документ. Вузол з'являється в `ref.current` під час коміту. Ось журнал
 компонента з полем, яке можна сховати. Рядки, які починаються словом «рендер», записує само тіло компонента. Так
 писати не можна, а тут це потрібно лише заради цього досліду:
+
+Частина файла `spa/src/lab/f1-d15/coupon-stages.test.tsx`, окремо не запускається:
 
 ```tsx
 const stages: string[] = [] // Журнал досліду.
@@ -746,12 +1074,41 @@ function Coupon() {
 
 Тест показує компонент, клацає «глянути», потім «сховати», потім знову «глянути» й друкує журнал:
 
+Файл `spa/src/lab/f1-d15/coupon-stages.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/coupon-stages.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<Coupon />)
-fireEvent.click(screen.getByText('глянути'))
-fireEvent.click(screen.getByText('сховати'))
-fireEvent.click(screen.getByText('глянути'))
-console.log(stages.join('\n'))
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+const stages: string[] = [] // Журнал досліду.
+const tag = (node: HTMLElement | null) => node?.tagName ?? 'null' // Назва тега або слово null.
+
+function Coupon() {
+  const [shown, setShown] = useState(true)
+  const inputRef = useRef<HTMLInputElement>(null)
+  stages.push('рендер: ' + tag(inputRef.current))
+  function hide() {
+    setShown(false)
+    stages.push('обробник, щойно після set: ' + tag(inputRef.current))
+  }
+  return (
+    <>
+      <button onClick={hide}>сховати</button>
+      <button onClick={() => stages.push('інший обробник: ' + tag(inputRef.current))}>глянути</button>
+      {shown && <input ref={inputRef} defaultValue="KAVA-2026" aria-label="код" />}
+    </>
+  )
+}
+
+test('коли React кладе вузол', () => {
+  render(<Coupon />)
+  fireEvent.click(screen.getByText('глянути'))
+  fireEvent.click(screen.getByText('сховати'))
+  fireEvent.click(screen.getByText('глянути'))
+  console.log(stages.join('\n'))
+})
 ```
 
 ```text
@@ -780,6 +1137,8 @@ console.log(stages.join('\n'))
 відповідь, а обробник хоче її прочитати. Щоб не показувати готового розв'язку, тут обробник лише друкує текст, а в
 практиці ви застосуєте те саме міркування до своїх дій:
 
+Частина файла `spa/src/lab/f1-d15/faq.test.tsx`, окремо не запускається:
+
 ```tsx
 import { flushSync } from 'react-dom'
 
@@ -803,13 +1162,42 @@ function Faq({ mode }: { mode: 'звичайно' | 'flushSync' }) {
 }
 ```
 
-```tsx
-const first = render(<Faq mode="звичайно" />)
-fireEvent.click(first.getByText('відкрити'))
-first.unmount()
+Файл `spa/src/lab/f1-d15/faq.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/faq.test.tsx --disable-console-intercept`:
 
-const second = render(<Faq mode="flushSync" />)
-fireEvent.click(second.getByText('відкрити'))
+```tsx
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { fireEvent, render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Faq({ mode }: { mode: 'звичайно' | 'flushSync' }) {
+  const [open, setOpen] = useState(false)
+  const answerRef = useRef<HTMLParagraphElement>(null)
+  function openAnswer() {
+    if (mode === 'flushSync') {
+      flushSync(() => setOpen(true))
+    } else {
+      setOpen(true)
+    }
+    console.log(mode, '| вузол відповіді:', answerRef.current?.textContent ?? null)
+  }
+  return (
+    <>
+      <button onClick={openAnswer}>відкрити</button>
+      {open && <p ref={answerRef}>Так, повертаємо за 14 днів.</p>}
+    </>
+  )
+}
+
+test('flushSync', () => {
+  const first = render(<Faq mode="звичайно" />)
+  fireEvent.click(first.getByText('відкрити'))
+  first.unmount()
+
+  const second = render(<Faq mode="flushSync" />)
+  fireEvent.click(second.getByText('відкрити'))
+})
 ```
 
 ```text
@@ -836,6 +1224,8 @@ flushSync | вузол відповіді: Так, повертаємо за 14 
 
 Зміст довгої статті тримає всі розділи в об'єкті `Map`, який лежить у ref. Цей об'єкт екран не показує, тому мутувати
 його дозволено:
+
+Частина файла `spa/src/lab/f1-d15/article.test.tsx`, окремо не запускається:
 
 ```tsx
 const SECTIONS = [
@@ -871,19 +1261,60 @@ function Article() {
 }
 ```
 
-```tsx
-console.log('у jsdom scrollIntoView:', Element.prototype.scrollIntoView)
+Файл `spa/src/lab/f1-d15/article.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/article.test.tsx --disable-console-intercept`:
 
-// jsdom не має цього методу, тому тест ставить власну функцію, яка лише записує текст вузла.
-const scrolled: (string | null)[] = []
-Element.prototype.scrollIntoView = function () {
-  scrolled.push(this.textContent)
+```tsx
+// @vitest-environment jsdom
+import { useRef } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+const SECTIONS = [
+  { id: 'intro', title: 'Вступ' },
+  { id: 'recipe', title: 'Рецепт' },
+  { id: 'tips', title: 'Поради' },
+]
+
+function Article() {
+  const nodes = useRef(new Map<string, HTMLElement>())
+  return (
+    <>
+      <nav>
+        {SECTIONS.map((s) => (
+          <button key={s.id} onClick={() => nodes.current.get(s.id)?.scrollIntoView()}>{s.title}</button>
+        ))}
+      </nav>
+      {SECTIONS.map((s) => (
+        <section
+          key={s.id}
+          ref={(node) => {
+            if (node !== null) nodes.current.set(s.id, node)
+            return () => {
+              nodes.current.delete(s.id)
+            }
+          }}
+        >
+          {s.title}
+        </section>
+      ))}
+    </>
+  )
 }
 
-render(<Article />)
-fireEvent.click(screen.getByRole('button', { name: 'Рецепт' }))
-fireEvent.click(screen.getByRole('button', { name: 'Поради' }))
-console.log('прокручено до:', scrolled.join(', '))
+test('функція в атрибуті ref', () => {
+  console.log('у jsdom scrollIntoView:', Element.prototype.scrollIntoView)
+
+  // jsdom не має цього методу, тому тест ставить власну функцію, яка лише записує текст вузла.
+  const scrolled: (string | null)[] = []
+  Element.prototype.scrollIntoView = function () {
+    scrolled.push(this.textContent)
+  }
+
+  render(<Article />)
+  fireEvent.click(screen.getByRole('button', { name: 'Рецепт' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Поради' }))
+  console.log('прокручено до:', scrolled.join(', '))
+})
 ```
 
 ```text
@@ -906,6 +1337,8 @@ console.log('прокручено до:', scrolled.join(', '))
 Запис `ref={(node) => ...}` прямо в розмітці створює нову функцію при кожному виклику компонента. Побачивши іншу
 функцію, React відв'язує стару й прив'язує нову. Перевіримо це на трьох компонентах. Перший пише колбек прямо в
 розмітці, другий додає до нього функцію прибирання, а третій бере функцію, оголошену поза компонентом:
+
+Частина файла `spa/src/lab/f1-d15/ref-callbacks.test.tsx`, окремо не запускається:
 
 ```tsx
 const log: string[] = []
@@ -950,8 +1383,52 @@ function Stable() {
 Тест робить з кожним компонентом те саме: показує його, двічі клацає кнопку, щоб запустити рендер, і вилучає компонент.
 Останній запуск повторює `Stable` в обгортці `<StrictMode>`:
 
+Файл `spa/src/lab/f1-d15/ref-callbacks.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/ref-callbacks.test.tsx --disable-console-intercept`:
+
 ```tsx
-import { StrictMode, type ReactElement } from 'react'
+// @vitest-environment jsdom
+import { StrictMode, useState } from 'react'
+import type { ReactElement } from 'react'
+import { fireEvent, render } from '@testing-library/react'
+import { test } from 'vitest'
+
+const log: string[] = []
+
+function Inline() {
+  const [n, setN] = useState(0)
+  return (
+    <aside ref={(node) => { log.push(node ? 'прив’язано' : 'null') }}>
+      <button onClick={() => setN(n + 1)}>ще</button>
+    </aside>
+  )
+}
+
+function WithCleanup() {
+  const [n, setN] = useState(0)
+  return (
+    <aside
+      ref={(node) => {
+        log.push('прив’язано ' + node?.tagName)
+        return () => { log.push('прибирання') }
+      }}
+    >
+      <button onClick={() => setN(n + 1)}>ще</button>
+    </aside>
+  )
+}
+
+function stable(node: HTMLElement | null) {
+  log.push('stable: ' + (node?.tagName ?? 'null'))
+}
+
+function Stable() {
+  const [n, setN] = useState(0)
+  return (
+    <aside ref={stable}>
+      <button onClick={() => setN(n + 1)}>ще</button>
+    </aside>
+  )
+}
 
 function run(name: string, ui: ReactElement) {
   log.length = 0 // Кожен запуск починає журнал спочатку.
@@ -962,10 +1439,12 @@ function run(name: string, ui: ReactElement) {
   console.log(name, '|', log.join(', '))
 }
 
-run('inline', <Inline />)
-run('cleanup', <WithCleanup />)
-run('stable', <Stable />)
-run('stable у StrictMode', <StrictMode><Stable /></StrictMode>)
+test('колбек на кожному рендері', () => {
+  run('inline', <Inline />)
+  run('cleanup', <WithCleanup />)
+  run('stable', <Stable />)
+  run('stable у StrictMode', <StrictMode><Stable /></StrictMode>)
+})
 ```
 
 ```text
@@ -987,6 +1466,8 @@ stable у StrictMode | stable: ASIDE, stable: null, stable: ASIDE, stable: null
 Атрибут `ref` на вбудованому тегу дає вузол. Власний компонент не віддає своїх вузлів сам. У React 19 `ref` є
 звичайним пропсом, і компонент сам вирішує, куди його передати:
 
+Частина файла `spa/src/lab/f1-d15/city-field.test.tsx`, окремо не запускається:
+
 ```tsx
 import type { ComponentType, Ref } from 'react'
 
@@ -997,6 +1478,8 @@ function CityField({ label, ref }: { label: string; ref?: Ref<HTMLInputElement> 
 
 Батьківський компонент `Form` читає `fieldRef.current` і викликає `focus()`. Він отримує поле пропсом `Field`, тому той
 самий батько може перевірити різні поля. Компонент `Ignoring` приймає `ref`, але нікуди його не передає:
+
+Частина файла `spa/src/lab/f1-d15/city-field.test.tsx`, окремо не запускається:
 
 ```tsx
 function Ignoring({ label }: { label: string; ref?: Ref<HTMLInputElement> }) {
@@ -1021,13 +1504,46 @@ function Form({ Field }: { Field: ComponentType<{ label: string; ref?: Ref<HTMLI
 
 Тест показує батька спершу з `Ignoring`, а потім із `CityField`:
 
-```tsx
-const first = render(<Form Field={Ignoring} />)
-fireEvent.click(first.getByText('до поля'))
-first.unmount()
+Файл `spa/src/lab/f1-d15/city-field.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/city-field.test.tsx --disable-console-intercept`:
 
-const second = render(<Form Field={CityField} />)
-fireEvent.click(second.getByText('до поля'))
+```tsx
+// @vitest-environment jsdom
+import { useRef } from 'react'
+import type { ComponentType, Ref } from 'react'
+import { fireEvent, render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function CityField({ label, ref }: { label: string; ref?: Ref<HTMLInputElement> }) {
+  return <label>{label}<input ref={ref} /></label>
+}
+
+function Ignoring({ label }: { label: string; ref?: Ref<HTMLInputElement> }) {
+  return <label>{label}<input /></label>
+}
+
+function Form({ Field }: { Field: ComponentType<{ label: string; ref?: Ref<HTMLInputElement> }> }) {
+  const fieldRef = useRef<HTMLInputElement>(null)
+  function goToField() {
+    console.log('вузол у батька:', fieldRef.current?.tagName ?? null)
+    fieldRef.current?.focus()
+    console.log('у фокусі:', document.activeElement?.tagName)
+  }
+  return (
+    <>
+      <Field label="Місто" ref={fieldRef} />
+      <button onClick={goToField}>до поля</button>
+    </>
+  )
+}
+
+test('ref власному компоненту', () => {
+  const first = render(<Form Field={Ignoring} />)
+  fireEvent.click(first.getByText('до поля'))
+  first.unmount()
+
+  const second = render(<Form Field={CityField} />)
+  fireEvent.click(second.getByText('до поля'))
+})
 ```
 
 ```text
@@ -1047,16 +1563,38 @@ fireEvent.click(second.getByText('до поля'))
 У старому коді ви побачите обгортку `forwardRef`, бо до React 19 `ref` не приходив як пропс. Передамо батькові `Form`
 таке старе поле:
 
+Файл `spa/src/lab/f1-d15/old-field.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/old-field.test.tsx --disable-console-intercept`:
+
 ```tsx
-import { forwardRef } from 'react'
+// @vitest-environment jsdom
+import { forwardRef, useRef } from 'react'
+import type { ComponentType, Ref } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Form({ Field }: { Field: ComponentType<{ label: string; ref?: Ref<HTMLInputElement> }> }) {
+  const fieldRef = useRef<HTMLInputElement>(null)
+  function goToField() {
+    console.log('вузол у батька:', fieldRef.current?.tagName ?? null)
+    fieldRef.current?.focus()
+    console.log('у фокусі:', document.activeElement?.tagName)
+  }
+  return (
+    <>
+      <Field label="Місто" ref={fieldRef} />
+      <button onClick={goToField}>до поля</button>
+    </>
+  )
+}
 
 const OldCityField = forwardRef<HTMLInputElement, { label: string }>(({ label }, ref) => (
   <label>{label}<input ref={ref} /></label>
 ))
 
-// Далі рядки тесту.
-render(<Form Field={OldCityField} />)
-fireEvent.click(screen.getByText('до поля'))
+test('forwardRef', () => {
+  render(<Form Field={OldCityField} />)
+  fireEvent.click(screen.getByText('до поля'))
+})
 ```
 
 ```text
@@ -1070,6 +1608,8 @@ fireEvent.click(screen.getByText('до поля'))
 Сторінка `Manipulating the DOM with Refs` радить обережність: чужі вузли змінювати небезпечно, тому компонент може
 віддати лише частину можливостей. Для цього є хук `useImperativeHandle`, де ви самі описуєте об'єкт, який отримає
 батько:
+
+Частина файла `spa/src/lab/f1-d15/guarded.test.tsx`, окремо не запускається:
 
 ```tsx
 import { useImperativeHandle, type Ref } from 'react'
@@ -1102,9 +1642,46 @@ function Page() {
 }
 ```
 
+Файл `spa/src/lab/f1-d15/guarded.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/guarded.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<Page />)
-fireEvent.click(screen.getByText('до поля'))
+// @vitest-environment jsdom
+import { useImperativeHandle, useRef } from 'react'
+import type { Ref } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type FieldHandle = { focus: () => void }
+
+function GuardedField({ ref }: { ref?: Ref<FieldHandle> }) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  useImperativeHandle(ref, () => ({
+    focus() {
+      inputRef.current?.focus()
+    },
+  }))
+  return <input ref={inputRef} />
+}
+
+function Page() {
+  const fieldRef = useRef<FieldHandle>(null)
+  function goToField() {
+    fieldRef.current?.focus()
+    // Object.keys показує, які поля має об'єкт, що лежить у ref батька.
+    console.log('у фокусі:', document.activeElement?.tagName, '| що бачить батько:', Object.keys(fieldRef.current ?? {}))
+  }
+  return (
+    <>
+      <GuardedField ref={fieldRef} />
+      <button onClick={goToField}>до поля</button>
+    </>
+  )
+}
+
+test('useImperativeHandle', () => {
+  render(<Page />)
+  fireEvent.click(screen.getByText('до поля'))
+})
 ```
 
 ```text
@@ -1162,6 +1739,8 @@ fireEvent.click(screen.getByText('до поля'))
 Фокус і прокрутка нічого не міняють у структурі документа. Вилучення вузла міняє, і тоді React і браузер починають
 бачити різне:
 
+Частина файла `spa/src/lab/f1-d15/banner.test.tsx`, окремо не запускається:
+
 ```tsx
 function Banner() {
   const [shown, setShown] = useState(true)
@@ -1178,19 +1757,40 @@ function Banner() {
 
 Тест клацає «вилучити вручну», а потім «перемкнути». Помилку другого клацання він ловить, щоб надрукувати її текст:
 
-```tsx
-const { container } = render(<Banner />)
-fireEvent.click(screen.getByText('вилучити вручну'))
-console.log('після вилучення вручну, абзац у документі:', screen.queryByText('Знижка до неділі') !== null)
+Файл `spa/src/lab/f1-d15/banner.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/banner.test.tsx --disable-console-intercept`:
 
-const errors: string[] = []
-try {
-  fireEvent.click(screen.getByText('перемкнути'))
-} catch (error) {
-  errors.push('кинуто: ' + error)
+```tsx
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Banner() {
+  const [shown, setShown] = useState(true)
+  const bannerRef = useRef<HTMLParagraphElement>(null)
+  return (
+    <div>
+      <button onClick={() => setShown(!shown)}>перемкнути</button>
+      <button onClick={() => bannerRef.current?.remove()}>вилучити вручну</button>
+      {shown && <p ref={bannerRef}>Знижка до неділі</p>}
+    </div>
+  )
 }
-console.log('помилки:', JSON.stringify(errors))
-console.log('вміст контейнера після збою:', JSON.stringify(container.innerHTML))
+
+test('вилучення вручну', () => {
+  const { container } = render(<Banner />)
+  fireEvent.click(screen.getByText('вилучити вручну'))
+  console.log('після вилучення вручну, абзац у документі:', screen.queryByText('Знижка до неділі') !== null)
+
+  const errors: string[] = []
+  try {
+    fireEvent.click(screen.getByText('перемкнути'))
+  } catch (error) {
+    errors.push('кинуто: ' + error)
+  }
+  console.log('помилки:', JSON.stringify(errors))
+  console.log('вміст контейнера після збою:', JSON.stringify(container.innerHTML))
+})
 ```
 
 ```text
@@ -1210,17 +1810,55 @@ console.log('вміст контейнера після збою:', JSON.stringi
 Практика дня має секундомір, тому знайте дві пастки таймерів. Покажемо їх на нашому листі й на окремому таймері.
 
 **Повторний запуск.** Якщо клацнути «надіслати» двічі, то стартують два таймери, а в ref лишиться лише другий
-ідентифікатор. Тест бере компонент `WithRef`:
+ідентифікатор. Файл повторює компонент `WithRef`:
+
+Файл `spa/src/lab/f1-d15/twice-send.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/twice-send.test.tsx --disable-console-intercept`:
 
 ```tsx
-vi.useFakeTimers()
-render(<WithRef />)
-fireEvent.click(screen.getByText('надіслати'))
-fireEvent.click(screen.getByText('надіслати'))
-fireEvent.click(screen.getByText('скасувати'))
-console.log('двічі «надіслати», потім «скасувати»:', status())
-act(() => { vi.advanceTimersByTime(3000) })
-console.log('через 3 секунди:', status())
+// @vitest-environment jsdom
+import { useRef, useState } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+// status читає текст єдиного абзацу зі статусом.
+const status = () => screen.getByRole('status').textContent
+
+let bodies = 0
+
+function WithRef() {
+  bodies++
+  const [status, setStatus] = useState('чернетка')
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  function send() {
+    setStatus('надсилається')
+    timerRef.current = setTimeout(() => setStatus('надіслано'), 3000)
+  }
+
+  function undo() {
+    if (timerRef.current !== null) clearTimeout(timerRef.current)
+    setStatus('скасовано')
+  }
+
+  return (
+    <>
+      <p role="status">{status}</p>
+      <button onClick={send}>надіслати</button>
+      <button onClick={undo}>скасувати</button>
+    </>
+  )
+}
+
+test('повторний запуск', () => {
+  vi.useFakeTimers()
+  render(<WithRef />)
+  fireEvent.click(screen.getByText('надіслати'))
+  fireEvent.click(screen.getByText('надіслати'))
+  fireEvent.click(screen.getByText('скасувати'))
+  console.log('двічі «надіслати», потім «скасувати»:', status())
+  act(() => { vi.advanceTimersByTime(3000) })
+  console.log('через 3 секунди:', status())
+})
 ```
 
 ```text
@@ -1234,6 +1872,8 @@ console.log('через 3 секунди:', status())
 **Зникнення компонента.** Таймером керує браузер, а не React. Ось компонент, який запускає `setInterval`, а тест
 вилучає компонент через три секунди:
 
+Частина файла `spa/src/lab/f1-d15/ticker.test.tsx`, окремо не запускається:
+
 ```tsx
 let ticks = 0 // Рахує спрацювання таймера.
 
@@ -1246,15 +1886,34 @@ function Ticker() {
 }
 ```
 
+Файл `spa/src/lab/f1-d15/ticker.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/ticker.test.tsx --disable-console-intercept`:
+
 ```tsx
-vi.useFakeTimers()
-const view = render(<Ticker />)
-fireEvent.click(screen.getByText('запустити'))
-vi.advanceTimersByTime(3000)
-console.log('за 3 секунди спрацювань:', ticks)
-view.unmount() // Компонент зникає зі сторінки.
-vi.advanceTimersByTime(3000)
-console.log('компонент прибрано, ще за 3 секунди:', ticks)
+// @vitest-environment jsdom
+import { useRef } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+let ticks = 0 // Рахує спрацювання таймера.
+
+function Ticker() {
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  function start() {
+    timerRef.current = setInterval(() => { ticks++ }, 1000)
+  }
+  return <button onClick={start}>запустити</button>
+}
+
+test('таймер переживає компонент', () => {
+  vi.useFakeTimers()
+  const view = render(<Ticker />)
+  fireEvent.click(screen.getByText('запустити'))
+  vi.advanceTimersByTime(3000)
+  console.log('за 3 секунди спрацювань:', ticks)
+  view.unmount() // Компонент зникає зі сторінки.
+  vi.advanceTimersByTime(3000)
+  console.log('компонент прибрано, ще за 3 секунди:', ticks)
+})
 ```
 
 ```text

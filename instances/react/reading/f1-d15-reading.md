@@ -13,6 +13,11 @@
 не в самому браузері. Обидві глави мають вправи, які частково збігаються з вашою практикою, тому розв'язок відкривайте
 після власної спроби.
 
+Кожен приклад лежить у тій самій теці `spa/src/lab/f1-d15/`, що й приклади лекції. Над файлом стоїть команда, яку
+виконують із теки `spa`, а під ним те, що надрукував запуск. Приклади зі сторінок документації лежать у файлах
+`.test.jsx`, тобто лишаються на JavaScript, як на сторінці, і `tsc` їх не перевіряє. Що саме в них змінено, сказано в
+коментарі над кодом.
+
 ## `Referencing Values with Refs`
 
 **Де читати:** [react.dev/learn/referencing-values-with-refs](https://react.dev/learn/referencing-values-with-refs).
@@ -27,7 +32,54 @@
 Хук `useRef` приймає початкове значення й повертає об'єкт з одним полем `current`. Глава наголошує, що поле навмисно
 можна змінювати: і читати, і записувати. Вона називає ref прихованою кишенею компонента, за якою React не стежить. Це
 образ, а прямий опис такий: React зберігає об'єкт між рендерами, але не знає, коли ви змінюєте його поле. Приклад із
-кнопкою показує, що клацання збільшує лічильник, а компонент не викликається знову. У ref можна покласти будь-яке
+кнопкою показує, що клацання збільшує лічильник, а компонент не викликається знову. Ось він у файлі тесту. Сторінка
+показує число у вікні `alert`, а jsdom такого вікна не має, тому тест підміняє `alert` друком у консоль:
+
+Файл `spa/src/lab/f1-d15/docs-ref-counter.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/docs-ref-counter.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useRef } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+// Код компонента узято зі сторінки Referencing Values with Refs, розділ Adding a ref to your component. Прибрано лише
+// export default.
+function Counter() {
+  let ref = useRef(0);
+
+  function handleClick() {
+    ref.current = ref.current + 1;
+    alert('You clicked ' + ref.current + ' times!');
+  }
+
+  return (
+    <button onClick={handleClick}>
+      Click me!
+    </button>
+  );
+}
+
+test('лічильник у ref', async () => {
+  // jsdom не показує вікна alert, тому тест підміняє його друком у консоль.
+  vi.spyOn(window, 'alert').mockImplementation((text) => console.log('alert:', text))
+  const user = userEvent.setup() // цей об'єкт натискає кнопки замість людини
+  render(<Counter />)
+  for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button'))
+  console.log('напис на кнопці:', screen.getByRole('button').textContent.trim())
+})
+```
+
+```text
+alert: You clicked 1 times!
+alert: You clicked 2 times!
+alert: You clicked 3 times!
+напис на кнопці: Click me!
+```
+
+Лічильник зростає з кожним клацанням, а напис на кнопці не змінюється, бо число лежить лише в ref і екран від нього не
+залежить. У ref можна покласти будь-яке
 значення: рядок, об'єкт чи функцію.
 
 **Вираз escape hatch** означає запасний вихід, тобто спосіб вийти за межі звичайних правил React, коли без цього не
@@ -103,7 +155,51 @@
 Три дії: імпортувати хук, викликати `useRef(null)` і передати результат в атрибут `ref`. Спочатку в `current` лежить
 `null`, а коли React створить вузол, він покладе його туди.
 
-**`Example: Focusing a text input`.** Кнопка викликає `focus()` на полі. Цей приклад показує механізм, але не вашу
+**`Example: Focusing a text input`.** Кнопка викликає `focus()` на полі. Ось цей приклад у файлі тесту:
+
+Файл `spa/src/lab/f1-d15/docs-focus.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d15/docs-focus.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useRef } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Manipulating the DOM with Refs, розділ Example: Focusing a text input. Прибрано лише
+// export default.
+function Form() {
+  const inputRef = useRef(null);
+
+  function handleClick() {
+    inputRef.current.focus();
+  }
+
+  return (
+    <>
+      <input ref={inputRef} />
+      <button onClick={handleClick}>
+        Focus the input
+      </button>
+    </>
+  );
+}
+
+test('фокус через ref', async () => {
+  const user = userEvent.setup() // цей об'єкт натискає кнопки замість людини
+  render(<Form />)
+  console.log('до клацання у фокусі:', document.activeElement.tagName)
+  await user.click(screen.getByRole('button'))
+  console.log('після клацання у фокусі:', document.activeElement.tagName)
+})
+```
+
+```text
+до клацання у фокусі: BODY
+після клацання у фокусі: INPUT
+```
+
+Цей приклад показує механізм, але не вашу
 ситуацію, бо в ньому поле існує від самого початку. У вашому кроці поле з'являється після відкриття форми.
 
 **`Example: Scrolling to an element`.** Кілька кнопок прокручують галерею, а кожне зображення має власний ref. Це
@@ -221,8 +317,9 @@ ref. Ваш компілятор повідомить про це раніше: 
 
 Сторінка називає читання під час рендеру, запис під час рендеру й використання ref для значень, яким місце в стані.
 Розділи `Invalid` і `Valid` показують приклади. Серед дозволених записів є читання в ефекті чи обробнику й початкове
-значення за перевіркою. Ось що сказав лінт на наших прикладах: читання й запис під час рендеру дали помилки, а запис
-із перевіркою й запис в обробнику помилок не дали.
+значення за перевіркою. Ось що сказав лінт на прикладах лекції: читання й запис під час рендеру у файлах `bad-draft.test.tsx` і
+`render-counter.test.tsx` дали помилки, а запис із перевіркою у файлі `lazy-init.tsx` і запис в обробнику помилок не
+дали. Перший рядок кожної такої помилки однаковий:
 
 ```text
 react-hooks/refs Error: Cannot access refs during render
