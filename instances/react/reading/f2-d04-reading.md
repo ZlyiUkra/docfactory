@@ -12,10 +12,16 @@ React Compiler, сторінку `Rules of React` і довідник плагі
 розбирає типові помилки. Згорнутий блок із назвою на кшталт `Should you add memo everywhere?` майже дослівно
 повторюється на всіх трьох сторінках, тому уважно прочитайте його один раз.
 
-Приклади в документації написані на JavaScript, а ваш проєкт на TypeScript. Вікон із кодом на сторінках ми не
-запускали. Твердження зі словами «наш запуск» перевірено на React 19.3.1 із `babel-plugin-react-compiler` 1.0.0 у
-браузері `chrome-headless-shell` версії 157, на збірці для профілювання з уповільненням процесора в чотири рази.
-Об'єктом був екран зали кінотеатру з лекції, на якому 1200 місць.
+Приклади в документації написані на JavaScript, а ваш проєкт на TypeScript. Твердження зі словами «наш запуск»
+перевірено на React 19.3.1 із `babel-plugin-react-compiler` 1.0.0 у Chrome 158 без вікна, на збірці для профілювання з
+уповільненням процесора в чотири рази. Об'єктом був екран зали кінотеатру з лекції, на якому 1200 місць.
+
+Приклади з документації можна запустити самому. Вони лежать у тій самій теці, що й приклади лекції,
+`spa/src/lab/f2-d04/`, а над кожним стоїть команда, яка його запускає. Приклад, узятий зі сторінки документації,
+записано у файл із закінченням `.test.jsx`, тобто звичайним JavaScript, як на самій сторінці. Тому `tsc` такого файла не
+перевіряє. Коментар на початку прикладу каже, що в ньому змінено порівняно зі сторінкою. Запускає ці файли Vitest під
+jsdom, тобто в імітації браузера всередині Node. Після розбору теку `spa/src/lab/f2-d04/` видаліть, як сказано в
+лекції.
 
 ## `memo`
 
@@ -45,7 +51,59 @@ React Compiler, сторінку `Rules of React` і довідник плагі
 
 Розділ починається з правила, яке пояснює весь день: React зазвичай рендерить компонент щоразу, коли рендериться його
 батько. Приклад має два поля, `name` і `address`, і компонент `Greeting`, який отримує лише `name`. Після обгортання в
-`memo` він рендериться, коли змінюється ім'я, і не рендериться, коли змінюється адреса.
+`memo` він рендериться, коли змінюється ім'я, і не рендериться, коли змінюється адреса. Ми запустили цей приклад:
+спершу ввели адресу, потім ім'я.
+
+Файл `spa/src/lab/f2-d04/docs-greeting.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d04/docs-greeting.test.jsx --disable-console-intercept`:
+
+```jsx
+import { fireEvent, render, screen } from '@testing-library/react'
+import { memo, useState } from 'react'
+import { test } from 'vitest'
+
+// Приклад узято з розділу «Skipping re-rendering when props are unchanged» сторінки memo.
+// Змінено одне: рядок console.log друкує не годинник, а просто подію, щоб вивід не залежав від часу.
+const Greeting = memo(function Greeting({ name }) {
+  console.log("Greeting was rendered");
+  return <h3>Hello{name && ', '}{name}!</h3>;
+});
+
+function MyApp() {
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
+  return (
+    <>
+      <label>
+        Name{': '}
+        <input value={name} onChange={e => setName(e.target.value)} />
+      </label>
+      <label>
+        Address{': '}
+        <input value={address} onChange={e => setAddress(e.target.value)} />
+      </label>
+      <Greeting name={name} />
+    </>
+  );
+}
+
+test('memo пропускає Greeting, коли змінюється лише адреса', () => {
+  render(<MyApp />)
+  console.log('--- вводимо адресу')
+  fireEvent.change(screen.getByLabelText('Address:'), { target: { value: 'Київ' } })
+  console.log('--- вводимо ім\'я')
+  fireEvent.change(screen.getByLabelText('Name:'), { target: { value: 'Оля' } })
+})
+```
+
+```text
+Greeting was rendered
+--- вводимо адресу
+--- вводимо ім'я
+Greeting was rendered
+```
+
+Перший рядок `Greeting was rendered` належить першому показу. Після введення адреси рядка немає, бо `Greeting` отримав
+те саме ім'я, а після введення імені рядок з'явився знову.
 
 Далі стоїть умова, без якої `memo` ламає екран: компонент має бути чистим. Слово **memoized** означає «такий, що
 запам'ятовує». Обгортаючи компонент, ви обіцяєте React, що пропуск виклику нічого не змінить. Примітка під прикладом
@@ -65,13 +123,13 @@ React Compiler, сторінку `Rules of React` і довідник плагі
 
 Наш запуск підтвердив рядок про марність числом. Клітинка місця в `memo` отримувала від батька нову функцію в кожному
 рендері. Після клацання, яке клітинок не стосувалося, React викликав усі 1200 клітинок, а `actualDuration` становив
-6.1 мс проти 6.3 мс без `memo`, тобто різниця менша за розкид між серіями.
+6.3 мс, як і без `memo`. Отже, обгортка нічого не дала.
 
 Далі блок дає п'ять принципів, які роблять мемоізацію непотрібною: обгортка приймає вкладений JSX через `children`,
 стан живе якомога нижче в дереві, рендер чистий, немає зайвих ефектів, які оновлюють стан, а в ефектів немає зайвих
 залежностей. Про `children` говорила лекція «Контекст», про місце стану лекція «Спільний стан і скидання стану», про
 чистоту лекція «Чистота й дерево», а про ефекти лекції про ефекти. Сьогоднішня лекція показала принцип про місце стану
-числом: стан, перенесений у власний малий компонент, дав 0.1 мс замість 16.3 мс без жодної мемоізації.
+числом: стан, перенесений у власний малий компонент, дав 0.2 мс замість 18.6 мс без жодної мемоізації.
 
 ### `Updating a memoized component using state` і `Updating a memoized component using a context`
 
@@ -153,11 +211,72 @@ React викликає функцію обчислення двічі. Наре�
 3. Далі обчислення загортають у `useMemo` й дивляться, чи зменшився час для тієї самої дії.
 4. Перший рендер `useMemo` не пришвидшує.
 
+Ми запустили обидва записи `console.time` із цього блока. Сторінка не показує ні функції `getFilteredTodos`, ні самих
+справ, тому їх дописано, а кнопка змінює стан, який фільтр не читає:
+
+Файл `spa/src/lab/f2-d04/docs-console-time.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d04/docs-console-time.test.jsx --disable-console-intercept`:
+
+```jsx
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useMemo, useState } from 'react'
+import { test } from 'vitest'
+
+// Два записи console.time взято з розділу «How to tell if a calculation is expensive?» глави
+// «You Might Not Need an Effect». Сторінка не показує функції getFilteredTodos і самих справ,
+// тому їх дописано: 20 000 справ і фільтр за назвою. Кнопка «Тема» змінює стан, який фільтр не читає.
+const todos = Array.from({ length: 20000 }, (_, i) => ({ id: i, text: `справа ${i}`, done: i % 3 === 0 }))
+function getFilteredTodos(todos, filter) {
+  return todos.filter((t) => (filter === 'done' ? t.done : true))
+}
+
+function Plain() {
+  const [filter] = useState('done');
+  const [dark, setDark] = useState(false);
+  console.time('filter array');
+  const visibleTodos = getFilteredTodos(todos, filter);
+  console.timeEnd('filter array');
+  return <button onClick={() => setDark(!dark)}>Тема {visibleTodos.length}</button>;
+}
+
+function Memoized() {
+  const [filter] = useState('done');
+  const [dark, setDark] = useState(false);
+  console.time('filter array');
+  const visibleTodos = useMemo(() => {
+    return getFilteredTodos(todos, filter); // Skipped if todos and filter haven't changed
+  }, [todos, filter]);
+  console.timeEnd('filter array');
+  return <button onClick={() => setDark(!dark)}>Тема {visibleTodos.length}</button>;
+}
+
+test('console.time без useMemo і з ним', () => {
+  for (const [label, Screen] of [['без useMemo', Plain], ['з useMemo', Memoized]]) {
+    const { unmount } = render(<Screen />)
+    console.log(`--- ${label}, клацання`)
+    fireEvent.click(screen.getByRole('button'))
+    unmount()
+  }
+})
+```
+
+```text
+filter array: 0.837ms
+--- без useMemo, клацання
+filter array: 0.807ms
+filter array: 0.475ms
+--- з useMemo, клацання
+filter array: 0.157ms
+```
+
+Рядок над межею `---` належить першому показу, а рядок під нею клацанню. З `useMemo` клацання дало менший час, бо
+фільтр не виконувався, а перший показ коштував приблизно стільки ж. Обидва числа тут менші за 1 мс, тож за порадою
+сторінки цей фільтр мемоізувати не варто.
+
 Блок закінчується двома порадами про умови заміру. Ваш комп'ютер, мабуть, швидший за комп'ютер користувача, тому
 варто ввімкнути штучне уповільнення процесора. Режим розробки дає неточні числа, тому міряти слід продакшн-збірку.
 
-Наш запуск дав обидва боки порога. Прогноз виторгу, у якому 480 000 кроків циклу, зайняв 2.3 мс без уповільнення й
-близько 10 мс з уповільненням. Сума за обрані місця, тобто один прохід 1200 елементів, зайняла близько 0.02 мс в обох
+Наш запуск дав обидва боки порога. Прогноз виторгу, у якому 480 000 кроків циклу, зайняв 3.1 мс без уповільнення й
+близько 14 мс з уповільненням. Сума за обрані місця, тобто один прохід 1200 елементів, зайняла близько 0.02 мс в обох
 випадках.
 
 ### `Should you add useMemo everywhere?`
@@ -293,7 +412,7 @@ React викликає функцію обчислення двічі. Наре�
 
 Зверніть увагу, що сторінка не забороняє прибирати ручну мемоізацію: вона дозволяє це після перевірки. Наш запуск
 показав, що саме може змінитися. З компілятором і без `memo` на клітинці вибір одного місця викликав 1200
-клітинок і коштував 6.6 мс, а з `memo` на клітинці React викликав одну клітинку, і це коштувало 3.0 мс.
+клітинок і коштував 7.0 мс, а з `memo` на клітинці React викликав одну клітинку, і це коштувало 3.0 мс.
 
 Зверніть увагу й на розбіжність усередині документації. Сторінка `memo` каже, що `memo` можна безпечно прибрати, а
 сторінка правила лінту `preserve-manual-memoization` каже те саме про `useMemo`. Ця вступна сторінка обережніша, і наш
