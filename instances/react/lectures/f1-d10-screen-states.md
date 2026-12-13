@@ -14,14 +14,15 @@
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
 
-Кожен дослід можна повторити в проєкті шаблону. Для цього створіть окремий файл тесту, наприклад
-`src/payment.test.tsx`. Першим рядком напишіть `// @vitest-environment jsdom`. Далі йдуть рядки `import`: функції
-`render`, `screen` і `act` приходять із пакета `@testing-library/react`, функція `userEvent` із пакета
-`@testing-library/user-event`, функції `test` і `vi` із пакета `vitest`, а хук `useState` із пакета `react`. Лекція не
-повторює ці рядки в кожному прикладі. Типи й компоненти залиште зверху файла, а код досліду покладіть усередину
-`test('дослід', async () => { ... })`. Запускає файл команда `npx vitest run src/payment.test.tsx
---disable-console-intercept`, а прапорець у ній прибирає службові рядки навколо `console.log`. Кожному досліду дайте
-власний файл, щоб екран попереднього досліду не заважав наступному.
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d10/`. Файл, ім'я
+якого закінчується на `.test.tsx` чи `.test.ts`, Vitest запускає як тест, а над ним стоїть команда, яка запускає його
+з теки `spa`. Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log`
+одразу, без службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок
+Vitest ми не показуємо. Решта файлів теки не є тестами: у них лежать типи, компоненти й функції, які тести беруть
+рядком `import`, і приклади, які перевіряє лише компілятор `tsc`. Частина прикладів навмисно містить помилки, і `tsc`
+та лінтер знайдуть їх, коли перевірятимуть увесь `spa/src`. Тому, коли ви закінчите з лекцією й розбором читання дня,
+видаліть теку `spa/src/lab/f1-d10/`. Практика дня лежить в іншій теці, `spa/src/lessons/f1-d10/`, і від цього не
+постраждає.
 
 **Після лекції ви зможете пояснити:**
 
@@ -48,10 +49,10 @@
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
 | 1 | Від команд до станів | оплата, яка показує відмову й успіх одночасно; імперативний і декларативний опис екрана; п'ять кроків документації; службовий екран; скільки поєднань дають прапорці і коли прапорці нормальні | 25 хвилин | перелічити стани екрана, показати їх усі на службовому екрані і прибрати зайві поєднання змінних |
-| 2 | Об'єднання, переходи й жива форма | розрізнюване об'єднання з даними для кожного виду; межа перевірки зайвих полів; звуження за `kind`; перевірка повноти через `never`; оператор `in`; функція переходів; жива форма й оновлювач після `await`; відмова й повтор; запізніла відповідь | 25 хвилин | описати стан розрізнюваним об'єднанням, винести переходи в чисту функцію і записати результат запиту оновлювачем |
-| 3 | Рецепт і цілий екран | рецепт для переліку зі структурами; той самий підхід на цілому екрані; коли стан змінює форму розмітки; як перевіряти стани в прикладах; хто яку помилку ловить; запитання за всю лекцію | 20 хвилин | знайти мінімальний стан цілого екрана і перевірити кожен його вигляд прикладом |
+| 2 | Об'єднання, переходи й жива форма | розрізнюване об'єднання з даними для кожного виду; межа перевірки зайвих полів; звуження за `kind`; перевірка повноти через `never`; оператор `in`; функція переходів; жива форма й оновлювач після `await`; відмова й повтор; запізніла відповідь | 35 хвилин | описати стан розрізнюваним об'єднанням, винести переходи в чисту функцію і записати результат запиту оновлювачем |
+| 3 | Рецепт і цілий екран | рецепт для переліку зі структурами; той самий підхід на цілому екрані; коли стан змінює форму розмітки; як перевіряти стани в прикладах; хто яку помилку ловить; запитання за всю лекцію | 25 хвилин | знайти мінімальний стан цілого екрана і перевірити кожен його вигляд прикладом |
 
-**Разом на всю лекцію:** 70 хвилин.
+**Разом на всю лекцію:** 85 хвилин.
 
 ## Частина 1 з 3. Від команд до станів
 
@@ -64,6 +65,8 @@
 Ви робите кнопку оплати замовлення. Людина натискає «Оплатити», банк якийсь час думає, а потім погоджує оплату або
 відмовляє. Ви знаєте DOM, тому пишете те, що найочевидніше: при кожній події кажете кожному елементу, що йому робити.
 Нижче звичайний код без React. Функція `bank` повертає проміс, а тест вирішує, коли й що відповість банк:
+
+Частина файла `spa/src/lab/f1-d10/dom-pay.test.ts`, окремо не запускається:
 
 ```ts
 document.body.innerHTML = `
@@ -94,7 +97,35 @@ pay.onclick = async () => {
 Код виглядає розумно. Тест клацає кнопку, банк відмовляє, тест клацає знову, і банк погоджує. Після кожної події тест
 друкує всі видимі елементи:
 
+Файл `spa/src/lab/f1-d10/dom-pay.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/dom-pay.test.ts --disable-console-intercept`:
+
 ```ts
+import { test } from 'vitest'
+
+document.body.innerHTML = `
+  <button id="pay">Оплатити</button>
+  <p id="wait" hidden>Банк думає…</p>
+  <p id="err" hidden>Банк відмовив</p>
+  <p id="ok" hidden>Оплачено</p>`
+const pay = document.querySelector<HTMLButtonElement>('#pay')!
+const wait = document.querySelector<HTMLElement>('#wait')!
+const err = document.querySelector<HTMLElement>('#err')!
+const ok = document.querySelector<HTMLElement>('#ok')!
+
+pay.onclick = async () => {
+  pay.disabled = true
+  wait.hidden = false
+  const approved = await bank()
+  if (approved) {
+    pay.hidden = true
+    wait.hidden = true
+    ok.hidden = false
+  } else {
+    err.hidden = false
+    pay.disabled = false
+  }
+}
+
 // Проміс чекає, а функцію, яка його виконує, тест кладе в answer. Так тест сам вирішує, коли й що відповість банк.
 let answer!: (approved: boolean) => void
 const bank = () => new Promise<boolean>((resolve) => { answer = resolve })
@@ -107,16 +138,18 @@ const visible = () =>
     .map((element) => element.textContent)
     .join(' + ')
 
-pay.click()
-console.log('перша спроба, банк думає:', visible())
-answer(false)
-await pause()
-console.log('банк відмовив:', visible(), '| кнопка вимкнена:', pay.disabled)
-pay.click()
-console.log('друга спроба, банк думає:', visible())
-answer(true)
-await pause()
-console.log('банк погодив:', visible())
+test('оплата на командах DOM', async () => {
+  pay.click()
+  console.log('перша спроба, банк думає:', visible())
+  answer(false)
+  await pause()
+  console.log('банк відмовив:', visible(), '| кнопка вимкнена:', pay.disabled)
+  pay.click()
+  console.log('друга спроба, банк думає:', visible())
+  answer(true)
+  await pause()
+  console.log('банк погодив:', visible())
+})
 ```
 
 ```text
@@ -183,10 +216,16 @@ Input with State` пояснює різницю через аналогію. І�
 
 Тепер пишуть компонент, який нічого не вміє робити, але вміє показати будь-який стан, отриманий пропсом. Документація
 називає його заглушкою, що керується пропсом. Перелік видів оплати `Payment` докладно пояснено далі, а поки достатньо
-бачити, що в кожного виду є поле `kind`:
+бачити, що в кожного виду є поле `kind`. Компонент лежить у файлі `payment-view.tsx` разом зі списком `ALL` і
+службовим екраном `Gallery`, про який ідеться нижче. Тип `Payment` цей файл бере з файла `payment.ts` у тій самій
+теці. Сам тип показано в другій частині лекції, тому для запуску створіть `payment.ts` одразу звідти:
+
+Файл `spa/src/lab/f1-d10/payment-view.tsx`:
 
 ```tsx
-function PaymentView({ payment }: { payment: Payment }) {
+import type { Payment } from './payment.ts'
+
+export function PaymentView({ payment }: { payment: Payment }) {
   if (payment.kind === 'paid') return <p>Оплачено, чек {payment.receipt}</p>
   if (payment.kind === 'idle') return <button>Оплатити</button>
   return (
@@ -199,7 +238,7 @@ function PaymentView({ payment }: { payment: Payment }) {
   )
 }
 
-const ALL: Payment[] = [
+export const ALL: Payment[] = [
   { kind: 'idle' },
   { kind: 'confirming', amount: 250 },
   { kind: 'paying', amount: 250 },
@@ -207,7 +246,7 @@ const ALL: Payment[] = [
   { kind: 'declined', amount: 250, reason: 'Недостатньо коштів' },
 ]
 
-function Gallery() {
+export function Gallery() {
   return (
     <>
       {ALL.map((payment) => (
@@ -221,18 +260,27 @@ function Gallery() {
 }
 ```
 
-Тест малює `Gallery` і для кожної секції друкує кнопку й тексти:
+Тест у сусідньому файлі малює `Gallery` і для кожної секції друкує кнопку й тексти:
+
+Файл `spa/src/lab/f1-d10/gallery.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/gallery.test.tsx --disable-console-intercept`:
 
 ```tsx
-render(<Gallery />)
-for (const section of document.querySelectorAll('section')) {
-  const kind = section.querySelector('h2')!.textContent!
-  const button = section.querySelector('button')
-  const buttonText = button ? button.textContent + (button.disabled ? ' (вимкнена)' : '') : 'немає'
-  // Тексти це всі абзаци секції. Якщо абзаців немає, тест друкує тире.
-  const texts = [...section.querySelectorAll('p')].map((p) => p.textContent).join(' + ') || '—'
-  console.log(`${kind.padEnd(10)} | кнопка: ${buttonText} | текст: ${texts}`)
-}
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+import { Gallery } from './payment-view.tsx'
+
+test('службовий екран', () => {
+  render(<Gallery />)
+  for (const section of document.querySelectorAll('section')) {
+    const kind = section.querySelector('h2')!.textContent!
+    const button = section.querySelector('button')
+    const buttonText = button ? button.textContent + (button.disabled ? ' (вимкнена)' : '') : 'немає'
+    // Тексти це всі абзаци секції. Якщо абзаців немає, тест друкує тире.
+    const texts = [...section.querySelectorAll('p')].map((p) => p.textContent).join(' + ') || '—'
+    console.log(`${kind.padEnd(10)} | кнопка: ${buttonText} | текст: ${texts}`)
+  }
+})
 ```
 
 ```text
@@ -255,12 +303,22 @@ declined   | кнопка: Підтвердити | текст: До сплат�
 Цей прийом працює лише тому, що `PaymentView` нічого не пам'ятає сам. Тест намалював його двічі з тим самим станом і
 порівняв HTML:
 
+Файл `spa/src/lab/f1-d10/same-html.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/same-html.test.tsx --disable-console-intercept`:
+
 ```tsx
-const state: Payment = { kind: 'declined', amount: 250, reason: 'Недостатньо коштів' }
-// Кожен виклик render створює окремий контейнер, тому це два незалежні покази компонента.
-const first = render(<PaymentView payment={state} />).container.innerHTML
-const second = render(<PaymentView payment={state} />).container.innerHTML
-console.log(first === second, first)
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+import type { Payment } from './payment.ts'
+import { PaymentView } from './payment-view.tsx'
+
+test('той самий стан, той самий HTML', () => {
+  const state: Payment = { kind: 'declined', amount: 250, reason: 'Недостатньо коштів' }
+  // Кожен виклик render створює окремий контейнер, тому це два незалежні покази компонента.
+  const first = render(<PaymentView payment={state} />).container.innerHTML
+  const second = render(<PaymentView payment={state} />).container.innerHTML
+  console.log(first === second, first)
+})
 ```
 
 ```text
@@ -301,6 +359,8 @@ declined    -- людина: «Підтвердити» --->  paying
 Третій крок переводить перелік у змінні. Документація чесно каже, що перша спроба рідко буває найкращою, і пропонує
 почати з прапорця на кожен стан, якщо ви не знаєте, з чого почати:
 
+Уривок, окремо не запускається:
+
 ```tsx
 const [isIdle, setIdle] = useState(true)
 const [isConfirming, setConfirming] = useState(false)
@@ -338,16 +398,22 @@ const [isDeclined, setDeclined] = useState(false)
 Подивімося на прапорці як на арифметику. Кожен булевий прапорець має два значення, і прапорці незалежні, тому
 кількість поєднань множиться. Тест перебирає всі поєднання й рахує ті, де істинний рівно один прапорець:
 
+Файл `spa/src/lab/f1-d10/flags.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/flags.test.ts --disable-console-intercept`:
+
 ```ts
-for (const flags of [2, 3, 4, 5, 6, 8]) {
-  let valid = 0
-  for (let bits = 0; bits < 2 ** flags; bits++) {
-    let ones = 0
-    for (let i = 0; i < flags; i++) if (bits & (1 << i)) ones++
-    if (ones === 1) valid++
+import { test } from 'vitest'
+
+test('скільки поєднань', () => {
+  for (const flags of [2, 3, 4, 5, 6, 8]) {
+    let valid = 0
+    for (let bits = 0; bits < 2 ** flags; bits++) {
+      let ones = 0
+      for (let i = 0; i < flags; i++) if (bits & (1 << i)) ones++
+      if (ones === 1) valid++
+    }
+    console.log(`прапорців ${flags}: усього ${2 ** flags}, осмислених ${valid}, зайвих ${2 ** flags - valid}`)
   }
-  console.log(`прапорців ${flags}: усього ${2 ** flags}, осмислених ${valid}, зайвих ${2 ** flags - valid}`)
-}
+})
 ```
 
 ```text
@@ -424,6 +490,8 @@ for (const flags of [2, 3, 4, 5, 6, 8]) {
 станах? Сума потрібна, поки оплата не завершена. Чек з'являється лише після оплати. Текст відмови існує лише після
 відмови. Найпростіший запис кладе все поруч:
 
+Файл `spa/src/lab/f1-d10/loose.ts`:
+
 ```ts
 type Status = 'idle' | 'confirming' | 'paying' | 'paid' | 'declined'
 type Loose = { status: Status; amount: number | null; receipt: string | null; reason: string | null }
@@ -439,6 +507,8 @@ export const f: Loose = { status: 'paid', amount: null, receipt: null, reason: '
 тип із кількох варіантів зі спільним полем, яке в кожному варіанті має власне значення. Кожен вид оплати несе лише
 свої дані:
 
+Файл `spa/src/lab/f1-d10/payment.ts`:
+
 ```ts
 export type Payment =
   | { kind: 'idle' }
@@ -453,7 +523,11 @@ export type Payment =
 помилку типу. Якщо помилки немає, компілятор скаржиться вже на цей рядок, тому такий запис є прикладом, який
 перевіряється автоматично:
 
+Файл `spa/src/lab/f1-d10/expect-errors.ts`:
+
 ```ts
+import type { Payment } from './payment.ts'
+
 // @ts-expect-error: у виду paying немає поля reason
 export const a: Payment = { kind: 'paying', amount: 250, reason: 'x' }
 // @ts-expect-error: у виду paid немає amount
@@ -471,7 +545,11 @@ export const d: Payment = { kind: 'refunded' }
 документація TypeScript називає перевіркою зайвих властивостей. Якщо об'єкт спершу лежить в окремій змінній, зайве
 поле проходить:
 
+Файл `spa/src/lab/f1-d10/excess.ts`:
+
 ```ts
+import type { Payment } from './payment.ts'
+
 const raw = { kind: 'paying' as const, amount: 250, reason: 'x' }
 export const e: Payment = raw
 ```
@@ -484,18 +562,21 @@ export const e: Payment = raw
 
 Прочитати поле, яке є не в усіх видах, не можна:
 
+Файл `spa/src/lab/f1-d10/wrong.ts`:
+
 ```ts
+import type { Payment } from './payment.ts'
+
 export function wrong(payment: Payment) {
   return payment.reason
 }
 ```
 
-Команда `npx tsc --noEmit -p tsconfig.app.json` перевіряє всі файли теки `src`, зокрема наш файл `src/t2.ts`. Для
-кожної помилки вона друкує шлях, рядок і стовпець. У вашому файлі ці числа будуть іншими, бо в нашому файлі перед цією
-функцією стоять інші приклади:
+Команда `npx tsc --noEmit -p tsconfig.app.json --pretty false`, запущена з теки `spa`, перевіряє всі файли теки `src`,
+зокрема цей. Для кожної помилки вона друкує шлях, а в дужках рядок і стовпець. Ось її рядки про цей файл:
 
 ```text
-src/t2.ts(19,18): error TS2339: Property 'reason' does not exist on type 'Payment'.
+src/lab/f1-d10/wrong.ts(4,18): error TS2339: Property 'reason' does not exist on type 'Payment'.
   Property 'reason' does not exist on type '{ kind: "idle"; }'.
 ```
 
@@ -506,14 +587,18 @@ src/t2.ts(19,18): error TS2339: Property 'reason' does not exist on type 'Paymen
 Перевірка `kind` **звужує** тип, тобто каже компілятору, що далі можлива лише частина видів. Усередині гілки
 `payment.kind === 'declined'` тип уже один, і читати `reason` можна. Читати чуже поле в цій гілці не можна:
 
+Файл `spa/src/lab/f1-d10/wrong2.ts`:
+
 ```ts
+import type { Payment } from './payment.ts'
+
 export function wrong2(payment: Payment) {
   if (payment.kind === 'confirming') return payment.receipt
 }
 ```
 
 ```text
-src/t2.ts(22,53): error TS2339: Property 'receipt' does not exist on type '{ kind: "confirming"; amount: number; }'.
+src/lab/f1-d10/wrong2.ts(4,53): error TS2339: Property 'receipt' does not exist on type '{ kind: "confirming"; amount: number; }'.
 ```
 
 Тепер повідомлення називає лише один вид, `confirming`, бо перевірка в цьому рядку вже відкинула всі інші.
@@ -525,7 +610,11 @@ src/t2.ts(22,53): error TS2339: Property 'receipt' does not exist on type '{ kin
 Звуження не зникає й у стрілці, створеній усередині гілки, якщо змінну ніхто не перепризначає. Функція нижче
 компілюється:
 
+Файл `spa/src/lab/f1-d10/late.ts`:
+
 ```ts
+import type { Payment } from './payment.ts'
+
 export function late(p: Payment) {
   if (p.kind !== 'declined') return null
   return () => p.reason
@@ -540,7 +629,11 @@ export function late(p: Payment) {
 види, у гілці `default` не лишається жодного, і тип змінної там `never`. Запишіть цей факт присвоєнням, і компілятор
 перевірить його за вас. У функції нижче гілку `declined` забуто навмисно:
 
+Файл `spa/src/lab/f1-d10/title.ts`:
+
 ```ts
+import type { Payment } from './payment.ts'
+
 export function title(payment: Payment): string {
   switch (payment.kind) {
     case 'idle':
@@ -560,7 +653,7 @@ export function title(payment: Payment): string {
 ```
 
 ```text
-src/t2.ts(13,13): error TS2322: Type '{ kind: "declined"; amount: number; reason: string; }' is not assignable to type 'never'.
+src/lab/f1-d10/title.ts(14,13): error TS2322: Type '{ kind: "declined"; amount: number; reason: string; }' is not assignable to type 'never'.
 ```
 
 Повідомлення називає саме той вид, який забуто. Це важливо, коли стан додають через пів року: новий вид одразу стає
@@ -571,7 +664,11 @@ src/t2.ts(13,13): error TS2322: Type '{ kind: "declined"; amount: number; reason
 Інколи кілька видів мають спільне поле, і перелічувати їх незручно. Оператор `in` перевіряє наявність поля й теж
 звужує тип:
 
+Файл `spa/src/lab/f1-d10/via-in.ts`:
+
 ```ts
+import type { Payment } from './payment.ts'
+
 export function viaIn(payment: Payment) {
   if ('amount' in payment) return payment.amount
   return payment.kind
@@ -586,7 +683,11 @@ export function viaIn(payment: Payment) {
 Схему зі стрілками тепер можна записати кодом. Звернімо увагу, що подія сама є таким самим переліком видів, бо різні
 події несуть різні дані:
 
+Файл `spa/src/lab/f1-d10/transitions.ts`:
+
 ```ts
+import type { Payment } from './payment.ts'
+
 export type PaymentEvent =
   | { type: 'started'; amount: number }
   | { type: 'cancelled' }
@@ -620,23 +721,31 @@ export function nextPayment(payment: Payment, event: PaymentEvent): Payment {
 
 Тест проганяє всі пари стану й події. Масив `ALL` узято зі службового екрана. Крапка означає, що стан не змінився:
 
+Файл `spa/src/lab/f1-d10/transitions-table.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/transitions-table.test.ts --disable-console-intercept`:
+
 ```ts
-const EVENTS: PaymentEvent[] = [
-  { type: 'started', amount: 250 },
-  { type: 'cancelled' },
-  { type: 'confirmed' },
-  { type: 'approved', receipt: 'A-17' },
-  { type: 'refused', reason: 'Недостатньо коштів' },
-]
-console.log(' '.repeat(11) + EVENTS.map((event) => event.type.padEnd(11)).join('').trimEnd())
-for (const payment of ALL) {
-  const cells = EVENTS.map((event) => {
-    const next = nextPayment(payment, event)
-    // Той самий об'єкт означає, що подія не на часі.
-    return (next === payment ? '·' : next.kind).padEnd(11)
-  })
-  console.log((payment.kind.padEnd(11) + cells.join('')).trimEnd())
-}
+import { test } from 'vitest'
+import { ALL } from './payment-view.tsx'
+import { nextPayment, type PaymentEvent } from './transitions.ts'
+
+test('усі пари стану й події', () => {
+  const EVENTS: PaymentEvent[] = [
+    { type: 'started', amount: 250 },
+    { type: 'cancelled' },
+    { type: 'confirmed' },
+    { type: 'approved', receipt: 'A-17' },
+    { type: 'refused', reason: 'Недостатньо коштів' },
+  ]
+  console.log(' '.repeat(11) + EVENTS.map((event) => event.type.padEnd(11)).join('').trimEnd())
+  for (const payment of ALL) {
+    const cells = EVENTS.map((event) => {
+      const next = nextPayment(payment, event)
+      // Той самий об'єкт означає, що подія не на часі.
+      return (next === payment ? '·' : next.kind).padEnd(11)
+    })
+    console.log((payment.kind.padEnd(11) + cells.join('')).trimEnd())
+  }
+})
 ```
 
 ```text
@@ -664,7 +773,16 @@ declined   ·          ·          paying     ·          ·
 порівнює новий стан зі старим функцією `Object.is`. Якщо функція повертає те саме посилання, оновлення пропускається.
 Перевіримо це лічильником викликів компонента:
 
+Файл `spa/src/lab/f1-d10/same-object.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/same-object.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { act, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+import type { Payment } from './payment.ts'
+import { nextPayment, type PaymentEvent } from './transitions.ts'
+
 let calls = 0
 let send!: (event: PaymentEvent) => void
 function Live() {
@@ -673,13 +791,16 @@ function Live() {
   send = (event) => setPayment((p) => nextPayment(p, event))
   return <p>{payment.kind}</p>
 }
-render(<Live />)
-console.log('після першого показу викликів:', calls)
-act(() => send({ type: 'started', amount: 999 }))
-act(() => send({ type: 'started', amount: 999 }))
-console.log('після двох подій не на часі викликів:', calls, '| на екрані:', screen.getByRole('paragraph').textContent)
-act(() => send({ type: 'refused', reason: 'x' }))
-console.log('після відмови банку викликів:', calls, '| на екрані:', screen.getByRole('paragraph').textContent)
+
+test('подія не на часі', () => {
+  render(<Live />)
+  console.log('після першого показу викликів:', calls)
+  act(() => send({ type: 'started', amount: 999 }))
+  act(() => send({ type: 'started', amount: 999 }))
+  console.log('після двох подій не на часі викликів:', calls, '| на екрані:', screen.getByRole('paragraph').textContent)
+  act(() => send({ type: 'refused', reason: 'x' }))
+  console.log('після відмови банку викликів:', calls, '| на екрані:', screen.getByRole('paragraph').textContent)
+})
 ```
 
 ```text
@@ -703,10 +824,17 @@ console.log('після відмови банку викликів:', calls, '| 
 Тепер збираємо все разом. Форма без стану отримує пропс, а батьківський компонент тримає один стан і перетворює події
 на переходи:
 
-```tsx
-type Answer = { ok: true; receipt: string } | { ok: false; reason: string }
+Файл `spa/src/lab/f1-d10/live.tsx`:
 
-function Live({ charge }: { charge: (amount: number) => Promise<Answer> }) {
+```tsx
+import { useState } from 'react'
+import type { Payment } from './payment.ts'
+import { nextPayment } from './transitions.ts'
+import { Form } from './form.tsx'
+
+export type Answer = { ok: true; receipt: string } | { ok: false; reason: string }
+
+export function Live({ charge }: { charge: (amount: number) => Promise<Answer> }) {
   const [payment, setPayment] = useState<Payment>({ kind: 'idle' })
   async function confirm() {
     const next = nextPayment(payment, { type: 'confirmed' })
@@ -731,10 +859,14 @@ function Live({ charge }: { charge: (amount: number) => Promise<Answer> }) {
 
 Компонент `Form` влаштований так само, як `PaymentView`, і лише додатково передає обробники кнопкам:
 
-```tsx
-type FormProps = { payment: Payment; onStart: () => void; onConfirm: () => void; onCancel: () => void }
+Файл `spa/src/lab/f1-d10/form.tsx`:
 
-function Form({ payment, onStart, onConfirm, onCancel }: FormProps) {
+```tsx
+import type { Payment } from './payment.ts'
+
+export type FormProps = { payment: Payment; onStart: () => void; onConfirm: () => void; onCancel: () => void }
+
+export function Form({ payment, onStart, onConfirm, onCancel }: FormProps) {
   if (payment.kind === 'paid') return <p>Оплачено, чек {payment.receipt}</p>
   if (payment.kind === 'idle') return <button onClick={onStart}>Оплатити</button>
   return (
@@ -767,32 +899,81 @@ function Form({ payment, onStart, onConfirm, onCancel }: FormProps) {
 Подивімося, що стається, якщо все ж узяти знімок. Додамо компоненту `Live` пропс `stale`, а останній виклик
 `setPayment` у функції `confirm` замінимо такими двома рядками:
 
+Частина файла `spa/src/lab/f1-d10/stale.test.tsx`, окремо не запускається:
+
 ```tsx
 if (stale) setPayment(nextPayment(payment, event))
 else setPayment((current) => nextPayment(current, event))
 ```
 
-Тест запускає варіант зі знімком, і банк погоджує оплату. Банк тут представлено функцією `deferred`:
+Тест запускає варіант зі знімком, і банк погоджує оплату. Банк тут представлено функцією `deferred`. Вона лежить в
+окремому файлі, бо нею користуються й наступні досліди:
 
-```tsx
+Файл `spa/src/lab/f1-d10/deferred.ts`:
+
+```ts
 // deferred створює проміс і віддає назовні функцію resolve, тому тест сам вирішує, коли банк відповість.
-function deferred<T>() {
+export function deferred<T>() {
   let resolve!: (value: T) => void
   const promise = new Promise<T>((done) => { resolve = done })
   return { promise, resolve }
 }
+```
 
-const bank = deferred<Answer>()
-const user = userEvent.setup()
-render(<Live charge={() => bank.promise} stale />)
-await user.click(screen.getByRole('button', { name: 'Оплатити' }))
-await user.click(screen.getByRole('button', { name: 'Підтвердити' }))
-console.log('банк думає:', screen.queryByText('Банк думає…') !== null)
-// Функція act чекає, поки виконаються рядки після await у confirm і React оновить екран.
-await act(async () => bank.resolve({ ok: true, receipt: 'A-17' }))
-const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Підтвердити' })
-const receipt = screen.queryByText('Оплачено, чек A-17') !== null
-console.log('чек на екрані:', receipt, '| кнопка вимкнена:', button.disabled, '| банк думає:', screen.queryByText('Банк думає…') !== null)
+Ось увесь файл досліду. Він містить копію `Live` із пропсом `stale`, а компонент `Form`, функцію `deferred` і
+функцію переходів бере з інших файлів теки:
+
+Файл `spa/src/lab/f1-d10/stale.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/stale.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+import type { Payment } from './payment.ts'
+import { nextPayment } from './transitions.ts'
+import type { Answer } from './live.tsx'
+import { Form } from './form.tsx'
+import { deferred } from './deferred.ts'
+
+// Копія Live із файла live.tsx, лише з пропсом stale.
+function Live({ charge, stale }: { charge: (amount: number) => Promise<Answer>; stale?: boolean }) {
+  const [payment, setPayment] = useState<Payment>({ kind: 'idle' })
+  async function confirm() {
+    const next = nextPayment(payment, { type: 'confirmed' })
+    if (next.kind !== 'paying') return
+    setPayment(next)
+    const answer = await charge(next.amount)
+    const event = answer.ok
+      ? { type: 'approved' as const, receipt: answer.receipt }
+      : { type: 'refused' as const, reason: answer.reason }
+    if (stale) setPayment(nextPayment(payment, event))
+    else setPayment((current) => nextPayment(current, event))
+  }
+  return (
+    <Form
+      payment={payment}
+      onStart={() => setPayment((p) => nextPayment(p, { type: 'started', amount: 250 }))}
+      onConfirm={confirm}
+      onCancel={() => setPayment((p) => nextPayment(p, { type: 'cancelled' }))}
+    />
+  )
+}
+
+test('знімок замість оновлювача', async () => {
+  const bank = deferred<Answer>()
+  const user = userEvent.setup()
+  render(<Live charge={() => bank.promise} stale />)
+  await user.click(screen.getByRole('button', { name: 'Оплатити' }))
+  await user.click(screen.getByRole('button', { name: 'Підтвердити' }))
+  console.log('банк думає:', screen.queryByText('Банк думає…') !== null)
+  // Функція act чекає, поки виконаються рядки після await у confirm і React оновить екран.
+  await act(async () => bank.resolve({ ok: true, receipt: 'A-17' }))
+  const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Підтвердити' })
+  const receipt = screen.queryByText('Оплачено, чек A-17') !== null
+  console.log('чек на екрані:', receipt, '| кнопка вимкнена:', button.disabled, '| банк думає:', screen.queryByText('Банк думає…') !== null)
+})
 ```
 
 ```text
@@ -815,32 +996,72 @@ console.log('чек на екрані:', receipt, '| кнопка вимкнен
 ## Покроковий приклад: відмова й повтор
 
 Тест проходить шлях від початку до кінця: оплата, відмова, повтор, успіх. Банк тут знову представлено функцією
-`deferred`, яка створює проміс і дає тесту змогу виконати його тоді, коли треба. Компонент записує стан на кожному
-своєму виклику, бо в тіло `Live` перед `return` додано рядок `log.push(JSON.stringify(payment))`:
+`deferred`, яка створює проміс і дає тесту змогу виконати його тоді, коли треба. Файл містить копію `Live`, у тіло якої
+перед `return` додано рядок `log.push(JSON.stringify(payment))`, тому компонент записує стан на кожному своєму виклику:
+
+Файл `spa/src/lab/f1-d10/retry.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/retry.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+import type { Payment } from './payment.ts'
+import { nextPayment } from './transitions.ts'
+import type { Answer } from './live.tsx'
+import { Form } from './form.tsx'
+import { deferred } from './deferred.ts'
+
 // Цей масив стоїть поза тестом, поруч із компонентом Live, бо компонент дописує в нього.
 const log: string[] = []
-const first = deferred<Answer>()
-const second = deferred<Answer>()
-// Функція vi.fn рахує свої виклики, а кожен виклик повертає наступний проміс із переліку.
-const charge = vi.fn<(amount: number) => Promise<Answer>>()
-  .mockReturnValueOnce(first.promise)
-  .mockReturnValueOnce(second.promise)
-const user = userEvent.setup()
-const confirmButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Підтвердити' })
 
-render(<Live charge={charge} />)
-await user.click(screen.getByRole('button', { name: 'Оплатити' }))
-await user.click(confirmButton())
-console.log('під час очікування кнопка вимкнена:', confirmButton().disabled, '| запитів:', charge.mock.calls.length)
-await user.click(confirmButton())
-console.log('після клацання по вимкненій кнопці запитів:', charge.mock.calls.length)
-await act(async () => first.resolve({ ok: false, reason: 'Недостатньо коштів' }))
-await user.click(confirmButton())
-console.log('повтор: запитів', charge.mock.calls.length, '| помилка на екрані:', screen.queryByRole('alert') !== null)
-await act(async () => second.resolve({ ok: true, receipt: 'A-17' }))
-console.log(log.join('\n'))
+// Копія Live із файла live.tsx, лише з рядком log.push перед return.
+function Live({ charge }: { charge: (amount: number) => Promise<Answer> }) {
+  const [payment, setPayment] = useState<Payment>({ kind: 'idle' })
+  async function confirm() {
+    const next = nextPayment(payment, { type: 'confirmed' })
+    if (next.kind !== 'paying') return
+    setPayment(next)
+    const answer = await charge(next.amount)
+    const event = answer.ok
+      ? { type: 'approved' as const, receipt: answer.receipt }
+      : { type: 'refused' as const, reason: answer.reason }
+    setPayment((current) => nextPayment(current, event))
+  }
+  log.push(JSON.stringify(payment))
+  return (
+    <Form
+      payment={payment}
+      onStart={() => setPayment((p) => nextPayment(p, { type: 'started', amount: 250 }))}
+      onConfirm={confirm}
+      onCancel={() => setPayment((p) => nextPayment(p, { type: 'cancelled' }))}
+    />
+  )
+}
+
+test('відмова й повтор', async () => {
+  const first = deferred<Answer>()
+  const second = deferred<Answer>()
+  // Функція vi.fn рахує свої виклики, а кожен виклик повертає наступний проміс із переліку.
+  const charge = vi.fn<(amount: number) => Promise<Answer>>()
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValueOnce(second.promise)
+  const user = userEvent.setup()
+  const confirmButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Підтвердити' })
+
+  render(<Live charge={charge} />)
+  await user.click(screen.getByRole('button', { name: 'Оплатити' }))
+  await user.click(confirmButton())
+  console.log('під час очікування кнопка вимкнена:', confirmButton().disabled, '| запитів:', charge.mock.calls.length)
+  await user.click(confirmButton())
+  console.log('після клацання по вимкненій кнопці запитів:', charge.mock.calls.length)
+  await act(async () => first.resolve({ ok: false, reason: 'Недостатньо коштів' }))
+  await user.click(confirmButton())
+  console.log('повтор: запитів', charge.mock.calls.length, '| помилка на екрані:', screen.queryByRole('alert') !== null)
+  await act(async () => second.resolve({ ok: true, receipt: 'A-17' }))
+  console.log(log.join('\n'))
+})
 ```
 
 Останній рядок досліду друкує журнал станів, по одному рядку на кожен виклик компонента:
@@ -886,20 +1107,28 @@ console.log(log.join('\n'))
 Функція переходів ігнорує події не на часі, і цього здебільшого досить. Подивімося на випадок, коли цього замало.
 Людина скасовує очікування, починає нову оплату на іншу суму, а відповідь банку на першу оплату приходить саме тоді:
 
+Файл `spa/src/lab/f1-d10/late-answer.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/late-answer.test.ts --disable-console-intercept`:
+
 ```ts
-let p: Payment = { kind: 'idle' }
-// Функція step застосовує подію й друкує підпис разом із новим станом.
-function step(label: string, event: PaymentEvent) {
-  p = nextPayment(p, event)
-  console.log(label.padEnd(30), JSON.stringify(p))
-}
-step('почали на 250', { type: 'started', amount: 250 })
-step('підтвердили', { type: 'confirmed' })
-step('скасували', { type: 'cancelled' })
-step('прийшла відповідь на 250', { type: 'approved', receipt: 'A-17' })
-step('почали знову, на 400', { type: 'started', amount: 400 })
-step('підтвердили', { type: 'confirmed' })
-step('запізніла відповідь на 250', { type: 'approved', receipt: 'A-17' })
+import { test } from 'vitest'
+import type { Payment } from './payment.ts'
+import { nextPayment, type PaymentEvent } from './transitions.ts'
+
+test('запізніла відповідь', () => {
+  let p: Payment = { kind: 'idle' }
+  // Функція step застосовує подію й друкує підпис разом із новим станом.
+  function step(label: string, event: PaymentEvent) {
+    p = nextPayment(p, event)
+    console.log(label.padEnd(30), JSON.stringify(p))
+  }
+  step('почали на 250', { type: 'started', amount: 250 })
+  step('підтвердили', { type: 'confirmed' })
+  step('скасували', { type: 'cancelled' })
+  step('прийшла відповідь на 250', { type: 'approved', receipt: 'A-17' })
+  step('почали знову, на 400', { type: 'started', amount: 400 })
+  step('підтвердили', { type: 'confirmed' })
+  step('запізніла відповідь на 250', { type: 'approved', receipt: 'A-17' })
+})
 ```
 
 ```text
@@ -941,22 +1170,23 @@ step('запізніла відповідь на 250', { type: 'approved', recei
 
 </details>
 
-**2. Обробник після `await charge(...)` викликає `setPayment(nextPayment(payment, event))`. Що побачить людина після**
+**2. Обробник після `await charge(...)` викликає `setPayment(nextPayment(payment, event))`. Що побачить людина після
+згоди банку?**
 
 <details><summary>Відповідь</summary>
 
-згоди банку? Знову форму підтвердження. У знімку `payment` лежить `confirming`, і функція переходів вважає згоду не на
+Знову форму підтвердження. У знімку `payment` лежить `confirming`, і функція переходів вважає згоду не на
 часі. Гроші списано, а екран пропонує списати їх ще раз. Оновлювач отримує поточний стан `paying` і перехід
 спрацьовує.
 
 </details>
 
 **3. Відповідь банку на оплату 250 гривень прийшла, коли людина вже почала оплату на 400. Чому функція переходів цього
-не**
+не помітила?**
 
 <details><summary>Відповідь</summary>
 
-помітила? Вона бачить лише вид `paying` і не знає, до якої спроби належить відповідь. Допоможе номер спроби і в стані,
+Вона бачить лише вид `paying` і не знає, до якої спроби належить відповідь. Допоможе номер спроби і в стані,
 і в події.
 
 </details>
@@ -1027,6 +1257,8 @@ step('запізніла відповідь на 250', { type: 'approved', recei
 **Додати зворотний потік.** Дані йдуть униз, але людина вводить текст у дитині. Батько передає дитині функції, а
 дитина викликає їх. Лекція «Події й стан» уже показала цей прийом у розділі про те, як дитина повідомляє батькові.
 
+Частина файла `spa/src/lab/f1-d10/timetable.test.tsx`, окремо не запускається:
+
 ```tsx
 function Timetable({ trains }: { trains: Train[] }) {
   const [text, setText] = useState('')
@@ -1043,6 +1275,8 @@ function Timetable({ trains }: { trains: Train[] }) {
 ```
 
 Дочірні компоненти лише малюють пропси й викликають отримані функції. Рейси лежать у звичайному масиві:
+
+Частина файла `spa/src/lab/f1-d10/timetable.test.tsx`, окремо не запускається:
 
 ```tsx
 type Train = { time: string; to: string; direct: boolean }
@@ -1078,21 +1312,77 @@ function TrainTable({ trains }: { trains: Train[] }) {
 }
 ```
 
-Тест набирає текст, ставить галочку й після кожної дії друкує лічильник і список:
+Ось увесь файл: рейси, дочірні компоненти, `Timetable` і тест, який набирає текст, ставить галочку й після кожної дії
+друкує лічильник і список:
+
+Файл `spa/src/lab/f1-d10/timetable.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/timetable.test.tsx --disable-console-intercept`:
 
 ```tsx
-const user = userEvent.setup()
-render(<Timetable trains={TRAINS} />)
-const report = (label: string) => {
-  const found = screen.getByText(/^Знайдено/).textContent
-  const list = screen.getAllByRole('listitem').map((item) => item.textContent).join(', ')
-  console.log(label.padEnd(22), found, '|', list)
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+type Train = { time: string; to: string; direct: boolean }
+
+const TRAINS: Train[] = [
+  { time: '07:10', to: 'Київ', direct: true },
+  { time: '09:40', to: 'Одеса', direct: true },
+  { time: '13:25', to: 'Київ', direct: false },
+  { time: '18:05', to: 'Львів', direct: false },
+]
+
+type SearchBarProps = {
+  text: string
+  onlyDirect: boolean
+  onTextChange: (text: string) => void
+  onOnlyDirectChange: (onlyDirect: boolean) => void
 }
-report('спочатку')
-await user.type(screen.getByLabelText('Куди'), 'Київ')
-report('набрали «Київ»')
-await user.click(screen.getByLabelText('Лише прямі'))
-report('поставили галочку')
+
+function SearchBar({ text, onlyDirect, onTextChange, onOnlyDirectChange }: SearchBarProps) {
+  return (
+    <form>
+      <input aria-label="Куди" value={text} onChange={(event) => onTextChange(event.target.value)} />
+      <label>
+        <input type="checkbox" checked={onlyDirect} onChange={(event) => onOnlyDirectChange(event.target.checked)} />
+        Лише прямі
+      </label>
+    </form>
+  )
+}
+
+function TrainTable({ trains }: { trains: Train[] }) {
+  return <ul>{trains.map((t) => <li key={t.time}>{t.time} {t.to}</li>)}</ul>
+}
+
+function Timetable({ trains }: { trains: Train[] }) {
+  const [text, setText] = useState('')
+  const [onlyDirect, setOnlyDirect] = useState(false)
+  const shown = trains.filter((t) => t.to.includes(text) && (!onlyDirect || t.direct))
+  return (
+    <>
+      <SearchBar text={text} onlyDirect={onlyDirect} onTextChange={setText} onOnlyDirectChange={setOnlyDirect} />
+      <p>Знайдено: {shown.length}</p>
+      <TrainTable trains={shown} />
+    </>
+  )
+}
+
+test('розклад потягів', async () => {
+  const user = userEvent.setup()
+  render(<Timetable trains={TRAINS} />)
+  const report = (label: string) => {
+    const found = screen.getByText(/^Знайдено/).textContent
+    const list = screen.getAllByRole('listitem').map((item) => item.textContent).join(', ')
+    console.log(label.padEnd(22), found, '|', list)
+  }
+  report('спочатку')
+  await user.type(screen.getByLabelText('Куди'), 'Київ')
+  report('набрали «Київ»')
+  await user.click(screen.getByLabelText('Лише прямі'))
+  report('поставили галочку')
+})
 ```
 
 ```text
@@ -1114,6 +1404,8 @@ report('поставили галочку')
 текст у некерованому полі лежить у вузлі документа. Подивімося, що станеться з таким полем, якщо стан міняє тег
 навколо нього:
 
+Частина файла `spa/src/lab/f1-d10/markup-shape.test.tsx`, окремо не запускається:
+
 ```tsx
 function Same({ busy }: { busy: boolean }) {
   return <div><input aria-label="Нотатка" /><button disabled={busy}>Так</button></div>
@@ -1124,18 +1416,35 @@ function Different({ busy }: { busy: boolean }) {
 }
 ```
 
-Тест набирає «двері» і змінює `busy` на `true`:
+Ось увесь файл. Тест набирає «двері» і змінює `busy` на `true`:
+
+Файл `spa/src/lab/f1-d10/markup-shape.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/markup-shape.test.tsx --disable-console-intercept`:
 
 ```tsx
-for (const [name, Note] of [['одне дерево', Same], ['два дерева', Different]] as const) {
-  const user = userEvent.setup()
-  const { rerender, unmount } = render(<Note busy={false} />)
-  await user.type(screen.getByLabelText('Нотатка'), 'двері')
-  // Виклик rerender малює той самий компонент із новим пропсом, наче батько змінив свій стан.
-  rerender(<Note busy />)
-  console.log(`${name}: ${JSON.stringify(screen.getByLabelText<HTMLInputElement>('Нотатка').value)}`)
-  unmount()
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+function Same({ busy }: { busy: boolean }) {
+  return <div><input aria-label="Нотатка" /><button disabled={busy}>Так</button></div>
 }
+function Different({ busy }: { busy: boolean }) {
+  if (busy) return <section><input aria-label="Нотатка" /><button disabled>Так</button></section>
+  return <div><input aria-label="Нотатка" /><button>Так</button></div>
+}
+
+test('форма розмітки', async () => {
+  for (const [name, Note] of [['одне дерево', Same], ['два дерева', Different]] as const) {
+    const user = userEvent.setup()
+    const { rerender, unmount } = render(<Note busy={false} />)
+    await user.type(screen.getByLabelText('Нотатка'), 'двері')
+    // Виклик rerender малює той самий компонент із новим пропсом, наче батько змінив свій стан.
+    rerender(<Note busy />)
+    console.log(`${name}: ${JSON.stringify(screen.getByLabelText<HTMLInputElement>('Нотатка').value)}`)
+    unmount() // прибирає компонент із документа перед наступним
+  }
+})
 ```
 
 ```text
@@ -1162,18 +1471,29 @@ for (const [name, Note] of [['одне дерево', Same], ['два дерев
 
 **Запити `getBy` і `findBy`.** Testing Library має кілька видів запитів. `getBy...` шукає зараз і кидає помилку, якщо
 не знайшов. `findBy...` повертає проміс і шукає повторно, поки елемент не з'явиться або не мине одна секунда. Після
-асинхронної дії потрібен другий:
+асинхронної дії потрібен другий. Дослід бере компонент `Live` і функцію `deferred` з файлів теки:
+
+Файл `spa/src/lab/f1-d10/find-by.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d10/find-by.test.tsx --disable-console-intercept`:
 
 ```tsx
-const d = deferred<Answer>()
-const user = userEvent.setup()
-render(<Live charge={() => d.promise} />)
-await user.click(screen.getByRole('button', { name: 'Оплатити' }))
-await user.click(screen.getByRole('button', { name: 'Підтвердити' }))
-d.resolve({ ok: true, receipt: 'A-17' })
-try { screen.getByText('Оплачено, чек A-17'); console.log('getByText одразу: знайшов') } catch (e) { console.log('getByText одразу:', (e as Error).name) }
-const found = await screen.findByText('Оплачено, чек A-17')
-console.log('findByText:', found.textContent)
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+import { Live, type Answer } from './live.tsx'
+import { deferred } from './deferred.ts'
+
+test('getBy і findBy', async () => {
+  const d = deferred<Answer>()
+  const user = userEvent.setup()
+  render(<Live charge={() => d.promise} />)
+  await user.click(screen.getByRole('button', { name: 'Оплатити' }))
+  await user.click(screen.getByRole('button', { name: 'Підтвердити' }))
+  d.resolve({ ok: true, receipt: 'A-17' })
+  try { screen.getByText('Оплачено, чек A-17'); console.log('getByText одразу: знайшов') } catch (e) { console.log('getByText одразу:', (e as Error).name) }
+  const found = await screen.findByText('Оплачено, чек A-17')
+  console.log('findByText:', found.textContent)
+})
 ```
 
 ```text
