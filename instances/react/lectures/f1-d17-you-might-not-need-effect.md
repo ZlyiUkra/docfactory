@@ -15,6 +15,15 @@ Chrome 156 з вікном, на зібраному застосунку, і б�
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
 
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d17/`. Файл, ім'я
+якого закінчується на `.test.tsx`, Vitest запускає як тест, а над ним стоїть команда, яка запускає його з теки `spa`.
+Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log` одразу, без
+службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок Vitest ми не
+показуємо. Дослід для браузера лежить у підтеці `browser`, тому міняти `src/main.tsx` вашого проєкту не треба. Частина
+прикладів навмисно порушує правила, і лінтер знайде ці порушення, коли перевірятиме увесь `spa/src`. Тому, коли ви
+закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f1-d17/`. Практика дня лежить в іншій теці,
+`spa/src/lessons/f1-d17/`, і від цього не постраждає.
+
 Практика дня дає заготовку із зайвими ефектами й просить їх прибрати. Лекція бере інший об'єкт, кав'ярню, тому
 компоненти заготовки доведеться переробити самостійно.
 
@@ -45,11 +54,11 @@ Chrome 156 з вікном, на зібраному застосунку, і б�
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Обчислення й реакція на дію | сума, яка на мить неправильна, і замір у Chrome; два запитання для вибору; обчислення під час рендеру; дорогий підрахунок і `useMemo`; реакція на дію людини в обробнику | 25 хвилин | прибрати ефект, який обчислює значення чи реагує на клік, і заміряти, чи потрібен `useMemo` |
-| 2 | Скидання стану, копії й ланцюги | скидання всього стану ключем і його ціна; скидання частини стану; поле, обчислене з іншого поля; ланцюг ефектів і нова вимога; як повідомити батька; запуск застосунку | 25 хвилин | замінити ефект ключем, ідентифікатором чи оновленням в одному обробнику і розплутати ланцюг ефектів |
+| 1 | Обчислення й реакція на дію | сума, яка на мить неправильна, і замір у Chrome; два запитання для вибору; обчислення під час рендеру; дорогий підрахунок і `useMemo`; реакція на дію людини в обробнику | 30 хвилин | прибрати ефект, який обчислює значення чи реагує на клік, і заміряти, чи потрібен `useMemo` |
+| 2 | Скидання стану, копії й ланцюги | скидання всього стану ключем і його ціна; скидання частини стану; поле, обчислене з іншого поля; ланцюг ефектів і нова вимога; як повідомити батька; запуск застосунку | 35 хвилин | замінити ефект ключем, ідентифікатором чи оновленням в одному обробнику і розплутати ланцюг ефектів |
 | 3 | Що лишається ефектом і що бачить лінт | сховище поза React і `useSyncExternalStore`; ефекти, які справді потрібні; що бачить лінт і чого не бачить; як рахувати ефекти; рецепт; запитання за всю лекцію | 20 хвилин | відрізнити потрібний ефект від зайвого, коли лінт мовчить, і порахувати ефекти й рендери у своєму коді |
 
-**Разом на всю лекцію:** 70 хвилин.
+**Разом на всю лекцію:** 85 хвилин.
 
 ## Частина 1 з 3. Обчислення й реакція на дію
 
@@ -61,6 +70,8 @@ Chrome 156 з вікном, на зібраному застосунку, і б�
 
 Ви робите кошик кав'ярні. Батько передає позиції замовлення, а компонент показує підсумок. Лекція «Структура стану»
 вчила не зберігати те, що можна обчислити, але на практиці рука часто тягнеться до такого запису:
+
+Частина файла `spa/src/lab/f1-d17/total.test.tsx`, окремо не запускається:
 
 ```tsx
 function TotalByEffect({ lines }: { lines: Line[] }) {
@@ -77,6 +88,8 @@ function TotalByEffect({ lines }: { lines: Line[] }) {
 Рядки `log.push` записують журнал лише для досліду. У кошику лежить дві чашки лате по 80 гривень, а людина додає чай
 за 50 гривень. Поруч стоїть той самий компонент без ефекту:
 
+Частина файла `spa/src/lab/f1-d17/total.test.tsx`, окремо не запускається:
+
 ```tsx
 function TotalDirect({ lines }: { lines: Line[] }) {
   const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0)
@@ -85,26 +98,39 @@ function TotalDirect({ lines }: { lines: Line[] }) {
 }
 ```
 
-Кожен дослід цієї лекції є окремим файлом тесту, наприклад `total.test.tsx`. Файл починається такими рядками, а далі
-в нього йдуть блоки коду з розділу. Команда `npx vitest run total.test.tsx --disable-console-intercept` запускає файл,
-а прапорець прибирає службові підписи біля кожного надрукованого рядка.
+Обидва компоненти й тест лежать в одному файлі. Тест спершу показує кошик із лате, потім очищує журнал і передає
+кошик із лате й чаєм. Тому в журналі лишається тільки
+те, що сталося після додавання чаю:
+
+Файл `spa/src/lab/f1-d17/total.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/total.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
-import '@testing-library/jest-dom/vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import { StrictMode, useEffect, useMemo, useState, useSyncExternalStore, type FC, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
+import type { FC } from 'react'
+import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
-```
 
-Тест спершу показує кошик із лате, потім очищує журнал і передає кошик із лате й чаєм. Тому в журналі лишається тільки
-те, що сталося після додавання чаю:
-
-```tsx
 type Line = { name: string; price: number; qty: number }
 const LATTE: Line = { name: 'лате', price: 80, qty: 2 }
 const TEA: Line = { name: 'чай', price: 50, qty: 1 }
 const log: string[] = []
+
+function TotalByEffect({ lines }: { lines: Line[] }) {
+  const [total, setTotal] = useState(0)
+  useEffect(() => {
+    log.push('ефект: у документі «' + document.querySelector('p')?.textContent + '»')
+    setTotal(lines.reduce((sum, l) => sum + l.price * l.qty, 0))
+  }, [lines])
+  log.push(`рендер: позицій ${lines.length}, разом ${total}`)
+  return <p role="status">Разом: {total} грн</p>
+}
+
+function TotalDirect({ lines }: { lines: Line[] }) {
+  const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0)
+  log.push(`рендер: позицій ${lines.length}, разом ${total}`)
+  return <p role="status">Разом: {total} грн</p>
+}
 
 function addTea(title: string, Total: FC<{ lines: Line[] }>) {
   const { rerender, unmount } = render(<Total lines={[LATTE]} />)
@@ -139,11 +165,16 @@ test('кошик', () => {
 однозначно: після клацання React може виконати ефект до малювання, а після таймера чи відповіді мережі зазвичай після
 нього. Ми заміряли це для кошика в Chrome 156 з вікном на зібраному застосунку. Перед кожним кадром функція
 `requestAnimationFrame` порівнювала кількість позицій і суму. Компонент ми навмисно уповільнили, щоб рендер займав 6
-мс, а таймер ставив оновлення в різні моменти кадру. Команда `npx vite build` збирає таку сторінку, а `npx vite
-preview` показує її, і результат друкується в консоль браузера:
+мс, а таймер ставив оновлення в різні моменти кадру. Сторінка досліду лежить в окремій теці
+`browser/frames` зі своїм `index.html`, тому `src/main.tsx` вашого проєкту міняти не треба. З теки `spa` команда `npx
+vite build src/lab/f1-d17/browser/frames --config vite.config.ts` збирає цю теку, а команда `npx vite preview
+src/lab/f1-d17/browser/frames --config vite.config.ts` віддає збірку браузеру. Прапорець `--config` потрібен тому, що
+без нього Vite шукав би налаштування в самій теці сторінки й не підключив би плагін React. Результат друкується в
+консоль браузера:
+
+Файл `spa/src/lab/f1-d17/browser/frames/main.tsx`:
 
 ```tsx
-// src/main.tsx
 import { useEffect, useState, type FC } from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -225,10 +256,21 @@ for (const how of ['клацання', 'таймер']) {
 }
 ```
 
+Файл `spa/src/lab/f1-d17/browser/frames/index.html`:
+
+```html
+<!doctype html>
+<script type="module" src="./main.tsx"></script>
+```
+
 | Що викликало оновлення | Спроб | Кадрів зі старою сумою, з ефектом | Із них кадрів уже після ефекту | Кадрів зі старою сумою, без ефекту |
 |------------------------|-------|-----------------------------------|--------------------------------|------------------------------------|
 | клацання, викликане кодом | 60 | 24 | 24 | 0 |
 | таймер | 60 | 22 | 0 | 0 |
+
+Перевіряючи файли лекції, ми ще раз запустили ту саму збірку в Chrome 158 без вікна. Клацання дало 21 кадр зі старою
+сумою, і всі вони прийшли вже після ефекту. Таймер теж дав 21 такий кадр, але жодного після ефекту, а варіант без
+ефекту знову не дав жодного. Без вікна браузер малює інакше, тому ці числа не додано до таблиці, але картина та сама.
 
 Отже, неправильна сума справді потрапляла на кадр приблизно в кожній третій спробі. Це те мерехтіння, яке згадує план.
 Стовпець «Із них кадрів уже після ефекту» показує різницю між двома рядками. Після таймера кадр прийшов ще до ефекту.
@@ -272,6 +314,8 @@ Testing Library дочікується ефектів. Звідси практи
 Перше заперечення звучить так: «Але ж обчислення виконуватиметься при кожному рендері». Так, виконуватиметься.
 Подивімося на пошук у меню, де є ще поле нотатки, яке нічого не змінює в меню:
 
+Частина файла `spa/src/lab/f1-d17/search.test.tsx`, окремо не запускається:
+
 ```tsx
 function SearchPlain({ menu, query }: { menu: string[]; query: string }) {
   const [note, setNote] = useState('')
@@ -284,6 +328,8 @@ function SearchPlain({ menu, query }: { menu: string[]; query: string }) {
 якесь значення зі списку. Це називають **мемоізацією**. Лекція «Контекст» уже показала цей хук для іншої мети, а саме
 щоб не створювати новий об'єкт:
 
+Частина файла `spa/src/lab/f1-d17/search.test.tsx`, окремо не запускається:
+
 ```tsx
 function SearchMemo({ menu, query }: { menu: string[]; query: string }) {
   const [note, setNote] = useState('')
@@ -294,7 +340,15 @@ function SearchMemo({ menu, query }: { menu: string[]; query: string }) {
 
 Лічильник у `pickActive` рахує виклики. Сценарій такий: показ, три літери в нотатці, потім новий запит:
 
+Файл `spa/src/lab/f1-d17/search.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/search.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useMemo, useState } from 'react'
+import type { FC } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 const MENU = ['лате', 'чай', 'какао']
 let calls = 0
 
@@ -315,6 +369,18 @@ function typeNote(title: string, Search: FC<{ menu: string[]; query: string }>) 
   unmount()
 }
 
+function SearchPlain({ menu, query }: { menu: string[]; query: string }) {
+  const [note, setNote] = useState('')
+  const shown = pickActive(menu, query)
+  return <><input aria-label="нотатка" value={note} onChange={(e) => setNote(e.target.value)} /><p>{shown.length}</p></>
+}
+
+function SearchMemo({ menu, query }: { menu: string[]; query: string }) {
+  const [note, setNote] = useState('')
+  const shown = useMemo(() => pickActive(menu, query), [menu, query])
+  return <><input aria-label="нотатка" value={note} onChange={(e) => setNote(e.target.value)} /><p>{shown.length}</p></>
+}
+
 test('пошук', () => {
   typeNote('без useMemo', SearchPlain)
   typeNote('з useMemo', SearchMemo)
@@ -328,7 +394,9 @@ test('пошук', () => {
 
 Хук справді прибрав три зайві виклики. Чи варто було? Сторінка React радить міряти. Вартим уваги вона вважає
 обчислення, на яке за одну дію набігає близько однієї мілісекунди, а якщо ви не створюєте й не обходите тисячі
-об'єктів, обчислення, мабуть, недороге. Ось наш замір у файлі `filter.mjs`, який запускає команда `node filter.mjs`:
+об'єктів, обчислення, мабуть, недороге. Ось наш замір у файлі `filter.mjs`:
+
+Файл `spa/src/lab/f1-d17/filter.mjs`, запуск з теки `spa`: `node src/lab/f1-d17/filter.mjs`:
 
 ```js
 const rows = Array.from({ length: 1000 }, (_, i) => ({ name: 'напій ' + i, active: i % 2 === 0 }))
@@ -344,7 +412,7 @@ console.log('фільтр 1000 рядків, медіана з 200 запуск�
 ```
 
 ```text
-фільтр 1000 рядків, медіана з 200 запусків, мс: 0.018
+фільтр 1000 рядків, медіана з 200 запусків, мс: 0.016
 ```
 
 Близько двадцяти мікросекунд на тисячу рядків менше за одну мілісекунду приблизно в п'ятдесят разів. Тому для такого
@@ -359,6 +427,8 @@ console.log('фільтр 1000 рядків, медіана з 200 запуск�
 Другий випадок виглядає зовсім інакше. Напій можна додати в кошик двома кнопками, а після додавання треба показати
 сповіщення. Писати виклик у двох обробниках здається повторенням, тому його кладуть в ефект, який стежить за напоєм:
 
+Частина файла `spa/src/lab/f1-d17/drink.test.tsx`, окремо не запускається:
+
 ```tsx
 function DrinkByEffect({ drink, addToCart, notify }: { drink: Drink; addToCart: () => void; notify: (t: string) => void }) {
   useEffect(() => {
@@ -372,9 +442,17 @@ function DrinkByEffect({ drink, addToCart, notify }: { drink: Drink; addToCart: 
 
 Клацання справді показує сповіщення. Тепер уявімо, що кошик пам'ятається між перезавантаженнями сторінки, тому напій
 може бути в кошику вже на самому початку. Тест запускає обидва сценарії в `<StrictMode>`, а батько `Shop` тримає напій
-у стані:
+у стані. Ось увесь файл. Компонент `DrinkByHandler` і другий тест у ньому є виправленням, про яке йдеться нижче:
+
+Файл `spa/src/lab/f1-d17/drink.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/drink.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect, useState } from 'react'
+import type { FC } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 type Drink = { name: string; inCart: boolean }
 type CardProps = { drink: Drink; addToCart: () => void; notify: (t: string) => void }
 const log: string[] = []
@@ -402,8 +480,41 @@ function openAndBuy(title: string, Card: FC<CardProps>) {
   empty.unmount()
 }
 
+function DrinkByEffect({ drink, addToCart, notify }: { drink: Drink; addToCart: () => void; notify: (t: string) => void }) {
+  useEffect(() => {
+    if (drink.inCart) {
+      notify('Додано: ' + drink.name)
+    }
+  }, [drink, notify])
+  return <button onClick={addToCart}>купити</button>
+}
+
+function DrinkByHandler({ drink, addToCart, notify }: { drink: Drink; addToCart: () => void; notify: (t: string) => void }) {
+  function buy() {
+    addToCart()
+    notify('Додано: ' + drink.name)
+  }
+  function handleBuyClick() {
+    buy()
+  }
+  function handleCheckoutClick() {
+    buy()
+    log.push('перехід до каси')
+  }
+  return (
+    <>
+      <button onClick={handleBuyClick}>купити</button>
+      <button onClick={handleCheckoutClick}>до каси</button>
+    </>
+  )
+}
+
 test('ефект', () => openAndBuy('ефект', DrinkByEffect))
+
+test('обробник', () => openAndBuy('обробник', DrinkByHandler))
 ```
+
+Перший тест цього файла друкує:
 
 ```text
 ефект | сторінка відкрита, напій уже в кошику: сповіщень 2
@@ -416,6 +527,8 @@ test('ефект', () => openAndBuy('ефект', DrinkByEffect))
 узагалі.
 
 Виправлення переносить дію туди, де її причину відомо, а спільний код стає звичайною функцією:
+
+Частина файла `spa/src/lab/f1-d17/drink.test.tsx`, окремо не запускається:
 
 ```tsx
 function DrinkByHandler({ drink, addToCart, notify }: { drink: Drink; addToCart: () => void; notify: (t: string) => void }) {
@@ -439,7 +552,9 @@ function DrinkByHandler({ drink, addToCart, notify }: { drink: Drink; addToCart:
 }
 ```
 
-Той самий сценарій тепер отримує новий компонент:
+Той самий сценарій тепер отримує новий компонент. Цей тест стоїть у тому самому файлі, другим:
+
+Частина файла `spa/src/lab/f1-d17/drink.test.tsx`, окремо не запускається:
 
 ```tsx
 test('обробник', () => openAndBuy('обробник', DrinkByHandler))
@@ -514,6 +629,8 @@ test('обробник', () => openAndBuy('обробник', DrinkByHandler))
 прикладі й нові межі. Форма столика в кав'ярні має нотатку офіціанта й вкладений компонент чайових, який тримає
 власний стан. Коли офіціант переходить до іншого столика, форма має почати спочатку. Спершу варіант з ефектом:
 
+Частина файла `spa/src/lab/f1-d17/table.test.tsx`, окремо не запускається:
+
 ```tsx
 function NoteByEffect({ tableId }: { tableId: number }) {
   const [note, setNote] = useState('')
@@ -533,6 +650,8 @@ function NoteByEffect({ tableId }: { tableId: number }) {
 Другий варіант ділить компонент на два. Зовнішній компонент передає `tableId` внутрішньому як `key`. Тому код, який
 показує форму столика, нічого не знає про ключ і передає `tableId` як звичайний пропс:
 
+Частина файла `spa/src/lab/f1-d17/table.test.tsx`, окремо не запускається:
+
 ```tsx
 function TableNote({ tableId }: { tableId: number }) {
   return <Note key={tableId} tableId={tableId} />
@@ -541,9 +660,17 @@ function TableNote({ tableId }: { tableId: number }) {
 
 Внутрішній компонент `Note` має той самий вміст, але без ефекту скидання. Натомість у нього ми поставили ефект, який
 показує, що станеться зі справжнім підключенням. Сценарій такий: ввести нотатку, клацнути чайові один раз, перейти до
-столика 2.
+столика 2. Ось увесь файл:
+
+Файл `spa/src/lab/f1-d17/table.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/table.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import type { FC } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 const log: string[] = []
 
 function Tip() {
@@ -584,6 +711,24 @@ function moveToTable2(title: string, Form: FC<{ tableId: number }>) {
   unmount()
 }
 
+function NoteByEffect({ tableId }: { tableId: number }) {
+  const [note, setNote] = useState('')
+  useEffect(() => {
+    setNote('')
+  }, [tableId])
+  log.push(`рендер: стіл ${tableId}, нотатка «${note}»`)
+  return (
+    <>
+      <input aria-label="нотатка" value={note} onChange={(e) => setNote(e.target.value)} />
+      <Tip />
+    </>
+  )
+}
+
+function TableNote({ tableId }: { tableId: number }) {
+  return <Note key={tableId} tableId={tableId} />
+}
+
 test('столик', () => {
   moveToTable2('ефект', NoteByEffect)
   moveToTable2('key', TableNote)
@@ -620,6 +765,8 @@ key | кнопка: чайові 0% | той самий вузол поля: fal
 залишити. Ось три способи для компонента, який показує обраний напій у вкладеному компоненті `Picked`. Спершу людина
 обрала чай, а потім прийшло нове меню, де чай теж є.
 
+Частина файла `spa/src/lab/f1-d17/pick.test.tsx`, окремо не запускається:
+
 ```tsx
 function PickByEffect({ items }: { items: Item[] }) {
   const [selection, setSelection] = useState<Item | null>(null)
@@ -629,6 +776,8 @@ function PickByEffect({ items }: { items: Item[] }) {
   return <><button onClick={() => setSelection(items[1])}>чай</button><Picked item={selection} /></>
 }
 ```
+
+Частина файла `spa/src/lab/f1-d17/pick.test.tsx`, окремо не запускається:
 
 ```tsx
 function PickDuringRender({ items }: { items: Item[] }) {
@@ -642,6 +791,8 @@ function PickDuringRender({ items }: { items: Item[] }) {
 }
 ```
 
+Частина файла `spa/src/lab/f1-d17/pick.test.tsx`, окремо не запускається:
+
 ```tsx
 function PickById({ items }: { items: Item[] }) {
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -650,9 +801,17 @@ function PickById({ items }: { items: Item[] }) {
 }
 ```
 
-Тест показує меню, клацає чай, а потім передає нове меню й друкує, що за цей час побачив `Picked`:
+Ось увесь файл. Тест показує меню, клацає чай, а потім передає нове меню й друкує, що за цей час побачив `Picked`:
+
+Файл `spa/src/lab/f1-d17/pick.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/pick.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import type { FC } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 type Item = { id: number; name: string }
 const MORNING: Item[] = [{ id: 1, name: 'лате' }, { id: 2, name: 'чай' }]
 const EVENING: Item[] = [{ id: 3, name: 'какао' }, { id: 2, name: 'чай' }]
@@ -671,6 +830,30 @@ function changeMenu(title: string, Pick: FC<{ items: Item[] }>) {
   rerender(<Pick items={EVENING} />) // Прийшло нове меню, у якому чай теж є.
   console.log(`${title} | інше меню: ${log.join(', ')} | на екрані: ${screen.getByRole('status').textContent}`)
   unmount()
+}
+
+function PickByEffect({ items }: { items: Item[] }) {
+  const [selection, setSelection] = useState<Item | null>(null)
+  useEffect(() => {
+    setSelection(null)
+  }, [items])
+  return <><button onClick={() => setSelection(items[1])}>чай</button><Picked item={selection} /></>
+}
+
+function PickDuringRender({ items }: { items: Item[] }) {
+  const [selection, setSelection] = useState<Item | null>(null)
+  const [prevItems, setPrevItems] = useState(items)
+  if (items !== prevItems) {
+    setPrevItems(items)
+    setSelection(null)
+  }
+  return <><button onClick={() => setSelection(items[1])}>чай</button><Picked item={selection} /></>
+}
+
+function PickById({ items }: { items: Item[] }) {
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const selection = items.find((item) => item.id === selectedId) ?? null
+  return <><button onClick={() => setSelectedId(items[1].id)}>чай</button><Picked item={selection} /></>
 }
 
 test('вибір', () => {
@@ -707,6 +890,8 @@ prevItems` обов'язкова, бо без неї компонент викл
 копія називається **похідним значенням**, бо його можна вивести з іншого. Адміністратор кав'ярні змінює ціни в меню, а
 поруч показано обраний напій. Обраний напій лежить у стані окремим об'єктом:
 
+Частина файла `spa/src/lab/f1-d17/price.test.tsx`, окремо не запускається:
+
 ```tsx
 function PriceCopy() {
   const [items, setItems] = useState(HOT)
@@ -721,10 +906,28 @@ function PriceCopy() {
 
 Спочатку лате коштує 80 гривень, а кнопка «дорожче» додає 10. Копія не оновлюється, і людина бачить стару ціну. Перша
 думка полагодити це ефектом, який оновлює копію щоразу, коли змінилося меню. Така думка лише лікує наслідок, а причина
-лишається. Правильний варіант зберігає ідентифікатор, а об'єкт знаходить під час рендеру. Ось обидва варіанти й тест,
-який один раз клацає «дорожче»:
+лишається. Правильний варіант зберігає ідентифікатор, а об'єкт знаходить під час рендеру. Ось увесь файл із
+трьома варіантами й тестом, який один раз клацає «дорожче»:
+
+Файл `spa/src/lab/f1-d17/price.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/price.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import type { FC } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+function PriceCopy() {
+  const [items, setItems] = useState(HOT)
+  const [selected, setSelected] = useState(HOT[0])
+  log.push('рендер')
+  function raise() {
+    setItems(items.map((i) => (i.id === 1 ? { ...i, price: i.price + 10 } : i)))
+  }
+  return <><button onClick={raise}>дорожче</button><button onClick={() => setSelected(items[0])}>обрати</button><p role="status">{selected.name}: {selected.price} грн</p></>
+}
+
 function PriceCopyEffect() {
   const [items, setItems] = useState(HOT)
   const [selected, setSelected] = useState(HOT[0])
@@ -783,6 +986,8 @@ id і обчислення | на екрані лате: 90 грн | ренде�
 гостя збирає штампи: лате дає штамп, вода не дає, три штампи дають новий рівень, а рівень 2 робить картку золотою.
 Кожне правило лягло в окремий ефект:
 
+Частина файла `spa/src/lab/f1-d17/stamps.test.tsx`, окремо не запускається:
+
 ```tsx
 function StampsChain() {
   parentRenders++
@@ -823,6 +1028,8 @@ function StampsChain() {
 
 Той самий код без ланцюга обчислює все в обробнику, а золотий статус випливає з рівня:
 
+Частина файла `spa/src/lab/f1-d17/stamps.test.tsx`, окремо не запускається:
+
 ```tsx
 function StampsHandler() {
   parentRenders++
@@ -853,9 +1060,18 @@ function StampsHandler() {
 }
 ```
 
-Гість купує три лате. Лічильники рахують виклики батька й вкладеного чека:
+Гість купує три лате. Лічильники рахують виклики батька й вкладеного чека. Ось увесь файл. Він містить і другий тест,
+`перегляд`, про який ідеться нижче:
+
+Файл `spa/src/lab/f1-d17/stamps.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/stamps.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import type { FC } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 type Cup = { name: string; counts: boolean }
 const LATTE_CUP: Cup = { name: 'лате', counts: true }
 const WATER_CUP: Cup = { name: 'вода', counts: false }
@@ -878,11 +1094,92 @@ function threeCups(title: string, Card: FC) {
   unmount()
 }
 
+function StampsChain() {
+  parentRenders++
+  const [cup, setCup] = useState<Cup | null>(null)
+  const [stamps, setStamps] = useState(0)
+  const [level, setLevel] = useState(1)
+  const [isGold, setIsGold] = useState(false)
+
+  useEffect(() => {
+    if (cup !== null && cup.counts) {
+      setStamps((s) => s + 1)
+    }
+  }, [cup])
+
+  useEffect(() => {
+    if (stamps === 3) {
+      setStamps(0)
+      setLevel((l) => l + 1)
+    }
+  }, [stamps])
+
+  useEffect(() => {
+    if (level === 2) {
+      setIsGold(true)
+    }
+  }, [level])
+
+  return (
+    <>
+      <button onClick={() => setCup({ ...LATTE_CUP })}>лате</button>
+      <button onClick={() => setCup({ ...WATER_CUP })}>вода</button>
+      <button onClick={() => setCup({ ...LATTE_CUP })}>показати минулу чашку</button>
+      <Receipt text={`штампів ${stamps}, рівень ${level}, золота картка: ${isGold}`} />
+    </>
+  )
+}
+
+function StampsHandler() {
+  parentRenders++
+  const [, setCup] = useState<Cup | null>(null)
+  const [stamps, setStamps] = useState(0)
+  const [level, setLevel] = useState(1)
+  const isGold = level >= 2
+
+  function handleCup(next: Cup) {
+    setCup(next)
+    if (!next.counts) return
+    if (stamps + 1 === 3) {
+      setStamps(0)
+      setLevel(level + 1)
+    } else {
+      setStamps(stamps + 1)
+    }
+  }
+
+  return (
+    <>
+      <button onClick={() => handleCup({ ...LATTE_CUP })}>лате</button>
+      <button onClick={() => handleCup({ ...WATER_CUP })}>вода</button>
+      <button onClick={() => setCup({ ...LATTE_CUP })}>показати минулу чашку</button>
+      <Receipt text={`штампів ${stamps}, рівень ${level}, золота картка: ${isGold}`} />
+    </>
+  )
+}
+
+function viewPastCup(title: string, Card: FC) {
+  const { unmount } = render(<Card />)
+  for (let cup = 1; cup <= 3; cup++) {
+    fireEvent.click(screen.getByRole('button', { name: 'лате' }))
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'показати минулу чашку' }))
+  console.log(`${title} | перегляд минулої чашки: ${screen.getByRole('status').textContent}`)
+  unmount()
+}
+
 test('три чашки', () => {
   threeCups('ланцюг', StampsChain)
   threeCups('обробник', StampsHandler)
 })
+
+test('перегляд', () => {
+  viewPastCup('ланцюг', StampsChain)
+  viewPastCup('обробник', StampsHandler)
+})
 ```
+
+Перший тест цього файла друкує:
 
 ```text
 ланцюг | чашка 1: рендерів батька 2, чека 2 | штампів 1, рівень 1, золота картка: false
@@ -907,8 +1204,10 @@ test('три чашки', () => {
 швидкодії.
 
 Друга проблема важливіша. Сторінка React пропонує уявити нову вимогу: перегляд історії. Кнопка «показати минулу чашку»
-лише показує минулу покупку, тобто змінює `cup` на старе значення. Тест знову купує три лате, а потім клацає цю
+лише показує минулу покупку, тобто змінює `cup` на старе значення. Другий тест того самого файла знову купує три лате, а потім клацає цю
 кнопку:
+
+Частина файла `spa/src/lab/f1-d17/stamps.test.tsx`, окремо не запускається:
 
 ```tsx
 function viewPastCup(title: string, Card: FC) {
@@ -948,6 +1247,8 @@ test('перегляд', () => {
 Перемикач тримає власний стан, а батько хоче знати про зміну. Спокуса знову в тому, щоб викликати функцію батька в
 ефекті:
 
+Частина файла `spa/src/lab/f1-d17/toggle.test.tsx`, окремо не запускається:
+
 ```tsx
 function ToggleEffect({ onChange }: { onChange: (on: boolean) => void }) {
   togglePasses++
@@ -960,6 +1261,8 @@ function ToggleEffect({ onChange }: { onChange: (on: boolean) => void }) {
 ```
 
 Правильніше оновити обидва стани в тому самому обробнику, бо React збирає оновлення однієї події разом:
+
+Частина файла `spa/src/lab/f1-d17/toggle.test.tsx`, окремо не запускається:
 
 ```tsx
 function ToggleHandler({ onChange }: { onChange: (on: boolean) => void }) {
@@ -974,10 +1277,37 @@ function ToggleHandler({ onChange }: { onChange: (on: boolean) => void }) {
 ```
 
 Третій спосіб найпростіший: перемикач узагалі не тримає стану, а отримує `isOn` від батька, як навчила лекція
-«Спільний стан і скидання стану». Ось цей варіант і тест, який клацає перемикач один раз, а лічильники рахують виклики
-батька й перемикача:
+«Спільний стан і скидання стану». Ось увесь файл із трьома варіантами й тестом, який клацає перемикач один раз, а лічильники
+рахують виклики батька й перемикача:
+
+Файл `spa/src/lab/f1-d17/toggle.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/toggle.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import type { FC, ReactNode } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+function ToggleEffect({ onChange }: { onChange: (on: boolean) => void }) {
+  togglePasses++
+  const [isOn, setIsOn] = useState(false)
+  useEffect(() => {
+    onChange(isOn)
+  }, [isOn, onChange])
+  return <button onClick={() => setIsOn(!isOn)}>{isOn ? 'увімкнено' : 'вимкнено'}</button>
+}
+
+function ToggleHandler({ onChange }: { onChange: (on: boolean) => void }) {
+  togglePasses++
+  const [isOn, setIsOn] = useState(false)
+  function updateToggle(next: boolean) {
+    setIsOn(next)
+    onChange(next)
+  }
+  return <button onClick={() => updateToggle(!isOn)}>{isOn ? 'увімкнено' : 'вимкнено'}</button>
+}
+
 function ToggleControlled({ isOn, onChange }: { isOn: boolean; onChange: (on: boolean) => void }) {
   togglePasses++
   return <button onClick={() => onChange(!isOn)}>{isOn ? 'увімкнено' : 'вимкнено'}</button>
@@ -1030,6 +1360,8 @@ test('перемикач', () => {
 здається природно, але перевірка `<StrictMode>` запустить ефект двічі, а токен може бути одноразовим. Сторінка React
 радить таку перевірку не прибирати, а поставити поза компонентом або обгородити змінною модуля:
 
+Частина файла `spa/src/lab/f1-d17/init.test.tsx`, окремо не запускається:
+
 ```tsx
 let didInit = false
 function AppOnce() {
@@ -1043,9 +1375,28 @@ function AppOnce() {
 }
 ```
 
-Поруч стоїть звичайний ефект без змінної. Функція `checkToken` тут лише рахує виклики:
+Поруч стоїть звичайний ефект без змінної. Функція `checkToken` тут лише рахує виклики. Ось увесь файл:
+
+Файл `spa/src/lab/f1-d17/init.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/init.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect } from 'react'
+import type { FC } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+let didInit = false
+function AppOnce() {
+  useEffect(() => {
+    if (!didInit) {
+      didInit = true
+      checkToken()
+    }
+  }, [])
+  return <h1>Кав'ярня</h1>
+}
+
 let checks = 0
 function checkToken() {
   checks++
@@ -1129,7 +1480,14 @@ test('запуск', () => {
 змінюється. Це зовнішня система, тому ефект тут працює. Проте сторінка React радить спеціальний хук
 `useSyncExternalStore`, який приймає функцію підписки й функцію читання значення:
 
+Файл `spa/src/lab/f1-d17/online.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d17/online.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useSyncExternalStore } from 'react'
+import { act, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 function useOnline() {
   return useSyncExternalStore(subscribe, () => navigator.onLine)
 }
@@ -1198,8 +1556,10 @@ test('сховище', () => {
 спрацьовує на синхронному виклику `set` у тілі ефекту. Ми запустили ESLint на окремому файлі з кожним записом, щоб
 побачити межі цього правила. Коментар над кожним компонентом каже, який запис він перевіряє:
 
+Файл `spa/src/lab/f1-d17/lint-cases.tsx`:
+
 ```tsx
-// src/lint-cases.tsx
+// Кожен компонент нижче перевіряє один запис для правил лінту.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 // set прямо в тілі ефекту
@@ -1304,13 +1664,15 @@ export function RenderNoCondition({ value }: { value: number }) {
 ```
 
 Звичайний вивід ESLint тут дуже довгий, бо кожне повідомлення має кілька абзаців пояснення. Тому ми запустили ESLint
-із маленького файлу `lint-report.mjs`, який лежить у корені проєкту й запускається командою `node lint-report.mjs`.
-Цей файл друкує лише номер рядка, правило й перший рядок повідомлення:
+із маленького файлу `lint-report.mjs`, який лежить поруч, а команда над ним запускає його з теки `spa`. Цей файл
+друкує лише номер рядка, правило й перший рядок повідомлення:
+
+Файл `spa/src/lab/f1-d17/lint-report.mjs`, запуск з теки `spa`: `node src/lab/f1-d17/lint-report.mjs`:
 
 ```js
 import { ESLint } from 'eslint'
 
-const [result] = await new ESLint().lintFiles(['src/lint-cases.tsx'])
+const [result] = await new ESLint().lintFiles(['src/lab/f1-d17/lint-cases.tsx'])
 for (const m of result.messages) {
   console.log(`${m.line}: ${m.ruleId} | ${m.message.split('\n')[0]}`)
 }
@@ -1346,8 +1708,10 @@ for (const m of result.messages) {
 ## Як рахувати ефекти
 
 Практика просить записати два числа: скільки ефектів було й скільки стало. Для цього підходить пошук рядка, але
-результат доведеться прочитати. Ось невеликий зразок проєкту кав'ярні з трьох файлів. Перший файл,
-`shop/src/Menu.tsx`, завантажує меню, а коментар у ньому залишився від старого коду:
+результат доведеться прочитати. Ось невеликий зразок проєкту кав'ярні з трьох файлів у теці `shop`.
+Перший файл, `Menu.tsx`, завантажує меню, а коментар у ньому залишився від старого коду:
+
+Файл `spa/src/lab/f1-d17/shop/src/Menu.tsx`:
 
 ```tsx
 import { useEffect, useState } from 'react'
@@ -1361,7 +1725,9 @@ export function Menu() {
 }
 ```
 
-Другий файл, `shop/src/cart/Cart.tsx`, обчислює суму ефектом:
+Другий файл, `cart/Cart.tsx`, обчислює суму ефектом:
+
+Файл `spa/src/lab/f1-d17/shop/src/cart/Cart.tsx`:
 
 ```tsx
 import { useEffect, useState } from 'react'
@@ -1374,7 +1740,10 @@ export function Cart({ prices }: { prices: number[] }) {
 }
 ```
 
-Третій файл, `shop/src/cart/Cart.test.tsx`, належить тестам:
+Третій файл, `cart/Cart.test.tsx`, належить тестам. Тестів у ньому немає, тому, якщо запустити Vitest для всієї
+теки, він повідомить, що в цьому файлі тестів не знайдено:
+
+Файл `spa/src/lab/f1-d17/shop/src/cart/Cart.test.tsx`:
 
 ```tsx
 import { useEffect } from 'react'
@@ -1385,14 +1754,14 @@ export function Probe() { useEffect(() => {}, []); return null }
 залежить від файлової системи:
 
 ```bash
-grep -rn "useEffect(" shop/src --include="*.tsx"
+grep -rn "useEffect(" src/lab/f1-d17/shop/src --include="*.tsx"
 ```
 
 ```text
-shop/src/cart/Cart.test.tsx:2:export function Probe() { useEffect(() => {}, []); return null }
-shop/src/cart/Cart.tsx:4:  useEffect(() => {
-shop/src/Menu.tsx:2:// Раніше тут стояв useEffect(() => ...) для підрахунку, тепер підрахунок іде під час рендеру.
-shop/src/Menu.tsx:5:  useEffect(() => {
+src/lab/f1-d17/shop/src/Menu.tsx:2:// Раніше тут стояв useEffect(() => ...) для підрахунку, тепер підрахунок іде під час рендеру.
+src/lab/f1-d17/shop/src/Menu.tsx:5:  useEffect(() => {
+src/lab/f1-d17/shop/src/cart/Cart.tsx:4:  useEffect(() => {
+src/lab/f1-d17/shop/src/cart/Cart.test.tsx:2:export function Probe() { useEffect(() => {}, []); return null }
 ```
 
 Команда знайшла чотири рядки, але справжніх ефектів застосунку лише два. Один рядок є коментарем, а інший лежить у
