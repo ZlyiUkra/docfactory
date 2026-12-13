@@ -3005,35 +3005,43 @@ Let's Encrypt (кластер створюють із пробросом пор�
   `selector` — трафік іде на всі поди з міткою `app: spa`; `port` — порт самого Service, `targetPort` — порт
   контейнера. k3d запускає справжній кластер k3s у контейнерах Docker на вашому комп'ютері — той самий дистрибутив,
   що буде на сервері, тож маніфести завтра не зміняться.
-- **Читати:** у примірнику `docker` — `Multi-stage builds`, `Dockerfile reference`, `Multi-platform builds`; у
-  примірнику `kubernetes` — `Deployments`, `Service`, `Configure Liveness, Readiness and Startup Probes`,
-  `k3d: Overview`, `k3d: k3d cluster create`; у примірнику `vite` — `static-deploy`; у примірнику `nginx` — `Serve
-  Static Content`, `Module ngx_http_core_module` (директиви `location`, `root`, `try_files`), `Module
-  ngx_http_headers_module` (директива `add_header`).
+- **Лекція:** [Лекція. Фаза 5, день 7. Образ і под на своєму комп'ютері](lectures/f5-d07-image-and-pod.md).
+- **Розбір читання:** [Розбір читання. Фаза 5, день 7](reading/f5-d07-reading.md).
+- **Читати:** у примірнику `docker` — `Multi-stage builds`, `Dockerfile reference`, `Multi-platform builds`, `Build
+  context`; у примірнику `kubernetes` — `Deployments`, `Service`, `Configure Liveness, Readiness and Startup Probes`,
+  `Configuration Best Practices` (розділ `Container Images`), `k3d: Overview`, `k3d: k3d cluster create`; у примірнику
+  `vite` — `static-deploy`; у примірнику `nginx` — `Serve Static Content`, `Module ngx_http_core_module` (директиви
+  `location`, `root`, `try_files`), `Module ngx_http_headers_module` (директива `add_header`).
 - **Сервери MCP:** `docker-docs`, `kubernetes-docs`, `vite-docs`, `nginx-docs`.
 - **Зробити:** 1) Docker Engine у WSL за інструкцією для Ubuntu з docs.docker.com, далі `sudo usermod -aG docker
-  $USER` (запускати `docker` без `sudo`), перезайти в WSL і `docker run hello-world`; 2) `Dockerfile`, `.dockerignore`
-  і `nginx.conf` у корені проєкту, як вище; 3) `docker build -t spa:0.1.0 .` — зібрати образ з тегом, крапка — «рецепт
-  і файли беремо з поточної теки»; `docker images spa` — розмір у журнал; 4) `docker run --rm -p 8080:80 spa:0.1.0` —
-  запустити контейнер, прокинувши порт 8080 вашої машини на порт 80 контейнера (`--rm` прибере контейнер після
-  зупинки); відкрити `http://localhost:8080/items/2` і перевірити `curl -I` для `/` і для файла з `assets/`; 5)
-  мультиархітектурна збірка: `docker buildx create --use` створює збирач, що вміє кілька платформ (збирач за
-  замовчуванням arm64 не вміє), а `docker buildx build --platform linux/amd64,linux/arm64 -t spa:multi .` збирає для
-  обох — без `--push` результат лишається в кеші збирача, це лише перевірка, що збирається; якщо вона падає з «exec
-  format error» — `docker run --privileged --rm tonistiigi/binfmt --install arm64` і повторити (після `wsl --shutdown`
-  — знову); 6) поставити `kubectl` (сторінка «Install Tools» на kubernetes.io) і k3d (скрипт установки з його
-  документації), `k3d cluster create learn`, `kubectl get nodes`; 7) `k3d image import spa:0.1.0 -c learn` — покласти
-  образ у кластер без реєстру; 8) `kubectl create namespace app`, маніфести в теку `k8s/`, `kubectl apply -f k8s/` —
-  надіслати всі файли теки; щоб не дописувати `-n app` до кожної команди, `kubectl config set-context --current
-  --namespace app`; 9) `kubectl get pods -w` (стежити за подами наживо, вихід — `Ctrl+C`), потім `kubectl port-forward
-  svc/spa 8081:80` і відкрити `http://localhost:8081`; 10) `kubectl delete pod <ім'я одного з подів>` і знову `kubectl
-  get pods`; 11) наприкінці дня `k3d cluster stop learn` — кластер не займає пам'ять, поки ви не вчитеся.
-- **Перевірити себе:** розмір образу — десятки мегабайт (у журнал); `curl -I` на порт 8080 показує `no-cache` для
-  `/` і `immutable` для файла з `assets/`; `kubectl get pods` показує два поди `Running` з `READY 1/1`; після
-  кроку 10 за кілька секунд з'являється под із новим іменем — Deployment доводить кількість назад до двох.
-- **Пастка:** тег `latest` або образ без тегу. Для `latest` Kubernetes за замовчуванням щоразу тягне образ із
-  реєстру, не знаходить вашого локального `spa` на Docker Hub і показує `ErrImagePull`; а на сервері `latest` не
-  каже, яка версія зараз працює і на що відкочуватися. Тег — завжди версія: `0.1.0`, `0.2.0` або хеш коміту.
+  $USER` (запускати `docker` без `sudo`), перезайти в WSL і `docker run hello-world`; 2) Збережіть заготовки в нову
+  теку уроку `src/lessons/f5-d07/` і виправте їх (функцію `parseSize` напишіть за рецептом); `Dockerfile`,
+  `.dockerignore` і `nginx.conf` покладіть у корінь `spa`, як вище, маніфести — у `spa/k8s/`; 3) `docker build -t
+  spa:0.1.0 .` — зібрати образ з тегом, крапка — «рецепт і файли беремо з поточної теки»; `docker image ls spa` —
+  розмір у журнал, обидві колонки: CONTENT SIZE (скільки качає кластер) і DISK USAGE (скільки займає на диску); 4)
+  `docker run --rm -p 8080:80 spa:0.1.0` — запустити контейнер, прокинувши порт 8080 вашої машини на порт 80
+  контейнера (`--rm` прибере контейнер після зупинки); відкрити `http://localhost:8080/items/2` і перевірити `curl -I`
+  для `/` і для файла з `assets/`; 5) Мультиархітектурна збірка: `docker buildx build --platform
+  linux/amd64,linux/arm64 -t spa:multi .` збирає для обох; на Docker Engine 29 і новіших сховище образів containerd
+  вміє це без додаткових налаштувань, і `docker image ls --tree spa:multi` покаже дві платформи; на старішому Docker
+  спершу `docker buildx create --use` — збирач, що вміє кілька платформ, але лишає результат у своєму кеші; якщо
+  збірка падає з «exec format error» — `docker run --privileged --rm tonistiigi/binfmt --install arm64` і повторити
+  (після `wsl --shutdown` — знову); 6) Поставити `kubectl` (сторінка «Install Tools» на kubernetes.io) і k3d (скрипт
+  установки з його документації), `k3d cluster create learn`, `kubectl get nodes`; 7) `k3d image import spa:0.1.0 -c
+  learn` — покласти образ у кластер без реєстру; 8) `kubectl create namespace app`, маніфести в теку `k8s/`, `kubectl
+  apply -f k8s/` — надіслати всі файли теки; щоб не дописувати `-n app` до кожної команди, `kubectl config set-context
+  --current --namespace app`; 9) `kubectl get pods -w` (стежити за подами наживо, вихід — `Ctrl+C`), потім `kubectl
+  port-forward svc/spa 8081:80` і відкрити `http://localhost:8081`; 10) `kubectl delete pod <ім'я одного з подів>` і
+  знову `kubectl get pods`; 11) Наприкінці дня `k3d cluster stop learn` — кластер не займає пам'ять, поки ви не
+  вчитеся.
+- **Перевірити себе:** Команда `npx vitest run src/lessons/f5-d07` проходить без жодного падіння; розмір образу —
+  десятки мегабайт (у журнал); `curl -I` на порт 8080 показує `no-cache` для `/` і `immutable` для файла з `assets/`;
+  `kubectl get pods` показує два поди `Running` з `READY 1/1`; після видалення пода за кілька секунд з'являється под
+  із новим іменем. У нашому запуску образ полиці займав 29 МБ у реєстрі і 104 МБ на диску.
+- **Пастка:** тег `latest` або образ без тегу. Для `latest` Kubernetes за замовчуванням щоразу тягне образ із реєстру,
+  не знаходить вашого локального `spa` на Docker Hub і показує `ErrImagePull`; а на сервері `latest` не каже, яка
+  версія зараз працює і на що відкочуватися. Тег — завжди версія: `0.1.0`, `0.2.0` або хеш коміту. У нашому досліді
+  `spa:latest`, імпортований у кластер, однаково дав `ImagePullBackOff`: Kubernetes пішов по нього на Docker Hub.
 
 ### День 8. Сервер: Oracle Cloud, k3s і SPA за HTTP
 
