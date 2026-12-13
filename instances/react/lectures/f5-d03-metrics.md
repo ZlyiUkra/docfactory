@@ -443,13 +443,42 @@ Mobile і категорію Performance і натискають кнопку а
 import * as chromeLauncher from "chrome-launcher";
 import lighthouse from "lighthouse";
 import desktopConfig from "lighthouse/core/config/desktop-config.js";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// Тимчасовий профіль Chrome для одного прогону. chrome-launcher під WSL вважає Chrome програмою Windows і передає
+// йому шлях профілю у вигляді Windows; Chrome з Linux бачить у ньому ім'я теки й створює в поточній теці теки на
+// кшталт «C:\Users\…\lighthouse.XXXX». Тому профіль у тимчасовій теці Linux скрипт створює сам і передає
+// прапорцем, а launcher не підставляє свій: userDataDir: false, а makeTmpDir повертає ту саму теку для журналів Chrome.
+async function startChrome() {
+  const profile = mkdtempSync(join(tmpdir(), "lighthouse-"));
+  class ProfileLauncher extends chromeLauncher.Launcher {
+    makeTmpDir() {
+      return profile;
+    }
+  }
+  const chrome = new ProfileLauncher({
+    userDataDir: false,
+    chromeFlags: ["--headless=new", "--no-sandbox", `--user-data-dir=${profile}`],
+  });
+  await chrome.launch();
+  return {
+    port: chrome.port!,
+    async kill() {
+      chrome.kill();
+      // Профіль створив цей самий прогін, і після нього він нікому не потрібен.
+      rmSync(profile, { recursive: true, force: true });
+    },
+  };
+}
 
 const [url, formFactor = "mobile"] = process.argv.slice(2);
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const rows: { lcp: number; cls: number; tbt: number }[] = [];
 
 for (let run = 1; run <= 3; run++) {
-  const chrome = await chromeLauncher.launch({ chromeFlags: ["--headless=new", "--no-sandbox"] });
+  const chrome = await startChrome();
   // Без окремих налаштувань Lighthouse міряє як телефон: малий екран, сповільнені процесор і мережа.
   const result = await lighthouse(
     url,
@@ -472,11 +501,13 @@ console.log(
 );
 ```
 
-`chromeLauncher.launch` запускає Chrome і повертає порт, на якому з ним можна говорити. `lighthouse(url, налаштування,
-конфіг)` відкриває адресу і повертає звіт, у полі `lhr.audits` якого лежать виміри. Без третього аргументу Lighthouse
-міряє як телефон, а з `desktop-config.js` — як настільний комп'ютер. Змінна оточення `CHROME_PATH` каже, який саме
-Chrome запускати; без неї бібліотека шукає встановлений Chrome сама. У нашому запуску це був Chromium 160 з
-Playwright.
+Функція `startChrome` запускає Chrome через `chrome-launcher` і повертає порт, на якому з ним можна говорити. Профіль
+Chrome вона створює сама, у тимчасовій теці Linux, і після прогону видаляє: під WSL `chrome-launcher` вважає Chrome
+програмою Windows і передає йому шлях профілю у вигляді Windows, а Chrome з Linux створював через це в теці `spa` теки
+з іменами на кшталт `C:\Users\…\lighthouse.XXXX`. `lighthouse(url, налаштування, конфіг)` відкриває адресу і повертає
+звіт, у полі `lhr.audits` якого лежать виміри. Без третього аргументу Lighthouse міряє як телефон, а з
+`desktop-config.js` — як настільний комп'ютер. Змінна оточення `CHROME_PATH` каже, який саме Chrome запускати; без неї
+бібліотека шукає встановлений Chrome сама. У нашому запуску це був Chromium 160 з Playwright.
 
 У мобільному режимі Lighthouse 13.8.0 імітує екран 412 на 823 точки, мережу з затримкою 150 мс і швидкістю близько 1,6
 мегабіта на секунду і процесор, сповільнений учетверо. Ці числа ми взяли з коду встановленого пакета, з файлів
