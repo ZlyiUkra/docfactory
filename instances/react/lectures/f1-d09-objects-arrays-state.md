@@ -15,6 +15,15 @@
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
 
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d09/`. Файл, ім'я
+якого закінчується на `.test.tsx` чи `.test.ts`, Vitest запускає як тест. У такому файлі лежать і компоненти, і код,
+який їх показує й клацає. Над кожним прикладом стоїть команда, яка запускає його з теки `spa`. Прапорець
+`--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log` одразу, без службового
+заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок Vitest ми не показуємо.
+Частина прикладів навмисно порушує правила, і `tsc` та лінтер знайдуть ці порушення, коли перевірятимуть увесь
+`spa/src`. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f1-d09/`. Практика дня
+лежить в іншій теці, `spa/src/lessons/f1-d09/`, і від цього не постраждає.
+
 **Після лекції ви зможете пояснити:**
 
 - що таке мутація і чому змінювати щойно створений об'єкт можна;
@@ -40,11 +49,11 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Мутація й функція `set` | плеєр, який оновлює екран невчасно; що таке мутація і яку мутацію робити можна; як `set` порівнює через `Object.is`; тіло викликано, а екран старий; копія об'єкта з однією зміною; копія на кожному рівні вкладеного об'єкта; чому не `structuredClone` | 25 хвилин | замінити поле об'єкта в стані на будь-якій глибині новими об'єктами на шляху до зміни |
-| 2 | Масиви й заморожування | п'ять дій над масивом без мутації і межі цих записів; мутація в оновлювачі під `<StrictMode>`; об'єкти всередині масиву; покроковий приклад із трьома діями; заморожування стану в режимі розробки і що воно не ловить | 25 хвилин | додати, видалити, замінити й відсортувати елементи масиву в стані без мутації і заморозити стан, щоб мутація кидала помилку |
-| 3 | Рекурсія, Immer і перевірка | рекурсивна функція за рецептом; навіщо не мутувати, крім екрана; Immer; хто яку помилку ловить; запитання за всю лекцію | 20 хвилин | написати рекурсивну функцію з опису даних і сказати, який інструмент знайде мутацію стану |
+| 1 | Мутація й функція `set` | плеєр, який оновлює екран невчасно; що таке мутація і яку мутацію робити можна; як `set` порівнює через `Object.is`; тіло викликано, а екран старий; копія об'єкта з однією зміною; копія на кожному рівні вкладеного об'єкта; чому не `structuredClone` | 30 хвилин | замінити поле об'єкта в стані на будь-якій глибині новими об'єктами на шляху до зміни |
+| 2 | Масиви й заморожування | п'ять дій над масивом без мутації і межі цих записів; мутація в оновлювачі під `<StrictMode>`; об'єкти всередині масиву; покроковий приклад із трьома діями; заморожування стану в режимі розробки і що воно не ловить | 35 хвилин | додати, видалити, замінити й відсортувати елементи масиву в стані без мутації і заморозити стан, щоб мутація кидала помилку |
+| 3 | Рекурсія, Immer і перевірка | рекурсивна функція за рецептом; навіщо не мутувати, крім екрана; Immer; хто яку помилку ловить; запитання за всю лекцію | 25 хвилин | написати рекурсивну функцію з опису даних і сказати, який інструмент знайде мутацію стану |
 
-**Разом на всю лекцію:** 70 хвилин.
+**Разом на всю лекцію:** 90 хвилин.
 
 ## Частина 1 з 3. Мутація й функція `set`
 
@@ -56,6 +65,8 @@
 
 Ви робите музичний плеєр. У стані лежать масив пісень і число, тобто гучність. Кнопка «додати» має дописати пісню, і
 ви пишете те, що підказує весь досвід роботи з масивами в JavaScript:
+
+Уривок, окремо не запускається:
 
 ```tsx
 function add() {
@@ -82,6 +93,8 @@ in State` просить ставитися до них так, ніби вон�
 
 Подивімося, як різні записи поводяться на тому самому компоненті. Масив `seen` запам'ятовує, який масив компонент
 бачив на кожному виклику, тому ми зможемо подивитися на попередній стан пізніше:
+
+Частина файла `spa/src/lab/f1-d09/variants.test.tsx`, окремо не запускається:
 
 ```tsx
 type Variant = 'без set' | 'той самий масив' | 'копія після push' | 'новий масив'
@@ -116,7 +129,9 @@ function Playlist({ variant }: { variant: Variant }) {
 ```
 
 Для кожного варіанта тест клацає «додати», записує, що на екрані, а потім клацає «гучніше». Компонент `Playlist` і
-цей тест лежать в одному файлі, ім'я якого закінчується на `.test.tsx`. Команда `npx vitest run` запускає такий файл:
+цей тест лежать в одному файлі. Ось увесь файл: імпорти вгорі, під ними компонент, а внизу тест:
+
+Файл `spa/src/lab/f1-d09/variants.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/variants.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -125,12 +140,42 @@ import { useState } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { test } from 'vitest'
 
+type Variant = 'без set' | 'той самий масив' | 'копія після push' | 'новий масив'
+const seen: string[][] = []
+
+function Playlist({ variant }: { variant: Variant }) {
+  const [songs, setSongs] = useState(['Щедрик', 'Ой у лузі'])
+  const [volume, setVolume] = useState(50)
+  seen.push(songs)
+  function add() {
+    if (variant === 'без set') {
+      songs.push('Плине кача')
+    } else if (variant === 'той самий масив') {
+      songs.push('Плине кача')
+      setSongs(songs)
+    } else if (variant === 'копія після push') {
+      songs.push('Плине кача')
+      setSongs([...songs])
+    } else {
+      setSongs([...songs, 'Плине кача'])
+    }
+  }
+  return (
+    <>
+      <p>Пісень: {songs.length}</p>
+      <p>Гучність: {volume}</p>
+      <button onClick={add}>додати</button>
+      <button onClick={() => setVolume(volume + 10)}>гучніше</button>
+    </>
+  )
+}
+
 test('чотири варіанти', () => {
   const variants: Variant[] = ['без set', 'той самий масив', 'копія після push', 'новий масив']
   for (const variant of variants) {
     seen.length = 0 // кожен варіант рахує виклики компонента з нуля
     render(<Playlist variant={variant} />)
-    fireEvent.click(screen.getByText('додати'))
+    fireEvent.click(screen.getByText('додати')) // надсилає кнопці подію клацання
     const calls = seen.length // скільки разів React викликав компонент
     const shown = screen.getByText(/Пісень/).textContent // що стоїть у документі зараз
     const oldSize = seen[0].length // скільки пісень у масиві з першого виклику компонента
@@ -142,8 +187,7 @@ test('чотири варіанти', () => {
 })
 ```
 
-Решта прикладів із React у цій лекції починаються з тих самих рядків імпорту й запускаються так само, тому далі ми їх
-не повторюємо. Ось що надрукував цей тест:
+Ось що надрукував цей тест:
 
 ```text
 без set | викликів: 1 | Пісень: 2 | старий масив: 3 | після «гучніше»: Пісень: 3
@@ -170,6 +214,8 @@ test('чотири варіанти', () => {
 
 Правило забороняє змінювати те, що вже лежить у стані. Об'єкт, який ви створили щойно, ще ніхто не бачив, тому
 змінювати його безпечно. Такий запис правильний, хоча в ньому є мутуючий метод:
+
+Уривок, окремо не запускається:
 
 ```tsx
 const next = [...songs]
@@ -212,6 +258,8 @@ Objects in State` називає це локальною мутацією. Пе�
 Документація в застереженнях до `set` уточнює: інколи React мусить викликати компонент, перш ніж пропустити оновлення.
 Подивімося, що це означає на практиці, бо тут спрацьовує пастка для тих, хто шукає помилку лічильником викликів:
 
+Частина файла `spa/src/lab/f1-d09/skipped-render.test.tsx`, окремо не запускається:
+
 ```tsx
 type Track = { title: string }
 const bodies: string[] = []
@@ -229,25 +277,50 @@ function Now() {
 }
 ```
 
-Тест показує компонент, клацає кнопки в такому порядку й після кожної дії друкує один рядок:
+Ось увесь файл. Під компонентом стоїть функція `report`, яка друкує один рядок про те, що зараз відбувається. Тест
+показує компонент, клацає кнопки в такому порядку й після кожної дії викликає `report`:
+
+Файл `spa/src/lab/f1-d09/skipped-render.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/skipped-render.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Track = { title: string }
+const bodies: string[] = []
+
+function Now() {
+  const [track, setTrack] = useState<Track>({ title: 'Щедрик' })
+  bodies.push(track.title)
+  return (
+    <>
+      <p>Грає: {track.title}</p>
+      <button onClick={() => setTrack({ title: 'Ой у лузі' })}>нова</button>
+      <button onClick={() => { track.title = track.title + '!'; setTrack(track) }}>мутація</button>
+    </>
+  )
+}
+
 function report(step: string) {
   const shown = screen.getByText(/Грає/).textContent // що реально стоїть у документі
   const body = `викликів тіла: ${bodies.length} | останній виклик прочитав: ${bodies.at(-1)}`
   console.log(`${step} | ${body} | на екрані: ${shown}`)
 }
 
-render(<Now />)
-report('перший показ')
-fireEvent.click(screen.getByText('мутація'))
-report('мутація 1')
-fireEvent.click(screen.getByText('нова'))
-report('новий об’єкт')
-fireEvent.click(screen.getByText('мутація'))
-report('мутація 2')
-fireEvent.click(screen.getByText('мутація'))
-report('мутація 3')
+test('тіло викликано, а екран старий', () => {
+  render(<Now />)
+  report('перший показ')
+  fireEvent.click(screen.getByText('мутація'))
+  report('мутація 1')
+  fireEvent.click(screen.getByText('нова'))
+  report('новий об’єкт')
+  fireEvent.click(screen.getByText('мутація'))
+  report('мутація 2')
+  fireEvent.click(screen.getByText('мутація'))
+  report('мутація 3')
+})
 ```
 
 ```text
@@ -272,6 +345,8 @@ report('мутація 3')
 Запис розгортання `...` ви знаєте з лекції «Значення й посилання». На сторінці дня той самий запис названо
 розкладанням, і це те саме. Для стану він дає найкоротший спосіб сказати «те саме, лише одне поле інше»:
 
+Уривок, окремо не запускається:
+
 ```tsx
 setPlayer({ ...player, volume: 60 })
 ```
@@ -281,7 +356,14 @@ setPlayer({ ...player, volume: 60 })
 
 Новачки часто пишуть лише поле, яке змінилося. Функція `set` нічого не об'єднує, а замінює стан цілком:
 
+Файл `spa/src/lab/f1-d09/replace-whole.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/replace-whole.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 type Player = { volume: number; shuffle: boolean }
 
 function P() {
@@ -290,8 +372,10 @@ function P() {
   return <button onClick={() => setPlayer({ volume: 60 })}>гучніше</button>
 }
 
-render(<P />) // перший виклик компонента друкує перший рядок
-fireEvent.click(screen.getByText('гучніше')) // другий виклик друкує другий рядок
+test('set замінює стан цілком', () => {
+  render(<P />) // перший виклик компонента друкує перший рядок
+  fireEvent.click(screen.getByText('гучніше')) // другий виклик друкує другий рядок
+})
 ```
 
 ```text
@@ -299,13 +383,23 @@ fireEvent.click(screen.getByText('гучніше')) // другий виклик
 { volume: 60 }
 ```
 
-Поле `shuffle` зникло. `tsc` такий запис не пропускає: `TS2345`, а в поясненні сказано `Property 'shuffle' is missing
-in type '{ volume: number; }'`. Vitest лише вирізає типи й не перевіряє їх, тому під час тесту цей код виконався.
+Поле `shuffle` зникло. Компілятор `tsc` такий запис не пропускає. Команда `npx tsc --noEmit -p tsconfig.app.json
+--pretty false`, запущена з теки `spa`, друкує про цей файл два рядки:
+
+```text
+src/lab/f1-d09/replace-whole.test.tsx(11,43): error TS2345: Argument of type '{ volume: number; }' is not assignable to parameter of type 'SetStateAction<Player>'.
+  Property 'shuffle' is missing in type '{ volume: number; }' but required in type 'Player'.
+```
+
+Другий рядок каже прямо: у новому об'єкті бракує поля `shuffle`, яке тип `Player` вимагає. Vitest лише вирізає типи й
+не перевіряє їх, тому під час тесту цей код виконався.
 
 ## Вкладений об'єкт: копія на кожному рівні
 
 Розгортання копіює лише один рівень. Візьмемо слухача з трьома рівнями вкладеності, у якого треба змінити назву
 пристрою:
+
+Частина файла `spa/src/lab/f1-d09/nested-copy.test.ts`, окремо не запускається:
 
 ```ts
 type Device = { id: number; name: string }
@@ -325,22 +419,38 @@ Objects in State` окремо наголошує на цьому: «вклад�
 
 Щоб змінити назву пристрою без мутації, потрібен новий пристрій. Старий плеєр посилається на старий пристрій, тому
 потрібен новий плеєр. Старий слухач посилається на старий плеєр, тому потрібен новий слухач. Отже, ви йдете від місця
-зміни вгору до самого верху:
+зміни вгору до самого верху. Ось увесь файл: опис слухача вгорі, а в тесті нова версія й перевірка, які об'єкти нові:
+
+Файл `spa/src/lab/f1-d09/nested-copy.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/nested-copy.test.ts --disable-console-intercept`:
 
 ```ts
-const after = {
-  ...before,
-  player: {
-    ...before.player,
-    device: { ...before.player.device, name: 'Колонка' },
-  },
+import { test } from 'vitest'
+
+type Device = { id: number; name: string }
+type Player = { volume: number; device: Device }
+type Listener = { name: string; plan: { tier: string }; player: Player }
+
+const before: Listener = {
+  name: 'Оля',
+  plan: { tier: 'free' },
+  player: { volume: 50, device: { id: 1, name: 'Навушники' } },
 }
 
-console.log('listener:', after === before)
-console.log('plan:', after.plan === before.plan)
-console.log('player:', after.player === before.player)
-console.log('device:', after.player.device === before.player.device)
-console.log('старе ім\'я пристрою:', before.player.device.name, '| нове:', after.player.device.name)
+test('копія на кожному рівні', () => {
+  const after = {
+    ...before,
+    player: {
+      ...before.player,
+      device: { ...before.player.device, name: 'Колонка' },
+    },
+  }
+
+  console.log('listener:', after === before)
+  console.log('plan:', after.plan === before.plan)
+  console.log('player:', after.player === before.player)
+  console.log('device:', after.player.device === before.player.device)
+  console.log('старе ім\'я пристрою:', before.player.device.name, '| нове:', after.player.device.name)
+})
 ```
 
 ```text
@@ -369,18 +479,37 @@ after  ─┬─────┘
 
 **Скопіювати лише верх і змінити низ.** Цей запис дає нове посилання, тому екран оновлюється:
 
+Файл `spa/src/lab/f1-d09/top-copy-only.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/top-copy-only.test.ts --disable-console-intercept`:
+
 ```ts
-const a = make()
-const b = { ...a }
-b.player.device.name = 'Колонка'
-console.log('лише верхня копія: новий об\'єкт?', a !== b, '| старе ім\'я пристрою:', a.player.device.name)
+import { test } from 'vitest'
+
+type Device = { id: number; name: string }
+type Player = { volume: number; device: Device }
+type Listener = { name: string; plan: { tier: string }; player: Player }
+
+// Створює свіжого слухача, такого самого, як before у попередньому прикладі.
+function make(): Listener {
+  return {
+    name: 'Оля',
+    plan: { tier: 'free' },
+    player: { volume: 50, device: { id: 1, name: 'Навушники' } },
+  }
+}
+
+test('лише верхня копія', () => {
+  const a = make()
+  const b = { ...a }
+  b.player.device.name = 'Колонка'
+  console.log('лише верхня копія: новий об\'єкт?', a !== b, '| старе ім\'я пристрою:', a.player.device.name)
+})
 ```
 
 ```text
 лише верхня копія: новий об'єкт? true | старе ім'я пристрою: Колонка
 ```
 
-Функція `make` тут створює свіжого слухача, такого самого, як `before`. Новий об'єкт `b` має те саме поле `player`, що
+Функція `make` у цьому файлі створює свіжого слухача, такого самого, як `before`. Новий об'єкт `b` має те саме поле `player`, що
 й `a`, тому зміна назви пристрою зіпсувала попередній стан. Це той самий випадок, що й «копія після `push`» на початку
 лекції: на екрані все правильно, а старих даних уже немає.
 
@@ -394,11 +523,30 @@ console.log('лише верхня копія: новий об\'єкт?', a !== 
 Лекція «Значення й посилання» пояснила, що `structuredClone` копіює всі рівні. Він дає правильний результат для старих
 даних:
 
+Файл `spa/src/lab/f1-d09/structured-clone.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/structured-clone.test.ts --disable-console-intercept`:
+
 ```ts
-const c = make()
-const d = structuredClone(c)
-d.player.device.name = 'Колонка'
-console.log('structuredClone: plan той самий?', c.plan === d.plan, '| старе ім\'я:', c.player.device.name)
+import { test } from 'vitest'
+
+type Device = { id: number; name: string }
+type Player = { volume: number; device: Device }
+type Listener = { name: string; plan: { tier: string }; player: Player }
+
+// Створює свіжого слухача, такого самого, як before у попередньому прикладі.
+function make(): Listener {
+  return {
+    name: 'Оля',
+    plan: { tier: 'free' },
+    player: { volume: 50, device: { id: 1, name: 'Навушники' } },
+  }
+}
+
+test('structuredClone', () => {
+  const c = make()
+  const d = structuredClone(c)
+  d.player.device.name = 'Колонка'
+  console.log('structuredClone: plan той самий?', c.plan === d.plan, '| старе ім\'я:', c.player.device.name)
+})
 ```
 
 ```text
@@ -479,11 +627,17 @@ structuredClone: plan той самий? false | старе ім'я: Навуш�
 
 **`slice` і `splice`.** Назви відрізняються однією літерою, а поведінка протилежна:
 
+Файл `spa/src/lab/f1-d09/slice-splice.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/slice-splice.test.ts --disable-console-intercept`:
+
 ```ts
-const slice = ['a', 'b', 'c']
-console.log(slice.slice(1, 2), slice)
-const splice = ['a', 'b', 'c']
-console.log(splice.splice(1, 2), splice)
+import { test } from 'vitest'
+
+test('slice і splice', () => {
+  const slice = ['a', 'b', 'c']
+  console.log(slice.slice(1, 2), slice)
+  const splice = ['a', 'b', 'c']
+  console.log(splice.splice(1, 2), splice)
+})
 ```
 
 ```text
@@ -496,12 +650,18 @@ console.log(splice.splice(1, 2), splice)
 
 **Позиція вставки поза межами.** Припустимо, вставку записано так, як у таблиці, але з довільною позицією:
 
-```ts
-const letters = ['a', 'b', 'c']
-const at = (i: number) => [...letters.slice(0, i), 'x', ...letters.slice(i)]
+Файл `spa/src/lab/f1-d09/insert-at.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/insert-at.test.ts --disable-console-intercept`:
 
-const show = (i: number) => `at(${i}): ${at(i).join('')}`
-console.log([1, 0, 3, 99, -1].map(show).join(' | '))
+```ts
+import { test } from 'vitest'
+
+test('вставка поза межами', () => {
+  const letters = ['a', 'b', 'c']
+  const at = (i: number) => [...letters.slice(0, i), 'x', ...letters.slice(i)]
+
+  const show = (i: number) => `at(${i}): ${at(i).join('')}`
+  console.log([1, 0, 3, 99, -1].map(show).join(' | '))
+})
 ```
 
 ```text
@@ -513,11 +673,17 @@ at(1): axbc | at(0): xabc | at(3): abcx | at(99): abcx | at(-1): abxc
 
 **Метод `filter` завжди повертає новий масив.** Якщо нічого не видалено, вміст той самий, але посилання нове:
 
+Файл `spa/src/lab/f1-d09/filter-new.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/filter-new.test.ts --disable-console-intercept`:
+
 ```ts
-const list = ['a', 'b']
-const result = list.filter((song) => song !== 'такої пісні немає') // умова не прибирає жодного елемента
-const sameContent = result.join() === list.join()
-console.log('filter без збігу: той самий масив?', result === list, '| той самий вміст?', sameContent)
+import { test } from 'vitest'
+
+test('filter без збігу', () => {
+  const list = ['a', 'b']
+  const result = list.filter((song) => song !== 'такої пісні немає') // умова не прибирає жодного елемента
+  const sameContent = result.join() === list.join()
+  console.log('filter без збігу: той самий масив?', result === list, '| той самий вміст?', sameContent)
+})
 ```
 
 ```text
@@ -526,7 +692,14 @@ filter без збігу: той самий масив? false | той сами�
 
 Отже, такий `set` викличе рендер, хоча нічого не змінилося. Перевіримо це лічильником викликів компонента:
 
+Файл `spa/src/lab/f1-d09/filter-render.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/filter-render.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 let renders = 0
 
 function Nothing() {
@@ -535,10 +708,12 @@ function Nothing() {
   return <button onClick={() => setSongs(songs.filter((song) => song !== 'такої пісні немає'))}>прибрати</button>
 }
 
-render(<Nothing />)
-console.log('викликів до клацання:', renders)
-fireEvent.click(screen.getByText('прибрати'))
-console.log('викликів після клацання:', renders)
+test('filter і зайвий рендер', () => {
+  render(<Nothing />)
+  console.log('викликів до клацання:', renders)
+  fireEvent.click(screen.getByText('прибрати'))
+  console.log('викликів після клацання:', renders)
+})
 ```
 
 ```text
@@ -554,27 +729,68 @@ console.log('викликів після клацання:', renders)
 лекція «Масиви й об'єкти функційно», зокрема `localeCompare` для української абетки.
 
 **Два `set` в одному обробнику.** Тема «Рендер, коміт і знімок стану» пояснює, що змінна `songs` не змінюється до
-наступного рендеру. Тому копії, зроблені з неї двічі, обидві починаються з того самого стану:
+наступного рендеру. Тому копії, зроблені з неї двічі, обидві починаються з того самого стану. Перевіримо це на двох
+компонентах, які відрізняються лише обробником:
+
+Файл `spa/src/lab/f1-d09/two-sets.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/two-sets.test.tsx --disable-console-intercept`:
 
 ```tsx
-// До клацання в стані лежить ['a', 'b']. Кожна пара рядків стоїть у власному обробнику.
-setSongs([...songs, 'x'])
-setSongs([...songs, 'y'])
-// на екрані: a,b,y
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
 
-setSongs((prev) => [...prev, 'x'])
-setSongs((prev) => [...prev, 'y'])
-// на екрані: a,b,x,y
+// Обробник цього компонента двічі копіює songs.
+function Copies() {
+  const [songs, setSongs] = useState(['a', 'b'])
+  function add() {
+    setSongs([...songs, 'x'])
+    setSongs([...songs, 'y'])
+  }
+  return <><p>{songs.join()}</p><button onClick={add}>додати</button></>
+}
+
+// Обробник цього компонента двічі передає в set функцію-оновлювач.
+function Updaters() {
+  const [songs, setSongs] = useState(['a', 'b'])
+  function add() {
+    setSongs((prev) => [...prev, 'x'])
+    setSongs((prev) => [...prev, 'y'])
+  }
+  return <><p>{songs.join()}</p><button onClick={add}>додати</button></>
+}
+
+test('два set в одному обробнику', () => {
+  render(<Copies />)
+  fireEvent.click(screen.getByText('додати'))
+  console.log('дві копії songs, на екрані:', screen.getByRole('paragraph').textContent)
+  cleanup() // прибирає компонент із документа перед наступним
+  render(<Updaters />)
+  fireEvent.click(screen.getByText('додати'))
+  console.log('два оновлювачі, на екрані:', screen.getByRole('paragraph').textContent)
+})
 ```
 
-Другий запис передає **функцію-оновлювач**, яка отримує результат попереднього оновлення.
+```text
+дві копії songs, на екрані: a,b,y
+два оновлювачі, на екрані: a,b,x,y
+```
+
+Перший компонент двічі скопіював той самий масив `['a', 'b']`, тому друга копія затерла першу, і `x` зник. Другий
+компонент передає в `set` **функцію-оновлювач**, тобто функцію, яка отримує результат попереднього оновлення. Тому
+другий оновлювач отримав масив уже з `x`, і на екрані обидві пісні.
 
 **Мутація в оновлювачі.** Обгортка `<StrictMode>` змушує React у режимі розробки викликати деякі ваші функції двічі,
 щоб виявити нечистий код. Докладно її пояснює тема «Чистота й дерево». Оновлювач є однією з таких функцій. Якщо він
 мутує, ефект подвоюється:
 
+Файл `spa/src/lab/f1-d09/updater-mutation.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/updater-mutation.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
 import { StrictMode, useState, type ReactElement } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
 
 let runs = 0 // скільки разів React викликав оновлювач
 
@@ -597,8 +813,10 @@ function clickThreeTimes(mode: string, tree: ReactElement) {
   cleanup()
 }
 
-clickThreeTimes('без StrictMode', <Doubled />)
-clickThreeTimes('StrictMode', <StrictMode><Doubled /></StrictMode>)
+test('мутація в оновлювачі', () => {
+  clickThreeTimes('без StrictMode', <Doubled />)
+  clickThreeTimes('StrictMode', <StrictMode><Doubled /></StrictMode>)
+})
 ```
 
 ```text
@@ -622,7 +840,14 @@ StrictMode клацання 3 | викликів оновлювача 6 | a,x,x,
 в стані наслідок стає особливо неприємним. Два плейлисти, ваш і подруги, стартують з одного й того самого початкового
 масиву. Ви ставите лайк пісні у своєму плейлисті:
 
+Файл `spa/src/lab/f1-d09/like-find.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/like-find.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 type Song = { id: number; title: string; liked: boolean }
 const start = (): Song[] => [
   { id: 1, title: 'Щедрик', liked: false },
@@ -649,9 +874,11 @@ function Bad() {
   )
 }
 
-render(<Bad />)
-fireEvent.click(screen.getByText('лайк'))
-console.log('find і присвоєння', screen.getByRole('paragraph').textContent)
+test('лайк через find', () => {
+  render(<Bad />)
+  fireEvent.click(screen.getByText('лайк'))
+  console.log('find і присвоєння', screen.getByRole('paragraph').textContent)
+})
 ```
 
 ```text
@@ -662,13 +889,54 @@ find і присвоєння мій: ♥Щедрик, ·Ой у лузі | по�
 `find` повернув той самий об'єкт, який лежить і в масиві подруги. Правильний запис створює новий об'єкт для зміненого
 елемента, а решту елементів лишає тими самими:
 
+Частина файла `spa/src/lab/f1-d09/like-map.test.tsx`, окремо не запускається:
+
 ```tsx
 function like(id: number) {
   setMine(mine.map((s) => (s.id === id ? { ...s, liked: true } : s)))
 }
 ```
 
-У компоненті змінилася лише ця функція, а тест той самий, тільки рядок друку починається з інших слів:
+Ось увесь файл. Компонент у ньому називається `Good`, а від `Bad` він відрізняється лише цією функцією. Тест той
+самий, тільки рядок друку починається з інших слів:
+
+Файл `spa/src/lab/f1-d09/like-map.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/like-map.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Song = { id: number; title: string; liked: boolean }
+const start = (): Song[] => [
+  { id: 1, title: 'Щедрик', liked: false },
+  { id: 2, title: 'Ой у лузі', liked: false },
+]
+// Рядок для друку: ♥ означає лайк, а крапка означає, що лайка немає.
+const line = (list: Song[]) => list.map((s) => (s.liked ? '♥' : '·') + s.title).join(', ')
+
+function Good() {
+  const [initial] = useState(start)
+  const [mine, setMine] = useState(initial)
+  const [friend] = useState(initial)
+  function like(id: number) {
+    setMine(mine.map((s) => (s.id === id ? { ...s, liked: true } : s)))
+  }
+  return (
+    <>
+      <p>мій: {line(mine)} | подруги: {line(friend)}</p>
+      <button onClick={() => like(1)}>лайк</button>
+    </>
+  )
+}
+
+test('лайк через map', () => {
+  render(<Good />)
+  fireEvent.click(screen.getByText('лайк'))
+  console.log('map із новим об\'єктом', screen.getByRole('paragraph').textContent)
+})
+```
 
 ```text
 map із новим об'єктом мій: ♥Щедрик, ·Ой у лузі | подруги: ·Щедрик, ·Ой у лузі
@@ -681,6 +949,8 @@ map із новим об'єктом мій: ♥Щедрик, ·Ой у лузі 
 
 Простежимо, які об'єкти створюються. Є три пісні: `A` (Щедрик), `B` (Ой у лузі, ще без лайка) і `C` (Верховино, уже з
 лайком). Назвемо версії стану `S0`, `S1`, `S2` і `S3`:
+
+Частина файла `spa/src/lab/f1-d09/three-steps.test.ts`, окремо не запускається:
 
 ```ts
 const A: Song = { id: 1, title: 'Щедрик', liked: false }
@@ -699,17 +969,35 @@ const S3 = S2.filter((s) => s.id !== 1)
 | сортування | розгортання, потім `sort` | новий масив `S2`, порядок `C, B', A` | усі три об'єкти з `S1` |
 | видалення `A` | `filter` | новий масив `S3`, елементи `C, B'` | об'єкти `C` і `B'` |
 
-Запуск підтверджує кожен рядок таблиці й показує, що всі попередні версії лишилися цілими:
+Ось увесь файл. Він повторює ці рядки й друкує, які об'єкти лишилися тими самими. Запуск підтверджує кожен рядок
+таблиці й показує, що всі попередні версії лишилися цілими:
+
+Файл `spa/src/lab/f1-d09/three-steps.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/three-steps.test.ts --disable-console-intercept`:
 
 ```ts
-const show = (list: Song[]) => list.map((s) => s.title + (s.liked ? ' ♥' : '')).join(', ')
+import { test } from 'vitest'
 
-console.log('S1:', show(S1), '|', S1[0] === A, S1[1] === B, S1[2] === C) // чи ті самі це об'єкти
-console.log('S2:', show(S2), '| S2[0]===C', S2[0] === C, 'S2[2]===A', S2[2] === A, 'S2[1]===S1[1]', S2[1] === S1[1])
-console.log('S3:', show(S3))
-console.log('S0 далі:', show(S0)) // старі версії друкуємо ще раз після всіх кроків
-console.log('S1 далі:', show(S1))
-console.log('S2 далі:', show(S2))
+type Song = { id: number; title: string; liked: boolean }
+
+const A: Song = { id: 1, title: 'Щедрик', liked: false }
+const B: Song = { id: 2, title: 'Ой у лузі', liked: false }
+const C: Song = { id: 3, title: 'Верховино', liked: true }
+
+const S0 = [A, B, C]
+const S1 = S0.map((s) => (s.id === 2 ? { ...s, liked: true } : s))
+const S2 = [...S1].sort((x, y) => x.title.localeCompare(y.title, 'uk'))
+const S3 = S2.filter((s) => s.id !== 1)
+
+test('три дії над плейлистом', () => {
+  const show = (list: Song[]) => list.map((s) => s.title + (s.liked ? ' ♥' : '')).join(', ')
+
+  console.log('S1:', show(S1), '|', S1[0] === A, S1[1] === B, S1[2] === C) // чи ті самі це об'єкти
+  console.log('S2:', show(S2), '| S2[0]===C', S2[0] === C, 'S2[2]===A', S2[2] === A, 'S2[1]===S1[1]', S2[1] === S1[1])
+  console.log('S3:', show(S3))
+  console.log('S0 далі:', show(S0)) // старі версії друкуємо ще раз після всіх кроків
+  console.log('S1 далі:', show(S1))
+  console.log('S2 далі:', show(S2))
+})
 ```
 
 ```text
@@ -732,7 +1020,14 @@ S2 далі: Верховино ♥, Ой у лузі ♥, Щедрик
 
 React сам стан не заморожує. Перевірити це можна функцією `Object.isFrozen`, яка відповідає, чи заморожено об'єкт:
 
+Файл `spa/src/lab/f1-d09/react-no-freeze.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/react-no-freeze.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 let state: string[] = []
 
 function Songs() {
@@ -741,8 +1036,10 @@ function Songs() {
   return null
 }
 
-render(<Songs />)
-console.log('React заморозив стан?', Object.isFrozen(state))
+test('React не заморожує стан', () => {
+  render(<Songs />)
+  console.log('React заморозив стан?', Object.isFrozen(state))
+})
 ```
 
 ```text
@@ -751,6 +1048,8 @@ React заморозив стан? false
 
 Лекція «Пропси й умовний рендер» показала, що пропси React у режимі розробки заморожує, але на стан це не поширюється.
 Тому заморожуємо самі:
+
+Частина файла `spa/src/lab/f1-d09/freeze-push.test.tsx`, окремо не запускається:
 
 ```tsx
 function F() {
@@ -765,11 +1064,30 @@ function F() {
 }
 ```
 
-Тут `freeze` є звичайною обгорткою над `Object.freeze`. Тест слухає подію `error` на `window` і друкує її текст:
+Тут `freeze` є звичайною обгорткою над `Object.freeze`. Ось увесь файл. Код над тестом слухає подію `error` на `window`
+і запам'ятовує її текст, а тест клацає кнопку й друкує запам'ятоване:
+
+Файл `spa/src/lab/f1-d09/freeze-push.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/freeze-push.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 function freeze<T>(value: T): T {
   return Object.freeze(value)
+}
+
+function F() {
+  const [songs, setSongs] = useState(() => freeze(['Щедрик', 'Ой у лузі']))
+  function add() {
+    console.log('обробник почався')
+    songs.push('Плине кача')
+    console.log('цей рядок не виконається')
+    setSongs(songs)
+  }
+  return <><p>Пісень: {songs.length}</p><button onClick={add}>додати</button></>
 }
 
 const errors: string[] = []
@@ -778,10 +1096,12 @@ window.addEventListener('error', (event) => {
   event.preventDefault() // прибирає довгий друк цієї помилки, який jsdom робить сам
 })
 
-render(<F />)
-fireEvent.click(screen.getByText('додати'))
-console.log('помилки:', errors)
-console.log(screen.getByRole('paragraph').textContent)
+test('мутація замороженого стану', () => {
+  render(<F />)
+  fireEvent.click(screen.getByText('додати'))
+  console.log('помилки:', errors)
+  console.log(screen.getByRole('paragraph').textContent)
+})
 ```
 
 ```text
@@ -793,8 +1113,9 @@ console.log(screen.getByRole('paragraph').textContent)
 Метод `push` кинув `TypeError`, решта обробника не виконалася, а React передав помилку на рівень `window`. Під jsdom
 ми бачили саме це. У браузері цей код не запускався, але подія `error` на `window` є стандартним механізмом для
 необроблених помилок, тому в консолі браузера очікуйте таку саму помилку. Те саме відбудеться з присвоєнням у поле:
-файли `.ts` і `.tsx` є модулями, модулі виконуються в суворому режимі, а в суворому режимі присвоєння в заморожений
-об'єкт кидає `TypeError`. Поза суворим режимом присвоєння не дає помилки, як показувала лекція «Масиви й об'єкти
+файли `.ts` і `.tsx` є модулями, а модулі завжди виконуються в суворому режимі. Суворим називають режим JavaScript, у
+якому частина помилок, що раніше минали мовчки, кидає виняток. Присвоєння в заморожений об'єкт кидає `TypeError` саме в
+цьому режимі. Поза суворим режимом присвоєння не дає помилки, як показувала лекція «Масиви й об'єкти
 функційно».
 
 ### Що треба знати про заморожування стану
@@ -802,17 +1123,30 @@ console.log(screen.getByRole('paragraph').textContent)
 **Заморожується сам об'єкт, а не його копія.** Функція `Object.freeze` повертає той самий об'єкт. Якщо компонент
 заморожує початкове значення, яке йому передали, то це значення стає замороженим і для всіх інших:
 
+Файл `spa/src/lab/f1-d09/freeze-shared.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/freeze-shared.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+function freeze<T>(value: T): T {
+  return Object.freeze(value)
+}
+
 const START = ['Щедрик']
 function F({ initial }: { initial: string[] }) {
   useState(() => freeze(initial))
   return null
 }
 
-console.log('до показу:', Object.isFrozen(START))
-render(<F initial={START} />)
-console.log('після показу:', Object.isFrozen(START))
-try { START.push('x') } catch (e) { console.log((e as Error).message) }
+test('заморожено чуже значення', () => {
+  console.log('до показу:', Object.isFrozen(START))
+  render(<F initial={START} />)
+  console.log('після показу:', Object.isFrozen(START))
+  try { START.push('x') } catch (e) { console.log((e as Error).message) }
+})
 ```
 
 ```text
@@ -827,7 +1161,14 @@ Cannot add property 1, object is not extensible
 **Запис `useState(() => ...)`.** Такий аргумент називають **ініціалізатором**: React викликає цю функцію лише на
 першому рендері. Без обгортки вираз обчислюється на кожному рендері, а його результат React відкидає:
 
+Файл `spa/src/lab/f1-d09/initializer.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/initializer.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 const calls = { plain: 0, lazy: 0 }
 
 function make(kind: 'plain' | 'lazy') {
@@ -847,13 +1188,15 @@ function Lazy() {
   return <button onClick={() => setN(n + 1)}>з обгорткою</button>
 }
 
-render(<><Plain /><Lazy /></>)
-// Показ і два клацання дають кожному компоненту три рендери.
-fireEvent.click(screen.getByText('звичайний'))
-fireEvent.click(screen.getByText('звичайний'))
-fireEvent.click(screen.getByText('з обгорткою'))
-fireEvent.click(screen.getByText('з обгорткою'))
-console.log(`рендерів 3: useState(make()) викликів ${calls.plain} | useState(() => make()) викликів ${calls.lazy}`)
+test('ініціалізатор', () => {
+  render(<><Plain /><Lazy /></>)
+  // Показ і два клацання дають кожному компоненту три рендери.
+  fireEvent.click(screen.getByText('звичайний'))
+  fireEvent.click(screen.getByText('звичайний'))
+  fireEvent.click(screen.getByText('з обгорткою'))
+  fireEvent.click(screen.getByText('з обгорткою'))
+  console.log(`рендерів 3: useState(make()) викликів ${calls.plain} | useState(() => make()) викликів ${calls.lazy}`)
+})
 ```
 
 ```text
@@ -865,14 +1208,20 @@ console.log(`рендерів 3: useState(make()) викликів ${calls.plain
 
 **Копія не заморожена.** Кожне нове значення треба заморожувати окремо, бо заморожування не передається:
 
-```ts
-const frozen = Object.freeze([Object.freeze({ title: 'Щедрик' })])
-const copy = [...frozen] // новий масив із тим самим об'єктом усередині
+Файл `spa/src/lab/f1-d09/frozen-copy.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/frozen-copy.test.ts --disable-console-intercept`:
 
-console.log('копія масиву заморожена?', Object.isFrozen(copy))
-console.log('елемент копії заморожений?', Object.isFrozen(copy[0]))
-console.log("копія об'єкта заморожена?", Object.isFrozen({ ...frozen[0] }))
-console.log('результат toSorted заморожений?', Object.isFrozen(frozen.toSorted()))
+```ts
+import { test } from 'vitest'
+
+test('копія не заморожена', () => {
+  const frozen = Object.freeze([Object.freeze({ title: 'Щедрик' })])
+  const copy = [...frozen] // новий масив із тим самим об'єктом усередині
+
+  console.log('копія масиву заморожена?', Object.isFrozen(copy))
+  console.log('елемент копії заморожений?', Object.isFrozen(copy[0]))
+  console.log("копія об'єкта заморожена?", Object.isFrozen({ ...frozen[0] }))
+  console.log('результат toSorted заморожений?', Object.isFrozen(frozen.toSorted()))
+})
 ```
 
 ```text
@@ -888,34 +1237,59 @@ console.log('результат toSorted заморожений?', Object.isFroz
 і початкове значення, і кожен новий стан.
 
 **Лише в режимі розробки.** Об'єкт `import.meta.env` дає Vite, інструмент збирання вашого проєкту. Поле `DEV` дорівнює
-`true`, коли застосунок працює не в збірці для користувачів. Ось три перевірки:
+`true`, коли застосунок працює не в збірці для користувачів. Ось функція, яка заморожує значення лише в цьому режимі:
+
+Файл `spa/src/lab/f1-d09/guard/guard.ts`:
 
 ```ts
-function guard<T>(value: T): T {
+// Заморожує значення лише в режимі розробки, а в збірці повертає його без змін.
+export function guard<T>(value: T): T {
   return import.meta.env.DEV ? Object.freeze(value) : value
 }
 ```
 
-Функція `guard` лежить у файлі `src/guard.ts`, а файл `src/main.tsx` для цієї перевірки містить лише її виклик, щоб у
-збірці не було нічого іншого. Перша перевірка друкує значення полів у тесті Vitest. Друга запитує файл у сервера
-розробки так, як його запитав би браузер. Третя шукає функцію в зібраному файлі:
+Перевіримо трьома способами, що в збірці заморожування справді немає. Щоб не чіпати сам проєкт, функція лежить у
+маленькому окремому застосунку в теці `spa/src/lab/f1-d09/guard/`. Крім неї, там є файл `main.ts`, який лише викликає
+`guard`, і сторінка `index.html`, яка підключає `main.ts`. Тоді у збірці не буде нічого, крім цієї функції:
+
+Файл `spa/src/lab/f1-d09/guard/main.ts`:
 
 ```ts
-// src/main.tsx
 import { guard } from './guard.ts'
-console.log(guard(['Щедрик']))
 
-// тест Vitest
-console.log('DEV', import.meta.env.DEV, 'PROD', import.meta.env.PROD, 'MODE', import.meta.env.MODE)
+console.log(guard(['Щедрик']))
 ```
+
+Файл `spa/src/lab/f1-d09/guard/index.html`:
+
+```html
+<!doctype html>
+<script type="module" src="./main.ts"></script>
+```
+
+Перша перевірка лежить у файлі тесту поруч:
+
+Файл `spa/src/lab/f1-d09/env-mode.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/env-mode.test.ts --disable-console-intercept`:
+
+```ts
+import { test } from 'vitest'
+
+test('режим у Vitest', () => {
+  console.log('DEV', import.meta.env.DEV, 'PROD', import.meta.env.PROD, 'MODE', import.meta.env.MODE)
+})
+```
+
+Друга перевірка запитує файл у сервера розробки так, як його запитав би браузер. Третя збирає теку `guard` і шукає
+функцію в зібраному файлі. Команда `npx vite build` приймає теку як аргумент: тоді вона збирає сторінку `index.html` з
+цієї теки, а результат кладе в її підтеку `dist`. Усі команди запускають з теки `spa`:
 
 ```bash
 # Сервер розробки запущено в іншому терміналі командою npx vite.
-curl -s http://localhost:5173/src/guard.ts | head -1
+curl -s http://localhost:5173/src/lab/f1-d09/guard/guard.ts | head -1
 
-npx vite build
-grep -o 'function e(e){return e}' dist/assets/*.js
-grep -c 'Object.freeze' dist/assets/*.js
+npx vite build src/lab/f1-d09/guard
+grep -o 'function e(e){return e}' src/lab/f1-d09/guard/dist/assets/*.js
+grep -c 'Object.freeze' src/lab/f1-d09/guard/dist/assets/*.js
 ```
 
 | Де | Що ми побачили |
@@ -931,23 +1305,29 @@ grep -c 'Object.freeze' dist/assets/*.js
 Сам обхід коштує небагато. Заміряймо це на списку, у кожному записі якого лежить ще й масив. Цикл нижче знає будову
 цих записів, тому заморожує обидва рівні без рекурсії:
 
+Файл `spa/src/lab/f1-d09/freeze-timing.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/freeze-timing.test.ts --disable-console-intercept`:
+
 ```ts
-for (const size of [100, 10_000, 100_000]) {
-  const rows = Array.from({ length: size }, (_, id) => ({ id, tags: ['a', 'b'] }))
-  const startedAt = performance.now()
-  for (const row of rows) {
-    Object.freeze(row.tags)
-    Object.freeze(row)
+import { test } from 'vitest'
+
+test('час заморожування', () => {
+  for (const size of [100, 10_000, 100_000]) {
+    const rows = Array.from({ length: size }, (_, id) => ({ id, tags: ['a', 'b'] }))
+    const startedAt = performance.now() // поточний час у мілісекундах із дробовою частиною
+    for (const row of rows) {
+      Object.freeze(row.tags)
+      Object.freeze(row)
+    }
+    Object.freeze(rows)
+    console.log(size, 'записів:', (performance.now() - startedAt).toFixed(1), 'мс')
   }
-  Object.freeze(rows)
-  console.log(size, 'записів:', (performance.now() - startedAt).toFixed(1), 'мс')
-}
+})
 ```
 
 ```text
 100 записів: 0.1 мс
-10000 записів: 1.3 мс
-100000 записів: 9.2 мс
+10000 записів: 1.2 мс
+100000 записів: 9.1 мс
 ```
 
 Кожен рядок виводу показує час для одного розміру списку, а на вашій машині числа будуть іншими. Навіть сто тисяч
@@ -982,11 +1362,12 @@ for (const size of [100, 10_000, 100_000]) {
 
 ## Зупинка після частини 2: перевірте себе
 
-**1. Два плейлисти стартували з одного масиву. Лайк зроблено через `find` і присвоєння в новому масиві. Чому лайк**
+**1. Два плейлисти стартували з одного масиву. Лайк зроблено через `find` і присвоєння в новому масиві. Чому лайк
+з'явився і в подруги?**
 
 <details><summary>Відповідь</summary>
 
-з'явився і в подруги? Новий масив містить ті самі об'єкти пісень. `find` повернув об'єкт, який лежить і в масиві
+Новий масив містить ті самі об'єкти пісень. `find` повернув об'єкт, який лежить і в масиві
 подруги, тому присвоєння змінило його для обох.
 
 </details>
@@ -1033,6 +1414,8 @@ Design Programs показує, звідки вона береться. Глав
 Подивімося на функцію, яка працює над тим самим описом даних, але робить інше. Практику дня вона не розв'язує, бо лише
 перевіряє, чи заморожено значення на всіх рівнях:
 
+Частина файла `spa/src/lab/f1-d09/is-deep-frozen.test.ts`, окремо не запускається:
+
 ```ts
 // Чи заморожено значення на всіх рівнях. Примітив і null незмінні самі по собі.
 function isDeepFrozen(value: unknown): boolean {
@@ -1053,29 +1436,55 @@ function isDeepFrozen(value: unknown): boolean {
 
 Приклади йдуть за порадою книжки: вони кілька разів проходять через самопосилання.
 
-```ts
-const inner = Object.freeze({ city: 'Київ' })
+Файл `spa/src/lab/f1-d09/is-deep-frozen.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/is-deep-frozen.test.ts --disable-console-intercept`:
 
-console.log(isDeepFrozen(5))                                                // true
-console.log(isDeepFrozen(null))                                             // true
-console.log(isDeepFrozen({ a: 1 }))                                         // false
-console.log(isDeepFrozen(Object.freeze({ a: 1 })))                          // true
-console.log(isDeepFrozen(Object.freeze({ a: { b: 1 } })))                   // false
-console.log(isDeepFrozen(Object.freeze({ a: inner })))                      // true
-console.log(isDeepFrozen(Object.freeze([inner, Object.freeze([inner])])))   // true
+```ts
+import { test } from 'vitest'
+
+// Чи заморожено значення на всіх рівнях. Примітив і null незмінні самі по собі.
+function isDeepFrozen(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return true
+  if (!Object.isFrozen(value)) return false
+  return Object.values(value).every(isDeepFrozen)
+}
+
+test('isDeepFrozen', () => {
+  const inner = Object.freeze({ city: 'Київ' })
+
+  console.log(isDeepFrozen(5))                                                // true
+  console.log(isDeepFrozen(null))                                             // true
+  console.log(isDeepFrozen({ a: 1 }))                                         // false
+  console.log(isDeepFrozen(Object.freeze({ a: 1 })))                          // true
+  console.log(isDeepFrozen(Object.freeze({ a: { b: 1 } })))                   // false
+  console.log(isDeepFrozen(Object.freeze({ a: inner })))                      // true
+  console.log(isDeepFrozen(Object.freeze([inner, Object.freeze([inner])])))   // true
+})
 ```
 
 Значення в коментарях є справжнім виводом. Ось дві межі цієї рекурсії:
 
-```ts
-const loop: { self?: object } = {}
-loop.self = loop
-Object.freeze(loop)
-try { isDeepFrozen(loop) } catch (e) { console.log((e as Error).name + ': ' + (e as Error).message) }
+Файл `spa/src/lab/f1-d09/deep-frozen-limits.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/deep-frozen-limits.test.ts --disable-console-intercept`:
 
-const m = Object.freeze(new Map([['a', 1]]))
-m.set('b', 2)
-console.log('Map після set:', m.size, isDeepFrozen(m))
+```ts
+import { test } from 'vitest'
+
+// Чи заморожено значення на всіх рівнях. Примітив і null незмінні самі по собі.
+function isDeepFrozen(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return true
+  if (!Object.isFrozen(value)) return false
+  return Object.values(value).every(isDeepFrozen)
+}
+
+test('межі рекурсії', () => {
+  const loop: { self?: object } = {}
+  loop.self = loop
+  Object.freeze(loop)
+  try { isDeepFrozen(loop) } catch (e) { console.log((e as Error).name + ': ' + (e as Error).message) }
+
+  const m = Object.freeze(new Map([['a', 1]]))
+  m.set('b', 2)
+  console.log('Map після set:', m.size, isDeepFrozen(m))
+})
 ```
 
 ```text
@@ -1083,7 +1492,9 @@ RangeError: Maximum call stack size exceeded
 Map після set: 2 true
 ```
 
-Об'єкт із посиланням на самого себе вичерпав стек викликів. Заморожений `Map` прийняв новий запис, а функція все одно
+Об'єкт із посиланням на самого себе вичерпав стек викликів. Стеком викликів називають пам'ять, у якій рушій
+JavaScript тримає кожен виклик функції, що ще не закінчився. Тут рекурсія ніколи не доходить до гілки без
+самопосилання, тому виклики накопичуються, доки ця пам'ять не закінчиться. Заморожений `Map` прийняв новий запис, а функція все одно
 сказала `true`, бо `Object.values` не бачить записів `Map`. Для стану, описаного об'єктами й масивами, обидві межі
 зазвичай не важливі, але знати їх варто.
 
@@ -1091,6 +1502,8 @@ Map після set: 2 true
 
 Сьогодні кожна функція має два види прикладів, і ось чому потрібні обидва. Функція нижче мутує вхідний масив, а
 результат повертає правильний:
+
+Файл `spa/src/lab/f1-d09/without-song.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/without-song.test.ts --disable-console-intercept`:
 
 ```ts
 import { expect, test } from 'vitest'
@@ -1118,16 +1531,16 @@ test('сусідній приклад, у якому немає помилки',
 })
 ```
 
-Цей код лежить у файлі `lec/w11.test.ts`, а запускає його команда `npx vitest run lec/w11.test.ts`:
+Запуск друкує про цей файл таке:
 
 ```text
- FAIL  lec/w11.test.ts > withoutSong: вхідний масив не змінився
+ FAIL  src/lab/f1-d09/without-song.test.ts > withoutSong: вхідний масив не змінився
 AssertionError: expected [ { id: 2, title: 'Ой у лузі' } ] to deeply equal [ { id: 1, title: 'Щедрик' }, …(1) ]
- FAIL  lec/w11.test.ts > сусідній приклад, у якому немає помилки
+ FAIL  src/lab/f1-d09/without-song.test.ts > сусідній приклад, у якому немає помилки
 AssertionError: expected [ 'Ой у лузі' ] to deeply equal [ 'Щедрик', 'Ой у лузі' ]
 ```
 
-У виводі показано лише рядки про помилки. Приклад на результат пройшов, тому сам по собі він мутації не ловить. Другий
+У виводі показано лише перший рядок про кожну помилку. Приклад на результат пройшов, тому сам по собі він мутації не ловить. Другий
 приклад її зловив. Третій приклад упав, хоча в ньому все написано правильно, бо константа `TWO` спільна для всього
 файла. Те саме може трапитися з вами: коли падає приклад, який не має падати, спершу подивіться, чи не зіпсував
 спільні дані попередній.
@@ -1172,12 +1585,31 @@ AssertionError: expected [ 'Ой у лузі' ] to deeply equal [ 'Щедрик'
 
 Коли вкладених рівнів багато, запис із розгортаннями стає довгим. Сторінка `Updating Objects in State` радить для
 цього бібліотеку Immer. Ви передаєте їй функцію, яка отримує **чернетку** (draft), тобто особливий об'єкт, що записує
-ваші зміни. Ви змінюєте чернетку звичайними присвоєннями, а Immer за цим записом будує новий об'єкт:
+ваші зміни. Ви змінюєте чернетку звичайними присвоєннями, а Immer за цим записом будує новий об'єкт. Immer не входить у проєкт
+`spa`, тому цей приклад запускається в окремій теці `immer-try` поза проєктом. Створіть її поруч із `spa` і поставте
+туди Immer такими командами:
+
+```bash
+mkdir immer-try
+cd immer-try
+npm init -y
+npm install immer@11
+```
+
+Розширення `.mjs` каже Node, що файл є модулем ES, тому рядок `import` у ньому працює без жодних налаштувань:
+
+Файл `immer-try/listener.mjs`, запуск з теки `immer-try`: `node listener.mjs`:
 
 ```js
 import { produce } from 'immer'
 
-// before: той самий слухач, що й у розділі про вкладений об'єкт
+// Той самий слухач, що й у розділі про вкладений об'єкт.
+const before = {
+  name: 'Оля',
+  plan: { tier: 'free' },
+  player: { volume: 50, device: { id: 1, name: 'Навушники' } },
+}
+
 const after = produce(before, (draft) => {
   draft.player.device.name = 'Колонка'
 })
@@ -1199,7 +1631,7 @@ listener false | plan true | player false | device false
 ```
 
 Це той самий результат, що й у нашого ручного копіювання: нові об'єкти лише на шляху до зміни, а тариф той самий. Ми
-запустили цей приклад на `immer` версії 11 в окремій теці, і видно ще одне: Immer сам заморожує результат.
+запустили цей приклад на `immer` версії 11.2, і видно ще одне: Immer сам заморожує результат.
 
 У цьому плані Immer не ставиться. Мета дня полягає в тому, щоб побачити копіювання власноруч, бо без цього
 незрозуміло, що саме робить бібліотека. Для компонентів Immer має окремий пакет `use-immer` із хуком `useImmer`. Якщо

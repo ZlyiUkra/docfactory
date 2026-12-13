@@ -13,6 +13,12 @@
 `.tsx`. Приклади цього розбору запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node, а
 не в самому браузері.
 
+Кожен приклад лежить у тій самій теці `spa/src/lab/f1-d09/`, що й приклади лекції, і запускається так само: над ним
+стоїть команда, яку виконують із теки `spa`. Приклади зі сторінок документації лежать у файлах `.test.jsx`, тобто
+лишаються на JavaScript, як на сторінці, і `tsc` їх не перевіряє. Код компонента ми переносимо майже без змін, а що
+саме змінили, сказано в коментарі над кодом. Під компонентом стоїть тест, який набирає текст чи клацає замість людини,
+а під кожним прикладом стоїть те, що надрукував запуск.
+
 ## `Updating Objects in State`
 
 **Де читати:** [react.dev/learn/updating-objects-in-state](https://react.dev/learn/updating-objects-in-state).
@@ -46,15 +52,193 @@
 ### `Copying objects with the spread syntax`
 
 Приклад показує форму з трьома полями: ім'я, прізвище й пошта. Кожен обробник мутує об'єкт, тому поля не працюють.
-Глава спершу переписує всі поля вручну, а потім показує скорочення `{ ...person, firstName: e.target.value }`.
+Тест набирає літеру `X` у поле `First name`:
+
+Файл `spa/src/lab/f1-d09/docs-form-mutate.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/docs-form-mutate.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Updating Objects in State, розділ Copying objects with the spread syntax. Прибрано лише export default.
+function Form() {
+  const [person, setPerson] = useState({
+    firstName: 'Barbara',
+    lastName: 'Hepworth',
+    email: 'bhepworth@sculpture.com'
+  });
+
+  function handleFirstNameChange(e) {
+    person.firstName = e.target.value;
+  }
+
+  function handleLastNameChange(e) {
+    person.lastName = e.target.value;
+  }
+
+  function handleEmailChange(e) {
+    person.email = e.target.value;
+  }
+
+  return (
+    <>
+      <label>
+        First name:
+        <input
+          value={person.firstName}
+          onChange={handleFirstNameChange}
+        />
+      </label>
+      <label>
+        Last name:
+        <input
+          value={person.lastName}
+          onChange={handleLastNameChange}
+        />
+      </label>
+      <label>
+        Email:
+        <input
+          value={person.email}
+          onChange={handleEmailChange}
+        />
+      </label>
+      <p>
+        {person.firstName}{' '}
+        {person.lastName}{' '}
+        ({person.email})
+      </p>
+    </>
+  );
+}
+
+test('Form з мутацією', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Form />)
+  const first = screen.getByLabelText('First name:')
+  await user.type(first, 'X')
+  console.log('у полі:', first.value)
+  console.log('в абзаці:', screen.getByRole('paragraph').textContent)
+})
+```
+
+```text
+у полі: Barbara
+в абзаці: Barbara Hepworth (bhepworth@sculpture.com)
+```
+
+Ні поле, ні абзац літери не показали. Обробник змінив `person.firstName`, але не викликав `set`, тому React не показав
+компонент знову. Значення поля задає стан, тому React повернув у поле те, що лежить у стані з останнього рендеру.
+
+Глава спершу переписує всі поля вручну, а потім показує скорочення `{ ...person, firstName: e.target.value }`. Ось той
+самий тест на виправленому прикладі:
+
+Файл `spa/src/lab/f1-d09/docs-form-spread.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/docs-form-spread.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Updating Objects in State, розділ Copying objects with the spread syntax. Прибрано лише export default.
+function Form() {
+  const [person, setPerson] = useState({
+    firstName: 'Barbara',
+    lastName: 'Hepworth',
+    email: 'bhepworth@sculpture.com'
+  });
+
+  function handleFirstNameChange(e) {
+    setPerson({
+      ...person,
+      firstName: e.target.value
+    });
+  }
+
+  function handleLastNameChange(e) {
+    setPerson({
+      ...person,
+      lastName: e.target.value
+    });
+  }
+
+  function handleEmailChange(e) {
+    setPerson({
+      ...person,
+      email: e.target.value
+    });
+  }
+
+  return (
+    <>
+      <label>
+        First name:
+        <input
+          value={person.firstName}
+          onChange={handleFirstNameChange}
+        />
+      </label>
+      <label>
+        Last name:
+        <input
+          value={person.lastName}
+          onChange={handleLastNameChange}
+        />
+      </label>
+      <label>
+        Email:
+        <input
+          value={person.email}
+          onChange={handleEmailChange}
+        />
+      </label>
+      <p>
+        {person.firstName}{' '}
+        {person.lastName}{' '}
+        ({person.email})
+      </p>
+    </>
+  );
+}
+
+test('Form із розгортанням', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Form />)
+  const first = screen.getByLabelText('First name:')
+  await user.type(first, 'X')
+  console.log('у полі:', first.value)
+  console.log('в абзаці:', screen.getByRole('paragraph').textContent)
+})
+```
+
+```text
+у полі: BarbaraX
+в абзаці: BarbaraX Hepworth (bhepworth@sculpture.com)
+```
+
+Тепер літера з'явилася і в полі, і в абзаці, а прізвище й пошта лишилися на місці.
 Наприкінці стоїть речення, на якому тримається наступний розділ: розгортання копіює лише один рівень, а тому швидке,
 але для вкладеного поля його доведеться вжити кілька разів.
 
 **`Using a single event handler for multiple fields`.** Згорнутий блок показує **обчислюване ім'я поля**, тобто запис
 `[вираз]: значення` в об'єкті, де назву поля дає вираз. Один обробник обслуговує всі поля, якщо кожне поле має атрибут
-`name`:
+`name`. Тип `ChangeEvent<HTMLInputElement>` у прикладі нижче описує подію зміни поля `<input>`, і його імпортують із
+`react`:
+
+Файл `spa/src/lab/f1-d09/form-name.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/form-name.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState, type ChangeEvent } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Form() {
   const [person, setPerson] = useState({ first: 'Оля', last: 'Коваль' })
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
@@ -68,16 +252,148 @@ function Form() {
     </>
   )
 }
+
+test('один обробник для двох полів', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Form />)
+  await user.clear(screen.getByLabelText('Прізвище'))
+  await user.type(screen.getByLabelText('Прізвище'), 'Бондар')
+  console.log(screen.getByRole('paragraph').textContent)
+})
 ```
 
-Тест очистив поле «Прізвище» і набрав «Бондар». Абзац показав `Оля Бондар`, тобто ім'я збереглося. Сьогодні цей запис
-не потрібен, бо поле у вашому редакторі одне.
+```text
+Оля Бондар
+```
+
+Тест очистив поле «Прізвище» і набрав «Бондар». Ім'я в абзаці збереглося, отже, обробник змінив лише те поле, чий
+атрибут `name` прийшов разом із подією. Сьогодні цей запис не потрібен, бо поле у вашому редакторі одне.
 
 ### `Updating a nested object`
 
 Приклад бере людину з вкладеним об'єктом `artwork`, у якого є назва, місто й картинка. Глава показує два записи однієї
 зміни. Перший будує зміну в два кроки через проміжні змінні `nextArtwork` і `nextPerson`. Другий записує все одним
-виразом. Обидва правильні, і глава визнає, що це довго, але працює.
+виразом. Обидва правильні, і глава визнає, що це довго, але працює. Ось кінцевий приклад розділу. Тест стирає місто й
+набирає `Paris`:
+
+Файл `spa/src/lab/f1-d09/docs-nested.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/docs-nested.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Updating Objects in State, розділ Updating a nested object. Прибрано лише export default.
+function Form() {
+  const [person, setPerson] = useState({
+    name: 'Niki de Saint Phalle',
+    artwork: {
+      title: 'Blue Nana',
+      city: 'Hamburg',
+      image: 'https://react.dev/images/docs/scientists/Sd1AgUOm.jpg',
+    }
+  });
+
+  function handleNameChange(e) {
+    setPerson({
+      ...person,
+      name: e.target.value
+    });
+  }
+
+  function handleTitleChange(e) {
+    setPerson({
+      ...person,
+      artwork: {
+        ...person.artwork,
+        title: e.target.value
+      }
+    });
+  }
+
+  function handleCityChange(e) {
+    setPerson({
+      ...person,
+      artwork: {
+        ...person.artwork,
+        city: e.target.value
+      }
+    });
+  }
+
+  function handleImageChange(e) {
+    setPerson({
+      ...person,
+      artwork: {
+        ...person.artwork,
+        image: e.target.value
+      }
+    });
+  }
+
+  return (
+    <>
+      <label>
+        Name:
+        <input
+          value={person.name}
+          onChange={handleNameChange}
+        />
+      </label>
+      <label>
+        Title:
+        <input
+          value={person.artwork.title}
+          onChange={handleTitleChange}
+        />
+      </label>
+      <label>
+        City:
+        <input
+          value={person.artwork.city}
+          onChange={handleCityChange}
+        />
+      </label>
+      <label>
+        Image:
+        <input
+          value={person.artwork.image}
+          onChange={handleImageChange}
+        />
+      </label>
+      <p>
+        <i>{person.artwork.title}</i>
+        {' by '}
+        {person.name}
+        <br />
+        (located in {person.artwork.city})
+      </p>
+      <img
+        src={person.artwork.image}
+        alt={person.artwork.title}
+      />
+    </>
+  );
+}
+
+test('Form із вкладеним об\'єктом', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Form />)
+  const city = screen.getByLabelText('City:')
+  await user.clear(city)
+  await user.type(city, 'Paris')
+  console.log('в абзаці:', screen.getByRole('paragraph').textContent)
+})
+```
+
+```text
+в абзаці: Blue Nana by Niki de Saint Phalle(located in Paris)
+```
+
+Місто змінилося, а назва й ім'я лишилися. Між іменем і дужкою немає пробілу, бо там стоїть елемент `<br />`, тобто
+перенесення рядка, а властивість `textContent` збирає лише текст.
 
 **`Objects are not really nested`.** Варто прочитати цей блок повністю, бо він прибирає основне непорозуміння. Глава
 каже, що вкладеність існує лише в записі коду. Під час роботи програми це два окремі об'єкти, і один посилається на
@@ -144,7 +460,114 @@ Immer будує новий об'єкт. Для компонентів глав�
 
 ### `Adding to an array`
 
-Приклад зі списком скульпторів спершу показує неправильний `push`, а потім запис із розгортанням. Той самий запис дає
+Приклад зі списком скульпторів спершу показує неправильний `push`. Тест набирає ім'я й клацає `Add`:
+
+Файл `spa/src/lab/f1-d09/docs-push.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/docs-push.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Updating Arrays in State, розділ Adding to an array. Прибрано лише export default.
+let nextId = 0;
+
+function List() {
+  const [name, setName] = useState('');
+  const [artists, setArtists] = useState([]);
+
+  return (
+    <>
+      <h1>Inspiring sculptors:</h1>
+      <input
+        value={name}
+        onChange={e => setName(e.target.value)}
+      />
+      <button onClick={() => {
+        artists.push({
+          id: nextId++,
+          name: name,
+        });
+      }}>Add</button>
+      <ul>
+        {artists.map(artist => (
+          <li key={artist.id}>{artist.name}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+test('List із push', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<List />)
+  await user.type(screen.getByRole('textbox'), 'Ada')
+  await user.click(screen.getByRole('button', { name: 'Add' }))
+  console.log('рядків у списку:', screen.queryAllByRole('listitem').length)
+})
+```
+
+```text
+рядків у списку: 0
+```
+
+Список лишився порожнім. Метод `push` дописав скульптора в масив, але `set` ніхто не викликав, тому компонент не
+показано знову. Потім сторінка показує запис із розгортанням, і той самий тест дає один рядок:
+
+Файл `spa/src/lab/f1-d09/docs-spread.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/docs-spread.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Updating Arrays in State, розділ Adding to an array. Прибрано лише export default.
+let nextId = 0;
+
+function List() {
+  const [name, setName] = useState('');
+  const [artists, setArtists] = useState([]);
+
+  return (
+    <>
+      <h1>Inspiring sculptors:</h1>
+      <input
+        value={name}
+        onChange={e => setName(e.target.value)}
+      />
+      <button onClick={() => {
+        setArtists([
+          ...artists,
+          { id: nextId++, name: name }
+        ]);
+      }}>Add</button>
+      <ul>
+        {artists.map(artist => (
+          <li key={artist.id}>{artist.name}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+test('List із розгортанням', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<List />)
+  await user.type(screen.getByRole('textbox'), 'Ada')
+  await user.click(screen.getByRole('button', { name: 'Add' }))
+  console.log('рядків у списку:', screen.queryAllByRole('listitem').length)
+  console.log(screen.getAllByRole('listitem').map((li) => li.textContent))
+})
+```
+
+```text
+рядків у списку: 1
+[ 'Ada' ]
+``` Той самий запис дає
 й додавання на початок, якщо поставити новий елемент перед `...artists`.
 
 Зверніть увагу на дрібницю в прикладі: сторінка створює `id` змінною `nextId++` поза компонентом. У практиці дня
@@ -170,7 +593,85 @@ Immer будує новий об'єкт. Для компонентів глав�
 ### `Inserting into an array`
 
 Вставка в довільне місце складається з трьох частин у новому масиві: зріз до позиції, новий елемент і зріз від
-позиції. Приклад завжди вставляє на позицію `1`. Сторінка не каже, що буде з позицією поза межами. Лекція показує
+позиції. Приклад завжди вставляє на позицію `1`. Тест набирає ім'я й клацає `Insert`:
+
+Файл `spa/src/lab/f1-d09/docs-insert.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/docs-insert.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Updating Arrays in State, розділ Inserting into an array. Прибрано лише export default.
+let nextId = 3;
+const initialArtists = [
+  { id: 0, name: 'Marta Colvin Andrade' },
+  { id: 1, name: 'Lamidi Olonade Fakeye'},
+  { id: 2, name: 'Louise Nevelson'},
+];
+
+function List() {
+  const [name, setName] = useState('');
+  const [artists, setArtists] = useState(
+    initialArtists
+  );
+
+  function handleClick() {
+    const insertAt = 1; // Could be any index
+    const nextArtists = [
+      // Items before the insertion point:
+      ...artists.slice(0, insertAt),
+      // New item:
+      { id: nextId++, name: name },
+      // Items after the insertion point:
+      ...artists.slice(insertAt)
+    ];
+    setArtists(nextArtists);
+    setName('');
+  }
+
+  return (
+    <>
+      <h1>Inspiring sculptors:</h1>
+      <input
+        value={name}
+        onChange={e => setName(e.target.value)}
+      />
+      <button onClick={handleClick}>
+        Insert
+      </button>
+      <ul>
+        {artists.map(artist => (
+          <li key={artist.id}>{artist.name}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+test('List із вставкою', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<List />)
+  await user.type(screen.getByRole('textbox'), 'Ada')
+  await user.click(screen.getByRole('button', { name: 'Insert' }))
+  console.log(screen.getAllByRole('listitem').map((li) => li.textContent))
+  console.log('поле після вставки:', JSON.stringify(screen.getByRole('textbox').value))
+})
+```
+
+```text
+[
+  'Marta Colvin Andrade',
+  'Ada',
+  'Lamidi Olonade Fakeye',
+  'Louise Nevelson'
+]
+поле після вставки: ""
+```
+
+Новий рядок став другим, а поле спорожніло, бо обробник після вставки викликає `setName('')`. Сторінка не каже, що буде з позицією поза межами. Лекція показує
 запуском, що занадто велика позиція дає вставку в кінець, а від'ємна рахується від кінця.
 
 ### `Making other changes to an array`
@@ -185,8 +686,212 @@ Immer будує новий об'єкт. Для компонентів глав�
 ### `Updating objects inside arrays`
 
 Сторінка повторює думку про вкладеність: об'єкт не лежить усередині масиву, а масив лише посилається на нього. Приклад
-має два списки творів мистецтва з однаковим початковим станом, і лайк в одному списку з'являється в другому. Лекція
-показує той самий ефект запуском на плейлистах. Правило сформульовано одним реченням, і його варто запам'ятати:
+має два списки творів мистецтва з однаковим початковим станом, і позначка «бачив» в одному списку з'являється в
+другому. Тест клацає поле `Big Bellies` лише в першому списку, а потім друкує по рядку на кожен список. Знак `✓`
+означає позначене поле, а крапка непозначене:
+
+Файл `spa/src/lab/f1-d09/docs-bucket-mutate.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/docs-bucket-mutate.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Updating Arrays in State, розділ Updating objects inside arrays. Прибрано лише export default.
+let nextId = 3;
+const initialList = [
+  { id: 0, title: 'Big Bellies', seen: false },
+  { id: 1, title: 'Lunar Landscape', seen: false },
+  { id: 2, title: 'Terracotta Army', seen: true },
+];
+
+function BucketList() {
+  const [myList, setMyList] = useState(initialList);
+  const [yourList, setYourList] = useState(
+    initialList
+  );
+
+  function handleToggleMyList(artworkId, nextSeen) {
+    const myNextList = [...myList];
+    const artwork = myNextList.find(
+      a => a.id === artworkId
+    );
+    artwork.seen = nextSeen;
+    setMyList(myNextList);
+  }
+
+  function handleToggleYourList(artworkId, nextSeen) {
+    const yourNextList = [...yourList];
+    const artwork = yourNextList.find(
+      a => a.id === artworkId
+    );
+    artwork.seen = nextSeen;
+    setYourList(yourNextList);
+  }
+
+  return (
+    <>
+      <h1>Art Bucket List</h1>
+      <h2>My list of art to see:</h2>
+      <ItemList
+        artworks={myList}
+        onToggle={handleToggleMyList} />
+      <h2>Your list of art to see:</h2>
+      <ItemList
+        artworks={yourList}
+        onToggle={handleToggleYourList} />
+    </>
+  );
+}
+
+function ItemList({ artworks, onToggle }) {
+  return (
+    <ul>
+      {artworks.map(artwork => (
+        <li key={artwork.id}>
+          <label>
+            <input
+              type="checkbox"
+              checked={artwork.seen}
+              onChange={e => {
+                onToggle(
+                  artwork.id,
+                  e.target.checked
+                );
+              }}
+            />
+            {artwork.title}
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+test('BucketList з мутацією', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<BucketList />)
+  const [mine] = screen.getAllByRole('list') // перший список на сторінці мій
+  await user.click(within(mine).getByLabelText('Big Bellies'))
+  for (const list of screen.getAllByRole('list')) {
+    console.log(within(list).getAllByRole('checkbox').map((box) => (box.checked ? '✓' : '·')).join(' '))
+  }
+})
+```
+
+```text
+✓ · ✓
+✓ · ✓
+```
+
+Обидва рядки однакові: позначка з'явилася і в другому списку, хоча його обробник ніхто не викликав. Потім сторінка
+замінює `find` і присвоєння на `map` з новим об'єктом, і той самий тест показує, що другий список лишився без змін:
+
+Файл `spa/src/lab/f1-d09/docs-bucket-map.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/docs-bucket-map.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Updating Arrays in State, розділ Updating objects inside arrays. Прибрано лише export default.
+let nextId = 3;
+const initialList = [
+  { id: 0, title: 'Big Bellies', seen: false },
+  { id: 1, title: 'Lunar Landscape', seen: false },
+  { id: 2, title: 'Terracotta Army', seen: true },
+];
+
+function BucketList() {
+  const [myList, setMyList] = useState(initialList);
+  const [yourList, setYourList] = useState(
+    initialList
+  );
+
+  function handleToggleMyList(artworkId, nextSeen) {
+    setMyList(myList.map(artwork => {
+      if (artwork.id === artworkId) {
+        // Create a *new* object with changes
+        return { ...artwork, seen: nextSeen };
+      } else {
+        // No changes
+        return artwork;
+      }
+    }));
+  }
+
+  function handleToggleYourList(artworkId, nextSeen) {
+    setYourList(yourList.map(artwork => {
+      if (artwork.id === artworkId) {
+        // Create a *new* object with changes
+        return { ...artwork, seen: nextSeen };
+      } else {
+        // No changes
+        return artwork;
+      }
+    }));
+  }
+
+  return (
+    <>
+      <h1>Art Bucket List</h1>
+      <h2>My list of art to see:</h2>
+      <ItemList
+        artworks={myList}
+        onToggle={handleToggleMyList} />
+      <h2>Your list of art to see:</h2>
+      <ItemList
+        artworks={yourList}
+        onToggle={handleToggleYourList} />
+    </>
+  );
+}
+
+function ItemList({ artworks, onToggle }) {
+  return (
+    <ul>
+      {artworks.map(artwork => (
+        <li key={artwork.id}>
+          <label>
+            <input
+              type="checkbox"
+              checked={artwork.seen}
+              onChange={e => {
+                onToggle(
+                  artwork.id,
+                  e.target.checked
+                );
+              }}
+            />
+            {artwork.title}
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+test('BucketList із map', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<BucketList />)
+  const [mine] = screen.getAllByRole('list') // перший список на сторінці мій
+  await user.click(within(mine).getByLabelText('Big Bellies'))
+  for (const list of screen.getAllByRole('list')) {
+    console.log(within(list).getAllByRole('checkbox').map((box) => (box.checked ? '✓' : '·')).join(' '))
+  }
+})
+```
+
+```text
+✓ · ✓
+· · ✓
+```
+
+Лекція показує той самий ефект на плейлистах. Правило сформульовано одним реченням, і його варто запам'ятати:
 копіювати треба від місця зміни й аж до верхнього рівня.
 
 Наприкінці розділу сказано ще одну коротку формулу: змінювати слід лише об'єкти, які ви щойно створили.
@@ -332,10 +1037,16 @@ arrays`, одразу після прикладу з масивом. Слово 
 масив, бо це той самий об'єкт. Далі сторінка пропонує два виправлення: `toSorted()` або копію через розгортання перед
 викликом.
 
-```tsx
-const months = ['бер', 'січ']
-const same = months.sort()
-console.log(same === months)
+Файл `spa/src/lab/f1-d09/sort-same.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/sort-same.test.ts --disable-console-intercept`:
+
+```ts
+import { test } from 'vitest'
+
+test('sort повертає той самий масив', () => {
+  const months = ['бер', 'січ']
+  const same = months.sort()
+  console.log(same === months)
+})
 ```
 
 ```text
@@ -350,10 +1061,16 @@ true
 не за абеткою. Для рядків не англійською сторінка радить `localeCompare`. Запуск на українських словах показує
 різницю:
 
-```tsx
-const words = ['яблуко', 'ґанок', 'єнот', 'абетка', 'ірис', 'Білка']
-console.log('без функції:', [...words].sort().join(' '))
-console.log('localeCompare uk:', [...words].sort((a, b) => a.localeCompare(b, 'uk')).join(' '))
+Файл `spa/src/lab/f1-d09/sort-uk.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/sort-uk.test.ts --disable-console-intercept`:
+
+```ts
+import { test } from 'vitest'
+
+test('українська абетка', () => {
+  const words = ['яблуко', 'ґанок', 'єнот', 'абетка', 'ірис', 'Білка']
+  console.log('без функції:', [...words].sort().join(' '))
+  console.log('localeCompare uk:', [...words].sort((a, b) => a.localeCompare(b, 'uk')).join(' '))
+})
 ```
 
 ```text
@@ -394,9 +1111,26 @@ localeCompare uk: абетка Білка ґанок єнот ірис яблу�
 Метод з'явився в стандарті ES2023, тому TypeScript знає про нього лише тоді, коли в `tsconfig` увімкнено бібліотеку
 ES2023. Шаблон проєкту `spa` її вмикає, а з бібліотекою ES2022 компілятор каже:
 
-```text
-error TS2550: Property 'toSorted' does not exist on type 'number[]'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2023' or later.
+Файл `spa/src/lab/f1-d09/to-sorted.ts`:
+
+```ts
+const numbers = [3, 1, 2]
+console.log(numbers.toSorted())
 ```
+
+Команда нижче перевіряє лише цей файл і вмикає бібліотеку ES2022 разом із бібліотекою `dom`, у якій описано `console`.
+Прапорець `--ignoreConfig` потрібен тому, що TypeScript 6.0 відмовляється перевіряти окремі файли, коли поруч лежить
+`tsconfig.json`, і просить сказати явно, що налаштування з нього брати не треба. Запускають команду з теки `spa`:
+
+```bash
+npx tsc --noEmit --ignoreConfig --lib es2022,dom --pretty false src/lab/f1-d09/to-sorted.ts
+```
+
+```text
+src/lab/f1-d09/to-sorted.ts(2,21): error TS2550: Property 'toSorted' does not exist on type 'number[]'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2023' or later.
+```
+
+Якщо замінити `es2022,dom` на `es2023,dom`, та сама команда помилок не знаходить.
 
 Таблицю сумісності з браузерами дивіться внизу сторінки MDN. У браузерах ми цей метод не перевіряли.
 
@@ -490,16 +1224,30 @@ S-expressions`](https://htdp.org/2023-8-14/Book/part_four.html#%28part._ch~3apoe
 Функція `clear` наводить фокус на поле, виділяє вміст і видаляє його. Функція `type` клацає по полю й набирає текст.
 Набір відбувається по одному символу, тому обробник `onChange` спрацьовує на кожну літеру:
 
+Файл `spa/src/lab/f1-d09/type-letters.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d09/type-letters.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+const changes: string[] = [] // значення поля на кожному виклику onChange
+
 function City() {
   const [city, setCity] = useState('Київ')
   return <label>Місто<input value={city} onChange={(e) => { changes.push(e.target.value); setCity(e.target.value) }} /></label>
 }
 
-const field = screen.getByLabelText('Місто')
-await user.clear(field)
-await user.type(field, 'Рів')
-console.log(changes)
+test('clear і type', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<City />)
+  const field = screen.getByLabelText('Місто')
+  await user.clear(field)
+  await user.type(field, 'Рів')
+  console.log(changes)
+})
 ```
 
 ```text
