@@ -20,8 +20,14 @@ React Router, і на неї посилається перевірка дня. �
 з'явилася одна примітка про експериментальний режим. Коли питаєте сервер `react-router-docs`, передавайте версію `8`:
 точної версії 8.5.3 сервер не знає й поверне порожній результат.
 
-Приклади на сторінках React Router написано на TypeScript або JavaScript, а ваш проєкт написано на TypeScript. Вікна з
-кодом на сторінках ми не запускали. Твердження, біля яких стоять слова «наш запуск», перевірено на React Router 8.5.3:
+Приклади на сторінках React Router написано на TypeScript або JavaScript, а ваш проєкт написано на TypeScript. П'ять
+прикладів зі сторінок ми запустили у Vitest і показуємо поруч із ними, що вони надрукували: запуск маршрутизатора зі
+сторінки `Installation`, два дерева маршрутів і шаблони сегментів зі сторінки `Routing` і посилання `NavLink` зі
+сторінки `Navigating`. Ці файли лежать у теці лабораторії лекції, `spa/src/lab/f3-d01/`, і їхні назви починаються з
+`docs-`. Типів у цих прикладах немає, тому файли мають закінчення `.jsx` чи `.js`. Такі файли TypeScript не
+перевіряє, і запис `getElementById("root")` без знака оклику, про який нижче, запуску не заважає. Над кожним файлом
+стоїть команда, яка його запускає, а в коментарі на початку файла сказано, що ми змінили порівняно зі сторінкою.
+Твердження, біля яких стоять слова «наш запуск», перевірено на React Router 8.5.3:
 частину у Vitest 5.1.0 із середовищем jsdom, тобто без справжнього браузера, частину в `chrome-headless-shell`
 версії 158, тобто в Chromium без вікна, на продакшн-збірці. Об'єкт наших запусків описано в лекції: домашня
 бібліотека з переліком книжок, сторінкою книжки й приватною полицею. Код, який дав кожен результат, і справжній вивід
@@ -51,6 +57,8 @@ React Router, і на неї посилається перевірка дня. �
 посилання. Сторінка називає `<Link>`, `useNavigate` і `useLocation`. Запускають його компонентом `<BrowserRouter>`, яким
 огортають увесь застосунок:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Picking a Mode
 import { BrowserRouter } from "react-router";
@@ -71,6 +79,8 @@ ReactDOM.createRoot(root).render(
 звичайним масивом об'єктів ще до того, як React щось рендерить. Тому маршрутизатор може завантажити дані, обробити
 форму й показати стан очікування до рендеру сторінки. Сторінка називає `loader`, `action` і `useFetcher`. Приклад
 показує той самий запуск, що й у лекції:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Picking a Mode
@@ -147,14 +157,22 @@ ReactDOM.createRoot(root).render(
 
 ### `Create a Router and Render`
 
-Розділ показує повний файл запуску:
+Розділ показує повний файл запуску. Ми перенесли його в тест без змін і додали лише рядок, який створює елемент
+`#root` у документі jsdom:
 
-```tsx
-// приклад зі сторінки Installation
+Файл `spa/src/lab/f3-d01/docs-installation.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d01/docs-installation.test.jsx --config src/lab/f3-d01/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки Installation, розділ Create a Router and Render, без змін.
+// Перед ним додано рядок, який створює в документі jsdom елемент #root,
+// а після нього тест, що друкує документ, коли React закінчить рендер.
+import { test } from 'vitest';
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
+
+document.body.innerHTML = '<div id="root"></div>';
 
 const router = createBrowserRouter([
   {
@@ -168,7 +186,23 @@ const root = document.getElementById("root");
 ReactDOM.createRoot(root).render(
   <RouterProvider router={router} />,
 );
+
+test('приклад зі сторінки Installation', async () => {
+  // React рендерить не одразу, тому даємо йому кілька мілісекунд.
+  await new Promise((r) => setTimeout(r, 50));
+  console.log('адреса:', location.pathname);
+  console.log('документ:', document.body.innerHTML);
+});
 ```
+
+```text
+адреса: /
+документ: <div id="root"><div>Hello World</div></div>
+```
+
+jsdom відкриває документ за адресою `http://localhost:3000/`, тому шлях дорівнює `/`. Маршрут `"/"` збігся, і
+маршрутизатор показав його `element`, тобто `<div>Hello World</div>`, усередині `#root`. Тест чекає 50 мс, бо React
+рендерить не одразу після виклику `render`.
 
 Тут три речі варто помітити.
 
@@ -198,11 +232,36 @@ React. Його створюють один раз поза деревом React
 ### `Configuring Routes`
 
 Маршрути передають першим аргументом у `createBrowserRouter`. Мінімум для маршруту, як каже сторінка, це шлях і
-компонент. Більший приклад на сторінці варто розібрати, бо він показує одразу кілька видів маршрутів:
+компонент. Більший приклад на сторінці варто розібрати, бо він показує одразу кілька видів маршрутів. Ми перенесли
+його масив маршрутів у тест і для кожної адреси надрукували, що вийшло на екрані:
 
-```ts
-// приклад зі сторінки Routing
-createBrowserRouter([
+Файл `spa/src/lab/f3-d01/docs-configuring.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d01/docs-configuring.test.jsx --config src/lab/f3-d01/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки Routing, розділ Configuring Routes. Масив маршрутів перенесено без змін.
+// Замість createBrowserRouter стоїть createMemoryRouter, щоб тест сам задавав адресу. Компонентів сторінка
+// не показує, тому тут кожна сторінка друкує свою назву, а кожен каркас ще й бере в дужки те,
+// що показує його <Outlet />.
+import { render } from '@testing-library/react';
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
+import { test } from 'vitest';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const page = (name) => () => name;
+const layout = (name) => () => <>{name}(<Outlet />)</>;
+
+const Root = layout('Root');
+const AuthLayout = layout('AuthLayout');
+const Home = page('Home');
+const About = page('About');
+const Login = page('Login');
+const Register = page('Register');
+const ConcertsHome = page('ConcertsHome');
+const ConcertsCity = page('ConcertsCity');
+const ConcertsTrending = page('ConcertsTrending');
+
+const configuring = [
   {
     path: "/",
     Component: Root,
@@ -227,8 +286,40 @@ createBrowserRouter([
       },
     ],
   },
-]);
+];
+
+// Для кожної адреси створює окремий маршрутизатор і друкує текст, який вийшов на екрані.
+function show(routes, urls) {
+  for (const url of urls) {
+    const router = createMemoryRouter(routes, { initialEntries: [url] });
+    const { container, unmount } = render(<RouterProvider router={router} />);
+    console.log(url.padEnd(18), '→', container.textContent);
+    unmount();
+  }
+}
+
+test('Configuring Routes', () => {
+  show(configuring, ['/', '/about', '/auth/login', '/auth/register', '/concerts', '/concerts/kyiv', '/concerts/trending']);
+});
 ```
+
+- Функція `page` повертає компонент, який малює лише рядок зі своєю назвою.
+- Функція `layout` повертає каркас: він малює свою назву, а за нею в дужках те, що показує його `<Outlet />`.
+- Функція `show` для кожної адреси створює маршрутизатор у пам'яті, рендерить його, друкує весь текст документа й
+  прибирає його функцією `unmount`, щоб наступна адреса почала з чистого документа.
+
+```text
+/                  → Root(Home)
+/about             → Root(About)
+/auth/login        → Root(AuthLayout(Login))
+/auth/register     → Root(AuthLayout(Register))
+/concerts          → Root(ConcertsHome)
+/concerts/kyiv     → Root(ConcertsCity)
+/concerts/trending → Root(ConcertsTrending)
+```
+
+Таблиця нижче переказує цей вивід. Адреса `/auth/login` дала сторінку входу в каркасі `AuthLayout` усередині `Root`, а
+`/concerts/kyiv` дала `ConcertsCity` одразу всередині `Root`, бо маршрут `concerts` компонента не має.
 
 | Маршрут | Яку адресу дає | Що показує |
 |---------|----------------|------------|
@@ -238,7 +329,8 @@ createBrowserRouter([
 | `path: "concerts"` без компонента | `/concerts`, `/concerts/:city`, `/concerts/trending` | дітей одразу всередині `Root`, без спільної обгортки |
 
 Зверніть увагу на `:city` і `trending` поруч. Адреса `/concerts/trending` підходить до обох, і лекція в розділі «Як
-маршрутизатор вибирає гілку» показала на нашому запуску, що виграє сталий сегмент, незалежно від порядку в масиві.
+маршрутизатор вибирає гілку» показала на нашому запуску, що виграє сталий сегмент, незалежно від порядку в масиві. Цей
+запуск показав те саме на прикладі сторінки: `/concerts/trending` дала `ConcertsTrending`, а не `ConcertsCity`.
 
 ### `Route Objects`
 
@@ -266,6 +358,85 @@ createBrowserRouter([
 `MarketingLayout`. Другий приклад цікавіший: усередині префікса `projects` є такий маршрут каркаса з дітьми `:pid` і
 `:pid/edit`. Тому сторінки проєкту й редагування отримують каркас `ProjectLayout`, а сторінка `ProjectsHome` з адресою
 `/projects` його не отримує. Так одна група адрес може мати різні обгортки.
+
+Ми запустили цей приклад так само. Допоміжні функції `page`, `layout` і `show` тут такі самі, як у файлі
+`docs-configuring.test.jsx`:
+
+Файл `spa/src/lab/f3-d01/docs-layouts.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d01/docs-layouts.test.jsx --config src/lab/f3-d01/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки Routing, розділ Layout Routes. Масив маршрутів перенесено без змін.
+// Замість createBrowserRouter стоїть createMemoryRouter, щоб тест сам задавав адресу. Компонентів сторінка
+// не показує, тому тут кожна сторінка друкує свою назву, а кожен каркас ще й бере в дужки те,
+// що показує його <Outlet />.
+import { render } from '@testing-library/react';
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
+import { test } from 'vitest';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const page = (name) => () => name;
+const layout = (name) => () => <>{name}(<Outlet />)</>;
+
+const MarketingLayout = layout('MarketingLayout');
+const ProjectLayout = layout('ProjectLayout');
+const Home = page('Home');
+const Contact = page('Contact');
+const ProjectsHome = page('ProjectsHome');
+const Project = page('Project');
+const EditProject = page('EditProject');
+
+const layouts = [
+  {
+    // no path on this parent route, just the component
+    Component: MarketingLayout,
+    children: [
+      { index: true, Component: Home },
+      { path: "contact", Component: Contact },
+    ],
+  },
+
+  {
+    path: "projects",
+    children: [
+      { index: true, Component: ProjectsHome },
+      {
+        // again, no path, just a component for the layout
+        Component: ProjectLayout,
+        children: [
+          { path: ":pid", Component: Project },
+          { path: ":pid/edit", Component: EditProject },
+        ],
+      },
+    ],
+  },
+];
+
+// Для кожної адреси створює окремий маршрутизатор і друкує текст, який вийшов на екрані.
+function show(routes, urls) {
+  for (const url of urls) {
+    const router = createMemoryRouter(routes, { initialEntries: [url] });
+    const { container, unmount } = render(<RouterProvider router={router} />);
+    console.log(url.padEnd(18), '→', container.textContent);
+    unmount();
+  }
+}
+
+test('Layout Routes', () => {
+  show(layouts, ['/', '/contact', '/projects', '/projects/7', '/projects/7/edit']);
+});
+```
+
+```text
+/                  → MarketingLayout(Home)
+/contact           → MarketingLayout(Contact)
+/projects          → ProjectsHome
+/projects/7        → ProjectLayout(Project)
+/projects/7/edit   → ProjectLayout(EditProject)
+```
+
+Адреса `/projects` дала `ProjectsHome` без жодної обгортки, а `/projects/7` і `/projects/7/edit` отримали каркас
+`ProjectLayout`, як і каже сторінка.
 
 ### `Index Routes`
 
@@ -304,6 +475,56 @@ createBrowserRouter([
 при деструктуризації: `const { "*": splat } = params`. Маршрут `path: '*'` для сторінки 404 є окремим випадком
 цього шаблону: наш запуск `matchRoutes` для адреси `/kontakty` поклав у параметр `*` значення `kontakty`.
 
+Шаблони з розділів `Dynamic Segments`, `Optional Segments` і `Splats` ми зібрали в один масив маршрутів і перевірили
+функцією `matchRoutes`, тією самою, що й у лекції, розділ «Як маршрутизатор вибирає гілку». На сторінці шаблони
+записано як `{ path: ":lang?/categories"; }`, з крапкою з комою всередині фігурних дужок. Як об'єкт JavaScript такий
+запис не працює: Node на ньому зупиняється з помилкою `SyntaxError: Unexpected token ';'`. Тому в тесті шаблони
+записано звичайними об'єктами маршрутів:
+
+Файл `spa/src/lab/f3-d01/docs-segments.test.js`, запуск з теки `spa`: `npx vitest run src/lab/f3-d01/docs-segments.test.js --config src/lab/f3-d01/lab.config.ts --disable-console-intercept`:
+
+```js
+// Шаблони шляхів зі сторінки Routing, розділи Dynamic Segments, Optional Segments і Splats.
+// На сторінці кожен шаблон стоїть в окремому фрагменті. Тут їх зібрано в один масив маршрутів,
+// а функція matchRoutes показує, який шаблон збігся з адресою і які параметри він дав.
+import { matchRoutes } from 'react-router';
+import { test } from 'vitest';
+
+const routes = [
+  { path: 'c/:categoryId/p/:productId' },
+  { path: ':lang?/categories' },
+  { path: 'users/:userId/edit?' },
+  { path: 'files/*' },
+];
+
+test('динамічні, необов\'язкові сегменти й зірочка', () => {
+  for (const url of ['/c/3/p/14', '/categories', '/uk/categories', '/users/5', '/users/5/edit', '/files/2026/notes.txt']) {
+    const match = matchRoutes(routes, url)?.at(-1);
+    console.log(url.padEnd(22), (match?.route.path ?? 'нічого не збіглося').padEnd(28), JSON.stringify(match?.params ?? {}));
+  }
+  // Рядок зі сторінки: ім'я * не годиться для змінної, тому при деструктуризації його перейменовують.
+  const params = matchRoutes(routes, '/files/2026/notes.txt').at(-1).params;
+  const { "*": splat } = params;
+  console.log('splat:', splat);
+});
+```
+
+```text
+/c/3/p/14              c/:categoryId/p/:productId   {"categoryId":"3","productId":"14"}
+/categories            :lang?/categories            {}
+/uk/categories         :lang?/categories            {"lang":"uk"}
+/users/5               users/:userId/edit?          {"userId":"5"}
+/users/5/edit          users/:userId/edit?          {"userId":"5"}
+/files/2026/notes.txt  files/*                      {"*":"2026/notes.txt"}
+splat: 2026/notes.txt
+```
+
+Шаблон із двома параметрами дав обидва, і обидва рядками. Необов'язковий сегмент збігся з адресою як із ним, так і
+без нього. Коли мови в адресі немає, параметра `lang` у результаті просто немає, а не порожній рядок. Для `/users/5` і
+`/users/5/edit` параметри однакові, бо необов'язковий сталий сегмент `edit?` параметра не дає, тож чи був він в
+адресі, видно лише з самої адреси. Зірочка поклала в `*` увесь залишок разом із косою рискою, а рядок
+`const { "*": splat } = params` переклав його в змінну `splat`.
+
 ## `Navigating`
 
 **Де читати:** сторінка розділу Data Mode
@@ -332,22 +553,107 @@ createBrowserRouter([
 посилання отримує атрибут `aria-current="page"` для програм читання з екрана.
 
 Пропи `className`, `style` і `children` можуть бути функціями. React Router викликає їх з об'єктом, у якому є поля
-`isActive` і `isPending`, і бере результат:
+`isActive` і `isPending`, і бере результат. Ми запустили обидва приклади розділу: меню `MyAppNav` і посилання з
+функцією в `className`:
 
-```tsx
-// приклад зі сторінки Navigating
-<NavLink
-  to="/messages"
-  className={({ isActive, isPending }) =>
+Файл `spa/src/lab/f3-d01/docs-navlink.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d01/docs-navlink.test.jsx --config src/lab/f3-d01/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Два приклади зі сторінки Navigating, розділ NavLink: меню MyAppNav і NavLink із функцією в className.
+// Обидва компоненти перенесено без змін. Додано дерево маршрутів і тести. Маршрут /messages має
+// лоадер, який чекає 50 мс, щоб посилання встигло побути в стані очікування.
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createMemoryRouter, NavLink, Outlet, RouterProvider } from 'react-router';
+import { test } from 'vitest';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+export function MyAppNav() {
+  return (
+    <nav>
+      <NavLink to="/" end>
+        Home
+      </NavLink>
+      <NavLink to="/trending" end>
+        Trending Concerts
+      </NavLink>
+      <NavLink to="/concerts">All Concerts</NavLink>
+      <NavLink to="/account">Account</NavLink>
+    </nav>
+  );
+}
+
+function MessagesLink() {
+  return (
+    // className
+    <NavLink
+      to="/messages"
+      className={({ isActive, isPending }) =>
+        [
+          isPending ? "pending" : "",
+          isActive ? "active" : "",
+        ].join(" ")
+      }
+    >
+      Messages
+    </NavLink>
+  );
+}
+
+// Друкує клас посилання в лапках, щоб було видно й пробіли, та атрибут aria-current.
+const show = (name) => {
+  const a = screen.getByRole('link', { name });
+  return `«${name}» class=${JSON.stringify(a.className)} aria-current=${a.getAttribute('aria-current')}`;
+};
+
+test('меню MyAppNav на адресі /concerts/kyiv', () => {
+  const router = createMemoryRouter([{ path: '*', Component: MyAppNav }], { initialEntries: ['/concerts/kyiv'] });
+  render(<RouterProvider router={router} />);
+  for (const name of ['Home', 'Trending Concerts', 'All Concerts', 'Account']) console.log(show(name));
+});
+
+test('className як функція: очікування й активний стан', async () => {
+  const router = createMemoryRouter(
     [
-      isPending ? "pending" : "",
-      isActive ? "active" : "",
-    ].join(" ")
-  }
->
-  Messages
-</NavLink>
+      {
+        path: '/',
+        element: <><MessagesLink /><Outlet /></>,
+        children: [
+          { index: true, element: <p>головна</p> },
+          { path: 'messages', loader: () => new Promise((r) => setTimeout(() => r(null), 50)), element: <p>повідомлення</p> },
+        ],
+      },
+    ],
+    { initialEntries: ['/'] },
+  );
+  render(<RouterProvider router={router} />);
+  console.log('на /:                   ', show('Messages'));
+  fireEvent.click(screen.getByRole('link', { name: 'Messages' }));
+  // Чекаємо 10 мс: лоадер ще працює, бо йому треба 50 мс.
+  await act(() => new Promise((r) => setTimeout(r, 10)));
+  console.log('лоадер ще працює:       ', show('Messages'), '| адреса:', router.state.location.pathname);
+  await screen.findByText('повідомлення');
+  console.log('лоадер закінчив роботу: ', show('Messages'), '| адреса:', router.state.location.pathname);
+});
 ```
+
+```text
+«Home» class="" aria-current=null
+«Trending Concerts» class="" aria-current=null
+«All Concerts» class="active" aria-current=page
+«Account» class="" aria-current=null
+на /:                    «Messages» class=" " aria-current=null
+лоадер ще працює:        «Messages» class="pending " aria-current=null | адреса: /
+лоадер закінчив роботу:  «Messages» class=" active" aria-current=page | адреса: /messages
+```
+
+- На адресі `/concerts/kyiv` активне лише «All Concerts». У нього немає пропа `end`, тому довша адреса його теж
+  вмикає. «Home» і «Trending Concerts» мають `end` і не активні.
+- Функція в `className` склеює дві частини через пробіл, і порожня частина лишає зайвий пробіл: клас дорівнює `" "`,
+  `"pending "` або `" active"`. Браузер ділить атрибут `class` на окремі класи за пробілами, тому правила CSS
+  `a.active` і `a.pending` з такими рядками працюють.
+- Поки лоадер `/messages` ще працював, адреса лишалася `/`, а посилання вже мало клас `pending`. Коли лоадер
+  закінчив, адреса стала `/messages`, а клас `active`.
 
 **Що змінилося у 8.5.** У версії 8.4.0 ці функції отримували ще поле `isTransitioning`, а приклад мав клас
 `transitioning`. У 8.5.3 сторінка прибрала їх і додала речення: старий проп і клас застарілі, і для анімації переходів
@@ -437,6 +743,8 @@ React Router позначено застарілими на користь ко�
 
 Розділ починається з прямого попередження: якщо застосунок на Vite викочено як односторінковий, глибокі посилання
 одразу не працюють. Далі він просить створити файл `vercel.json` у корені проєкту з правилом `rewrites`:
+
+Файл `spa/vercel.json`, вміст зі сторінки `Vite on Vercel`:
 
 ```json
 {

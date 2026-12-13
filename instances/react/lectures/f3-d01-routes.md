@@ -11,7 +11,8 @@
 всередині Node: вона будує DOM і надсилає події, але нічого не малює й не ходить у мережу. Досліди в браузері
 запускалися в `chrome-headless-shell` версії 158, тобто в Chromium без вікна, яким скрипт керував через протокол
 інструментів розробника. Сторінки віддавали два сервери: `npx vite preview` з продакшн-збіркою і найпростіший
-статичний сервер, який ми написали самі. Біля кожного результату сказано, де його отримано.
+статичний сервер, який ми написали самі. Один дослід ми повторили й на сервері розробки. Біля кожного результату
+сказано, де його отримано.
 
 Документація React Router у примірнику `react-router` доходить до версії 8.4.0, а в реєстрі npm уже є 8.5.3. Ми
 порівняли сторінки, які задано на сьогодні, у двох версіях: їхній текст однаковий, крім абзацу про анімацію посилань
@@ -19,6 +20,70 @@
 
 Практика дня будує екрани вашого застосунку. Щоб не показувати розв'язку, лекція бере інший об'єкт: домашню
 бібліотеку з переліком книжок, сторінкою кожної книжки й приватною полицею читача.
+
+Приклади цієї лекції можна запустити самому. Вони лежать у теці `spa/src/lab/f3-d01/`. Сама тека є маленьким
+застосунком домашньої бібліотеки: у ній лежать `index.html`, `main.tsx`, дерево маршрутів і сторінки. Файли з
+закінченням `.test.tsx` і `.test.ts` запускає Vitest, а файли з закінченням `.mjs` виконує Node. Скриптам із браузером
+потрібен Chrome, запущений із відкритим протоколом інструментів розробника, як пояснила лекція «`useTransition` і
+перший замір INP», наприклад `google-chrome --headless=new --remote-debugging-port=9222`. Інший порт передайте
+змінною `CDP_PORT`. Над кожним прикладом стоїть команда, яка його запускає, і тека, з якої її виконують.
+
+Файл `params.tsx` у цій теці навмисно містить помилки типів, бо лекція показує на ньому, що каже TypeScript. Поки тека
+лабораторії лежить у `spa/src`, команда `npx tsc --noEmit -p tsconfig.app.json` друкуватиме ці помилки, і перевірка
+практики через неї не пройде. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку
+`spa/src/lab/f3-d01/` разом із теками збірок `dist` і `dist-rel` усередині неї. Практика дня лежить в іншій теці,
+`spa/src/lessons/f3-d01/`, і від цього не постраждає.
+
+Застосунок лабораторії запускають такі команди з теки `spa`. Перша запускає сервер розробки на порту 5180. Друга
+збирає продакшн-збірку, а третя віддає цю збірку через `vite preview` на порту 4180. Остання запускає наш найпростіший
+статичний сервер на порту 8010, про який розповідає частина 3. Кожен сервер займає свій термінал, тому сервер
+розробки, `vite preview` і статичний сервер запускають у трьох окремих терміналах:
+
+```bash
+npx vite src/lab/f3-d01 --config src/lab/f3-d01/lab.config.ts --port 5180
+npx vite build src/lab/f3-d01 --config src/lab/f3-d01/lab.config.ts --outDir dist
+npx vite preview src/lab/f3-d01 --config src/lab/f3-d01/lab.config.ts --outDir dist --port 4180
+node src/lab/f3-d01/static-server.mjs
+```
+
+Перший аргумент після `vite` називає теку застосунку, тобто теку, де лежить його `index.html`. Тека `dist` з'явиться
+всередині теки лабораторії, `spa/src/lab/f3-d01/dist`, бо Vite рахує `--outDir` від теки застосунку. Налаштування
+Vite для лабораторії лежать в окремому файлі, щоб не чіпати `spa/vite.config.ts` вашого застосунку.
+
+Файл `spa/src/lab/f3-d01/lab.config.ts`:
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// Налаштування лабораторії: та сама конфігурація служить серверу розробки, збірці й тестам.
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.ts',
+  },
+})
+```
+
+Файл підключає плагін React і каже Vitest запускати тести в jsdom з тим самим файлом підготовки `src/setupTests.ts`,
+що й ваш застосунок.
+
+Файл `spa/src/lab/f3-d01/index.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Домашня бібліотека</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
+```
 
 **Після лекції ви зможете пояснити:**
 
@@ -45,10 +110,10 @@
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
 | 1 | Адреса й дерево маршрутів | три екрани в одному стані без адреси; як браузер змінює адресу через `pushState`; три режими React Router і чому режим даних; встановлення й перший маршрутизатор; дерево маршрутів і як маршрутизатор вибирає гілку | 25 хвилин | створити маршрутизатор даних із деревом маршрутів і передбачити, який ланцюжок маршрутів збіжеться з адресою |
-| 2 | Каркас, параметри й переходи | каркас і `<Outlet>`; активне посилання `NavLink`; індексний маршрут, маршрут без шляху й маршрут без компонента; параметри шляху і їхні типи; відносні посилання; сторінка 404; `Link` проти звичайного посилання; `useNavigate` і `redirect` | 25 хвилин | побудувати каркас зі спільною шапкою, прочитати параметр шляху, показати сторінку 404 і перейти на іншу адресу потрібним способом |
-| 3 | Захищений маршрут і викот | захищений маршрут через лоадер і чому це не захист даних; глибоке посилання, оновлення сторінки й правило хостингу; маршрути в тестах; типові хибні уявлення; запитання за всю лекцію | 30 хвилин | перенаправити на вхід із лоадера і налаштувати хостинг так, щоб пряме посилання не давало 404 |
+| 2 | Каркас, параметри й переходи | каркас і `<Outlet>`; активне посилання `NavLink`; індексний маршрут, маршрут без шляху й маршрут без компонента; параметри шляху і їхні типи; відносні посилання; сторінка 404; `Link` проти звичайного посилання; `useNavigate` і `redirect` | 35 хвилин | побудувати каркас зі спільною шапкою, прочитати параметр шляху, показати сторінку 404 і перейти на іншу адресу потрібним способом |
+| 3 | Захищений маршрут і викот | захищений маршрут через лоадер і чому це не захист даних; глибоке посилання, оновлення сторінки й правило хостингу; маршрути в тестах; типові хибні уявлення; запитання за всю лекцію | 35 хвилин | перенаправити на вхід із лоадера і налаштувати хостинг так, щоб пряме посилання не давало 404 |
 
-**Разом на всю лекцію:** 80 хвилин.
+**Разом на всю лекцію:** 95 хвилин.
 
 ## Частина 1 з 3. Адреса й дерево маршрутів
 
@@ -62,9 +127,9 @@
 книжки. Найпростіший спосіб перемикати екрани ви вже знаєте з фази 1: покласти назву екрана в стан і показувати
 потрібний компонент умовою.
 
+Частина файла `spa/src/lab/f3-d01/state-vs-url.test.tsx`, окремо не запускається:
+
 ```tsx
-// state-vs-url.test.tsx
-// @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { test } from 'vitest'
@@ -88,7 +153,15 @@ test('екран у стані, адреса стоїть', () => {
 })
 ```
 
-Тест друкує шлях адреси, тобто частину після назви сайту, кількість записів в історії вкладки й заголовок на екрані:
+Лише цей тест запускає команда з теки `spa`:
+
+```bash
+npx vitest run src/lab/f3-d01/state-vs-url.test.tsx --config src/lab/f3-d01/lab.config.ts --disable-console-intercept -t "екран у стані"
+```
+
+Параметр `-t` обирає тест за частиною його назви, а `--disable-console-intercept` друкує вивід `console.log` без
+рамок Vitest. Тест друкує шлях адреси, тобто частину після назви сайту, кількість записів в історії вкладки й
+заголовок на екрані:
 
 ```text
 до:    / | записів в історії: 1 | Головна
@@ -117,10 +190,12 @@ test('екран у стані, адреса стоїть', () => {
 одразу показує цю адресу в адресному рядку. Перший аргумент є довільними даними для запису, другий не
 використовується. Сторінка MDN про цей метод підкреслює важливе: після `pushState` браузер не намагається завантажити
 нову адресу, хоча може зробити це пізніше, наприклад після перезапуску. Коли людина натискає «Назад», браузер
-повертається до попереднього запису й надсилає вікну подію `popstate`.
+повертається до попереднього запису й надсилає вікну подію `popstate`. Другий тест того самого файла
+перевіряє це в jsdom:
+
+Частина файла `spa/src/lab/f3-d01/state-vs-url.test.tsx`, окремо не запускається:
 
 ```tsx
-// state-vs-url.test.tsx, продовження
 test('pushState міняє адресу й додає запис в історію', async () => {
   console.log('до:   ', location.href, '| записів в історії:', history.length)
   history.pushState(null, '', '/books/2')
@@ -133,6 +208,8 @@ test('pushState міняє адресу й додає запис в історі
   console.log('popstate побачив адресу:', seen)
 })
 ```
+
+Його запускає та сама команда з `-t "pushState"` замість `-t "екран у стані"`:
 
 ```text
 до:    http://localhost:3000/ | записів в історії: 1
@@ -194,10 +271,12 @@ spa@0.0.0 /…/spa
 ```
 
 У `package.json` з'являється рядок `"react-router": "^8.5.3"`. Тепер файл, з якого запускається застосунок, створює
-маршрутизатор і віддає його React:
+маршрутизатор і віддає його React. У вашому застосунку це `spa/src/main.tsx`, а в лабораторії файл `main.tsx`
+лежить поруч з `index.html`:
+
+Файл `spa/src/lab/f3-d01/main.tsx`:
 
 ```tsx
-// src/library/main.tsx
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
@@ -235,8 +314,9 @@ createRoot(document.getElementById('root')!).render(
 
 Ось дерево маршрутів бібліотеки:
 
+Файл `spa/src/lab/f3-d01/routes.tsx`:
+
 ```tsx
-// src/library/routes.tsx
 import { redirect, type LoaderFunctionArgs, type RouteObject } from 'react-router'
 import { currentReader } from './auth'
 import { BookList, BookPage, Home, Layout, Login, NotFound, Shelf } from './pages'
@@ -290,8 +370,9 @@ export const routes: RouteObject[] = [
 потрібні, тому в дереві досліду замість них стоять лише назви в полі `id`. Ми навмисно додали маршрут `books/new` і
 поставили його після `books/:bookId`.
 
+Файл `spa/src/lab/f3-d01/match.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f3-d01/match.test.ts --config src/lab/f3-d01/lab.config.ts --disable-console-intercept`:
+
 ```ts
-// match.test.ts
 import { matchRoutes, type RouteObject } from 'react-router'
 import { test } from 'vitest'
 
@@ -402,9 +483,12 @@ test('які маршрути збігаються з адресою', () => {
 Тепер подивімося, як ланцюжок маршрутів стає екраном. Перший маршрут дерева має `Component: Layout`. Це **каркас**,
 тобто компонент зі спільними частинами всіх сторінок, як-от шапка з навігацією:
 
+Частина файла `spa/src/lab/f3-d01/pages.tsx`, окремо не запускається:
+
 ```tsx
-// src/library/pages.tsx, фрагмент
 import { Link, NavLink, Outlet, useNavigate, useParams, useSearchParams } from 'react-router'
+import { currentReader, signIn } from './auth'
+import { BOOKS, findBook } from './books'
 
 // Каркас: шапка з навігацією, яку бачать усі сторінки, і місце для дочірньої сторінки.
 export function Layout() {
@@ -432,14 +516,16 @@ export function Layout() {
 маршрутизатор тримає історію в масиві, а не в адресному рядку, тому тест сам задає початкову адресу. Решта поводиться
 так само.
 
+Частина файла `spa/src/lab/f3-d01/render.test.tsx`, окремо не запускається:
+
 ```tsx
-// render.test.tsx
-// @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { test } from 'vitest'
-import { routes } from '../routes'
+import { routes } from './routes'
 
+// Маршрутизатор у пам'яті: історія живе в масиві, а не в адресному рядку.
+// Для тестів це зручно, бо початкову адресу задає сам тест.
 test('каркас, сторінка книжки й активне посилання', async () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/books/2'] })
   render(<RouterProvider router={router} />)
@@ -454,6 +540,12 @@ test('каркас, сторінка книжки й активне посила
   console.log('після клацання:', router.state.location.pathname, '|', screen.getByRole('heading').textContent)
   console.log('посилань у шапці:', screen.getAllByRole('link').length)
 })
+```
+
+Лише цей тест запускає команда з теки `spa`:
+
+```bash
+npx vitest run src/lab/f3-d01/render.test.tsx --config src/lab/f3-d01/lab.config.ts --disable-console-intercept -t "каркас"
 ```
 
 ```text
@@ -501,6 +593,8 @@ test('каркас, сторінка книжки й активне посила
 Та сама сторінка описує ще дві форми. Перша є **маршрутом каркаса без шляху**. Він має компонент і дітей, але не має
 `path`, тому додає спільну обгортку, нічого не дописуючи до адреси:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Routing
 createBrowserRouter([
@@ -519,6 +613,8 @@ createBrowserRouter([
 сегмента. Друга форма є **маршрутом-префіксом**. Він має шлях і дітей, але не має компонента, тому лише дописує
 спільний початок адреси до шляхів дітей:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Routing
 createBrowserRouter([
@@ -536,14 +632,16 @@ createBrowserRouter([
 
 Цей запис створює адреси `/projects`, `/projects/:pid` і `/projects/:pid/edit` без спільного компонента. Обидві форми
 стануть у пригоді, коли маршрутів побільшає: перша для приватної зони зі своєю шапкою, друга для групи сторінок однієї
-сутності.
+сутності. Розбір читання запускає обидва приклади зі сторінки `Routing` і показує, що вийшло на екрані для кожної
+адреси.
 
 ## Параметри шляху
 
 Сторінка книжки читає параметр хуком `useParams`:
 
+Частина файла `spa/src/lab/f3-d01/pages.tsx`, окремо не запускається:
+
 ```tsx
-// src/library/pages.tsx, фрагмент
 export function BookPage() {
   const { bookId } = useParams()
   const book = findBook(Number(bookId))
@@ -561,8 +659,9 @@ export function BookPage() {
 
 Функція `findBook` лежить у файлі з даними бібліотеки:
 
+Файл `spa/src/lab/f3-d01/books.ts`:
+
 ```ts
-// src/library/books.ts
 // Книжки домашньої бібліотеки. Справжній застосунок отримав би їх із сервера.
 export type Book = { id: number; title: string; author: string }
 
@@ -578,10 +677,11 @@ export function findBook(id: number): Book | undefined {
 ```
 
 Вона шукає книжку за числовим номером і повертає `undefined`, якщо такої немає. Ось що показує сторінка для двох
-адрес без книжки, тим самим тестом у jsdom:
+адрес без книжки. Це другий тест файла `render.test.tsx`:
+
+Частина файла `spa/src/lab/f3-d01/render.test.tsx`, окремо не запускається:
 
 ```tsx
-// render.test.tsx, продовження
 test('книжки з таким номером немає', async () => {
   for (const url of ['/books/7', '/books/abc']) {
     const router = createMemoryRouter(routes, { initialEntries: [url] })
@@ -591,6 +691,8 @@ test('книжки з таким номером немає', async () => {
   }
 })
 ```
+
+Його запускає та сама команда з `-t "книжки з таким номером"`:
 
 ```text
 /books/7 → Книжки «7» немає
@@ -611,8 +713,9 @@ test('книжки з таким номером немає', async () => {
 **TypeScript бачить, що параметра може не бути.** Хук `useParams` повертає об'єкт, у якому кожне значення має тип
 `string | undefined`. Ми написали навмисно хибний код:
 
+Файл `spa/src/lab/f3-d01/params.tsx`, запуск з теки `spa`: `npx tsc --noEmit -p tsconfig.app.json`:
+
 ```tsx
-// params.tsx — перевірка типів
 import { useParams } from 'react-router'
 
 export function BookTitle() {
@@ -623,11 +726,19 @@ export function BookTitle() {
 }
 ```
 
+Команда перевіряє типи в усій теці `spa/src`. Ми запустили її, коли інших помилок там не було, і вона надрукувала
+лише помилки цього файла:
+
 ```text
-$ npx tsc -p tsconfig.app.json --noEmit
-src/library/tscheck/params.tsx(5,9): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
-src/library/tscheck/params.tsx(6,9): error TS2322: Type 'string | undefined' is not assignable to type 'number'.
+src/lab/f3-d01/params.tsx(5,9): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/lab/f3-d01/params.tsx(6,9): error TS2322: Type 'string | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
 ```
+
+Числа в дужках після назви файла означають рядок і символ: `(5,9)` вказує на рядок 5, символ 9, тобто на назву
+змінної `bookId`. Під кожною помилкою `tsc` друкує ще один рядок з відступом, який уточнює, яка саме частина типу не
+підходить. Тут це `undefined`.
 
 Перша помилка каже, що значення може бути `undefined`. Хук не знає, в якому маршруті його викликали, тому не може
 обіцяти, що параметр `bookId` там є. Друга помилка нагадує, що параметр є рядком, а не числом. Код `BookPage` обходить
@@ -644,8 +755,14 @@ src/library/tscheck/params.tsx(6,9): error TS2322: Type 'string | undefined' is 
 посилання на сторінку книжки і відкрили `/books/2` двічі: коли шлях книжки записано одним маршрутом `books/:bookId` і
 коли `books` та `:bookId` є двома вкладеними маршрутами.
 
+Файл `spa/src/lab/f3-d01/relative.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d01/relative.test.tsx --config src/lab/f3-d01/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// relative.test.tsx, фрагмент
+// Куди ведуть відносні посилання, коли шлях книжки записано одним маршрутом і коли двома вкладеними.
+import { render, screen } from '@testing-library/react'
+import { createMemoryRouter, Link, Outlet, RouterProvider, type RouteObject } from 'react-router'
+import { test } from 'vitest'
+
 function Back() {
   return (
     <>
@@ -655,7 +772,34 @@ function Back() {
     </>
   )
 }
+
+test('куди ведуть відносні посилання', async () => {
+  const flat: RouteObject[] = [
+    { path: '/', element: <Outlet />, children: [{ path: 'books/:bookId', Component: Back }] },
+  ]
+  const nested: RouteObject[] = [
+    {
+      path: '/',
+      element: <Outlet />,
+      children: [{ path: 'books', element: <Outlet />, children: [{ path: ':bookId', Component: Back }] }],
+    },
+  ]
+  for (const [name, routes] of [['books/:bookId одним маршрутом', flat], ['books і :bookId окремими маршрутами', nested]] as const) {
+    const router = createMemoryRouter(routes, { initialEntries: ['/books/2'] })
+    const { unmount } = render(<RouterProvider router={router} />)
+    await screen.findAllByRole('link')
+    console.log(name + ':', screen.getAllByRole('link').map((a) => `«${a.textContent}» → ${a.getAttribute('href')}`).join('; '))
+    unmount()
+  }
+})
 ```
+
+Компонент `Back` малює три посилання. Масив `flat` описує шлях книжки одним маршрутом `books/:bookId`, а масив
+`nested` ділить його на два вкладені маршрути, `books` і `:bookId`. Батьківські маршрути тут малюють лише
+`<Outlet />`, бо шапка для досліду не потрібна. Цикл відкриває `/books/2` з кожним деревом і друкує, куди веде кожне
+посилання, тобто його атрибут `href`. Запис `as const` після масиву пар каже TypeScript, що кожна пара має рівно два
+елементи, назву й дерево. Без нього змінна `routes` у циклі мала б тип «рядок або масив маршрутів», і
+`createMemoryRouter` її б не прийняв. Тест надрукував:
 
 ```text
 books/:bookId одним маршрутом: «назад за деревом» → /; «назад за адресою» → /books; «редагувати» → /books/2/edit
@@ -672,8 +816,9 @@ books і :bookId окремими маршрутами: «назад за дер
 В адресний рядок людина може вписати будь-що. Маршрут `{ path: '*', Component: NotFound }` стоїть останнім серед
 дітей каркаса, тому для невідомої адреси ланцюжок буде «каркас, не знайдено», і шапка лишиться на екрані:
 
+Частина файла `spa/src/lab/f3-d01/render.test.tsx`, окремо не запускається:
+
 ```tsx
-// render.test.tsx, продовження
 test('адреса, якої немає в дереві', async () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/kontakty'] })
   render(<RouterProvider router={router} />)
@@ -681,14 +826,17 @@ test('адреса, якої немає в дереві', async () => {
 })
 ```
 
+Його запускає та сама команда з `-t "адреса, якої немає"`:
+
 ```text
 /kontakty → Такої сторінки немає
 ```
 
 А що буде, якщо маршруту `*` немає? Ми прибрали його й відкрили ту саму адресу:
 
+Частина файла `spa/src/lab/f3-d01/no-splat.test.tsx`, окремо не запускається:
+
 ```tsx
-// no-splat.test.tsx, фрагмент
 // Те саме дерево, але без маршруту '*'.
 const withoutSplat: RouteObject[] = [
   { path: '/', Component: Layout, children: [{ index: true, Component: Home }] },
@@ -704,18 +852,29 @@ test('без маршруту * і без межі помилок', async () => 
 })
 ```
 
+Лише цей тест запускає команда з теки `spa`:
+
+```bash
+npx vitest run src/lab/f3-d01/no-splat.test.tsx --config src/lab/f3-d01/lab.config.ts --disable-console-intercept -t "без межі помилок"
+```
+
 ```text
 Error handled by React Router default ErrorBoundary: ErrorResponseImpl {
   status: 404,
   statusText: 'Not Found',
   data: 'Error: No route matches URL "/kontakty"',
-  ...
+  error: Error: No route matches URL "/kontakty"
+      at getInternalRouterError (file:///…/spa/node_modules/react-router/dist/development/lib/router/router.js:2918:58)
+      ...
+  internal: true
 }
 текст сторінки: Unexpected Application Error!404 Not Found💿 Hey developer 👋You can provide a way better UX than this when your app throws errors by providing your own ErrorBoundary or errorElement prop on your route.
 помилка в стані маршрутизатора: 404 Not Found
 ```
 
-Перші рядки React Router надрукував у консоль сам, ми скоротили лише стек. Маршрутизатор не знайшов жодного маршруту
+Перші рядки React Router надрукував у консоль сам. Ми скоротили в них стек викликів: лишили перший його рядок, а
+решту дев'ять, які ведуть у файли React Router, нашого тесту й Vitest, замінили трьома крапками. Шлях до теки проєкту
+замінено на `…/spa`. Маршрутизатор не знайшов жодного маршруту
 й записав у свій стан помилку зі статусом 404. Цю помилку показала типова сторінка помилки самого React Router з
 порадою розробнику. Продакшн-версія цієї сторінки в пакеті поради не містить: ми перевірили це за кодом пакета, а не
 запуском.
@@ -726,8 +885,9 @@ Error handled by React Router default ErrorBoundary: ErrorResponseImpl {
 не класом. Компонент читає помилку хуком `useRouteError`, а функція `isRouteErrorResponse` перевіряє, чи це відповідь
 зі статусом:
 
+Частина файла `spa/src/lab/f3-d01/no-splat.test.tsx`, окремо не запускається:
+
 ```tsx
-// no-splat.test.tsx, продовження
 function RootError() {
   const error = useRouteError()
   return <h1>{isRouteErrorResponse(error) ? `Помилка ${error.status}` : 'Щось зламалося'}</h1>
@@ -741,6 +901,8 @@ test('без маршруту *, але з ErrorBoundary на корені', asy
   console.log('текст сторінки:', container.textContent)
 })
 ```
+
+Його запускає та сама команда з `-t "ErrorBoundary"`:
 
 ```text
 текст сторінки: Помилка 404
@@ -775,8 +937,84 @@ $ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://localhost:4180
 `<Link>`, натиснув «Назад» і клацнув на звичайне посилання `<a href="/books/3">`, яке ми додали в документ. Змінна
 `window.marker` живе, поки живе сторінка: якщо браузер завантажить документ заново, змінна зникне.
 
+Скрипти з браузером у цій лекції користуються маленьким клієнтом протоколу інструментів розробника, файлом
+`cdp.mjs`. Він відкриває в Chrome нову вкладку й дає функції, якими скрипт керує нею:
+
+Файл `spa/src/lab/f3-d01/cdp.mjs`:
+
 ```js
-// nav.mjs, фрагмент: скрипт керує браузером без вікна через протокол інструментів розробника
+// Мінімальний клієнт протоколу інструментів розробника Chrome для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+const port = process.env.CDP_PORT ?? '9222'
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openPage() {
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const target = await res.json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  // Відповідь на нашу команду має номер id, а подія браузера має назву method.
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg)
+      pending.delete(msg.id)
+    } else if (msg.method) listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const n = ++id
+      pending.set(n, resolve)
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // evaluate виконує рядок коду на сторінці й повертає результат.
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  // goto відкриває адресу й дає сторінці 800 мс, щоб завантажитися й відрендеритися.
+  const goto = async (url) => {
+    await send('Page.navigate', { url })
+    await sleep(800)
+  }
+  const close = async () => {
+    ws.close()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+  }
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Network.enable')
+  return { send, evaluate, goto, sleep, close, on: (f) => listeners.push(f) }
+}
+```
+
+- `openPage` просить Chrome відкрити порожню вкладку й під'єднується до неї через WebSocket, тобто постійне
+  з'єднання, яким браузер і скрипт обмінюються повідомленнями в обидва боки.
+- `send` надсилає браузеру команду протоколу й чекає відповіді з тим самим номером `id`.
+- `evaluate` виконує рядок коду JavaScript на сторінці й повертає результат.
+- `goto` відкриває адресу й чекає 800 мс, поки сторінка завантажиться й відрендериться.
+- `on` підписує функцію на події браузера, наприклад на кожен мережевий запит.
+- Три команди `enable` наприкінці просять браузер надсилати події сторінки (`Page`), виконання коду (`Runtime`) і
+  мережі (`Network`).
+
+Сам дослід лежить у файлі `nav.mjs`. Перед запуском мають працювати `vite preview` на порту 4180 і Chrome:
+
+Файл `spa/src/lab/f3-d01/nav.mjs`, запуск з теки `spa`: `node src/lab/f3-d01/nav.mjs`:
+
+```js
+// Чи перезавантажує сторінку клацання на <Link>, і що робить звичайне посилання <a>.
+import { openPage } from './cdp.mjs'
+
+const page = await openPage()
+const docs = []
+page.on((m) => {
+  if (m.method === 'Network.requestWillBeSent' && m.params.type === 'Document') docs.push(new URL(m.params.request.url).pathname)
+})
 const state = () =>
   page.evaluate(`JSON.stringify({ адреса: location.pathname, заголовок: document.querySelector('h1')?.textContent, мітка: window.marker ?? null, записів: history.length })`)
 
@@ -785,18 +1023,24 @@ await page.evaluate('window.marker = "живий"')
 console.log('відкрили /books:      ', await state())
 
 await page.evaluate(`[...document.querySelectorAll('a')].find(a => a.textContent === 'Лісова пісня').click()`)
+await page.sleep(300)
 console.log('клацнули <Link>:      ', await state())
 
 await page.evaluate('history.back()')
+await page.sleep(300)
 console.log('кнопка «Назад»:       ', await state())
 
 await page.evaluate(`(() => { const a = document.createElement('a'); a.href = '/books/3'; document.body.append(a); a.click() })()`)
+await page.sleep(800)
 console.log('звичайне посилання <a>:', await state())
 console.log('запити документа:', docs.join(', '))
+await page.close()
 ```
 
-Між кроками скрипт чекав 300–800 мс. Масив `docs` збирає адреси всіх запитів, якими браузер завантажував документ
-сторінки:
+Після клацання на `<Link>` і після «Назад» скрипт чекає 300 мс, а після звичайного посилання 800 мс, бо тоді браузер
+завантажує сторінку заново. Масив `docs` збирає адреси всіх запитів, якими браузер завантажував документ сторінки.
+Подію `Network.requestWillBeSent` браузер надсилає перед кожним запитом, а поле `type` зі значенням `Document` означає
+запит самої сторінки, а не скрипта чи картинки. Скрипт надрукував:
 
 ```text
 відкрили /books:       {"адреса":"/books","заголовок":"Книжки","мітка":"живий","записів":2}
@@ -826,8 +1070,9 @@ console.log('запити документа:', docs.join(', '))
 
 Наша сторінка входу поки вживає `useNavigate` в обробнику форми, бо форму маршрутизатора ви ще не вивчали:
 
+Частина файла `spa/src/lab/f3-d01/pages.tsx`, окремо не запускається:
+
 ```tsx
-// src/library/pages.tsx, фрагмент
 export function Login() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -855,7 +1100,36 @@ export function Login() {
 - `navigate(..., { replace: true })` переходить на збережену адресу і **заміняє** поточний запис історії, а не додає
   новий.
 
-Навіщо заміна? Ми перевірили в браузері, куди веде «Назад» після входу:
+Навіщо заміна? Ми перевірили в браузері, куди веде «Назад» після входу. Скрипт відкрив перелік книжок, клацнув
+«Моя полиця», потім «Увійти як Оксана», а потім натиснув «Назад»:
+
+Файл `spa/src/lab/f3-d01/back.mjs`, запуск з теки `spa`: `node src/lab/f3-d01/back.mjs`:
+
+```js
+// Куди веде кнопка «Назад» після входу.
+import { openPage } from './cdp.mjs'
+
+const page = await openPage()
+const where = () => page.evaluate(`location.pathname + location.search + ' | ' + document.querySelector('h1')?.textContent + ' | записів: ' + history.length`)
+const click = async (text) => {
+  await page.evaluate(`[...document.querySelectorAll('a,button')].find(e => e.textContent === ${JSON.stringify(text)}).click()`)
+  await page.sleep(300)
+}
+await page.goto('http://localhost:4180/books')
+await page.evaluate('sessionStorage.clear()')
+console.log('початок:            ', await where())
+await click('Моя полиця')
+console.log('клацнули «Моя полиця»:', await where())
+await click('Увійти як Оксана')
+console.log('клацнули «Увійти»:  ', await where())
+await page.evaluate('history.back()')
+await page.sleep(300)
+console.log('«Назад»:            ', await where())
+await page.close()
+```
+
+Функція `click` знаходить посилання чи кнопку за текстом і клацає на неї, а функція `where` повертає адресу,
+заголовок і кількість записів в історії. Скрипт надрукував:
 
 ```text
 початок:             /books | Книжки | записів: 2
@@ -871,8 +1145,10 @@ export function Login() {
 
 Функція `redirect` створює відповідь, яка каже «йди на іншу адресу». Ми перевірили її на Node:
 
+Файл `spa/src/lab/f3-d01/redirect-check.mjs`, запуск з теки `spa`: `node src/lab/f3-d01/redirect-check.mjs`:
+
 ```js
-// redirect-check.mjs
+// Що повертає redirect: звичайний об'єкт Response зі статусом і заголовком Location.
 import { redirect } from 'react-router'
 const r = redirect('/login?from=%2Fshelf')
 console.log(r instanceof Response, r.status, r.headers.get('Location'))
@@ -937,8 +1213,9 @@ true 302 /login?from=%2Fshelf
 На полицю пускають лише того, хто ввійшов. Вхід у нашій бібліотеці фейковий: справжньої перевірки пароля немає, а
 ознакою входу є ім'я в `sessionStorage`.
 
+Файл `spa/src/lab/f3-d01/auth.ts`:
+
 ```ts
-// src/library/auth.ts
 // Фейковий вхід: ім'я читача лежить у sessionStorage браузера.
 // Справжньої перевірки тут немає, і саме про це пастка дня.
 const KEY = 'reader'
@@ -970,8 +1247,9 @@ export function signOut() {
 У jsdom ми відкрили `/shelf` без входу, а потім клацнули «Увійти». Функція `router.subscribe` викликає наш колбек при
 кожній зміні стану маршрутизатора:
 
+Частина файла `spa/src/lab/f3-d01/guard.test.tsx`, окремо не запускається:
+
 ```tsx
-// guard.test.tsx, фрагмент
 test('полиця без входу і після входу', async () => {
   sessionStorage.clear()
   const router = createMemoryRouter(routes, { initialEntries: ['/shelf'] })
@@ -985,13 +1263,24 @@ test('полиця без входу і після входу', async () => {
 })
 ```
 
+Лише цей тест запускає команда з теки `spa`:
+
+```bash
+npx vitest run src/lab/f3-d01/guard.test.tsx --config src/lab/f3-d01/lab.config.ts --disable-console-intercept -t "полиця без входу"
+```
+
 ```text
+No `HydrateFallback` element provided to render during initial hydration
 стан: idle /login?from=%2Fshelf
 на екрані: Вхід | адреса: /login?from=%2Fshelf
 стан: loading /login?from=%2Fshelf
 стан: idle /shelf
 на екрані: Моя полиця, Оксана | адреса: /shelf
 ```
+
+Перший рядок надрукував сам React Router, а не наш код. Він попереджає, що на першому відкритті сторінки маршрут
+має лоадер, а показувати на час його роботи нічого. Чому це не біда і чому в браузері цього рядка немає, розповідає
+розділ «Маршрути в тестах» наприкінці лекції.
 
 Поле `navigation.state` показує, чи триває перехід: `loading` означає, що маршрутизатор уже знає нову адресу і чекає
 лоадерів, а `idle` означає, що перехід завершено. Видно, що компонент `Shelf` без входу не рендерився жодного разу:
@@ -1005,8 +1294,9 @@ test('полиця без входу і після входу', async () => {
 поставили охоронця на маршрут `/shelf`, а дочірньому маршруту `notes` дали власний лоадер, який нібито завантажує
 нотатки. Охоронець навмисно думає 10 мс:
 
+Частина файла `spa/src/lab/f3-d01/guard.test.tsx`, окремо не запускається:
+
 ```tsx
-// guard.test.tsx, продовження
 test('охоронець на батьку, свій лоадер у дитини', async () => {
   sessionStorage.clear()
   const log: string[] = []
@@ -1039,7 +1329,11 @@ test('охоронець на батьку, свій лоадер у дитин�
 })
 ```
 
+Його запускає та сама команда з `-t "охоронець на батьку"`. Попередження про `HydrateFallback` з'являється й
+тут, бо маршрути цього дерева теж мають лоадери:
+
 ```text
+No `HydrateFallback` element provided to render during initial hydration
 охоронець почав
 лоадер нотаток почав роботу
 охоронець: читача немає, перенаправляю
@@ -1060,14 +1354,33 @@ test('охоронець на батьку, свій лоадер у дитин�
 Спершу в браузері, на продакшн-збірці. Скрипт відкрив `/shelf` без входу, потім виконав у сторінці один рядок, який
 будь-хто може вписати в консоль інструментів розробника, і відкрив `/shelf` знову:
 
+Файл `spa/src/lab/f3-d01/guard.mjs`, запуск з теки `spa`: `node src/lab/f3-d01/guard.mjs`:
+
 ```js
-// guard.mjs, фрагмент
-await page.goto('http://localhost:4180/shelf')
+// Приватна полиця: перенаправлення й обхід через консоль.
+// Адресу сервера можна передати першим аргументом; без нього скрипт іде на vite preview.
+import { openPage } from './cdp.mjs'
+
+const origin = process.argv[2] ?? 'http://localhost:4180'
+
+const page = await openPage()
+page.on((m) => {
+  if (m.method === 'Runtime.consoleAPICalled') console.log('  консоль:', m.params.type, m.params.args.map((a) => a.value).join(' '))
+})
+const show = async (label) =>
+  console.log(label, await page.evaluate(`location.pathname + location.search + ' | ' + document.querySelector('h1')?.textContent`))
+
+await page.goto(`${origin}/shelf`)
 await show('відкрили /shelf без входу:')
 await page.evaluate(`sessionStorage.setItem('reader', 'хтось чужий')`)
-await page.goto('http://localhost:4180/shelf')
+await page.goto(`${origin}/shelf`)
 await show('після рядка в консолі:  ')
+await page.close()
 ```
+
+Без аргументу скрипт іде на `vite preview` за адресою `http://localhost:4180`. Подію `Runtime.consoleAPICalled`
+браузер надсилає щоразу, коли сторінка щось друкує в консоль, і скрипт повторює такі рядки з позначкою «консоль». У
+продакшн-збірці сторінка в консоль не надрукувала нічого:
 
 ```text
 відкрили /shelf без входу: /login?from=%2Fshelf | Вхід
@@ -1077,7 +1390,7 @@ await show('після рядка в консолі:  ')
 Один рядок відкрив приватну полицю. Потім ми пошукали текст нотатки з полиці в зібраному бандлі:
 
 ```text
-$ grep -o 'Нотатка: [^`]*' dist/assets/*.js
+$ grep -o 'Нотатка: [^`]*' src/lab/f3-d01/dist/assets/*.js
 Нотатка: позичила «Лісову пісню» сусідці
 ```
 
@@ -1111,19 +1424,22 @@ $ grep -o 'Нотатка: [^`]*' dist/assets/*.js
 
 Збірку ми віддали двома серверами. На порту 4180 працював `vite preview`, а на порту 8010 ось цей сервер:
 
+Файл `spa/src/lab/f3-d01/static-server.mjs`, запуск з теки `spa`: `node src/lab/f3-d01/static-server.mjs`:
+
 ```js
-// static-server.mjs
-// Найпростіший статичний сервер: шукає файл у dist, а якщо файла немає, відповідає 404.
+// Найпростіший статичний сервер: шукає файл у теці dist поруч із цим файлом, а якщо файла немає, відповідає 404.
 // Так поводиться хостинг, на якому не задано правила для односторінкового застосунку.
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
+const DIST = fileURLToPath(new URL('./dist', import.meta.url))
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml' }
 
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname
-  const file = join('dist', path === '/' ? 'index.html' : path)
+  const file = join(DIST, path === '/' ? 'index.html' : path)
   try {
     const body = await readFile(file)
     res.setHeader('Content-Type', TYPES[extname(file)] ?? 'text/plain')
@@ -1134,6 +1450,13 @@ createServer(async (req, res) => {
   }
 }).listen(8010)
 ```
+
+`import.meta.url` є адресою самого файла сервера, а `new URL('./dist', import.meta.url)` будує від неї адресу теки
+`dist` поруч із ним. Функція `fileURLToPath` перетворює таку адресу, що починається з `file://`, на звичайний шлях.
+Тому сервер знаходить `spa/src/lab/f3-d01/dist`, хоч би з якої теки його запустили. Далі він бере шлях запиту, шукає
+такий файл у `dist` і віддає його з потрібним типом вмісту. Якщо файла немає, сервер відповідає статусом 404 і
+словами «Not found».
+
 
 Спершу ми запитали кілька адрес командою `curl` і надрукували код відповіді й тип вмісту:
 
@@ -1156,8 +1479,20 @@ $ for p in 4180 8010; do for u in / /books/2 /shelf /assets/index-Wjb_VSEm.js /a
 Потім ми повторили це в браузері так, як це робить людина. Скрипт відкрив головну, клацнув «Книжки», потім «Лісова
 пісня», а потім оновив сторінку:
 
+Файл `spa/src/lab/f3-d01/deep.mjs`, запуск з теки `spa`: `node src/lab/f3-d01/deep.mjs`:
+
 ```js
-// deep.mjs, фрагмент
+// Глибоке посилання й оновлення сторінки на двох серверах.
+import { openPage } from './cdp.mjs'
+
+const page = await openPage()
+const statuses = []
+page.on((m) => {
+  if (m.method === 'Network.responseReceived' && m.params.type === 'Document')
+    statuses.push(`${new URL(m.params.response.url).pathname} ${m.params.response.status}`)
+})
+const body = () => page.evaluate(`document.body.innerText.replace(/\\s+/g, ' ').trim()`)
+
 for (const origin of ['http://localhost:4180', 'http://localhost:8010']) {
   statuses.length = 0
   await page.goto(`${origin}/`)
@@ -1171,10 +1506,12 @@ for (const origin of ['http://localhost:4180', 'http://localhost:8010']) {
   console.log(origin, 'після оновлення:', await body())
   console.log(origin, 'відповіді на запит документа:', statuses.join(', '))
 }
+await page.close()
 ```
 
+
 Функція `body` повертає весь видимий текст сторінки одним рядком, а масив `statuses` збирає коди відповідей на запити
-документа:
+документа. Команда протоколу `Page.reload` оновлює сторінку так само, як кнопка оновлення в браузері:
 
 ```text
 http://localhost:4180 після клацання: Головна Книжки Моя полиця Лісова пісня Леся Українка
@@ -1204,10 +1541,43 @@ http://localhost:8010 відповіді на запит документа: / 2
 дві адреси:
 
 ```text
-$ npx vite build --base ./ --outDir dist-rel
-$ grep -o '<script[^>]*>' dist-rel/index.html
+$ npx vite build src/lab/f3-d01 --config src/lab/f3-d01/lab.config.ts --base ./ --outDir dist-rel
+$ grep -o '<script[^>]*>' src/lab/f3-d01/dist-rel/index.html
 <script type="module" crossorigin src="./assets/index-Wjb_VSEm.js">
 ```
+
+Цю збірку ми віддали через `vite preview` на порту 4181 і відкрили в браузері головну та адресу книжки:
+
+```bash
+npx vite preview src/lab/f3-d01 --config src/lab/f3-d01/lab.config.ts --outDir dist-rel --port 4181
+```
+
+Файл `spa/src/lab/f3-d01/rel.mjs`, запуск з теки `spa`: `node src/lab/f3-d01/rel.mjs`:
+
+```js
+// Збірка з відносними шляхами (--base ./) і глибока адреса.
+import { openPage } from './cdp.mjs'
+
+const page = await openPage()
+page.on((m) => {
+  if (m.method === 'Network.responseReceived' && m.params.type === 'Script')
+    console.log('  скрипт:', new URL(m.params.response.url).pathname, m.params.response.status, m.params.response.mimeType)
+  if (m.method === 'Runtime.exceptionThrown') console.log('  помилка:', m.params.exceptionDetails.exception?.description?.split('\n')[0])
+})
+page.on((m) => {
+  if (m.method === 'Log.entryAdded') console.log('  журнал:', m.params.entry.text.slice(0, 160))
+})
+await page.send('Log.enable')
+for (const path of ['/', '/books/2']) {
+  await page.goto(`http://localhost:4181${path}`)
+  console.log(path, '→ текст сторінки:', JSON.stringify(await page.evaluate(`document.body.innerText.replace(/\\s+/g, ' ').trim()`)))
+}
+await page.close()
+```
+
+Скрипт друкує кожен запит скрипта з його статусом і типом вмісту, кожну помилку з журналу браузера і текст сторінки.
+Команда `Log.enable` просить браузер надсилати записи журналу, наприклад повідомлення про невдалий запит. Скрипт
+надрукував:
 
 ```text
   скрипт: /assets/index-Wjb_VSEm.js 200 text/javascript
@@ -1222,6 +1592,20 @@ $ grep -o '<script[^>]*>' dist-rel/index.html
 потрібен `base`, який починається з косої риски: `/` за замовчуванням або `/назва-теки/`, якщо сайт лежить не в
 корені.
 
+Чому `vite preview` відповів тут 404, хоча вище `curl` для `/assets/nope.js` отримав `index.html`? Коли браузер
+просить скрипт, він додає до запиту заголовок `Sec-Fetch-Dest: script`, тобто «запит для скрипта». Ми повторили запит
+`curl` з цим заголовком і без нього:
+
+```text
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' -H 'Sec-Fetch-Dest: script' http://localhost:4181/books/assets/index-Wjb_VSEm.js
+404
+$ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://localhost:4181/books/assets/index-Wjb_VSEm.js
+200 text/html
+```
+
+Отже, запитові, який браузер позначив як запит скрипта, `vite preview` сторінки `index.html` не підставляє. Для
+сторінки це нічого не змінює: скрипта за такою адресою немає, і сторінка лишається білою в обох випадках.
+
 ### Правило на Vercel
 
 Практика плану викочує на Vercel. Цей розділ описано за документацією Vercel: облікового запису ми не мали, тому на
@@ -1230,6 +1614,8 @@ $ grep -o '<script[^>]*>' dist-rel/index.html
 Сторінка `Vite on Vercel` у розділі `Using Vite to make SPAs` прямо каже, що для односторінкового застосунку на Vite
 глибокі посилання одразу не працюють. Vercel сам розпізнає Vite і сам заповнює команду збірки й теку результату,
 але не може здогадатися, що адреси обробляє JavaScript. Тому правило задають файлом `vercel.json`:
+
+Файл `spa/vercel.json`, вміст зі сторінки `Vite on Vercel`:
 
 ```json
 {
@@ -1292,9 +1678,26 @@ pushstate and single-page apps`. Cloudflare Pages окремого правил�
 
 Під час тесту полиці Vitest надрукував попередження `No HydrateFallback element provided to render during initial
 hydration`. React Router повідомляє так, коли на першому відкритті сторінки маршрут має лоадер, а показувати на час
-його роботи нічого. Поле `HydrateFallback` об'єкта маршруту дає компонент для цього часу. У браузері, і в режимі
-розробки, і в продакшн-збірці, ми цього попередження в консолі не бачили. Ваш лоадер-охоронець працює миттєво, тому
-показувати на цей час нічого не треба.
+його роботи нічого. Поле `HydrateFallback` об'єкта маршруту дає компонент для цього часу. У браузері цього
+попередження немає. Скрипт `guard.mjs` повторює кожен рядок консолі сторінки, і в продакшн-збірці він не надрукував
+жодного. Ми запустили його й на сервері розробки, передавши адресу першим аргументом:
+
+```text
+$ node src/lab/f3-d01/guard.mjs http://localhost:5180
+  консоль: debug [vite] connecting...
+  консоль: debug [vite] connected.
+  консоль: info %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+відкрили /shelf без входу: /login?from=%2Fshelf | Вхід
+  консоль: debug [vite] connecting...
+  консоль: debug [vite] connected.
+  консоль: info %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+після рядка в консолі:   /shelf | Моя полиця, хтось чужий
+```
+
+У консолі є лише повідомлення Vite про з'єднання із сервером розробки і порада React встановити розширення React
+DevTools. Запис `%c` і слова `font-weight:bold` просять консоль браузера надрукувати пораду жирним шрифтом, а наш
+скрипт друкує їх як звичайний текст. Попередження про `HydrateFallback` немає. Ваш лоадер-охоронець працює миттєво,
+тому показувати на час його роботи нічого не треба.
 
 ## Типові хибні уявлення
 
