@@ -7,7 +7,11 @@
 лекцію».
 
 Усі приклади виконано на окремому застосунку «Чайна крамниця», створеному з того самого шаблону Vite, що й ваш проєкт.
-Запускали його на Vite 8.3, TypeScript 6.0 і React 19.3. Заміри зроблено інструментом Lighthouse 13.6 у Chrome 157 без
+Запускали його на Vite 8.3, TypeScript 6.0 і React 19.3. Щоб повторити досліди, створіть таку окрему копію шаблону
+поруч із `spa` тією самою командою, якою ви створювали `spa` у лекції «Проєкт: Vite, лінт, TypeScript», лише з іменем
+теки `tea-shop`, і виконуйте команди лекції в цій теці. Так ваш `spa` лишиться незмінним. Над кожним файлом стоїть
+шлях, який показує, де цей файл лежить у копії. Імена файлів із хешем, розміри й числа замірів у вашому виводі будуть
+іншими, бо вони залежать від версій пакетів і від машини, а перший рядок звіту збірки назве ваш пакет. Заміри зроблено інструментом Lighthouse 13.6 у Chrome 157 без
 вікна на локальній адресі цього застосунку. Вивід під прикладами справжній.
 
 Застереження про версію компілятора: у перших лекціях про TypeScript команда `tsc` мала версію 7, а в проєкті `spa`
@@ -84,8 +88,9 @@
 Спершу ось сам застосунок. У файлі `index.html` шаблону ми змінили лише мову й заголовок: `lang="uk"` і
 `<title>Чайна крамниця</title>`. Файл `src/main.tsx` лишився таким, яким його створив шаблон. Ось решта файлів:
 
+Файл `tea-shop/src/App.tsx`:
+
 ```tsx
-// файл src/App.tsx
 import { useState } from 'react'
 
 const TEAS = [
@@ -116,8 +121,9 @@ export default function App() {
 }
 ```
 
+Файл `tea-shop/src/index.css`:
+
 ```css
-/* файл src/index.css */
 body {
   margin: 0;
   font-family: sans-serif;
@@ -128,8 +134,9 @@ main {
 }
 ```
 
+Файл `tea-shop/.env`:
+
 ```text
-# файл .env у корені проєкту
 VITE_SHOP_NAME=Чайна крамниця
 ```
 
@@ -171,6 +178,8 @@ dist/assets/index-B9Arpe-s.js   219.94 kB │ gzip: 68.87 kB
 в корінь `dist` без змін, тому такі файли зберігають свої імена.
 
 Подивімося, як ці файли пов'язані між собою. Зібраний `index.html` виглядає так:
+
+Файл `tea-shop/dist/index.html`:
 
 ```html
 <!doctype html>
@@ -215,8 +224,9 @@ assets  favicon.svg  icons.svg  index.html
 збирає. Ці кроки дивляться на ваші файли по-різному, і це легко перевірити. Ми додали файл уроку, який ніхто не
 імпортує і в якому є помилка типу:
 
+Файл `tea-shop/src/lessons/x/Draft.tsx`:
+
 ```tsx
-// файл src/lessons/x/Draft.tsx
 export const seats: number = 'двадцять'
 export const MARKER = 'МАРКЕР-УРОКУ'
 ```
@@ -266,10 +276,13 @@ $ grep -c 'МАРКЕР-УРОКУ' dist/assets/*.js
 імпорт, тобто вираз `import("./файл.js")`, який завантажує модуль лише тоді, коли до нього дійшов код. Збірка кладе
 такий модуль в окремий файл. Ми додали до застосунку новий модуль і кнопку, яка його завантажує:
 
+Файл `tea-shop/src/invoice.ts`:
+
 ```tsx
-// файл src/invoice.ts
 export const invoiceTitle = 'Рахунок на чай'
 ```
+
+Частина файла `tea-shop/src/App.tsx`, окремо не запускається:
 
 ```tsx
 // у файлі src/App.tsx цю кнопку додано відразу під рядком «Обрано»
@@ -301,8 +314,9 @@ $ grep '<script' dist/index.html
 **Чому число беруть саме зі звіту.** Ми порівняли кілька способів порахувати той самий файл застосунку без кнопки
 рахунку. Цей скрипт ми запустили з кореня проєкту, а останню команду виконали, поки працював `npx vite preview`:
 
+Файл `tea-shop/sizes.mjs`, запуск з теки `tea-shop`: `node sizes.mjs`:
+
 ```js
-// файл sizes.mjs, запуск: node sizes.mjs
 import { readdirSync, readFileSync } from 'node:fs'
 import { brotliCompressSync, gzipSync } from 'node:zlib'
 
@@ -387,8 +401,9 @@ $ "$CHROME_PATH" --headless --user-data-dir=$(mktemp -d) --dump-dom file://$PWD/
 зібраному застосунку потрібен сервер, нехай навіть зовсім простий. Ось найпростіший сервер, який ми написали для цієї
 лекції. Він шукає файл у теці `dist`, а якщо файла немає, відповідає 404:
 
+Файл `tea-shop/static-server.mjs`, запуск з теки `tea-shop`: `node static-server.mjs`:
+
 ```js
-// файл static-server.mjs, запуск: node static-server.mjs
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
@@ -628,6 +643,8 @@ GET /shop/assets/index-C7WGSwOu.css 200
 коду нічого не ховає: імена змінних зникають, а текстові рядки лишаються такими, як були. Щоб побачити це, ми поклали
 в `.env` ще два значення, тому тепер там лежать три. Усі три вигадані й ні до чого не дають доступу:
 
+Файл `tea-shop/.env`, нові значення:
+
 ```text
 VITE_SHOP_NAME=Чайна крамниця
 VITE_DEMO_KEY=demo-key-not-real-111
@@ -636,6 +653,8 @@ SERVER_ONLY_VALUE=server-only-not-real-222
 
 Спершу код читає лише `import.meta.env.VITE_SHOP_NAME`. Далі ми двічі дописували один рядок у `src/App.tsx` перед
 функцією `App`, збирали застосунок і шукали значення в бандлі:
+
+Частина файла `tea-shop/src/App.tsx`, окремо не запускається:
 
 ```tsx
 // Другий дослід: код читає обидві нові змінні.
@@ -720,8 +739,9 @@ BASE_URL:`/`,DEV:!1,MODE:`production`,PROD:!0,SSR:!1,VITE_DEMO_KEY:`demo-key-not
 Ось три прогони «Чайної крамниці» на `vite preview` у Lighthouse 13.6. Поки в іншому терміналі працював
 `npx vite preview`, ми запустили Lighthouse із командного рядка, а потім прочитали його файли JSON цим скриптом:
 
+Файл `tea-shop/report.mjs`, запуск з теки `tea-shop`: `node report.mjs prod1.json prod2.json prod3.json`:
+
 ```js
-// файл report.mjs
 import { readFileSync } from 'node:fs'
 
 // Кожен аргумент є іменем файла JSON, який створив Lighthouse.
@@ -813,8 +833,9 @@ dev3.json LCP 645 0.6 s CLS 0 TBT 522 bytes 3712883 score 87
 CLS дорівнював нулю, бо наша сторінка нічого не зсуває. Додамо банер, який з'являється через 800 мс нагорі й штовхає
 весь вміст униз. Масив `TEAS` у файлі лишається тим самим, а змінюється перший імпорт і функція `App`:
 
+Частина файла `tea-shop/src/App.tsx`, окремо не запускається:
+
 ```tsx
-// файл src/App.tsx
 import { useEffect, useState } from 'react'
 
 export default function App() {
