@@ -13,6 +13,10 @@
 `.tsx`. Приклади цього розбору запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node, а
 не в самому браузері.
 
+Кожен приклад лежить у тій самій теці `spa/src/lab/f1-d05/`, що й приклади лекції, і запускається так само: над ним
+стоїть команда, яку виконують із теки `spa`. Приклад зі сторінки документації ми переносимо в файл тесту майже без
+змін, а що саме змінили, сказано в коментарі над кодом. Під кожним прикладом стоїть те, що надрукував запуск.
+
 ## `Keeping Components Pure`
 
 **Де читати:** [react.dev/learn/keeping-components-pure](https://react.dev/learn/keeping-components-pure).
@@ -34,7 +38,53 @@ secret` і `Where you _can_ cause side effects`.
 йде головна думка всієї сторінки: React припускає, що кожен написаний вами компонент є чистою функцією.
 
 Компонент `Recipe` у прикладі отримує проп `drinkers` і показує рецепт чаю, де кількість інгредієнтів обчислюється з
-цього числа. Для двох людей він завжди показує одне, а для чотирьох завжди інше. Сторінка порівнює компонент із
+цього числа. Для двох людей він завжди показує одне, а для чотирьох завжди інше. Тест нижче показує приклад сторінки й
+друкує перший пункт кожного рецепта:
+
+Файл `spa/src/lab/f1-d05/docs-recipe.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/docs-recipe.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код компонентів узято зі сторінки Keeping Components Pure. Прибрано export default, а пропу додано тип.
+function Recipe({ drinkers }: { drinkers: number }) {
+  return (
+    <ol>
+      <li>Boil {drinkers} cups of water.</li>
+      <li>Add {drinkers} spoons of tea and {0.5 * drinkers} spoons of spice.</li>
+      <li>Add {0.5 * drinkers} cups of milk to boil and sugar to taste.</li>
+    </ol>
+  );
+}
+
+function App() {
+  return (
+    <section>
+      <h1>Spiced Chai Recipe</h1>
+      <h2>For two</h2>
+      <Recipe drinkers={2} />
+      <h2>For a gathering</h2>
+      <Recipe drinkers={4} />
+    </section>
+  );
+}
+
+test('Recipe зі сторінки', () => {
+  const { container } = render(<App />)
+  for (const list of container.querySelectorAll('ol')) {
+    console.log(list.querySelector('li')?.textContent)
+  }
+})
+```
+
+```text
+Boil 2 cups of water.
+Boil 4 cups of water.
+```
+
+Число в пункті рецепта береться лише з пропа `drinkers`, тому кожен показ із тим самим пропом дасть той самий текст. Сторінка порівнює компонент із
 рецептом страви: якщо дотримуватися рецепта й не додавати нових інгредієнтів, вийде та сама страва. Важливо лише те,
 що порівняння стосується входу й виходу.
 
@@ -42,12 +92,96 @@ secret` і `Where you _can_ cause side effects`.
 
 **Side effect** означає побічну дію, тобто будь-яку зміну поза самим обчисленням. Сторінка показує порушення на
 компоненті `Cup`, який читає й збільшує зовнішню змінну `guest`. У прикладі три чашки, а номер кожної береться з цієї
-змінної.
+змінної. Тест показує приклад сторінки двічі: спершу без `<StrictMode>`, а потім усередині нього, і перед другим
+показом повертає лічильник гостей до нуля:
+
+Файл `spa/src/lab/f1-d05/docs-cup.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/docs-cup.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код компонентів узято зі сторінки Keeping Components Pure, прибрано лише export default.
+let guest = 0;
+
+function Cup() {
+  // Bad: changing a preexisting variable!
+  guest = guest + 1;
+  return <h2>Tea cup for guest #{guest}</h2>;
+}
+
+function TeaSet() {
+  return (
+    <>
+      <Cup />
+      <Cup />
+      <Cup />
+    </>
+  );
+}
+
+test('Cup із зовнішньою змінною', () => {
+  // Друкує заголовки всіх чашок через риску.
+  const cups = (container: HTMLElement) => [...container.querySelectorAll('h2')].map((h) => h.textContent).join(' | ')
+  const plain = render(<TeaSet />)
+  console.log('без StrictMode:', cups(plain.container))
+  plain.unmount()
+  guest = 0 // починаємо лічбу гостей спочатку
+  const strict = render(<StrictMode><TeaSet /></StrictMode>)
+  console.log('у StrictMode:  ', cups(strict.container))
+})
+```
+
+```text
+без StrictMode: Tea cup for guest #1 | Tea cup for guest #2 | Tea cup for guest #3
+у StrictMode:   Tea cup for guest #2 | Tea cup for guest #4 | Tea cup for guest #6
+```
+
+Без `<StrictMode>` номери здаються правильними, бо це перший показ. Усередині `<StrictMode>` кожна чашка забирає два
+номери, і на екрані лишаються 2, 4 і 6. Про цю обгортку розповідає згорнутий блок нижче.
 
 Ось три наслідки, які сторінка називає. Кілька викликів дають різну розмітку. Інші компоненти, які читають `guest`,
 теж показуватимуть різне залежно від того, коли їх викликали. Тому очікувати конкретний результат уже неможливо.
 
-Виправлення таке саме, як у лекції: номер стає пропом `guest`, і батько пише `<Cup guest={1} />`. Наприкінці розділу
+Виправлення таке саме, як у лекції: номер стає пропом `guest`, і батько пише `<Cup guest={1} />`. Той самий
+виправлений код сторінки, показаний одразу всередині `<StrictMode>`:
+
+Файл `spa/src/lab/f1-d05/docs-cup-fixed.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/docs-cup-fixed.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Виправлений код зі сторінки Keeping Components Pure. Прибрано export default, а пропу додано тип.
+function Cup({ guest }: { guest: number }) {
+  return <h2>Tea cup for guest #{guest}</h2>;
+}
+
+function TeaSet() {
+  return (
+    <>
+      <Cup guest={1} />
+      <Cup guest={2} />
+      <Cup guest={3} />
+    </>
+  );
+}
+
+test('Cup із пропом guest', () => {
+  const { container } = render(<StrictMode><TeaSet /></StrictMode>)
+  console.log('у StrictMode:', [...container.querySelectorAll('h2')].map((h) => h.textContent).join(' | '))
+})
+```
+
+```text
+у StrictMode: Tea cup for guest #1 | Tea cup for guest #2 | Tea cup for guest #3
+```
+
+Подвійний виклик тепер нічого не змінює, бо кожен виклик лише читає свій проп. Наприкінці розділу
 сторінка додає важливе правило: не розраховуйте на певний порядок рендеру компонентів, бо кожен компонент обчислює
 свою розмітку самостійно.
 
@@ -70,7 +204,44 @@ secret` і `Where you _can_ cause side effects`.
 
 **Mutation** означає зміну наявного значення. Розділ розрізняє дві ситуації, і різниця лише в тому, коли створено
 об'єкт. Компонент `TeaGathering` створює порожній масив `cups` і в циклі кладе в нього дванадцять елементів. Це
-дозволено, бо масив створено під час цього самого рендеру.
+дозволено, бо масив створено під час цього самого рендеру. Тест показує цей компонент усередині `<StrictMode>` і
+показує його ще раз через `rerender`, тобто тіло виконується чотири рази:
+
+Файл `spa/src/lab/f1-d05/docs-tea-gathering.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/docs-tea-gathering.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код компонентів узято зі сторінки Keeping Components Pure. Прибрано export default, а пропу додано тип.
+function Cup({ guest }: { guest: number }) {
+  return <h2>Tea cup for guest #{guest}</h2>;
+}
+
+function TeaGathering() {
+  const cups = [];
+  for (let i = 1; i <= 12; i++) {
+    cups.push(<Cup key={i} guest={i} />);
+  }
+  return cups;
+}
+
+test('TeaGathering у StrictMode', () => {
+  const { container, rerender } = render(<StrictMode><TeaGathering /></StrictMode>)
+  rerender(<StrictMode><TeaGathering /></StrictMode>)
+  const titles = [...container.querySelectorAll('h2')].map((h) => h.textContent)
+  console.log('чашок:', titles.length, '| перша:', titles[0], '| остання:', titles[titles.length - 1])
+})
+```
+
+```text
+чашок: 12 | перша: Tea cup for guest #1 | остання: Tea cup for guest #12
+```
+
+Чашок рівно дванадцять, хоч тіло виконалося чотири рази. Кожен виклик створює власний масив `cups` і кладе в нього
+свої дванадцять елементів, тому виклики один одному не заважають.
 
 Сторінка окремо каже, що цей код став би великою проблемою, якби масив чи змінна були створені поза функцією. Саме цю
 межу перевіряє ваше сьогоднішнє завдання. Назва **local mutation** означає локальну мутацію, яка нікому не видна.
@@ -209,8 +380,9 @@ re-running Effects in development`. Розділи про `ref` і застар�
 Прочитайте примітку під прикладом. Вона каже, що в такому випадку React вмикає лише те, що можливо в реальній роботі,
 і додатковий запуск ефектів при першому показі тоді не виконується.
 
-Ми перевірили це запуском. Для `<div><Part label="A" /><StrictMode><Part label="B" /></StrictMode></div>` журнал дає
-`тіло A → тіло B → тіло B → ефект A → ефект B`. Тіло `B` подвоєно, а циклу ефектів немає.
+Ми перевірили це запуском у лекції дня, розділ «Де діє перевірка», файл `strict-partial.test.tsx`. Для
+`<div><Part label="A" /><StrictMode><Part label="B" /></StrictMode></div>` журнал дає `тіло A → тіло B → тіло B → ефект
+A → ефект B`. Тіло `B` подвоєно, а циклу ефектів немає.
 
 ### `Fixing bugs found by double rendering in development`
 
@@ -220,8 +392,149 @@ re-running Effects in development`. Розділи про `ref` і застар�
 
 Далі йде розгорнутий приклад. Компонент `StoryTray` дописує «Create Story» в масив із пропсів. Без обгортки на екрані
 все здається правильним, аж поки компонент не перемалюється. Тоді сторінка додає зміну кольору при наведенні, і з
-кожним наведенням елемент дописується знову. З обгорткою той самий елемент з'являється двічі одразу. Головний
-висновок: `<StrictMode>` показує помилку раніше, ще до того, як ви додасте другу функцію, яка її виявить.
+кожним наведенням елемент дописується знову. Ось варіант сторінки з наведенням. Наводить і відводить вказівник
+бібліотека `user-event` методами `hover` і `unhover`:
+
+Файл `spa/src/lab/f1-d05/docs-story-tray.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/docs-story-tray.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Файли App.js і StoryTray.js зі сторінки StrictMode, варіант із наведенням, зібрано в один файл.
+// Прибрано export default, а даним і пропу додано тип.
+type Story = { id: number | string; label: string }
+
+let initialStories: Story[] = [
+  {id: 0, label: "Ankit's Story" },
+  {id: 1, label: "Taylor's Story" },
+];
+
+function App() {
+  let [stories, setStories] = useState(initialStories)
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        textAlign: 'center',
+      }}
+    >
+      <StoryTray stories={stories} />
+    </div>
+  );
+}
+
+function StoryTray({ stories }: { stories: Story[] }) {
+  const [isHover, setIsHover] = useState(false);
+  const items = stories;
+  items.push({ id: 'create', label: 'Create Story' });
+  return (
+    <ul
+      onPointerEnter={() => setIsHover(true)}
+      onPointerLeave={() => setIsHover(false)}
+      style={{
+        backgroundColor: isHover ? '#ddd' : '#fff'
+      }}
+    >
+      {items.map(story => (
+        <li key={story.id}>
+          {story.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+test('StoryTray без StrictMode', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const labels = () => screen.getAllByRole('listitem').map((li) => li.textContent).join(' | ')
+  console.log('показ:          ', labels())
+  await user.hover(screen.getByRole('list')) // наведення змінює стан isHover і перемальовує StoryTray
+  console.log('після наведення:', labels())
+  await user.unhover(screen.getByRole('list'))
+  console.log('після відведення:', labels())
+})
+```
+
+```text
+показ:           Ankit's Story | Taylor's Story | Create Story
+Encountered two children with the same key, `create`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+після наведення: Ankit's Story | Taylor's Story | Create Story | Create Story
+Encountered two children with the same key, `create`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+Encountered two children with the same key, `create`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+після відведення: Ankit's Story | Taylor's Story | Create Story | Create Story | Create Story
+```
+
+Перший показ правильний. Кожне наведення й відведення змінює стан `isHover`, React викликає `StoryTray` знову, і
+тіло ще раз дописує «Create Story» в той самий масив батька. Тому рядків щоразу більшає, а React попереджає, що ключ
+`create` повторюється.
+
+З обгорткою той самий елемент з'являється двічі одразу, без жодного наведення. Ось перший варіант сторінки, без
+наведення, усередині `<StrictMode>`:
+
+Файл `spa/src/lab/f1-d05/docs-story-tray-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/docs-story-tray-strict.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { StrictMode, useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Файли index.js, App.js і StoryTray.js зі сторінки StrictMode, варіант без наведення, зібрано в один файл.
+// Прибрано export default, а даним і пропу додано тип. Обгортку StrictMode ставить тест, як index.js на сторінці.
+type Story = { id: number | string; label: string }
+
+let initialStories: Story[] = [
+  {id: 0, label: "Ankit's Story" },
+  {id: 1, label: "Taylor's Story" },
+];
+
+function App() {
+  let [stories, setStories] = useState(initialStories)
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        textAlign: 'center',
+      }}
+    >
+      <StoryTray stories={stories} />
+    </div>
+  );
+}
+
+function StoryTray({ stories }: { stories: Story[] }) {
+  const items = stories;
+  items.push({ id: 'create', label: 'Create Story' });
+  return (
+    <ul>
+      {items.map(story => (
+        <li key={story.id}>
+          {story.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+test('StoryTray у StrictMode', () => {
+  render(<StrictMode><App /></StrictMode>)
+  console.log('показ:', screen.getAllByRole('listitem').map((li) => li.textContent).join(' | '))
+})
+```
+
+```text
+Encountered two children with the same key, `create`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+показ: Ankit's Story | Taylor's Story | Create Story | Create Story
+```
+
+Головний висновок: `<StrictMode>` показує помилку раніше, ще до того, як ви додасте другу функцію, яка її виявить.
 
 Наприкінці є примітка: React DevTools показує записи консолі з другого виклику блідіше, а в налаштуваннях їх можна
 прибрати зовсім. Цього ми в браузері не перевіряли, а взяли з документації.
@@ -232,9 +545,72 @@ re-running Effects in development`. Розділи про `ref` і застар�
 зникненні (**unmount**), а між ними прибирання й запуск при зміні залежностей. У режимі перевірки додається один
 зайвий цикл «setup + cleanup».
 
-Приклад показує чат, який під'єднується до сервера без прибирання. Без обгортки проблему видно лише тоді, коли додано
-вибір кімнати й кількість з'єднань починає рости. З обгорткою кількість одразу дорівнює двом. Лекція показує те саме
-на таймерах із числами.
+Приклад показує чат, який під'єднується до сервера без прибирання. Функція `createConnection` з файла `chat.js` лише
+імітує з'єднання: вона друкує рядок і рахує живі з'єднання. Без обгортки проблему видно лише тоді, коли додано вибір
+кімнати й кількість з'єднань починає рости. З обгорткою кількість одразу дорівнює двом. Тест показує перший варіант
+чату спершу без обгортки, а потім усередині неї:
+
+Файл `spa/src/lab/f1-d05/docs-chat-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/docs-chat-strict.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Файли chat.js і App.js зі сторінки StrictMode, перший варіант чату, зібрано в один файл.
+// Прибрано export default, а параметрам функції додано типи.
+let connections = 0;
+
+function createConnection(serverUrl: string, roomId: string) {
+  // A real implementation would actually connect to the server
+  return {
+    connect() {
+      console.log('✅ Connecting to "' + roomId + '" room at ' + serverUrl + '...');
+      connections++;
+      console.log('Active connections: ' + connections);
+    },
+    disconnect() {
+      console.log('❌ Disconnected from "' + roomId + '" room at ' + serverUrl);
+      connections--;
+      console.log('Active connections: ' + connections);
+    }
+  };
+}
+
+const serverUrl = 'https://localhost:1234';
+const roomId = 'general';
+
+function ChatRoom() {
+  useEffect(() => {
+    const connection = createConnection(serverUrl, roomId);
+    connection.connect();
+  }, []);
+  return <h1>Welcome to the {roomId} room!</h1>;
+}
+
+test('чат без StrictMode і в StrictMode', () => {
+  console.log('--- без StrictMode')
+  render(<ChatRoom />).unmount()
+  connections = 0 // лічимо з'єднання спочатку
+  console.log('--- у StrictMode')
+  render(<StrictMode><ChatRoom /></StrictMode>)
+})
+```
+
+```text
+--- без StrictMode
+✅ Connecting to "general" room at https://localhost:1234...
+Active connections: 1
+--- у StrictMode
+✅ Connecting to "general" room at https://localhost:1234...
+Active connections: 1
+✅ Connecting to "general" room at https://localhost:1234...
+Active connections: 2
+```
+
+Усередині `<StrictMode>` React запустив ефект, викликав би прибирання, але ефект його не повертає, і запустив ефект
+знову. Тому з'єднань два, а рядка `❌ Disconnected` немає зовсім. Лекція показує те саме на таймерах із числами.
 
 ### `Fixing bugs found by re-running ref callbacks in development`
 
@@ -273,9 +649,43 @@ re-running Effects in development`. Розділи про `ref` і застар�
 - Ефект, не спричинений дією людини, зазвичай запускається після того, як браузер намалював сторінку. Ефект,
   спричинений кліком, може запуститися раніше. Це твердження про браузер ми запуском не перевіряли, бо в jsdom немає
   малювання.
-- Ефекти виконуються лише в браузері, а під час рендеру на сервері не запускаються. Це ми перевірили: `renderToString`
-  виконав тіло, а ефект не запустив. Одна й та сама обгортка `<StrictMode>` дала в `renderToString` один виклик тіла,
-  а в `render` два.
+- Ефекти виконуються лише в браузері, а під час рендеру на сервері не запускаються. Це ми перевірили файлом нижче.
+  Функція `renderToString` з пакета `react-dom/server` перетворює компонент на рядок HTML так, як це робить сервер.
+
+Файл `spa/src/lab/f1-d05/server-render.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/server-render.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect } from 'react'
+import { renderToString } from 'react-dom/server'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+let bodies = 0 // скільки разів виконалося тіло
+let effects = 0 // скільки разів запустився ефект
+
+function Probe() {
+  bodies++
+  useEffect(() => { effects++ }, [])
+  return <p>Привіт</p>
+}
+
+test('renderToString і render', () => {
+  console.log('renderToString:', renderToString(<StrictMode><Probe /></StrictMode>), '| тіло:', bodies, '| ефект:', effects)
+  bodies = 0
+  effects = 0
+  render(<StrictMode><Probe /></StrictMode>)
+  console.log('render: тіло:', bodies, '| ефект:', effects)
+})
+```
+
+```text
+renderToString: <p>Привіт</p> | тіло: 1 | ефект: 0
+render: тіло: 2 | ефект: 2
+```
+
+`renderToString` виконав тіло один раз, а ефект не запустив зовсім, хоча компонент стоїть у тій самій обгортці
+`<StrictMode>`. Звичайний `render` виконав тіло двічі й запустив ефект двічі, як показувала лекція.
 
 ### `Connecting to an external system`
 
@@ -372,6 +782,8 @@ count)` вилучає `count` елементів, починаючи зі `star
 
 Ось межа, яку легко пропустити. Сторінка MDN про `splice` каже, що від'ємний `start` рахується від кінця масиву. Тому
 `-1` означає останній елемент. Перевіримо:
+
+Файл `spa/src/lab/f1-d05/splice-minus-one.mjs`, запуск з теки `spa`: `node src/lab/f1-d05/splice-minus-one.mjs`:
 
 ```js
 const a = ['x', 'y', 'z']

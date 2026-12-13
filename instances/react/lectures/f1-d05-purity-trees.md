@@ -9,12 +9,17 @@
 справжній. Перевірку лінтером запущено на ESLint із правилами React. У справжньому браузері приклади не запускалися,
 тому біля кожного твердження про браузер сказано, на чому воно тримається.
 
-Кожен дослід можна повторити в проєкті шаблону. Для цього створіть окремий файл тесту, наприклад
-`src/tickets.test.tsx`. Першим рядком напишіть `// @vitest-environment jsdom`. Далі йдуть рядки `import`: функції
-`render` і `fireEvent` приходять із пакета `@testing-library/react`, функція `test` із пакета `vitest`, а
-`StrictMode`, `memo` і хуки із пакета `react`. Лекція не повторює ці рядки в кожному прикладі. Код прикладу покладіть
-усередину `test('дослід', () => { ... })`. Запускає файл команда `npx vitest run src/tickets.test.tsx
---disable-console-intercept`, а прапорець у ній прибирає службові рядки навколо `console.log`.
+Приклади з React у цій лекції побудовано так само, як у лекції «Списки й ключі». Кожен приклад є окремим файлом тестів
+у теці `spa/src/lab/f1-d05/`. У цьому файлі лежать і компоненти, і тест, який їх показує. Над кожним прикладом стоїть
+команда, яка запускає його з теки `spa`. Прапорець `--disable-console-intercept` у кінці команди просить Vitest
+друкувати кожен `console.log` одразу, без службового заголовка над ним. Під прикладами ми показуємо лише те, що
+надрукували сам код і React. Коли компонент спершу показано окремо, над ним написано, частиною якого файла він є, а
+повний файл стоїть нижче.
+
+Багато прикладів цієї лекції навмисно нечисті: вони пишуть у зовнішні змінні, змінюють пропси, лишають помилку типів.
+Ці порушення потрібні, щоб ви побачили, що станеться. Але лінтер і `tsc`, коли перевіряють увесь `spa/src`, знайдуть
+їх і в цій теці. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f1-d05/`.
+Практика дня лежить в іншій теці, `spa/src/lessons/f1-d05/`, і від цього не постраждає.
 
 **Після лекції ви зможете пояснити:**
 
@@ -39,11 +44,11 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Чистий компонент | талони, які змінюють номери; дві умови чистоти; що лінтер ловить, а що ні; чому читати зовнішнє теж небезпечно; локальні зміни; навіщо React чистота; рендер і коміт; куди класти дію, яка щось змінює | 25 хвилин | знайти в тілі компонента порушення чистоти і перенести дію в обробник чи ефект |
-| 2 | Ефект і `<StrictMode>` | ефект і прибирання на прикладі таймера; описка з номером таймера; що `<StrictMode>` викликає двічі; покроковий приклад із номерами 2, 4 і 6; додатковий цикл ефектів; де діє перевірка | 20 хвилин | написати ефект із прибиранням, який витримує повторний запуск, і пояснити кожен подвоєний рядок у консолі |
+| 1 | Чистий компонент | талони, які змінюють номери; дві умови чистоти; що лінтер ловить, а що ні; чому читати зовнішнє теж небезпечно; локальні зміни; навіщо React чистота; рендер і коміт; куди класти дію, яка щось змінює | 30 хвилин | знайти в тілі компонента порушення чистоти і перенести дію в обробник чи ефект |
+| 2 | Ефект і `<StrictMode>` | ефект і прибирання на прикладі таймера; описка з номером таймера; що `<StrictMode>` викликає двічі; покроковий приклад із номерами 2, 4 і 6; додатковий цикл ефектів; де діє перевірка | 25 хвилин | написати ефект із прибиранням, який витримує повторний запуск, і пояснити кожен подвоєний рядок у консолі |
 | 3 | Два дерева | дерево рендеру й дерево модулів; рецепт і чистота; типові хибні уявлення; запитання за всю лекцію | 20 хвилин | намалювати дерево рендеру й дерево модулів для свого застосунку і сказати, на яке запитання відповідає кожне |
 
-**Разом на всю лекцію:** 65 хвилин.
+**Разом на всю лекцію:** 75 хвилин.
 
 ## Частина 1 з 3. Чистий компонент
 
@@ -56,6 +61,8 @@
 Ви робите екран для поліклініки. На екрані видно чергу, і кожна людина має талон із номером. Кожен компонент у вас уже
 є, а бракує лише номера, тому найпростіше рішення виглядає так: заведемо лічильник і нехай кожен талон бере з нього
 наступне число.
+
+Частина файла `spa/src/lab/f1-d05/tickets.test.tsx`, окремо не запускається:
 
 ```tsx
 let nextNumber = 1
@@ -75,19 +82,43 @@ function Queue({ names }: { names: string[] }) {
 важливий лише тим, що без нього React друкує попередження.
 
 Перевіряємо. Ось три запуски з тими самими трьома іменами. Другий запуск показує той самий компонент із тими самими
-пропсами вдруге, а третій починає лічильник спочатку й обгортає застосунок у `<StrictMode>`:
+пропсами вдруге, а третій починає лічильник спочатку й обгортає застосунок у `<StrictMode>`. Файл тесту повторює
+`Ticket` і `Queue` згори. Методи результату `render` ви бачили в лекції «Списки й ключі»: `rerender` показує той самий
+компонент ще раз, а `unmount` прибирає його зі сторінки. Властивість `textContent` дає весь текст показаної розмітки
+без тегів, тому три талони злилися в один рядок:
+
+Файл `spa/src/lab/f1-d05/tickets.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/tickets.test.tsx --disable-console-intercept`:
 
 ```tsx
-const NAMES = ['Оля', 'Ігор', 'Марта']
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
 
-const first = render(<Queue names={NAMES} />)
-console.log('перший показ:  ', first.container.textContent)
-first.rerender(<Queue names={NAMES} />)
-console.log('другий показ:  ', first.container.textContent)
-first.unmount()
-nextNumber = 1
-const strict = render(<StrictMode><Queue names={NAMES} /></StrictMode>)
-console.log('у StrictMode:  ', strict.container.textContent)
+let nextNumber = 1
+
+function Ticket({ name }: { name: string }) {
+  const number = nextNumber
+  nextNumber = nextNumber + 1
+  return <li>Талон {number}: {name}</li>
+}
+
+function Queue({ names }: { names: string[] }) {
+  return <ul>{names.map((name) => <Ticket key={name} name={name} />)}</ul>
+}
+
+test('талони з лічильником', () => {
+  const NAMES = ['Оля', 'Ігор', 'Марта']
+
+  const first = render(<Queue names={NAMES} />)
+  console.log('перший показ:  ', first.container.textContent)
+  first.rerender(<Queue names={NAMES} />)
+  console.log('другий показ:  ', first.container.textContent)
+  first.unmount()
+  nextNumber = 1
+  const strict = render(<StrictMode><Queue names={NAMES} /></StrictMode>)
+  console.log('у StrictMode:  ', strict.container.textContent)
+})
 ```
 
 ```text
@@ -129,7 +160,14 @@ React планує роботу. Вхідних даних у компонент
 Виправлення полягає не в тому, щоб лічильник працював обережніше. Номер є вхідними даними, тому батько має його
 передати:
 
+Файл `spa/src/lab/f1-d05/tickets-pure.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/tickets-pure.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Ticket({ number, name }: { number: number; name: string }) {
   return <li>Талон {number}: {name}</li>
 }
@@ -141,10 +179,22 @@ function Queue({ names }: { names: string[] }) {
     </ul>
   )
 }
+
+test('талони з номером від батька', () => {
+  const NAMES = ['Оля', 'Ігор', 'Марта']
+
+  const first = render(<Queue names={NAMES} />)
+  console.log('перший показ:  ', first.container.textContent)
+  first.rerender(<Queue names={NAMES} />)
+  console.log('другий показ:  ', first.container.textContent)
+  first.unmount()
+  const strict = render(<StrictMode><Queue names={NAMES} /></StrictMode>)
+  console.log('у StrictMode:  ', strict.container.textContent)
+})
 ```
 
-Запускаємо ті самі три покази, що й вище. Прибрати з них треба лише рядок `nextNumber = 1`, бо лічильника більше
-немає:
+Тест у цьому файлі містить ті самі три покази, що й вище, лише без рядка `nextNumber = 1`, бо лічильника більше
+немає. Запуск друкує:
 
 ```text
 перший показ:   Талон 1: ОляТалон 2: ІгорТалон 3: Марта
@@ -157,8 +207,10 @@ function Queue({ names }: { names: string[] }) {
 
 ### Що саме порушує чистоту
 
-Порушень буває більше, ніж запис у лічильник. Зберімо типові випадки в одному файлі `src/impure.tsx` і перевірмо його
+Порушень буває більше, ніж запис у лічильник. Зберімо типові випадки в одному файлі `impure.tsx` і перевірмо його
 лінтером. Лінтер тут означає ESLint із правилами `react-hooks`, який шаблон проєкту вже підключив.
+
+Файл `spa/src/lab/f1-d05/impure.tsx`:
 
 ```tsx
 let nextNumber = 1
@@ -192,10 +244,10 @@ export function ReadsClock() {
 
 Звичайний вивід ESLint для кожного зауваження друкує ще цитату коду й абзац пояснень. Тому ми просимо ESLint видати
 результат у форматі JSON, а короткий скрипт Node друкує з нього номер рядка, назву правила й перший рядок
-повідомлення:
+повідомлення. Команду запускають з теки `spa`:
 
 ```bash
-npx eslint src/impure.tsx -f json | node -e "
+npx eslint src/lab/f1-d05/impure.tsx -f json | node -e "
   const [file] = JSON.parse(require('fs').readFileSync(0))
   for (const m of file.messages) console.log(m.line, m.ruleId, m.message.split('\n')[0])"
 ```
@@ -232,7 +284,14 @@ npx eslint src/impure.tsx -f json | node -e "
 тут вона показує наслідок дуже наочно. Ліва колонка друкує результат звичайного компонента, а права результат того
 самого компонента в `memo`:
 
+Файл `spa/src/lab/f1-d05/rate-memo.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/rate-memo.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { memo } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 let rate = 40
 
 function PriceUsual({ uah }: { uah: number }) {
@@ -247,12 +306,14 @@ const prices = () => (
   </>
 )
 
-const view = render(prices())
-console.log('курс 40:', view.container.textContent)
+test('курс поза пропсами', () => {
+  const view = render(prices())
+  console.log('курс 40:', view.container.textContent)
 
-rate = 50 // змінюємо зовнішню змінну, а пропси лишаються ті самі
-view.rerender(prices())
-console.log('курс 50:', view.container.textContent)
+  rate = 50 // змінюємо зовнішню змінну, а пропси лишаються ті самі
+  view.rerender(prices())
+  console.log('курс 50:', view.container.textContent)
+})
 ```
 
 ```text
@@ -272,7 +333,14 @@ console.log('курс 50:', view.container.textContent)
 Новачки часто роблять хибний висновок, що чистий компонент не може мати `push` і циклів. Заборона стосується лише
 того, що існувало **до** виклику. Те, що ви створили всередині цього самого виклику, ніхто інший ще не бачить:
 
+Файл `spa/src/lab/f1-d05/local-mutation.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/local-mutation.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Numbered({ names }: { names: string[] }) {
   const rows: string[] = []
   for (const name of names) {
@@ -281,8 +349,10 @@ function Numbered({ names }: { names: string[] }) {
   return <p>{rows.join('; ')}</p>
 }
 
-const view = render(<StrictMode><Numbered names={['Марта', 'Ігор', 'Оля']} /></StrictMode>)
-console.log('Numbered у StrictMode:', view.container.textContent)
+test('Numbered', () => {
+  const view = render(<StrictMode><Numbered names={['Марта', 'Ігор', 'Оля']} /></StrictMode>)
+  console.log('Numbered у StrictMode:', view.container.textContent)
+})
 ```
 
 ```text
@@ -296,7 +366,13 @@ Numbered у StrictMode: 1. Марта; 2. Ігор; 3. Оля
 Масив із пропсів належить батькові, навіть коли він лежить у вашій змінній. Ось два варіанти сортування. Лекція
 «Масиви й об'єкти функційно» вже показувала цю пару методів, а тут видно, чому вона важлива в React:
 
+Файл `spa/src/lab/f1-d05/sort-props.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/sort-props.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function SortedBad({ names }: { names: string[] }) {
   names.sort()
   return <p>{names.join(', ')}</p>
@@ -307,14 +383,16 @@ function SortedGood({ names }: { names: string[] }) {
   return <p>{sorted.join(', ')}</p>
 }
 
-// Кожен компонент отримує власний масив батька, щоб результати не змішувалися.
-const forBad = ['Марта', 'Ігор', 'Оля']
-render(<SortedBad names={forBad} />)
-console.log('після SortedBad, масив батька:', forBad)
+test('SortedBad і SortedGood', () => {
+  // Кожен компонент отримує власний масив батька, щоб результати не змішувалися.
+  const forBad = ['Марта', 'Ігор', 'Оля']
+  render(<SortedBad names={forBad} />)
+  console.log('після SortedBad, масив батька:', forBad)
 
-const forGood = ['Марта', 'Ігор', 'Оля']
-render(<SortedGood names={forGood} />)
-console.log('після SortedGood, масив батька:', forGood)
+  const forGood = ['Марта', 'Ігор', 'Оля']
+  render(<SortedGood names={forGood} />)
+  console.log('після SortedGood, масив батька:', forGood)
+})
 ```
 
 ```text
@@ -328,17 +406,26 @@ console.log('після SortedGood, масив батька:', forGood)
 Те саме робив компонент `Views` із лекції «Пропси й умовний рендер», який при кожному рендері збільшував
 `parcel.views`. Там число росло з кожним `rerender`. Усередині `<StrictMode>` воно одразу стрибає через одиницю:
 
+Файл `spa/src/lab/f1-d05/views-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/views-strict.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Views({ parcel }: { parcel: { views: number } }) {
   parcel.views = parcel.views + 1
   return <p>{parcel.views}</p>
 }
 
-const parcel = { views: 0 }
-const { container, rerender } = render(<StrictMode><Views parcel={parcel} /></StrictMode>)
-console.log(container.innerHTML)
-rerender(<StrictMode><Views parcel={parcel} /></StrictMode>)
-console.log(container.innerHTML)
+test('Views у StrictMode', () => {
+  const parcel = { views: 0 }
+  const { container, rerender } = render(<StrictMode><Views parcel={parcel} /></StrictMode>)
+  console.log(container.innerHTML)
+  rerender(<StrictMode><Views parcel={parcel} /></StrictMode>)
+  console.log(container.innerHTML)
+})
 ```
 
 ```text
@@ -384,6 +471,8 @@ DOM. Цей другий крок називають **комітом**. Піс�
 компонент із двома рівнями вкладеності. Батько `Parent` малює дитину `Child`, кожен із них дописує рядок у спільний
 журнал `log`, а `Child` ще має кнопку:
 
+Частина файла `spa/src/lab/f1-d05/order.test.tsx`, окремо не запускається:
+
 ```tsx
 const log: string[] = []
 
@@ -407,19 +496,50 @@ function Parent() {
 ```
 
 Запис у `log` у тілі робить ці компоненти нечистими. Ми пишемо так лише заради досліду, щоб побачити порядок. Запуск
-показує компонент без `<StrictMode>`, клацає кнопку, а потім прибирає компонент зі сторінки:
+показує компонент без `<StrictMode>`, клацає кнопку, а потім прибирає компонент зі сторінки. Клацання робить
+`fireEvent.click`: ця функція з `@testing-library/react` надсилає кнопці одну подію `click`. Рядок
+`log.length = 0` спорожняє той самий масив, не створюючи нового:
+
+Файл `spa/src/lab/f1-d05/order.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/order.test.tsx --disable-console-intercept`:
 
 ```tsx
-const view = render(<Parent />)
-console.log('показ:    ', log.join(' → '))
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { fireEvent, render } from '@testing-library/react'
+import { test } from 'vitest'
 
-log.length = 0 // спорожняємо журнал, щоб наступний рядок показав лише клацання
-fireEvent.click(view.getByRole('button'))
-console.log('клацання: ', log.join(' → '))
+const log: string[] = []
 
-log.length = 0
-view.unmount() // компонент зникає зі сторінки
-console.log('зникнення:', log.join(' → '))
+function Child() {
+  log.push('тіло Child')
+  useEffect(() => {
+    log.push('ефект Child')
+    return () => { log.push('прибирання Child') }
+  }, [])
+  return <button onClick={() => log.push('обробник клацання')}>Далі</button>
+}
+
+function Parent() {
+  log.push('тіло Parent')
+  useEffect(() => {
+    log.push('ефект Parent')
+    return () => { log.push('прибирання Parent') }
+  }, [])
+  return <Child />
+}
+
+test('порядок тіл, ефектів і обробника', () => {
+  const view = render(<Parent />)
+  console.log('показ:    ', log.join(' → '))
+
+  log.length = 0 // спорожняємо журнал, щоб наступний рядок показав лише клацання
+  fireEvent.click(view.getByRole('button'))
+  console.log('клацання: ', log.join(' → '))
+
+  log.length = 0
+  view.unmount() // компонент зникає зі сторінки
+  console.log('зникнення:', log.join(' → '))
+})
 ```
 
 ```text
@@ -514,6 +634,8 @@ console.log('зникнення:', log.join(' → '))
 таймер браузера, запущений через `setInterval`. Таймером React не керує, тому його й треба синхронізувати вручну.
 Лічильник `activeTimers` рахує живі таймери:
 
+Частина файла `spa/src/lab/f1-d05/reminders.test.tsx`, окремо не запускається:
+
 ```tsx
 let activeTimers = 0
 
@@ -543,7 +665,28 @@ function Reminder({ text }: { text: string }) {
 Без прибирання той самий компонент лишає таймери працювати назавжди. Порівняйте кількість живих таймерів у двох
 варіантах. Компонент `ReminderLeaky` відрізняється від `Reminder` лише тим, що його ефект нічого не повертає:
 
+Файл `spa/src/lab/f1-d05/reminders.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/reminders.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+let activeTimers = 0
+
+function Reminder({ text }: { text: string }) {
+  useEffect(() => {
+    const timerId = setInterval(() => { /* показати нагадування */ }, 60000)
+    activeTimers++
+    return () => {
+      clearInterval(timerId)
+      activeTimers--
+    }
+  }, [text])
+  return <p>Нагадування: {text}</p>
+}
+
 function ReminderLeaky({ text }: { text: string }) {
   useEffect(() => {
     setInterval(() => { /* показати нагадування */ }, 60000)
@@ -562,8 +705,10 @@ function check(label: string, Component: typeof Reminder) {
   console.log(`${label}, зникнення:`, activeTimers)
 }
 
-check('без прибирання', ReminderLeaky)
-check('з прибиранням', Reminder)
+test('таймери з прибиранням і без', () => {
+  check('без прибирання', ReminderLeaky)
+  check('з прибиранням', Reminder)
+})
 ```
 
 ```text
@@ -581,7 +726,9 @@ check('з прибиранням', Reminder)
 
 Є одна поширена описка. Стрілка без фігурних дужок повертає значення виразу, тому запис `useEffect(() =>
 setInterval(tick, 60000), [text])` повертає номер таймера, а React вважає все, що повертає ефект, функцією прибирання.
-Ось цілий файл `src/typo.test.tsx` із такою опискою:
+Ось цілий файл тесту з такою опискою:
+
+Файл `spa/src/lab/f1-d05/typo.test.tsx`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -600,19 +747,26 @@ test('дослід', () => {
 })
 ```
 
-Компілятор каже про це заздалегідь, бо тип результату ефекту дозволяє лише нічого або функцію. Команда
-`npx tsc -p tsconfig.app.json --noEmit` друкує:
+Компілятор каже про це заздалегідь, бо тип результату ефекту дозволяє лише нічого або функцію. Команда з теки `spa`
+перевіряє весь проєкт, а з її виводу показано рядок про наш файл:
 
 ```text
-src/typo.test.tsx(7,19): error TS2322: Type 'number' is not assignable to type 'void | Destructor'.
+$ npx tsc -p tsconfig.app.json --noEmit
+src/lab/f1-d05/typo.test.tsx(7,19): error TS2322: Type 'Timeout' is not assignable to type 'void | Destructor'.
 ```
 
+Тип `Timeout` у цьому рядку з'явився тому, що в проєкті є файли тестів. Вони імпортують `vitest`, а разом із типами
+Vitest у перевірку потрапляють і типи Node. Для Node `setInterval` повертає об'єкт типу `Timeout`, тому `tsc` називає
+саме цей тип. Під час запуску в jsdom `setInterval` повертає звичайне число, і його ви побачите нижче. Для цієї
+помилки різниця неважлива: ні число, ні `Timeout` не є функцією.
+
 Без компілятора помилку виявляє запуск. Vitest типів не перевіряє, тому команда
-`npx vitest run src/typo.test.tsx --disable-console-intercept` запускає цей код і друкує, серед інших рядків, такі:
+`npx vitest run src/lab/f1-d05/typo.test.tsx --disable-console-intercept` запускає цей код і друкує, серед інших
+рядків, такі:
 
 ```text
-useEffect must not return anything besides a function, which is used for clean-up. You returned: 38
- FAIL  src/typo.test.tsx > дослід
+useEffect must not return anything besides a function, which is used for clean-up. You returned: 47
+ FAIL  src/lab/f1-d05/typo.test.tsx > дослід
 TypeError: destroy is not a function
 ```
 
@@ -624,9 +778,11 @@ TypeError: destroy is not a function
 
 **`<StrictMode>`** є компонентом React без власної розмітки. Він вмикає додаткові перевірки для всього, що стоїть
 усередині нього. Шаблон проєкту вже обгортає ним застосунок у файлі `src/main.tsx`, як показувала лекція «Проєкт:
-Vite, лінт, TypeScript». Перевірки працюють лише в режимі розробки. Ось невеликий компонент з ефектом усередині
-`<StrictMode>`, запущений без браузера в Node із jsdom. Цей дослід є звичайним скриптом `strict-modes.mjs` у корені
-проєкту, а не тестом, бо Vitest завжди вмикає режим розробки:
+Vite, лінт, TypeScript». Перевірки працюють лише в режимі розробки, тобто поки застосунок запущено для програміста, а не зібрано для
+користувачів. Ось невеликий компонент з ефектом усередині `<StrictMode>`, запущений без браузера в Node із jsdom. Цей
+дослід є звичайним скриптом Node, а не тестом, бо Vitest завжди вмикає режим розробки:
+
+Файл `spa/src/lab/f1-d05/strict-modes.mjs`:
 
 ```js
 import { JSDOM } from 'jsdom'
@@ -656,11 +812,13 @@ await new Promise((resolve) => setTimeout(resolve, 100)) // чекаємо, по
 console.log(process.env.NODE_ENV, '→', log.join(' → '))
 ```
 
-Спершу скрипт працює в режимі розробки, а потім у режимі збірки. Режим вибирає змінна середовища `NODE_ENV` у командах
-`NODE_ENV=development node strict-modes.mjs` і `NODE_ENV=production node strict-modes.mjs`:
+Спершу скрипт працює в режимі розробки, а потім у режимі збірки. Режим вибирає змінна середовища `NODE_ENV`: запис
+`NODE_ENV=…` перед командою задає її лише для цього одного запуску. Обидві команди виконано з теки `spa`:
 
 ```text
+$ NODE_ENV=development node src/lab/f1-d05/strict-modes.mjs
 development → тіло → тіло → ефект → прибирання → ефект
+$ NODE_ENV=production node src/lab/f1-d05/strict-modes.mjs
 production → тіло → ефект
 ```
 
@@ -671,7 +829,14 @@ Vitest запускає React у режимі розробки, тому в те
 
 Документація перелічує функції, які `<StrictMode>` викликає двічі. Це ті, що мають бути чистими: тіло компонента,
 функція-ініціалізатор у `useState`, функція, передана в функцію встановлення стану, функція в `useMemo` і редюсер у
-`useReducer`. Перевіримо все це разом. Компонент `Counter` рахує кожен такий виклик:
+`useReducer`. Двох останніх хуків ви ще не вчили, тому коротко про них. Хук `useMemo` запам'ятовує результат
+обчислення й обчислює його знову лише тоді, коли змінилися залежності. Хук `useReducer` зберігає стан, як `useState`,
+але нове значення стану обчислює окрема функція, яку називають **редюсером**: вона отримує старий стан і повертає
+новий. Обидва хуки докладно вивчають пізніші дні, а сьогодні важливо лише те, що їхні функції теж мають бути чистими.
+
+Перевіримо все це разом. Компонент `Counter` рахує кожен такий виклик у полях об'єкта `count`:
+
+Частина файла `spa/src/lab/f1-d05/double-calls.test.tsx`, окремо не запускається:
 
 ```tsx
 const count = { body: 0, init: 0, update: 0, memo: 0, reducer: 0, handler: 0 }
@@ -693,23 +858,48 @@ function Counter() {
 
 Запуск показує компонент і клацає кнопку спершу без обгортки, а потім усередині `<StrictMode>`:
 
+Файл `spa/src/lab/f1-d05/double-calls.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/double-calls.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useMemo, useReducer, useState } from 'react'
+import { fireEvent, render } from '@testing-library/react'
+import { test } from 'vitest'
+
+const count = { body: 0, init: 0, update: 0, memo: 0, reducer: 0, handler: 0 }
+
+function Counter() {
+  count.body++
+  const [n, setN] = useState(() => { count.init++; return 0 })
+  const double = useMemo(() => { count.memo++; return n * 2 }, [n])
+  const [m, dispatch] = useReducer((state: number) => { count.reducer++; return state + 1 }, 0)
+  return (
+    <button onClick={() => {
+      count.handler++
+      setN((old) => { count.update++; return old + 1 })
+      dispatch()
+    }}>{n} {double} {m}</button>
+  )
+}
+
 // Друкує лічильники й скидає їх, щоб кожен рядок рахував лише свою подію.
 function report(label: string) {
   console.log(label, count)
   for (const key of Object.keys(count) as (keyof typeof count)[]) count[key] = 0
 }
 
-const plain = render(<Counter />)
-report('показ, без обгортки:')
-fireEvent.click(plain.getByRole('button'))
-report('клацання, без обгортки:')
-plain.unmount()
+test('що StrictMode викликає двічі', () => {
+  const plain = render(<Counter />)
+  report('показ, без обгортки:')
+  fireEvent.click(plain.getByRole('button'))
+  report('клацання, без обгортки:')
+  plain.unmount()
 
-const strict = render(<StrictMode><Counter /></StrictMode>)
-report('показ, StrictMode:')
-fireEvent.click(strict.getByRole('button'))
-report('клацання, StrictMode:')
+  const strict = render(<StrictMode><Counter /></StrictMode>)
+  report('показ, StrictMode:')
+  fireEvent.click(strict.getByRole('button'))
+  report('клацання, StrictMode:')
+})
 ```
 
 ```text
@@ -738,7 +928,14 @@ report('клацання, StrictMode:')
 
 ### Покроковий приклад: як вийшли номери 2, 4 і 6
 
-Повернімося до першого запуску нечистого `Ticket` у `<StrictMode>`. Ось усі кроки.
+Повернімося до першого запуску нечистого `Ticket` у `<StrictMode>`. Перед показом лічильник `nextNumber` дорівнює 1.
+React викликає `Queue` двічі, але `Queue` нічого зовнішнього не змінює, тому лічильник лишається 1. Потім React
+викликає `Ticket` для Олі першим разом: тіло бере номер 1 і збільшує лічильник до 2. Результат першого виклику React
+відкидає й одразу викликає `Ticket` для Олі вдруге: тепер тіло бере номер 2 і збільшує лічильник до 3. На екран піде
+саме цей другий результат. Для Ігоря все повторюється з номерами 3 і 4, для Марти з номерами 5 і 6. Після коміту на
+екрані номери 2, 4 і 6, а лічильник дорівнює 7.
+
+Ті самі кроки коротко в таблиці:
 
 | Крок | Хто діє | Що обчислено | `nextNumber` після кроку | Що далі |
 |------|---------|--------------|--------------------------|---------|
@@ -759,10 +956,39 @@ report('клацання, StrictMode:')
 Друга перевірка стосується ефектів. Після першого показу React у режимі розробки один раз виконує прибирання й
 запускає ефект знову. Тіло при цьому не викликається. Ось той самий `Parent` із `Child`, тепер у `<StrictMode>`:
 
+Файл `spa/src/lab/f1-d05/order-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/order-strict.test.tsx --disable-console-intercept`:
+
 ```tsx
-log.length = 0
-render(<StrictMode><Parent /></StrictMode>)
-console.log(log.join(' → '))
+// @vitest-environment jsdom
+import { StrictMode, useEffect } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+const log: string[] = []
+
+function Child() {
+  log.push('тіло Child')
+  useEffect(() => {
+    log.push('ефект Child')
+    return () => { log.push('прибирання Child') }
+  }, [])
+  return <button onClick={() => log.push('обробник клацання')}>Далі</button>
+}
+
+function Parent() {
+  log.push('тіло Parent')
+  useEffect(() => {
+    log.push('ефект Parent')
+    return () => { log.push('прибирання Parent') }
+  }, [])
+  return <Child />
+}
+
+test('порядок у StrictMode', () => {
+  log.length = 0
+  render(<StrictMode><Parent /></StrictMode>)
+  console.log(log.join(' → '))
+})
 ```
 
 ```text
@@ -776,19 +1002,50 @@ console.log(log.join(' → '))
 Правильне запитання тут звучить не так: «як запустити ефект лише один раз?». Документація ставить його інакше: «як
 зробити ефект таким, щоб він витримував повторний запуск?». Подивіться, що дає `<StrictMode>` компонентам із таймером:
 
-```tsx
-activeTimers = 0
-const leaky = render(<StrictMode><ReminderLeaky text="Вода" /></StrictMode>)
-console.log('без прибирання, StrictMode показ:', activeTimers)
-leaky.unmount()
+Файл `spa/src/lab/f1-d05/reminders-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/reminders-strict.test.tsx --disable-console-intercept`:
 
-activeTimers = 0
-const clean = render(<StrictMode><Reminder text="Вода" /></StrictMode>)
-console.log('з прибиранням, StrictMode показ:', activeTimers)
-clean.rerender(<StrictMode><Reminder text="Ліки" /></StrictMode>)
-console.log('з прибиранням, новий текст:', activeTimers)
-clean.unmount()
-console.log('з прибиранням, зникнення:', activeTimers)
+```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+let activeTimers = 0
+
+function Reminder({ text }: { text: string }) {
+  useEffect(() => {
+    const timerId = setInterval(() => { /* показати нагадування */ }, 60000)
+    activeTimers++
+    return () => {
+      clearInterval(timerId)
+      activeTimers--
+    }
+  }, [text])
+  return <p>Нагадування: {text}</p>
+}
+
+function ReminderLeaky({ text }: { text: string }) {
+  useEffect(() => {
+    setInterval(() => { /* показати нагадування */ }, 60000)
+    activeTimers++
+  }, [text])
+  return <p>Нагадування: {text}</p>
+}
+
+test('таймери в StrictMode', () => {
+  activeTimers = 0
+  const leaky = render(<StrictMode><ReminderLeaky text="Вода" /></StrictMode>)
+  console.log('без прибирання, StrictMode показ:', activeTimers)
+  leaky.unmount()
+
+  activeTimers = 0
+  const clean = render(<StrictMode><Reminder text="Вода" /></StrictMode>)
+  console.log('з прибиранням, StrictMode показ:', activeTimers)
+  clean.rerender(<StrictMode><Reminder text="Ліки" /></StrictMode>)
+  console.log('з прибиранням, новий текст:', activeTimers)
+  clean.unmount()
+  console.log('з прибиранням, зникнення:', activeTimers)
+})
 ```
 
 ```text
@@ -810,7 +1067,14 @@ console.log('з прибиранням, зникнення:', activeTimers)
 `<StrictMode>` можна поставити навколо частини застосунку, і перевірки діятимуть лише всередині. Але тут є важлива
 межа. Ось компонент `A` поза обгорткою й компонент `B` усередині неї, а обгортка стоїть не в корені застосунку:
 
+Файл `spa/src/lab/f1-d05/strict-partial.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/strict-partial.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 const log: string[] = []
 
 function Part({ label }: { label: string }) {
@@ -822,8 +1086,10 @@ function Part({ label }: { label: string }) {
   return <p>{label}</p>
 }
 
-render(<div><Part label="A" /><StrictMode><Part label="B" /></StrictMode></div>)
-console.log(log.join(' → '))
+test('StrictMode не в корені', () => {
+  render(<div><Part label="A" /><StrictMode><Part label="B" /></StrictMode></div>)
+  console.log(log.join(' → '))
+})
 ```
 
 ```text
@@ -852,11 +1118,12 @@ console.log(log.join(' → '))
 
 ## Зупинка після частини 2: перевірте себе
 
-**1. Ефект `ReminderLeaky` запускає `setInterval` і нічого не повертає. Скільки таймерів житиме після показу в**
+**1. Ефект `ReminderLeaky` запускає `setInterval` і нічого не повертає. Скільки таймерів житиме після показу в
+`<StrictMode>`?**
 
 <details><summary>Відповідь</summary>
 
-`<StrictMode>`? Два. Додатковий цикл ефектів запускає ефект ще раз, а прибирання, яке зупинило б перший таймер, немає.
+Два. Додатковий цикл ефектів запускає ефект ще раз, а прибирання, яке зупинило б перший таймер, немає.
 
 </details>
 
@@ -890,10 +1157,14 @@ React викликає тіло кожного талона двічі, і ко�
 
 Ось застосунок черги в кількох файлах. `App` малює обгортку `Shell`, а всередину неї вкладає чергу й підвал. `Queue`
 малює талони, а якщо людей немає, то компонент `Empty`. Кожен компонент першим рядком тіла друкує свою назву, щоб
-запуск показав порядок викликів.
+запуск показав порядок викликів. Усі файли застосунку лежать в окремій теці `spa/src/lab/f1-d05/queue-app/`, бо
+імена `Ticket.tsx` і `Queue.tsx` не мають змішатися з іншими прикладами. Перший рядок кожного файла є коментарем із
+його назвою.
+
+Файл `spa/src/lab/f1-d05/queue-app/App.tsx`:
 
 ```tsx
-// App.tsx
+// файл App.tsx
 import { Footer } from './Footer'
 import { Queue } from './Queue'
 import { Shell } from './Shell'
@@ -909,8 +1180,10 @@ export function App({ names }: { names: string[] }) {
 }
 ```
 
+Файл `spa/src/lab/f1-d05/queue-app/Queue.tsx`:
+
 ```tsx
-// Queue.tsx
+// файл Queue.tsx
 import { Empty } from './Empty'
 import { Ticket } from './Ticket'
 
@@ -923,8 +1196,10 @@ export function Queue({ names }: { names: string[] }) {
 
 Решта файлів така сама проста:
 
+Файли `spa/src/lab/f1-d05/queue-app/Shell.tsx`, `spa/src/lab/f1-d05/queue-app/Ticket.tsx`, `spa/src/lab/f1-d05/queue-app/Empty.tsx` і `spa/src/lab/f1-d05/queue-app/Footer.tsx` (блок ділиться на файли за рядками `// файл …`), окремо не запускаються:
+
 ```tsx
-// Shell.tsx
+// файл Shell.tsx
 import type { ReactNode } from 'react'
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -932,19 +1207,19 @@ export function Shell({ children }: { children: ReactNode }) {
   return <main>{children}</main>
 }
 
-// Ticket.tsx
+// файл Ticket.tsx
 export function Ticket({ name }: { name: string }) {
   console.log(`Ticket «${name}»`)
   return <li>{name}</li>
 }
 
-// Empty.tsx
+// файл Empty.tsx
 export function Empty() {
   console.log('Empty')
   return <p>Черга порожня</p>
 }
 
-// Footer.tsx
+// файл Footer.tsx
 export function Footer() {
   console.log('Footer')
   return <footer>Кінець черги</footer>
@@ -953,17 +1228,21 @@ export function Footer() {
 
 Файл `data.ts` лише зберігає масив імен і не містить жодного компонента, а імпортує його файл входу `main.tsx`:
 
+Файл `spa/src/lab/f1-d05/queue-app/data.ts`:
+
 ```ts
-// data.ts
+// файл data.ts
 export const names = ['Оля', 'Ігор', 'Марта']
 ```
 
 **Дерево рендеру** показує, який компонент малює якого під час одного рендеру. Кожен вузол цього дерева є компонентом
 на своєму місці. Запуск показує застосунок для трьох людей, а потім для порожньої черги:
 
+Файл `spa/src/lab/f1-d05/queue-app/main.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/queue-app/main.test.tsx --disable-console-intercept`:
+
 ```tsx
 // @vitest-environment jsdom
-// main.test.tsx
+// файл main.test.tsx
 import { render } from '@testing-library/react'
 import { test } from 'vitest'
 import { App } from './App'
@@ -1005,10 +1284,12 @@ App
 ```
 
 **Дерево модулів** показує, який файл імпортує який. Вузлом є файл, а гілкою рядок `import`. Лекція «Модулі й пакети»
-називала цю саму будову графом модулів. Її можна побачити простою командою. Запущена в теці цих файлів, команда
-`grep -n "^import" *.ts *.tsx` друкує:
+називала цю саму будову графом модулів. Її можна побачити простою командою. Запущена в теці
+`spa/src/lab/f1-d05/queue-app`, команда `grep` знаходить усі рядки, що починаються словом `import`, а прапорець `-n`
+додає до кожного номер рядка:
 
 ```text
+$ grep -n "^import" *.ts *.tsx
 App.tsx:2:import { Footer } from './Footer'
 App.tsx:3:import { Queue } from './Queue'
 App.tsx:4:import { Shell } from './Shell'
@@ -1081,7 +1362,11 @@ main.tsx
 У TypeScript можна написати й функцію, яка змінює переданий масив. Рецепт для неї лишається, але змінюються два кроки.
 Призначення має сказати, що саме функція змінює, а приклад перевіряє не повернене значення, а дані після виклику:
 
+Файл `spa/src/lab/f1-d05/add-guest.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d05/add-guest.test.tsx`:
+
 ```tsx
+import { expect, test } from 'vitest'
+
 type Hall = string[]
 
 // Дописує гостя в кінець залу. Функція нічого не повертає, вона змінює переданий масив.
