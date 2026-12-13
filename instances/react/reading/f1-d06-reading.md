@@ -12,6 +12,10 @@
 Типи в цьому розборі перевірено компілятором `tsc` версії 6.0 із пакетом `@types/react` версії 19.3, а код запущено на
 React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node.
 
+Кожен приклад лежить у тій самій теці `spa/src/lab/f1-d06/`, що й приклади лекції. Файл тесту запускає команда над
+ним, яку виконують із теки `spa`, а під іншими файлами стоїть вивід `tsc` про них. Приклад зі сторінки документації ми
+переносимо в файл майже без змін, а що саме змінили, сказано в коментарі над кодом.
+
 ## `Using TypeScript`
 
 **Де читати:** [react.dev/learn/typescript](https://react.dev/learn/typescript).
@@ -46,7 +50,49 @@ string }`. Другий виносить тип в `interface MyButtonProps`. С
 
 Над полями в цьому `interface` стоять коментарі у форматі `/** ... */`. Редактор показує такі коментарі як підказку
 там, де ви пишете цей проп. Тому сторінка називає типи ще й вбудованою документацією. У завданні дня ви теж пишете
-коментар над типом, хоча там це звичайний рядковий коментар.
+коментар над типом, хоча там це звичайний рядковий коментар. Ось другий приклад сторінки в файлі тесту, який показує
+`MyApp` і друкує розмітку:
+
+Файл `spa/src/lab/f1-d06/docs-my-button.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d06/docs-my-button.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код компонентів узято зі сторінки Using TypeScript, другий приклад. Прибрано лише export default.
+interface MyButtonProps {
+  /** The text to display inside the button */
+  title: string;
+  /** Whether the button can be interacted with */
+  disabled: boolean;
+}
+
+function MyButton({ title, disabled }: MyButtonProps) {
+  return (
+    <button disabled={disabled}>{title}</button>
+  );
+}
+
+function MyApp() {
+  return (
+    <div>
+      <h1>Welcome to my app</h1>
+      <MyButton title="I'm a disabled button" disabled={true}/>
+    </div>
+  );
+}
+
+test('MyApp зі сторінки', () => {
+  console.log(render(<MyApp />).container.innerHTML)
+})
+```
+
+```text
+<div><h1>Welcome to my app</h1><button disabled="">I'm a disabled button</button></div>
+```
+
+Проп `disabled={true}` став атрибутом `disabled` кнопки, а заголовок і напис узято з пропсів без змін.
 
 Наприкінці розділу сторінка каже, що тип пропсів має бути об'єктним типом, записаним через `type` або `interface`, і
 дає посилання на три розділи документації TypeScript. Об'єктні типи ви вже знаєте, а об'єднання вивчали в лекції
@@ -74,6 +120,56 @@ null) => null`.
 заради короткого прикладу. У вашому завданні слово `any` заборонено перевіркою, тому там має стояти опис справжніх
 даних.
 
+Ось усі чотири уривки розділу в одному файлі. Рядок із `setStatus('будь-що')` дописали ми, щоб перевірити тип
+`Status`:
+
+Файл `spa/src/lab/f1-d06/docs-use-state.tsx`:
+
+```tsx
+import { useState } from 'react'
+
+// Чотири уривки зі сторінки Using TypeScript, розділ useState. Кожен стоїть у власній функції, бо в двох перших
+// однакові назви змінних. Функції повертають усі змінні, щоб tsc не скаржився на невжиті.
+export function Inferred() {
+  // Infer the type as "boolean"
+  const [enabled, setEnabled] = useState(false);
+  return [enabled, setEnabled]
+}
+
+export function Explicit() {
+  // Explicitly set the type to "boolean"
+  const [enabled, setEnabled] = useState<boolean>(false);
+  return [enabled, setEnabled]
+}
+
+type Status = "idle" | "loading" | "success" | "error";
+
+export function WithStatus() {
+  const [status, setStatus] = useState<Status>("idle");
+  setStatus('будь-що') // цей рядок дописали ми: значення немає в об'єднанні Status
+  return status
+}
+
+type RequestState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success', data: any }
+  | { status: 'error', error: Error };
+
+export function WithRequest() {
+  const [requestState, setRequestState] = useState<RequestState>({ status: 'idle' });
+  return [requestState, setRequestState]
+}
+```
+
+```text
+$ npx tsc --noEmit -p tsconfig.app.json
+src/lab/f1-d06/docs-use-state.tsx(21,13): error TS2345: Argument of type '"будь-що"' is not assignable to parameter of type 'SetStateAction<Status>'.
+```
+
+Компілятор скаржиться лише на дописаний рядок, а чотири уривки сторінки компілюються. Тип `any` у полі `data` `tsc`
+пропускає мовчки, а лінтер проєкту на нього скаржиться, як показує лекція в розділі «Чому шукаємо слово `any`».
+
 Випадку `useState(null)` сторінка окремо не розбирає, але лекція «TypeScript: дженерики» й сьогоднішня лекція це
 роблять.
 
@@ -92,15 +188,119 @@ null) => null`.
 Запис `value: State["count"]` бере тип поля `count` із типу `State`. Лекція «TypeScript: дженерики» розбирала такий
 доступ у вигляді `T[K]`.
 
+Ось приклад сторінки в файлі тесту. Тест двічі натискає «Add 5», а потім «Reset»:
+
+Файл `spa/src/lab/f1-d06/docs-reducer.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d06/docs-reducer.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import {useReducer} from 'react';
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Using TypeScript, розділ useReducer. Прибрано лише export default.
+interface State {
+   count: number
+};
+
+type CounterAction =
+  | { type: "reset" }
+  | { type: "setCount"; value: State["count"] }
+
+const initialState: State = { count: 0 };
+
+function stateReducer(state: State, action: CounterAction): State {
+  switch (action.type) {
+    case "reset":
+      return initialState;
+    case "setCount":
+      return { ...state, count: action.value };
+    default:
+      throw new Error("Unknown action");
+  }
+}
+
+function App() {
+  const [state, dispatch] = useReducer(stateReducer, initialState);
+
+  const addFive = () => dispatch({ type: "setCount", value: state.count + 5 });
+  const reset = () => dispatch({ type: "reset" });
+
+  return (
+    <div>
+      <h1>Welcome to my counter</h1>
+
+      <p>Count: {state.count}</p>
+      <button onClick={addFive}>Add 5</button>
+      <button onClick={reset}>Reset</button>
+    </div>
+  );
+}
+
+test('лічильник із редюсером', () => {
+  render(<App />)
+  fireEvent.click(screen.getByText('Add 5'))
+  fireEvent.click(screen.getByText('Add 5'))
+  console.log('після двох Add 5:', screen.getByText(/Count/).textContent)
+  fireEvent.click(screen.getByText('Reset'))
+  console.log('після Reset:', screen.getByText(/Count/).textContent)
+})
+```
+
+```text
+після двох Add 5: Count: 10
+після Reset: Count: 0
+```
+
+Кожне натискання надсилає дію, редюсер обчислює новий стан, і React показує нове число.
+
 У гілці `default` приклад кидає помилку під час роботи. Це працює, але про пропущену дію ви дізнаєтеся лише після її
 надсилання. Прийом із `never`, показаний у лекції, ловить те саме ще під час компіляції.
 
 **Застереження.** Наприкінці розділу сторінка показує «більш явний» варіант `useReducer<State>(stateReducer,
-initialState)`. У `@types/react` 19.3 цей рядок не компілюється:
+initialState)`. У `@types/react` 19.3 цей рядок не компілюється. Ось уривок сторінки, доповнений типом стану й
+редюсером із першого прикладу:
+
+Файл `spa/src/lab/f1-d06/docs-reducer-generic.tsx`:
+
+```tsx
+import { useReducer } from 'react'
+
+// Тип стану й редюсер узято з першого прикладу розділу useReducer, а нижче стоїть «явний» варіант зі сторінки.
+// Замість імпорту з './your-reducer-implementation' редюсер оголошено тут же.
+interface State {
+   count: number
+};
+
+type CounterAction =
+  | { type: "reset" }
+  | { type: "setCount"; value: State["count"] }
+
+function stateReducer(state: State, action: CounterAction): State {
+  switch (action.type) {
+    case "reset":
+      return { count: 0 };
+    case "setCount":
+      return { ...state, count: action.value };
+  }
+}
+
+const initialState = { count: 0 };
+
+export default function App() {
+  const [state, dispatch] = useReducer<State>(stateReducer, initialState);
+}
+```
 
 ```text
-error TS2558: Expected 2 type arguments, but got 1.
+$ npx tsc --noEmit -p tsconfig.app.json
+src/lab/f1-d06/docs-reducer-generic.tsx(25,10): error TS6133: 'state' is declared but its value is never read.
+src/lab/f1-d06/docs-reducer-generic.tsx(25,17): error TS6133: 'dispatch' is declared but its value is never read.
+src/lab/f1-d06/docs-reducer-generic.tsx(25,40): error TS2558: Expected 2 type arguments, but got 1.
 ```
+
+Головний тут третій рядок виводу, `TS2558`. Два перші рядки з'явилися тому, що уривок сторінки оголошує `state` і
+`dispatch`, але ніде їх не вживає, а шаблон проєкту вважає це помилкою.
 
 Хук тепер має два параметри типу, стан і аргументи дії. Тому пишіть так, як у першому прикладі сторінки: нехай типи
 приходять із сигнатури редюсера й початкового стану.
@@ -108,7 +308,56 @@ error TS2558: Expected 2 type arguments, but got 1.
 ### `Example Hooks`: `useContext`
 
 Спершу сторінка показує простий випадок: тема з розумним значенням за замовчуванням, `createContext<Theme>("system")`.
-Тип значення описано параметром. Хук `useGetTheme` лише обгортає `useContext`.
+Тип значення описано параметром. Хук `useGetTheme` лише обгортає `useContext`. Тест показує приклад сторінки спершу з
+провайдером, а потім сам компонент `MyComponent` без провайдера:
+
+Файл `spa/src/lab/f1-d06/docs-context-theme.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d06/docs-context-theme.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { createContext, useContext, useState } from 'react';
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Using TypeScript, розділ useContext, перший приклад. Прибрано лише export default.
+type Theme = "light" | "dark" | "system";
+const ThemeContext = createContext<Theme>("system");
+
+const useGetTheme = () => useContext(ThemeContext);
+
+function MyApp() {
+  const [theme, setTheme] = useState<Theme>('light');
+
+  return (
+    <ThemeContext value={theme}>
+      <MyComponent />
+    </ThemeContext>
+  )
+}
+
+function MyComponent() {
+  const theme = useGetTheme();
+
+  return (
+    <div>
+      <p>Current theme: {theme}</p>
+    </div>
+  )
+}
+
+test('тема з провайдером і без нього', () => {
+  console.log('з провайдером:', render(<MyApp />).container.textContent)
+  console.log('без провайдера:', render(<MyComponent />).container.textContent)
+})
+```
+
+```text
+з провайдером: Current theme: light
+без провайдера: Current theme: system
+```
+
+Без провайдера компонент отримав значення за замовчуванням `system`. Для теми це розумно, а для бібліотеки з лекції
+такого значення немає.
 
 Далі йде випадок, важливий для вашого завдання. Якщо розумного значення немає, сторінка радить писати `ContextShape |
 null` у типі. Це створює незручність: кожен, хто читає контекст, має прибирати `null`. Рекомендація така: хук сам
@@ -118,7 +367,68 @@ null` у типі. Це створює незручність: кожен, хт�
 рендерами, щоб компоненти, які читають контекст, не перемальовувалися даремно. Це тема дня 14 і фази 2.
 
 Перевірка там записана як `if (!object)`. Лекція пояснює, чому для контексту з числом чи рядком краще порівнювати саме
-з `null`: значення `0` пройшло б як відсутнє.
+з `null`: значення `0` пройшло б як відсутнє. Ось цей приклад сторінки з провайдером і без нього:
+
+Файл `spa/src/lab/f1-d06/docs-context-complex.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d06/docs-context-complex.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { createContext, useContext, useState, useMemo } from 'react';
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Using TypeScript, розділ useContext, другий приклад. Прибрано лише export default.
+// This is a simpler example, but you can imagine a more complex object here
+type ComplexObject = {
+  kind: string
+};
+
+// The context is created with `| null` in the type, to accurately reflect the default value.
+const Context = createContext<ComplexObject | null>(null);
+
+// The `| null` will be removed via the check in the Hook.
+const useGetComplexObject = () => {
+  const object = useContext(Context);
+  if (!object) { throw new Error("useGetComplexObject must be used within a Provider") }
+  return object;
+}
+
+function MyApp() {
+  const object = useMemo(() => ({ kind: "complex" }), []);
+
+  return (
+    <Context value={object}>
+      <MyComponent />
+    </Context>
+  )
+}
+
+function MyComponent() {
+  const object = useGetComplexObject();
+
+  return (
+    <div>
+      <p>Current object: {object.kind}</p>
+    </div>
+  )
+}
+
+test('складний контекст з провайдером і без нього', () => {
+  console.log('з провайдером:', render(<MyApp />).container.textContent)
+  try {
+    render(<MyComponent />)
+  } catch (error) {
+    console.log('без провайдера:', String(error))
+  }
+})
+```
+
+```text
+з провайдером: Current object: complex
+без провайдера: Error: useGetComplexObject must be used within a Provider
+```
+
+Без провайдера хук кинув помилку зі зрозумілим текстом, як і `useLibrary` у лекції.
 
 ### `createContext`: окрема сторінка
 
@@ -141,11 +451,43 @@ null` у типі. Це створює незручність: кожен, хт�
 Для `useCallback` є практична порада. Параметри функції в суворому режимі потрібно описати, бо їх немає звідки
 вивести. Сторінка показує зручний запис із типом обробника:
 
-```ts
-useCallback<React.ChangeEventHandler<HTMLInputElement>>((event) => { ... }, [setValue])
+Файл `spa/src/lab/f1-d06/docs-use-callback.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d06/docs-use-callback.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState, useCallback } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Using TypeScript, розділ useCallback. Прибрано лише export default.
+function Form() {
+  const [value, setValue] = useState("Change me");
+
+  const handleChange = useCallback<React.ChangeEventHandler<HTMLInputElement>>((event) => {
+    setValue(event.currentTarget.value);
+  }, [setValue])
+
+  return (
+    <>
+      <input value={value} onChange={handleChange} />
+      <p>Value: {value}</p>
+    </>
+  );
+}
+
+test('Form із useCallback', () => {
+  render(<Form />)
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Кобзар' } })
+  console.log(screen.getByText(/Value/).textContent)
+})
 ```
 
-Той самий тип можна писати і без `useCallback`, як показує лекція. Приклад читає `event.currentTarget.value`.
+```text
+Value: Кобзар
+```
+
+Тест змінює значення поля через `fireEvent.change`, і абзац під полем показує нове значення. Той самий тип можна писати
+і без `useCallback`, як показує лекція. Приклад читає `event.currentTarget.value`.
 
 ### `useRef`: окрема сторінка
 
@@ -164,7 +506,42 @@ useCallback<React.ChangeEventHandler<HTMLInputElement>>((event) => { ... }, [set
 ### `Useful Types`: `DOM Events`
 
 Сторінка каже те саме, що лекція: тип події зазвичай виводиться з обробника в атрибуті, а для винесеної функції його
-треба написати самим. Приклад: `handleChange(event: React.ChangeEvent<HTMLInputElement>)`.
+треба написати самим. Ось приклад сторінки з таким обробником:
+
+Файл `spa/src/lab/f1-d06/docs-dom-events.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d06/docs-dom-events.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Using TypeScript, розділ DOM Events. Прибрано лише export default.
+function Form() {
+  const [value, setValue] = useState("Change me");
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setValue(event.currentTarget.value);
+  }
+
+  return (
+    <>
+      <input value={value} onChange={handleChange} />
+      <p>Value: {value}</p>
+    </>
+  );
+}
+
+test('Form з винесеним обробником', () => {
+  render(<Form />)
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Кобзар' } })
+  console.log(screen.getByText(/Value/).textContent)
+})
+```
+
+```text
+Value: Кобзар
+```
 
 Перелік усіх типів подій сторінка дає посиланням на файл `index.d.ts`. Спосіб знайти потрібний тип такий: подивіться
 підказку редактора над обробником. Це редакторна можливість, і запуском ми її не перевіряли. Якщо подію в переліку не
@@ -187,7 +564,41 @@ useCallback<React.ChangeEventHandler<HTMLInputElement>>((event) => { ... }, [set
 ### `Useful Types`: `Children`
 
 Сторінка описує два шляхи. `React.ReactNode` є дуже широким об'єднанням усього, що можна передати в JSX.
-`React.ReactElement` є лише елементами JSX, без рядків чи чисел.
+`React.ReactElement` є лише елементами JSX, без рядків чи чисел. Сторінка показує обидва шляхи лише описом пропсів. Ми
+поклали обидва описи в один файл, дописали до кожного компонент і передали кожному звичайний текст:
+
+Файл `spa/src/lab/f1-d06/docs-modal-props.tsx`:
+
+```tsx
+// Два варіанти опису зі сторінки Using TypeScript, розділ Children, і компонент, який ми дописали для перевірки.
+interface ModalRendererProps {
+  title: string;
+  children: React.ReactNode;
+}
+
+interface StrictModalRendererProps {
+  title: string;
+  children: React.ReactElement;
+}
+
+function ModalRenderer({ title, children }: ModalRendererProps) {
+  return <section><h2>{title}</h2>{children}</section>
+}
+
+function StrictModalRenderer({ title, children }: StrictModalRendererProps) {
+  return <section><h2>{title}</h2>{children}</section>
+}
+
+export const wide = <ModalRenderer title="Книжка">просто текст</ModalRenderer>
+export const narrow = <StrictModalRenderer title="Книжка">просто текст</StrictModalRenderer>
+```
+
+```text
+$ npx tsc --noEmit -p tsconfig.app.json
+src/lab/f1-d06/docs-modal-props.tsx(21,59): error TS2747: 'StrictModalRenderer' components don't accept text as child elements. Text in JSX has the type 'string', but the expected type of 'children' is 'ReactElement<unknown, string | JSXElementConstructor<any>>'.
+```
+
+Текст підійшов до `ReactNode`, а до `ReactElement` ні.
 
 Є важливе зауваження: типами неможливо сказати, що компонент приймає лише певні елементи, наприклад лише `<li>`.
 Лекція показує цю межу, а заодно й помилки `TS2747` і `TS2746`. Посилання на Playground показує обидва варіанти з
@@ -196,7 +607,8 @@ useCallback<React.ChangeEventHandler<HTMLInputElement>>((event) => { ... }, [set
 ### `Useful Types`: `Style Props`
 
 `React.CSSProperties` описує об'єкт для пропа `style`. Сторінка радить цей тип заради підказок редактора й перевірки
-назв властивостей. Запис `{ colour: 'red' }` дає `TS2561` із підказкою `color`.
+назв властивостей. Запис `{ colour: 'red' }` дає `TS2561` із підказкою `color`, як показує файл `busy-button.tsx` у
+лекції дня, розділ «Пропси звичайного тега».
 
 ### `Further learning`
 
