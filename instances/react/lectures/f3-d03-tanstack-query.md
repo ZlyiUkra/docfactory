@@ -25,6 +25,145 @@
 об'єкт: домашню бібліотеку з двох попередніх лекцій. Сьогодні на її головній сторінці є перелік авторів, який
 приходить із сервера, а сторінка автора показує його ім'я й книжки.
 
+Приклади цієї лекції можна запустити самому. Вони лежать у теці `spa/src/lab/f3-d03/`. Сама тека є застосунком
+домашньої бібліотеки: у ній лежать `index.html`, `main.tsx`, дерево маршрутів і сторінки. Файли з закінченням
+`.test.tsx` запускає Vitest, а файли з закінченням `.mjs` виконує Node. Скриптам із браузером потрібен Chrome,
+запущений із відкритим протоколом інструментів розробника, як пояснила лекція «`useTransition` і перший замір INP»,
+наприклад `google-chrome --headless=new --remote-debugging-port=9222`. Інший порт передайте змінною `CDP_PORT`. Над
+кожним прикладом стоїть команда, яка його запускає, і тека, з якої її виконують.
+
+Файл `types.tsx` у цій теці навмисно містить помилку типів, бо лекція показує на ньому, що каже TypeScript. Поки тека
+лабораторії лежить у `spa/src`, команда `npx tsc --noEmit -p tsconfig.app.json` друкуватиме цю помилку, і перевірка
+практики через неї не пройде. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку
+`spa/src/lab/f3-d03/` разом із теками збірок `dist-…` усередині неї. Практика дня лежить в іншій теці,
+`spa/src/lessons/f3-d03/`, і від цього не постраждає. Обидва пакети TanStack Query ставлять у `spa` командами з
+розділів «Клієнт, провайдер і `useQuery`» і «Devtools: що бачить розробник».
+
+Налаштування Vite для лабораторії лежать в окремому файлі. Окрім того, що ви бачили в лекції «Маршрути», тут є
+`server.proxy`: сервер розробки передає запити, що починаються з `/api/`, нашому серверу досліду. Коса риска в
+кінці важлива. Без неї правило перехопило б і запит самого файла `api.ts` з цієї теки, бо його адреса на сервері
+розробки, `/api.ts`, теж починається з `/api`. Ми натрапили на це самі: сторінка лишалася білою, а в консолі не було
+жодної помилки. Номер його порту
+задає змінна `API_PORT`, а без неї береться 4410.
+
+Файл `spa/src/lab/f3-d03/lab.config.ts`:
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// Налаштування лабораторії: та сама конфігурація служить серверу розробки, збірці й тестам.
+// У режимі розробки запити /api/... йдуть на сервер досліду lab-server.mjs. Коса риска в кінці '/api/'
+// потрібна: без неї правило перехопило б і сам файл /api.ts цієї теки.
+export default defineConfig({
+  plugins: [react()],
+  server: { proxy: { '/api/': `http://localhost:${process.env.API_PORT ?? 4410}` } },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.ts',
+  },
+})
+```
+
+Файл `spa/src/lab/f3-d03/index.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Домашня бібліотека</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
+```
+
+Сервер досліду такий самий, як учора, лише тепер він віддає ще й перелік усіх авторів за адресою `/api/authors`:
+
+Файл `spa/src/lab/f3-d03/lab-server.mjs`:
+
+```js
+// Сервер досліду: віддає зібраний застосунок і відповідає на запити /api/... через 500 мс.
+// Запуск з теки spa: node src/lab/f3-d03/lab-server.mjs ПОРТ ТЕКА_ЗБІРКИ; тека збірки лежить поруч із цим файлом.
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { extname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
+
+const [port, distName] = process.argv.slice(2)
+const dist = fileURLToPath(new URL(`./${distName}/`, import.meta.url))
+const DELAY = 500
+const AUTHORS = [
+  { id: 1, name: 'Леся Українка', years: '1871–1913' },
+  { id: 2, name: 'Іван Франко', years: '1856–1916' },
+]
+const BOOKS = {
+  1: [{ id: 11, title: 'Лісова пісня' }, { id: 12, title: 'Камінний господар' }, { id: 13, title: 'Бояриня' }],
+  2: [{ id: 21, title: 'Захар Беркут' }, { id: 22, title: 'Украдене щастя' }],
+}
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+function api(path) {
+  if (path === '/api/authors') return AUTHORS
+  let m = path.match(/^\/api\/authors\/(\d+)$/)
+  if (m) return AUTHORS.find((a) => String(a.id) === m[1])
+  m = path.match(/^\/api\/authors\/(\d+)\/books$/)
+  if (m) return BOOKS[m[1]]
+  return undefined
+}
+
+createServer(async (req, res) => {
+  const path = new URL(req.url, 'http://x').pathname
+  if (path.startsWith('/api/')) {
+    await sleep(DELAY) // затримка API: так довго «думає» справжній сервер
+    const body = api(path)
+    res.writeHead(body ? 200 : 404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    return res.end(JSON.stringify(body ?? { error: 'not found' }))
+  }
+  // Файл зі збірки або, якщо файла немає, index.html: правило односторінкового застосунку.
+  let file = join(dist, path)
+  let body
+  try {
+    if (path === '/') throw new Error('корінь')
+    body = await readFile(file)
+  } catch {
+    file = join(dist, 'index.html')
+    body = await readFile(file)
+  }
+  const headers = { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }
+  if (/gzip/.test(req.headers['accept-encoding'] ?? '')) {
+    body = gzipSync(body)
+    headers['Content-Encoding'] = 'gzip'
+  }
+  res.writeHead(200, headers)
+  res.end(body)
+}).listen(Number(port))
+```
+
+Застосунок ми зібрали у трьох варіантах, бо досліди порівнюють перелік з ефектом і перелік з `useQuery` з різним
+`staleTime`. Варіант вибирають змінні `VITE_LIST` і `VITE_AUTHORS_STALE`: Vite передає в код змінні, назва яких
+починається з `VITE_`, і код читає їх як `import.meta.env.VITE_LIST`. Команди з теки `spa`, кожен сервер у своєму
+терміналі:
+
+```bash
+npx vite build src/lab/f3-d03 --config src/lab/f3-d03/lab.config.ts --outDir dist-query30
+VITE_AUTHORS_STALE=0 npx vite build src/lab/f3-d03 --config src/lab/f3-d03/lab.config.ts --outDir dist-query0
+VITE_LIST=effect npx vite build src/lab/f3-d03 --config src/lab/f3-d03/lab.config.ts --outDir dist-effect
+node src/lab/f3-d03/lab-server.mjs 4411 dist-query30
+node src/lab/f3-d03/lab-server.mjs 4412 dist-query0
+node src/lab/f3-d03/lab-server.mjs 4413 dist-effect
+node src/lab/f3-d03/lab-server.mjs 4410 dist-query30
+API_PORT=4410 npx vite src/lab/f3-d03 --config src/lab/f3-d03/lab.config.ts --port 4420
+```
+
+Перші три сервери віддають збірки. Четвертий, на порту 4410, потрібен лише як API для сервера розробки з останнього
+рядка, який працює на порту 4420.
+
 **Після лекції ви зможете пояснити:**
 
 - чим серверний стан відрізняється від стану, який компонент тримає в `useState`;
@@ -51,12 +190,12 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Серверний стан і `useQuery` | перелік, який щоразу вантажиться заново; що ефект не робить сам; серверний стан проти клієнтського; клієнт, провайдер і `useQuery`; що `useQuery` повертає в кожному рендері; `status` і `fetchStatus`; тип `data` | 25 хвилин | перевести перелік з ефекту на `useQuery` і показати завантаження, помилку й фоновий запит за правильними полями |
-| 2 | Ключі, гонки й один запит на всіх | кеш за ключем і кожен автор у своєму записі; ключ, у якому бракує змінної; як ключ стає рядком; гонка відповідей і роль `signal`; один запит на кількох читачів; `<StrictMode>` з ефектом і з `useQuery` | 20 хвилин | скласти ключ із кожної змінної запиту і пояснити, чому однакові ключі дають один запит |
-| 3 | Свіжість, фокус, кеш і повтори | свіжі й застарілі дані і `staleTime`; повернення на екран як нове монтування; замір у браузері; повернення на вкладку й `refetchOnWindowFocus`; неактивні дані й `gcTime`; повтори після помилки | 25 хвилин | вибрати `staleTime` і `gcTime` для своїх даних і пояснити, що змушує бібліотеку піти на сервер знову |
-| 4 | Devtools і пастка з копією | панель Devtools і чому її немає в збірці; пастка з копією `data` у `useState`; як перевірити самому; типові хибні уявлення; запитання за всю лекцію | 20 хвилин | прочитати кеш у Devtools і знайти копію серверних даних у стані компонента |
+| 1 | Серверний стан і `useQuery` | перелік, який щоразу вантажиться заново; що ефект не робить сам; серверний стан проти клієнтського; клієнт, провайдер і `useQuery`; що `useQuery` повертає в кожному рендері; `status` і `fetchStatus`; тип `data` | 45 хвилин | перевести перелік з ефекту на `useQuery` і показати завантаження, помилку й фоновий запит за правильними полями |
+| 2 | Ключі, гонки й один запит на всіх | кеш за ключем і кожен автор у своєму записі; ключ, у якому бракує змінної; як ключ стає рядком; гонка відповідей і роль `signal`; один запит на кількох читачів; `<StrictMode>` з ефектом і з `useQuery` | 30 хвилин | скласти ключ із кожної змінної запиту і пояснити, чому однакові ключі дають один запит |
+| 3 | Свіжість, фокус, кеш і повтори | свіжі й застарілі дані і `staleTime`; повернення на екран як нове монтування; замір у браузері; повернення на вкладку й `refetchOnWindowFocus`; неактивні дані й `gcTime`; повтори після помилки | 30 хвилин | вибрати `staleTime` і `gcTime` для своїх даних і пояснити, що змушує бібліотеку піти на сервер знову |
+| 4 | Devtools і пастка з копією | панель Devtools і чому її немає в збірці; пастка з копією `data` у `useState`; як перевірити самому; типові хибні уявлення; запитання за всю лекцію | 25 хвилин | прочитати кеш у Devtools і знайти копію серверних даних у стані компонента |
 
-**Разом на всю лекцію:** 90 хвилин.
+**Разом на всю лекцію:** 130 хвилин.
 
 ## Частина 1 з 4. Серверний стан і `useQuery`
 
@@ -70,8 +209,9 @@
 Спершу напишемо його так, як ви вже вмієте, з ефектом і прапорцем `ignore` з лекції «Синхронізація ефектами», розділ
 «Запит у мережу»:
 
+Файл `spa/src/lab/f3-d03/effect-list.tsx`:
+
 ```tsx
-// src/library/effect-list.tsx
 import { useEffect, useState } from 'react'
 import { getJson, type Author } from './api'
 
@@ -104,8 +244,10 @@ export function AuthorsListEffect() {
 Функція `getJson` та сама, що й учора: вона робить `fetch`, кидає помилку, якщо статус відповіді не успішний, і
 повертає розібраний JSON. Типи `Author` і `Book` описують автора й книжку:
 
+Файл `spa/src/lab/f3-d03/api.ts`:
+
 ```ts
-// src/library/api.ts
+// Типи даних бібліотеки й функція запиту до API.
 export type Author = { id: number; name: string; years: string }
 export type Book = { id: number; title: string }
 
@@ -121,28 +263,176 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T>
 продакшн-збірку з цим переліком і повторили такий маршрут у Chrome без вікна. Мережу уповільнено набором Slow 4G, а
 збережені копії файлів вимкнено, як учора в розділі «Уповільнена мережа». Людина повертається на головну через 10 і
 через 35 секунд після першого завантаження переліку. Скрипт `back.mjs` записує кожен запит до API так, як його бачить
-вкладка Network, і час від клацання «Головна» до появи переліку на екрані:
+вкладка Network, і час від клацання «Головна» до появи переліку на екрані. Скрипт користується тим самим клієнтом
+протоколу `cdp.mjs`, що й у лекції «Маршрути»:
 
-```text
-$ node back.mjs effect 4413 slow
-effect, Slow 4G, продакшн-збірка:
-    1.79 с  запит   /api/authors
-    2.36 с  відповідь /api/authors
-    2.36 с  перелік авторів уперше на екрані
-    …
-   12.36 с  клацання «Головна» (10 с після першого завантаження)
-   12.38 с  запит   /api/authors
-   12.94 с  відповідь /api/authors
-   12.95 с  перелік на екрані через 579 мс після клацання
-    …
-   37.36 с  клацання «Головна» (35 с після першого завантаження)
-   37.38 с  запит   /api/authors
-   37.95 с  відповідь /api/authors
-   37.96 с  перелік на екрані через 584 мс після клацання
+Файл `spa/src/lab/f3-d03/cdp.mjs`:
+
+```js
+// Мінімальний клієнт протоколу інструментів розробника Chrome для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+const port = process.env.CDP_PORT ?? '9222'
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openPage() {
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const target = await res.json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  // Відповідь на нашу команду має номер id, а подія браузера має назву method.
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg)
+      pending.delete(msg.id)
+    } else if (msg.method) listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const n = ++id
+      pending.set(n, resolve)
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // evaluate виконує рядок коду на сторінці й повертає результат.
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  // goto відкриває адресу й дає сторінці 800 мс, щоб завантажитися й відрендеритися.
+  const goto = async (url) => {
+    await send('Page.navigate', { url })
+    await sleep(800)
+  }
+  const close = async () => {
+    ws.close()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+  }
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Network.enable')
+  return { send, evaluate, goto, sleep, close, on: (f) => listeners.push(f) }
+}
 ```
 
-Три крапки заміняють рядки про сторінку автора: про них нижче. Кожне повернення коштувало людині повної затримки
-API, близько 580 мс, хоча перелік за ці секунди не змінився. Причина в тому, як ефект зберігає дані. Відповідь
+Файл `spa/src/lab/f3-d03/back.mjs`, запуск з теки `spa`: `node src/lab/f3-d03/back.mjs effect 4413 slow`:
+
+```js
+// Повернення на головну через 10 і 35 секунд: скільки запитів /api/authors і коли перелік на екрані.
+// Запуск з теки spa: node src/lab/f3-d03/back.mjs ВАРІАНТ ПОРТ slow|none
+import { openPage } from './cdp.mjs'
+
+const [variant, port, net] = process.argv.slice(2)
+const origin = `http://localhost:${port}`
+// Пресет Slow 4G з коду DevTools: затримка 562,5 мс, 1,6 Мбіт/с униз, 0,75 Мбіт/с угору, з коефіцієнтом 0,9.
+const SLOW_4G = { offline: false, latency: 562.5, downloadThroughput: (1.6e6 / 8) * 0.9, uploadThroughput: (750e3 / 8) * 0.9 }
+const NONE = { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }
+
+const page = await openPage()
+await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+await page.send('Network.emulateNetworkConditions', net === 'slow' ? SLOW_4G : NONE)
+
+// Журнал запитів до API так, як їх бачить вкладка Network: старт, кінець, скасування.
+const t0 = Date.now()
+const sec = () => ((Date.now() - t0) / 1000).toFixed(2).padStart(6)
+const reqs = new Map()
+const events = []
+page.on((m) => {
+  if (m.method === 'Network.requestWillBeSent' && m.params.request.url.includes('/api/')) {
+    reqs.set(m.params.requestId, new URL(m.params.request.url).pathname)
+    events.push(`${sec()} с  запит   ${reqs.get(m.params.requestId)}`)
+  }
+  if (m.method === 'Network.loadingFinished' && reqs.has(m.params.requestId))
+    events.push(`${sec()} с  відповідь ${reqs.get(m.params.requestId)}`)
+  if (m.method === 'Network.loadingFailed' && reqs.has(m.params.requestId))
+    events.push(`${sec()} с  скасовано ${reqs.get(m.params.requestId)} (${m.params.errorText})`)
+})
+
+const waitFor = (sel) =>
+  page.evaluate(`(async () => { const t = performance.now();
+    while (!document.querySelector(${JSON.stringify(sel)})) await new Promise((r) => setTimeout(r, 5));
+    return Math.round(performance.now() - t) })()`)
+const click = (text) =>
+  page.evaluate(`(async () => { const t = performance.now();
+    [...document.querySelectorAll('a')].find((a) => a.textContent === ${JSON.stringify(text)}).click();
+    return t })()`)
+const text = () => page.evaluate(`document.querySelector('main').innerText.replace(/\\s+/g, ' ')`)
+
+await page.send('Page.navigate', { url: `${origin}/` })
+await waitFor('ul.authors li')
+events.push(`${sec()} с  перелік авторів уперше на екрані`)
+const loadedAt = Date.now()
+
+for (const after of [10, 35]) {
+  // Людина йде на сторінку автора за 3 с до повернення.
+  await page.sleep(loadedAt + (after - 3) * 1000 - Date.now())
+  await click('Леся Українка')
+  await waitFor('ul.books li')
+  events.push(`${sec()} с  на сторінці автора`)
+  await page.sleep(loadedAt + after * 1000 - Date.now())
+  events.push(`${sec()} с  клацання «Головна» (${after} с після першого завантаження)`)
+  const start = await page.evaluate(`(async () => { const t = performance.now();
+    [...document.querySelectorAll('a')].find((a) => a.textContent === 'Головна').click();
+    while (!document.querySelector('ul.authors li')) await new Promise((r) => setTimeout(r, 5));
+    return Math.round(performance.now() - t) })()`)
+  events.push(`${sec()} с  перелік на екрані через ${start} мс після клацання`)
+  await page.sleep(100)
+  events.push(`${sec()} с  на екрані: «${await text()}»`)
+  await page.sleep(1400)
+  events.push(`${sec()} с  на екрані: «${await text()}»`)
+}
+console.log(`${variant}, ${net === 'slow' ? 'Slow 4G' : 'без уповільнення'}, продакшн-збірка:`)
+console.log(events.map((e) => '  ' + e).join('\n'))
+await page.close()
+```
+
+- Аргументи команди називають варіант для заголовка, порт сервера й мережу: `slow` вмикає набір Slow 4G, як учора в
+  розділі «Уповільнена мережа».
+- Обробник подій протоколу записує в масив `events` кожен запит до `/api/`, його кінець і скасування.
+- Функція `waitFor` кожні 5 мс перевіряє, чи з'явився на сторінці потрібний елемент, і повертає, скільки мілісекунд
+  чекала. Функція `click` клацає посилання за текстом, а `text` повертає видимий текст у `<main>`.
+- Цикл двічі веде людину на сторінку Лесі Українки за 3 секунди до повернення, а потім клацає «Головна» через 10 і
+  через 35 секунд після першого завантаження переліку.
+- Після повернення скрипт двічі записує текст на екрані: через 100 мс і ще через 1,4 секунди.
+
+Скрипт надрукував:
+
+```text
+$ node src/lab/f3-d03/back.mjs effect 4413 slow
+effect, Slow 4G, продакшн-збірка:
+    1.80 с  запит   /api/authors
+    2.38 с  відповідь /api/authors
+    2.38 с  перелік авторів уперше на екрані
+    9.40 с  запит   /api/authors/1
+    9.40 с  запит   /api/authors/1/books
+    9.97 с  відповідь /api/authors/1
+    9.98 с  відповідь /api/authors/1/books
+    9.98 с  на сторінці автора
+   12.38 с  клацання «Головна» (10 с після першого завантаження)
+   12.39 с  запит   /api/authors
+   12.96 с  відповідь /api/authors
+   12.96 с  перелік на екрані через 580 мс після клацання
+   13.06 с  на екрані: «Автори бібліотеки Леся Українка Іван Франко»
+   14.47 с  на екрані: «Автори бібліотеки Леся Українка Іван Франко»
+   34.39 с  запит   /api/authors/1
+   34.39 с  запит   /api/authors/1/books
+   34.39 с  на сторінці автора
+   34.96 с  відповідь /api/authors/1
+   34.97 с  відповідь /api/authors/1/books
+   37.38 с  клацання «Головна» (35 с після першого завантаження)
+   37.39 с  запит   /api/authors
+   37.96 с  відповідь /api/authors
+   37.96 с  перелік на екрані через 575 мс після клацання
+   38.06 с  на екрані: «Автори бібліотеки Леся Українка Іван Франко»
+   39.46 с  на екрані: «Автори бібліотеки Леся Українка Іван Франко»
+```
+
+Рядки із запитами `/api/authors/1` належать сторінці автора: про них нижче. Кожне повернення на головну коштувало
+людині повної затримки API, близько 580 мс, хоча перелік за ці секунди не змінився. Причина в тому, як ефект зберігає дані. Відповідь
 лежить у стані компонента `AuthorsListEffect`. Коли людина йде на сторінку автора, React прибирає цей компонент з
 екрана разом з усім його станом. Коли людина повертається, React створює новий екземпляр компонента з порожнім станом,
 і ефект іде на сервер заново.
@@ -198,8 +488,9 @@ npm install @tanstack/react-query@5.108.4
 **Клієнт запитів.** `QueryClient` є об'єктом, у якому живе кеш і налаштування за замовчуванням. Застосунку потрібен
 один такий об'єкт, тому його створюють один раз, на верхньому рівні модуля, так само як учорашній маршрутизатор:
 
+Файл `spa/src/lab/f3-d03/main.tsx`:
+
 ```tsx
-// src/library/main.tsx
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { StrictMode } from 'react'
@@ -231,13 +522,30 @@ createRoot(document.getElementById('root')!).render(
 **Хук `useQuery`.** Компонент оголошує, які дані йому потрібні, і отримує їх разом зі станом завантаження. Ось перелік
 авторів, переписаний з ефекту:
 
+Файл `spa/src/lab/f3-d03/pages.tsx`:
+
 ```tsx
-// src/library/pages.tsx, фрагмент
 import { useQuery } from '@tanstack/react-query'
-import { getJson, type Author } from './api'
+import { NavLink, Outlet, useParams } from 'react-router'
+import { getJson, type Author, type Book } from './api'
 
 // Скільки мілісекунд перелік авторів вважається свіжим. Збірка досліду може змінити це число.
 const AUTHORS_STALE_MS = Number(import.meta.env.VITE_AUTHORS_STALE ?? 30_000)
+
+// Каркас: навігація й місце для сторінки.
+export function Layout() {
+  return (
+    <>
+      <nav>
+        <NavLink to="/" end>Головна</NavLink> <NavLink to="/authors/1">Леся Українка</NavLink>{' '}
+        <NavLink to="/authors/2">Іван Франко</NavLink>
+      </nav>
+      <main>
+        <Outlet />
+      </main>
+    </>
+  )
+}
 
 // Головна: перелік авторів із сервера.
 export function AuthorsList() {
@@ -259,6 +567,33 @@ export function AuthorsList() {
     </>
   )
 }
+
+// Сторінка автора: два запити з різними ключами.
+export function AuthorPage() {
+  const { authorId } = useParams()
+  const author = useQuery({
+    queryKey: ['authors', authorId],
+    queryFn: ({ signal }) => getJson<Author>(`/api/authors/${authorId}`, signal),
+  })
+  const books = useQuery({
+    queryKey: ['authors', authorId, 'books'],
+    queryFn: ({ signal }) => getJson<Book[]>(`/api/authors/${authorId}/books`, signal),
+  })
+  return (
+    <article>
+      <h1>{author.data ? author.data.name : 'Завантаження автора…'}</h1>
+      {books.data ? (
+        <ul className="books">
+          {books.data.map((b) => (
+            <li key={b.id}>{b.title}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>Завантаження книжок…</p>
+      )}
+    </article>
+  )
+}
 ```
 
 Пройдімо рядками.
@@ -278,22 +613,97 @@ export function AuthorsList() {
   `true`, коли запит закінчився помилкою, а сама помилка лежить в `error`. `data` містить дані. `isFetching` дорівнює
   `true`, поки функція запиту працює, і тут ми показуємо поруч із заголовком напис «оновлюю…».
 
-У компоненті немає ні `useState`, ні `useEffect`, ні прапорця `ignore`. Компонент лише каже, які дані йому потрібні, а
+Каркас `Layout` на початку файла малює навігацію й `<Outlet />`, як у лекції «Маршрути», а сторінку автора
+`AuthorPage` наприкінці файла розбирає частина 2. У компоненті `AuthorsList` немає ні `useState`, ні `useEffect`, ні
+прапорця `ignore`. Компонент лише каже, які дані йому потрібні, а
 коли їх вантажити, вирішує бібліотека.
 
 ### Що повертає `useQuery` у кожному рендері
 
 Щоб побачити, як змінюються ці поля, ми написали тест у jsdom. У jsdom мережі немає, тому дослід, як і вчора,
 підміняє глобальний `fetch` функцією `installFakeApi`. Підмінена функція відповідає через заданий час і записує в
-журнал старт і відповідь кожного запиту. Компонент записує в той самий журнал кожен свій рендер:
+журнал старт і відповідь кожного запиту:
+
+Файл `spa/src/lab/f3-d03/fake-api.ts`:
+
+```ts
+// Підмінений fetch для дослідів у jsdom: справжньої мережі там немає.
+// Кожна відповідь приходить через заданий час, а журнал записує старт, відповідь і скасування.
+import { vi } from 'vitest'
+
+export const log: string[] = []
+let t0 = 0
+export const now = () => Math.round((performance.now() - t0) / 10) * 10
+export function resetClock() {
+  t0 = performance.now()
+  log.length = 0
+}
+
+// «База» сервера. Тест може змінити її, ніби хтось інший додав запис.
+export const server = {
+  authors: [] as { id: number; name: string; years: string }[],
+  books: {} as Record<string, { id: number; title: string }[]>,
+  failing: new Set<string>(), // адреси, які відповідають статусом 500
+}
+function reset() {
+  server.authors = [
+    { id: 1, name: 'Леся Українка', years: '1871–1913' },
+    { id: 2, name: 'Іван Франко', years: '1856–1916' },
+  ]
+  server.books = {
+    '1': [{ id: 11, title: 'Лісова пісня' }, { id: 12, title: 'Камінний господар' }],
+    '2': [{ id: 21, title: 'Захар Беркут' }],
+  }
+  server.failing.clear()
+}
+
+// delay: затримка за замовчуванням; byPath: окремі затримки для певних адрес.
+export function installFakeApi(delay = 500, byPath: Record<string, number> = {}) {
+  reset()
+  vi.stubGlobal('fetch', (path: string, init?: RequestInit) => {
+    log.push(`${now()} мс: старт ${path}`)
+    const ms = byPath[path] ?? delay
+    return new Promise<Response>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        log.push(`${now()} мс: відповідь ${path}`)
+        if (server.failing.has(path)) return resolve(Response.json({ error: 'boom' }, { status: 500 }))
+        const parts = path.split('/') // ['', 'api', 'authors', '1', 'books']
+        const body =
+          parts.length === 3
+            ? server.authors
+            : parts.length === 4
+              ? server.authors.find((a) => String(a.id) === parts[3])
+              : server.books[parts[3]]
+        resolve(Response.json(structuredClone(body)))
+      }, ms)
+      init?.signal?.addEventListener('abort', () => {
+        clearTimeout(timer)
+        log.push(`${now()} мс: скасовано ${path}`)
+        reject(init.signal!.reason)
+      })
+    })
+  })
+}
+```
+
+- `installFakeApi(500)` підміняє `fetch` так, що кожна відповідь приходить через 500 мс. Другий аргумент дає окремі
+  затримки для окремих адрес: він знадобиться в розділі про гонку.
+- Об'єкт `server` є «базою» підміненого сервера. Тест може додати в неї автора, ніби це зробила інша людина, або
+  записати адресу в `server.failing`, і тоді сервер відповідатиме на неї статусом 500.
+- Функція `now` повертає мілісекунди від початку відліку, округлені до десятків, а `resetClock` починає відлік заново
+  й очищає журнал. Таймери в jsdom спрацьовують не точно в задану мить, тому ваші числа можуть відрізнятися від наших
+  на 10–20 мс.
+- Обробник події `abort` записує скасування запиту: про нього розділ «Гонка відповідей».
+
+Компонент тесту записує в той самий журнал кожен свій рендер:
+
+Файл `spa/src/lab/f3-d03/basic.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/basic.test.tsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
 
 ```tsx
-// src/library/lab/basic.test.tsx
-// @vitest-environment jsdom
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { test } from 'vitest'
-import { getJson, type Author } from '../api'
+import { getJson, type Author } from './api'
 import { installFakeApi, log, now, resetClock } from './fake-api'
 
 // Компонент записує в журнал кожен свій рендер: status, fetchStatus і скільки авторів у data.
@@ -319,7 +729,6 @@ test('перший запит', async () => {
 ```
 
 ```text
-$ npx vitest run src/library/lab/basic.test.tsx --disable-console-intercept
 10 мс: рендер status=pending fetchStatus=fetching data=undefined
 20 мс: старт /api/authors
 520 мс: відповідь /api/authors
@@ -362,11 +771,12 @@ $ npx vitest run src/library/lab/basic.test.tsx --disable-console-intercept
 `Author[] | undefined`. Тип узято з того, що повертає функція запиту, тобто з `getJson<Author[]>`. Ми навмисно
 звернулися до `data.length` без жодної перевірки, а в другому компоненті з перевірками:
 
+Файл `spa/src/lab/f3-d03/types.tsx`, запуск з теки `spa`: `npx tsc --noEmit -p tsconfig.app.json`:
+
 ```tsx
-// src/library/tscheck/types.tsx
 // Перевірка типів: що TypeScript знає про data.
 import { useQuery } from '@tanstack/react-query'
-import { getJson, type Author } from '../api'
+import { getJson, type Author } from './api'
 
 export function NoCheck() {
   const { data } = useQuery({ queryKey: ['authors'], queryFn: () => getJson<Author[]>('/api/authors') })
@@ -384,9 +794,10 @@ export function WithCheck() {
 }
 ```
 
+Команда перевіряє типи в усій теці `spa/src`. Ми запустили її, коли інших помилок там не було, і вона надрукувала:
+
 ```text
-$ npx tsc --noEmit -p tsconfig.app.json
-src/library/tscheck/types.tsx(7,14): error TS18048: 'data' is possibly 'undefined'.
+src/lab/f3-d03/types.tsx(7,14): error TS18048: 'data' is possibly 'undefined'.
 ```
 
 Помилка одна, у компоненті `NoCheck`. У `WithCheck` TypeScript після двох `return` знає, що лишився тільки випадок
@@ -445,12 +856,9 @@ src/library/tscheck/types.tsx(7,14): error TS18048: 'data' is possibly 'undefine
 
 Тепер сторінка автора. Вона показує ім'я автора й перелік його книжок, тобто робить два запити:
 
-```tsx
-// src/library/pages.tsx, фрагмент
-import { useQuery } from '@tanstack/react-query'
-import { useParams } from 'react-router'
-import { getJson, type Author, type Book } from './api'
+Частина файла `spa/src/lab/f3-d03/pages.tsx`, окремо не запускається:
 
+```tsx
 // Сторінка автора: два запити з різними ключами.
 export function AuthorPage() {
   const { authorId } = useParams()
@@ -485,16 +893,25 @@ export function AuthorPage() {
 `['authors', '1', 'books']` означає «книжки автора номер 1». Для бібліотеки це два різні записи кешу.
 
 Дерево маршрутів звичайне, як у лекції «Маршрути», і лоадерів тут немає: сьогодні дані вантажать компоненти, а
-поєднати лоадер із кешем план вчить завтра.
+поєднати лоадер із кешем план вчить завтра. Змінна `VITE_LIST` дозволяє збірці досліду взяти замість `AuthorsList`
+перелік з ефектом із першого розділу:
 
-```tsx
-// src/library/routes.tsx, фрагмент
+Файл `spa/src/lab/f3-d03/routes.ts`:
+
+```ts
+import type { RouteObject } from 'react-router'
+import { AuthorsListEffect } from './effect-list'
+import { AuthorPage, AuthorsList, Layout } from './pages'
+
+// Збірка досліду з VITE_LIST=effect бере перелік з ефектом, щоб порівняти.
+const List = import.meta.env.VITE_LIST === 'effect' ? AuthorsListEffect : AuthorsList
+
 export const routes: RouteObject[] = [
   {
     path: '/',
     Component: Layout,
     children: [
-      { index: true, Component: AuthorsList },
+      { index: true, Component: List },
       { path: 'authors/:authorId', Component: AuthorPage },
     ],
   },
@@ -508,8 +925,29 @@ export const routes: RouteObject[] = [
 `client.getQueryCache().getAll()` повертає записи, а поле `queryHash` кожного запису є його ключем, перетвореним на
 рядок.
 
+Файл `spa/src/lab/f3-d03/keys.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/keys.test.tsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept -t "ключі з номером"`:
+
 ```tsx
-// src/library/lab/keys.test.tsx, фрагмент
+import { QueryClient, QueryClientProvider, hashKey, useQuery } from '@tanstack/react-query'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { test } from 'vitest'
+import { getJson, type Book } from './api'
+import { AuthorPage, Layout } from './pages'
+import { installFakeApi, log, now, resetClock } from './fake-api'
+
+const tree = (Page: () => React.ReactNode) => [
+  { path: '/', Component: Layout, children: [{ path: 'authors/:authorId', Component: Page }] },
+]
+
+// Що на екрані: заголовок і книжки.
+const screenText = () => {
+  const main = document.querySelector('main')!
+  const h1 = main.querySelector('h1')?.textContent
+  const items = [...main.querySelectorAll('li')].map((li) => li.textContent).join(', ')
+  return `${h1} | ${items || main.querySelector('p')?.textContent}`
+}
+
 test('ключі з номером автора', async () => {
   installFakeApi(300)
   const client = new QueryClient()
@@ -527,7 +965,49 @@ test('ключі з номером автора', async () => {
   console.log(log.join('\n'))
   console.log('записи кешу:', client.getQueryCache().getAll().map((q) => q.queryHash).join('  '))
 })
+
+// Помилка: номер автора є в queryFn, але не в ключі.
+function BooksWrongKey() {
+  const { authorId } = useParamsSafe()
+  const books = useQuery({
+    queryKey: ['books'],
+    queryFn: ({ signal }) => getJson<Book[]>(`/api/authors/${authorId}/books`, signal),
+  })
+  return (
+    <>
+      <h1>Автор {authorId}</h1>
+      <ul>{books.data?.map((b) => <li key={b.id}>{b.title}</li>)}</ul>
+    </>
+  )
+}
+import { useParams } from 'react-router'
+const useParamsSafe = () => useParams()
+
+test('ключ без номера автора', async () => {
+  installFakeApi(300)
+  const client = new QueryClient()
+  const router = createMemoryRouter(tree(BooksWrongKey), { initialEntries: ['/authors/1'] })
+  render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>)
+  await screen.findByText('Камінний господар')
+  resetClock()
+  fireEvent.click(screen.getByRole('link', { name: 'Іван Франко' }))
+  await new Promise((r) => setTimeout(r, 1000))
+  log.push(`${now()} мс: на екрані: ${screenText()}`)
+  console.log(log.join('\n'))
+  console.log('записи кешу:', client.getQueryCache().getAll().map((q) => q.queryHash).join('  '))
+})
+
+test('хеш ключа', () => {
+  console.log(hashKey(['books', { page: 2, sort: 'title' }]))
+  console.log(hashKey(['books', { sort: 'title', page: 2 }]))
+  console.log(hashKey(['books', 2, 'title']))
+  console.log(hashKey(['books', 'title', 2]))
+  console.log(hashKey(['authors', '1']), hashKey(['authors', 1]))
+})
 ```
+
+Функція `tree` будує дерево з каркасом і сторінкою, яку їй передали, а `screenText` складає рядок із заголовка й
+книжок на екрані. Тест надрукував:
 
 ```text
 60 мс: старт /api/authors/2
@@ -536,12 +1016,12 @@ test('ключі з номером автора', async () => {
 360 мс: відповідь /api/authors/2
 360 мс: відповідь /api/authors/2/books
 480 мс: на екрані: Іван Франко | Захар Беркут
-490 мс: старт /api/authors/1
-490 мс: старт /api/authors/1/books
-510 мс: клацнули «Леся Українка», на екрані: Леся Українка | Лісова пісня, Камінний господар
-790 мс: відповідь /api/authors/1
-790 мс: відповідь /api/authors/1/books
-910 мс: на екрані: Леся Українка | Лісова пісня, Камінний господар
+480 мс: старт /api/authors/1
+480 мс: старт /api/authors/1/books
+500 мс: клацнули «Леся Українка», на екрані: Леся Українка | Лісова пісня, Камінний господар
+780 мс: відповідь /api/authors/1
+780 мс: відповідь /api/authors/1/books
+900 мс: на екрані: Леся Українка | Лісова пісня, Камінний господар
 записи кешу: ["authors","1"]  ["authors","1","books"]  ["authors","2"]  ["authors","2","books"]
 ```
 
@@ -559,8 +1039,9 @@ test('ключі з номером автора', async () => {
 
 Що буде, якщо номер автора стоїть у функції запиту, але не в ключі? Ми написали таку сторінку книжок:
 
+Частина файла `spa/src/lab/f3-d03/keys.test.tsx`, окремо не запускається:
+
 ```tsx
-// src/library/lab/keys.test.tsx, фрагмент
 // Помилка: номер автора є в queryFn, але не в ключі.
 function BooksWrongKey() {
   const { authorId } = useParamsSafe()
@@ -578,7 +1059,7 @@ function BooksWrongKey() {
 ```
 
 `useParamsSafe` у тесті просто викликає `useParams`. Тест відкриває автора 1, а потім клацає «Іван Франко» і чекає
-секунду:
+секунду. Його запускає та сама команда з `-t "ключ без номера"`:
 
 ```text
 1010 мс: на екрані: Автор 2 | Лісова пісня, Камінний господар
@@ -597,10 +1078,11 @@ function BooksWrongKey() {
 
 Бібліотека перетворює ключ на рядок функцією `hashKey` і порівнює вже рядки. Сторінка `Query Keys` каже, що порядок
 полів в об'єкті всередині ключа значення не має, а порядок елементів масиву має. Ми перевірили це, викликавши
-`hashKey` напряму:
+`hashKey` напряму. Цей тест запускає та сама команда з `-t "хеш ключа"`:
+
+Частина файла `spa/src/lab/f3-d03/keys.test.tsx`, окремо не запускається:
 
 ```tsx
-// src/library/lab/keys.test.tsx, фрагмент
 test('хеш ключа', () => {
   console.log(hashKey(['books', { page: 2, sort: 'title' }]))
   console.log(hashKey(['books', { sort: 'title', page: 2 }]))
@@ -631,8 +1113,26 @@ test('хеш ключа', () => {
 записує, що на екрані. Сторінку взято у двох варіантах: справжня `AuthorPage`, яка передає `signal` у запит, і
 спрощена сторінка без сигналу:
 
+Файл `spa/src/lab/f3-d03/race.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/race.test.tsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/race.test.tsx, фрагмент
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { test } from 'vitest'
+import { useQuery } from '@tanstack/react-query'
+import { useParams } from 'react-router'
+import { getJson, type Author } from './api'
+import { AuthorPage, Layout } from './pages'
+import { installFakeApi, log, now, resetClock } from './fake-api'
+
+const shown = () => {
+  const main = document.querySelector('main')!
+  const items = [...main.querySelectorAll('li')].map((li) => li.textContent).join(', ')
+  const rest = items || main.querySelector('p')?.textContent
+  return rest ? `${main.querySelector('h1')?.textContent} | ${rest}` : `${main.querySelector('h1')?.textContent}`
+}
+
 // Сторінка автора без сигналу скасування.
 function AuthorNoSignal() {
   const { authorId } = useParams()
@@ -644,7 +1144,12 @@ for (const [name, Page] of [['із signal', AuthorPage], ['без signal', Autho
 test(`швидке перемикання авторів, ${name}`, async () => {
   // Леся Українка відповідає повільно, Іван Франко швидко.
   installFakeApi(200, { '/api/authors/1': 900, '/api/authors/1/books': 900 })
-  // …маршрутизатор у пам'яті на головній сторінці, як у попередніх тестах
+  const client = new QueryClient()
+  const router = createMemoryRouter(
+    [{ path: '/', Component: Layout, children: [{ index: true, Component: () => <p>Головна</p> }, { path: 'authors/:authorId', Component: Page }] }],
+    { initialEntries: ['/'] },
+  )
+  render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>)
   resetClock()
   fireEvent.click(screen.getByRole('link', { name: 'Леся Українка' }))
   await new Promise((r) => setTimeout(r, 100))
@@ -664,22 +1169,22 @@ test(`швидке перемикання авторів, ${name}`, async () => 
 60 мс: старт /api/authors/1/books
 170 мс: скасовано /api/authors/1
 170 мс: старт /api/authors/2
-170 мс: скасовано /api/authors/1/books
-170 мс: старт /api/authors/2/books
+180 мс: скасовано /api/authors/1/books
+180 мс: старт /api/authors/2/books
 250 мс: на екрані: Завантаження автора… | Завантаження книжок…
-370 мс: відповідь /api/authors/2
+380 мс: відповідь /api/authors/2
 380 мс: відповідь /api/authors/2/books
 450 мс: на екрані: Іван Франко | Захар Беркут
-1210 мс: на екрані: Іван Франко | Захар Беркут
+1200 мс: на екрані: Іван Франко | Захар Беркут
 у кеші: ["authors","1"] pending;  ["authors","1","books"] pending;  ["authors","2"] success;  ["authors","2","books"] success
 без signal:
 10 мс: старт /api/authors/1
 110 мс: старт /api/authors/2
 250 мс: на екрані: Завантаження автора…
-310 мс: відповідь /api/authors/2
-450 мс: на екрані: Іван Франко
+320 мс: відповідь /api/authors/2
+460 мс: на екрані: Іван Франко
 910 мс: відповідь /api/authors/1
-1210 мс: на екрані: Іван Франко
+1200 мс: на екрані: Іван Франко
 у кеші: ["authors","1"] success;  ["authors","2"] success
 ```
 
@@ -690,8 +1195,8 @@ test(`швидке перемикання авторів, ${name}`, async () => 
 Різниця між варіантами в долі старого запиту. Сторінка `Query Cancellation` документації описує правило: за
 замовчуванням бібліотека не скасовує запит, коли компонент пішов, і відповідь лягає в кеш, щоб пригодитися пізніше.
 Але якщо функція запиту взяла `signal`, бібліотека вважає, що запит уміє зупинятися, і скасовує його, щойно запис
-лишився без жодного компонента, який його читає. У варіанті із сигналом обидва запити Лесі зупинилися на 170-й
-мілісекунді, а записи повернулися до попереднього стану `pending`. У варіанті без сигналу запит Лесі дійшов до кінця
+лишився без жодного компонента, який його читає. У варіанті із сигналом обидва запити Лесі зупинилися на 170-й і
+180-й мілісекундах, а записи повернулися до попереднього стану `pending`. У варіанті без сигналу запит Лесі дійшов до кінця
 на 910-й мілісекунді, і його відповідь лягла в запис `['authors', '1']` зі станом `success`. Якщо людина зараз
 повернеться до Лесі, ім'я з'явиться одразу. Обидві поведінки правильні, і вибір залежить від того, що дорожче:
 мережа чи швидке повернення.
@@ -702,8 +1207,49 @@ test(`швидке перемикання авторів, ${name}`, async () => 
 з ефектом, перелік з `useQuery` без `<StrictMode>` і з ним, два різні компоненти з ключем `['authors']` і перелік,
 функція запиту якого не бере сигналу. Другий компонент, `AuthorsCount`, показує лише кількість авторів:
 
+Файл `spa/src/lab/f3-d03/dedup.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/dedup.test.tsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/dedup.test.tsx, фрагмент
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
+import { StrictMode, useEffect, useState, type ReactNode } from 'react'
+import { test } from 'vitest'
+import { getJson, type Author } from './api'
+import { installFakeApi, log, resetClock } from './fake-api'
+
+// Перелік авторів, завантажений в ефекті, як у фазі 1.
+function AuthorsEffect() {
+  const [authors, setAuthors] = useState<Author[] | null>(null)
+  useEffect(() => {
+    let ignore = false
+    getJson<Author[]>('/api/authors').then((a) => {
+      if (!ignore) setAuthors(a)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [])
+  return authors ? <ul>{authors.map((a) => <li key={a.id}>{a.name}</li>)}</ul> : <p>Завантаження…</p>
+}
+
+// Той самий перелік через useQuery.
+function AuthorsQuery() {
+  const { data } = useQuery({
+    queryKey: ['authors'],
+    queryFn: ({ signal }) => getJson<Author[]>('/api/authors', signal),
+  })
+  return data ? <ul>{data.map((a) => <li key={a.id}>{a.name}</li>)}</ul> : <p>Завантаження…</p>
+}
+
+// Той самий перелік, але queryFn не бере сигналу скасування.
+function AuthorsQueryNoSignal() {
+  const { data } = useQuery({
+    queryKey: ['authors'],
+    queryFn: () => getJson<Author[]>('/api/authors'),
+  })
+  return data ? <ul>{data.map((a) => <li key={a.id}>{a.name}</li>)}</ul> : <p>Завантаження…</p>
+}
+
 // Лічильник авторів у шапці: інший компонент, той самий ключ.
 function AuthorsCount() {
   const { data } = useQuery({
@@ -728,17 +1274,17 @@ test('ефект, без StrictMode', () => count('ефект, без StrictMode
 test('ефект, зі StrictMode', () => count('ефект, зі StrictMode', <AuthorsEffect />, true))
 test('useQuery, без StrictMode', () => count('useQuery, без StrictMode', <AuthorsQuery />))
 test('useQuery, зі StrictMode', () => count('useQuery, зі StrictMode', <AuthorsQuery />, true))
-test('два компоненти без StrictMode', () =>
-  count('два компоненти з ключем [authors], без StrictMode', <><AuthorsCount /><AuthorsQuery /></>))
 test('два компоненти', () =>
   count('два компоненти з ключем [authors], зі StrictMode', <><AuthorsCount /><AuthorsQuery /></>, true))
 test('useQuery без сигналу, зі StrictMode', () =>
   count('useQuery без signal, зі StrictMode', <AuthorsQueryNoSignal />, true))
+test('два компоненти без StrictMode', () =>
+  count('два компоненти з ключем [authors], без StrictMode', <><AuthorsCount /><AuthorsQuery /></>))
 ```
 
 `AuthorsEffect` є переліком з ефектом з першого розділу, `AuthorsQuery` є переліком з `useQuery` і сигналом, а
 `AuthorsQueryNoSignal` відрізняється від нього лише тим, що його функція запиту записана як
-`() => getJson<Author[]>('/api/authors')`. Ось вивід:
+`() => getJson<Author[]>('/api/authors')`. Vitest запускає тести в порядку, у якому вони стоять у файлі. Ось вивід:
 
 ```text
 ефект, без StrictMode: запитів 1
@@ -751,21 +1297,21 @@ test('useQuery без сигналу, зі StrictMode', () =>
   100 мс: відповідь /api/authors
 useQuery, без StrictMode: запитів 1
   0 мс: старт /api/authors
-  110 мс: відповідь /api/authors
+  100 мс: відповідь /api/authors
 useQuery, зі StrictMode: запитів 2
   0 мс: старт /api/authors
   0 мс: скасовано /api/authors
   0 мс: старт /api/authors
   100 мс: відповідь /api/authors
-два компоненти з ключем [authors], без StrictMode: запитів 1
-  20 мс: старт /api/authors
-  120 мс: відповідь /api/authors
 два компоненти з ключем [authors], зі StrictMode: запитів 2
   0 мс: старт /api/authors
   0 мс: скасовано /api/authors
   0 мс: старт /api/authors
   100 мс: відповідь /api/authors
 useQuery без signal, зі StrictMode: запитів 1
+  0 мс: старт /api/authors
+  100 мс: відповідь /api/authors
+два компоненти з ключем [authors], без StrictMode: запитів 1
   0 мс: старт /api/authors
   100 мс: відповідь /api/authors
 ```
@@ -789,16 +1335,48 @@ useQuery без signal, зі StrictMode: запитів 1
 Функція запиту бере `signal`, тому бібліотека, як описано в розділі про гонку, скасувала запит. Друге монтування
 знайшло запис без даних і почало запит знову. Відповідь прийшла одна, тому сервер майже не відчув різниці, але у
 вкладці Network режиму розробки ви побачите два рядки `authors`, і один із них скасований. Ми перевірили це в Chrome
-на сервері розробки Vite, тобто з командою `npx vite`:
+на сервері розробки Vite, тобто з останньою командою зі вступу, яка запускає `npx vite` на порту 4420:
+
+Файл `spa/src/lab/f3-d03/dev.mjs`, запуск з теки `spa`: `node src/lab/f3-d03/dev.mjs`:
+
+```js
+// Режим розробки: запити першого відкриття зі StrictMode.
+// Запуск з теки spa: node src/lab/f3-d03/dev.mjs; сервер розробки має працювати на порту 4420.
+import { openPage } from './cdp.mjs'
+
+const page = await openPage()
+await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+const t0 = Date.now()
+const sec = () => ((Date.now() - t0) / 1000).toFixed(2).padStart(6)
+const reqs = new Map()
+const events = []
+page.on((m) => {
+  if (m.method === 'Network.requestWillBeSent' && m.params.request.url.includes('/api/')) {
+    reqs.set(m.params.requestId, new URL(m.params.request.url).pathname)
+    events.push(`${sec()} с  запит   ${reqs.get(m.params.requestId)}`)
+  }
+  if (m.method === 'Network.loadingFinished' && reqs.has(m.params.requestId))
+    events.push(`${sec()} с  відповідь ${reqs.get(m.params.requestId)}`)
+  if (m.method === 'Network.loadingFailed' && reqs.has(m.params.requestId))
+    events.push(`${sec()} с  скасовано ${reqs.get(m.params.requestId)} (${m.params.errorText})`)
+})
+await page.send('Page.navigate', { url: 'http://localhost:4420/' })
+await page.evaluate(`(async () => { while (!document.querySelector('ul.authors li')) await new Promise((r) => setTimeout(r, 5)) })()`)
+events.push(`${sec()} с  перелік на екрані`)
+await page.sleep(1500)
+console.log('режим розробки, перше відкриття:')
+console.log(events.map((e) => '  ' + e).join('\n'))
+await page.close()
+```
 
 ```text
-$ node dev.mjs
+$ node src/lab/f3-d03/dev.mjs
 режим розробки, перше відкриття:
-    0.18 с  запит   /api/authors
-    0.18 с  запит   /api/authors
-    0.18 с  скасовано /api/authors (net::ERR_ABORTED)
-    0.68 с  відповідь /api/authors
-    0.69 с  перелік на екрані
+    0.19 с  запит   /api/authors
+    0.19 с  запит   /api/authors
+    0.19 с  скасовано /api/authors (net::ERR_ABORTED)
+    0.69 с  відповідь /api/authors
+    0.70 с  перелік на екрані
 ```
 
 У самій вкладці Network такий рядок має статус `(canceled)`. Вкладки ми не бачили, бо браузер працював без вікна, а
@@ -891,8 +1469,16 @@ $ node dev.mjs
 таймерів вона підміняє лише `Date`, як каже документація Vitest. Цього досить, бо бібліотека рахує свіжість за
 `Date.now()`: вона запам'ятовує момент, коли прийшли дані, і порівнює його з поточним.
 
+Файл `spa/src/lab/f3-d03/return.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/return.test.tsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/return.test.tsx, фрагмент
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, NavLink, Outlet, RouterProvider } from 'react-router'
+import { afterEach, test, vi } from 'vitest'
+import { getJson, type Author } from './api'
+import { installFakeApi, log, now, resetClock } from './fake-api'
+
 // Перелік авторів із заданим staleTime; кожен рендер іде в журнал.
 function makeList(staleTime: number) {
   return function AuthorsList() {
@@ -907,14 +1493,34 @@ function makeList(staleTime: number) {
   }
 }
 
+function Layout() {
+  return (
+    <>
+      <NavLink to="/">Головна</NavLink> <NavLink to="/about">Про бібліотеку</NavLink>
+      <main><Outlet /></main>
+    </>
+  )
+}
+
 const T0 = new Date('2026-12-01T10:00:00').getTime()
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 for (const staleTime of [0, 30_000]) {
   test(`staleTime ${staleTime}`, async () => {
     installFakeApi(500)
     vi.setSystemTime(T0) // годинник Date стоїть на 10:00:00
-    // …маршрутизатор у пам'яті з головною й сторінкою «Про бібліотеку»
+    const router = createMemoryRouter(
+      [{ path: '/', Component: Layout, children: [
+        { index: true, Component: makeList(staleTime) },
+        { path: 'about', Component: () => <p>Про бібліотеку</p> },
+      ] }],
+      { initialEntries: ['/'] },
+    )
+    render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>)
     await screen.findByText('Іван Франко', {}, { timeout: 2000 })
+    const out = [`staleTime ${staleTime}:`]
     for (const after of [10, 31]) {
       fireEvent.click(screen.getByRole('link', { name: 'Про бібліотеку' }))
       await screen.findByText('Про бібліотеку', { selector: 'p' })
@@ -924,8 +1530,9 @@ for (const staleTime of [0, 30_000]) {
       await screen.findByText('Іван Франко')
       log.push(`${now()} мс: автори на екрані`)
       await new Promise((r) => setTimeout(r, 700)) // чекаємо, чи піде фоновий запит
-      // …друкуємо журнал
+      out.push(`  повернення через ${after} с після завантаження:`, ...log.map((l) => '    ' + l))
     }
+    console.log(out.join('\n'))
   })
 }
 ```
@@ -939,7 +1546,7 @@ staleTime 0:
     510 мс: відповідь /api/authors
     510 мс: рендер переліку, data є, isFetching false
   повернення через 31 с після завантаження:
-    10 мс: рендер переліку, data є, isFetching true
+    0 мс: рендер переліку, data є, isFetching true
     10 мс: старт /api/authors
     10 мс: автори на екрані
     510 мс: відповідь /api/authors
@@ -952,7 +1559,7 @@ staleTime 30000:
     0 мс: рендер переліку, data є, isFetching true
     0 мс: старт /api/authors
     10 мс: автори на екрані
-    500 мс: відповідь /api/authors
+    510 мс: відповідь /api/authors
     510 мс: рендер переліку, data є, isFetching false
 ```
 
@@ -975,16 +1582,17 @@ staleTime 30000:
 повертається на головну через 10 і через 35 секунд після першого завантаження переліку. Час тут справжній, без
 пересування годинника: скрипт чекає ці секунди. Ось фрагмент скрипта, який клацає «Головна» і чекає на перелік:
 
+Частина файла `spa/src/lab/f3-d03/back.mjs`, окремо не запускається:
+
 ```js
-// back.mjs, фрагмент
-events.push(`${sec()} с  клацання «Головна» (${after} с після першого завантаження)`)
-const start = await page.evaluate(`(async () => { const t = performance.now();
-  [...document.querySelectorAll('a')].find((a) => a.textContent === 'Головна').click();
-  while (!document.querySelector('ul.authors li')) await new Promise((r) => setTimeout(r, 5));
-  return Math.round(performance.now() - t) })()`)
-events.push(`${sec()} с  перелік на екрані через ${start} мс після клацання`)
-await page.sleep(100)
-events.push(`${sec()} с  на екрані: «${await text()}»`)
+  events.push(`${sec()} с  клацання «Головна» (${after} с після першого завантаження)`)
+  const start = await page.evaluate(`(async () => { const t = performance.now();
+    [...document.querySelectorAll('a')].find((a) => a.textContent === 'Головна').click();
+    while (!document.querySelector('ul.authors li')) await new Promise((r) => setTimeout(r, 5));
+    return Math.round(performance.now() - t) })()`)
+  events.push(`${sec()} с  перелік на екрані через ${start} мс після клацання`)
+  await page.sleep(100)
+  events.push(`${sec()} с  на екрані: «${await text()}»`)
 ```
 
 Скрипт перевіряє наявність переліку кожні 5 мс, тому точність числа приблизно 5 мс. Запити скрипт бере з подій
@@ -992,47 +1600,47 @@ events.push(`${sec()} с  на екрані: «${await text()}»`)
 вкладки Network. Ось повний вивід для `staleTime` 30 секунд:
 
 ```text
-$ node back.mjs query30 4411 slow
+$ node src/lab/f3-d03/back.mjs query30 4411 slow
 query30, Slow 4G, продакшн-збірка:
     1.79 с  запит   /api/authors
-    2.36 с  відповідь /api/authors
-    2.36 с  перелік авторів уперше на екрані
-    9.39 с  запит   /api/authors/1
-    9.39 с  запит   /api/authors/1/books
-    9.96 с  відповідь /api/authors/1
+    2.37 с  відповідь /api/authors
+    2.37 с  перелік авторів уперше на екрані
+    9.38 с  запит   /api/authors/1
+    9.38 с  запит   /api/authors/1/books
+    9.95 с  відповідь /api/authors/1
     9.96 с  відповідь /api/authors/1/books
-    9.97 с  на сторінці автора
-   12.37 с  клацання «Головна» (10 с після першого завантаження)
-   12.37 с  перелік на екрані через 7 мс після клацання
-   12.47 с  на екрані: «Автори бібліотеки Леся Українка Іван Франко»
-   13.88 с  на екрані: «Автори бібліотеки Леся Українка Іван Франко»
-   34.37 с  запит   /api/authors/1
+    9.96 с  на сторінці автора
+   12.38 с  клацання «Головна» (10 с після першого завантаження)
+   12.38 с  перелік на екрані через 7 мс після клацання
+   12.49 с  на екрані: «Автори бібліотеки Леся Українка Іван Франко»
+   13.89 с  на екрані: «Автори бібліотеки Леся Українка Іван Франко»
+   34.38 с  запит   /api/authors/1
    34.38 с  запит   /api/authors/1/books
    34.38 с  на сторінці автора
-   34.94 с  відповідь /api/authors/1
-   34.95 с  відповідь /api/authors/1/books
-   37.37 с  клацання «Головна» (35 с після першого завантаження)
+   34.95 с  відповідь /api/authors/1
+   34.96 с  відповідь /api/authors/1/books
+   37.38 с  клацання «Головна» (35 с після першого завантаження)
    37.38 с  запит   /api/authors
-   37.38 с  перелік на екрані через 8 мс після клацання
+   37.38 с  перелік на екрані через 6 мс після клацання
    37.48 с  на екрані: «Автори бібліотеки оновлюю… Леся Українка Іван Франко»
    37.95 с  відповідь /api/authors
    38.88 с  на екрані: «Автори бібліотеки Леся Українка Іван Франко»
 ```
 
 Повернення через 10 секунд не зробило жодного запиту до `/api/authors`, і перелік з'явився за 7 мс. Повернення через
-35 секунд зробило рівно один запит, але перелік однаково з'явився за 8 мс, а поруч із заголовком пів секунди стояв
+35 секунд зробило рівно один запит, але перелік однаково з'явився за 6 мс, а поруч із заголовком пів секунди стояв
 напис «оновлюю…», поки йшов фоновий запит. Сторінка автора, у якої `staleTime` не задано, поводиться як варіант із
 нулем: під час другого візиту на 34,38 секунді вона показала збережені дані одразу й паралельно зробила два фонові
 запити.
 
-Ми повторили той самий маршрут ще з двома збірками: з `staleTime: 0` для переліку і з переліком в ефекті. Ось усе
-разом. Кожне число отримано на продакшн-збірці в `chrome-headless-shell` 158 з уповільненням Slow 4G:
+Ми повторили той самий маршрут ще з двома збірками: з `staleTime: 0` для переліку (`node src/lab/f3-d03/back.mjs
+query0 4412 slow`) і з переліком в ефекті. Ось усе разом. Кожне число отримано на продакшн-збірці в `chrome-headless-shell` 158 з уповільненням Slow 4G:
 
 | Перелік авторів | Повернення через 10 с | Повернення через 35 с |
 |-----------------|-----------------------|-----------------------|
-| в ефекті | 1 запит, перелік через 579 мс | 1 запит, перелік через 584 мс |
-| `useQuery`, `staleTime: 0` | 1 фоновий запит, перелік через 8 мс | 1 фоновий запит, перелік через 6 мс |
-| `useQuery`, `staleTime: 30_000` | 0 запитів, перелік через 7 мс | 1 фоновий запит, перелік через 8 мс |
+| в ефекті | 1 запит, перелік через 580 мс | 1 запит, перелік через 575 мс |
+| `useQuery`, `staleTime: 0` | 1 фоновий запит, перелік через 7 мс | 1 фоновий запит, перелік через 6 мс |
+| `useQuery`, `staleTime: 30_000` | 0 запитів, перелік через 7 мс | 1 фоновий запит, перелік через 6 мс |
 
 Таблиця розділяє дві різні вигоди. Кеш зберігає людині час: перелік з'являється за кілька мілісекунд замість пів
 секунди, навіть зі `staleTime` 0. А `staleTime` зберігає запити: свіжі дані не турбують сервер. Скільки секунд дані
@@ -1057,51 +1665,90 @@ query30, Slow 4G, продакшн-збірка:
 `Emulation.setFocusEmulationEnabled` повертає її у видимий стан. Події `visibilitychange` при цьому подає сам
 браузер, а не наш код:
 
+Файл `spa/src/lab/f3-d03/tab.mjs`, запуск з теки `spa`: `node src/lab/f3-d03/tab.mjs query30 4411`:
+
 ```js
-// tab.mjs, фрагмент
-// Людина перемкнулася на іншу вкладку: Chrome ховає сторінку.
-await page.send('Emulation.setFocusEmulationEnabled', { enabled: false })
-await page.send('Page.setWebLifecycleState', { state: 'frozen' })
-await page.send('Page.setWebLifecycleState', { state: 'active' })
-await page.sleep(loadedAt + back * 1000 - Date.now())
-// Людина повернулася: Chrome знову показує сторінку.
-events.push(`${sec()} с  повертаємося на вкладку (${back} с після завантаження)`)
-await page.send('Emulation.setFocusEmulationEnabled', { enabled: true })
+// Повернення на вкладку: Chrome ховає сторінку й показує знову, а ми рахуємо запити до API.
+// Запуск з теки spa: node src/lab/f3-d03/tab.mjs ВАРІАНТ ПОРТ
+import { openPage } from './cdp.mjs'
+
+const [variant, port] = process.argv.slice(2)
+const page = await openPage()
+await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+const t0 = Date.now()
+const sec = () => ((Date.now() - t0) / 1000).toFixed(2).padStart(6)
+const reqs = new Map()
+const events = []
+page.on((m) => {
+  if (m.method === 'Network.requestWillBeSent' && m.params.request.url.includes('/api/')) {
+    reqs.set(m.params.requestId, new URL(m.params.request.url).pathname)
+    events.push(`${sec()} с  запит   ${reqs.get(m.params.requestId)}`)
+  }
+  if (m.method === 'Network.loadingFinished' && reqs.has(m.params.requestId))
+    events.push(`${sec()} с  відповідь ${reqs.get(m.params.requestId)}`)
+})
+await page.send('Page.navigate', { url: `http://localhost:${port}/` })
+await page.evaluate(`(async () => { while (!document.querySelector('ul.authors li')) await new Promise((r) => setTimeout(r, 5)) })()`)
+events.push(`${sec()} с  перелік на екрані`)
+await page.evaluate(`document.addEventListener('visibilitychange', () => console.log(document.visibilityState))`)
+page.on((m) => {
+  if (m.method === 'Runtime.consoleAPICalled') events.push(`${sec()} с  подія visibilitychange: ${m.params.args[0].value}`)
+})
+const loadedAt = Date.now()
+for (const back of [5, 35]) {
+  await page.sleep(loadedAt + (back - 2) * 1000 - Date.now())
+  // Людина перемкнулася на іншу вкладку: Chrome ховає сторінку.
+  await page.send('Emulation.setFocusEmulationEnabled', { enabled: false })
+  await page.send('Page.setWebLifecycleState', { state: 'frozen' })
+  await page.send('Page.setWebLifecycleState', { state: 'active' })
+  await page.sleep(loadedAt + back * 1000 - Date.now())
+  // Людина повернулася: Chrome знову показує сторінку.
+  events.push(`${sec()} с  повертаємося на вкладку (${back} с після завантаження)`)
+  await page.send('Emulation.setFocusEmulationEnabled', { enabled: true })
+  await page.sleep(1200)
+}
+console.log(`${variant}, без уповільнення, продакшн-збірка:`)
+console.log(events.map((e) => '  ' + e).join('\n'))
+await page.close()
 ```
+
+Скрипт відкриває головну й просить сторінку саму повідомляти в консоль про кожну подію `visibilitychange`, а
+обробник подій протоколу переписує ці повідомлення в журнал. Потім двічі ховає сторінку за 2 секунди до повернення й
+показує знову через 5 і через 35 секунд після завантаження переліку.
 
 Ось вивід для двох збірок, без уповільнення мережі. Людина лишається на головній, ховає вкладку за 2 секунди до
 повернення й повертається через 5 і через 35 секунд після завантаження переліку:
 
 ```text
-$ node tab.mjs query30 4411
+$ node src/lab/f3-d03/tab.mjs query30 4411
 query30, без уповільнення, продакшн-збірка:
-    0.08 с  запит   /api/authors
-    0.58 с  відповідь /api/authors
+    0.09 с  запит   /api/authors
+    0.59 с  відповідь /api/authors
     0.59 с  перелік на екрані
     3.60 с  подія visibilitychange: hidden
+    5.60 с  повертаємося на вкладку (5 с після завантаження)
+    5.60 с  подія visibilitychange: visible
+   33.60 с  подія visibilitychange: hidden
+   35.59 с  повертаємося на вкладку (35 с після завантаження)
+   35.60 с  подія visibilitychange: visible
+   35.60 с  запит   /api/authors
+   36.10 с  відповідь /api/authors
+
+$ node src/lab/f3-d03/tab.mjs query0 4412
+query0, без уповільнення, продакшн-збірка:
+    0.08 с  запит   /api/authors
+    0.58 с  відповідь /api/authors
+    0.58 с  перелік на екрані
+    3.59 с  подія visibilitychange: hidden
     5.59 с  повертаємося на вкладку (5 с після завантаження)
     5.59 с  подія visibilitychange: visible
+    5.59 с  запит   /api/authors
+    6.09 с  відповідь /api/authors
    33.59 с  подія visibilitychange: hidden
    35.59 с  повертаємося на вкладку (35 с після завантаження)
    35.59 с  подія visibilitychange: visible
    35.59 с  запит   /api/authors
-   36.10 с  відповідь /api/authors
-
-$ node tab.mjs query0 4412
-query0, без уповільнення, продакшн-збірка:
-    0.06 с  запит   /api/authors
-    0.57 с  відповідь /api/authors
-    0.57 с  перелік на екрані
-    3.58 с  подія visibilitychange: hidden
-    5.57 с  повертаємося на вкладку (5 с після завантаження)
-    5.57 с  подія visibilitychange: visible
-    5.57 с  запит   /api/authors
-    6.08 с  відповідь /api/authors
-   33.57 с  подія visibilitychange: hidden
-   35.57 с  повертаємося на вкладку (35 с після завантаження)
-   35.57 с  подія visibilitychange: visible
-   35.57 с  запит   /api/authors
-   36.08 с  відповідь /api/authors
+   36.09 с  відповідь /api/authors
 ```
 
 Зі `staleTime: 0` кожне повернення на вкладку дало запит. З 30 секундами повернення через 5 секунд не дало нічого, а
@@ -1130,8 +1777,15 @@ Chrome, на панелі Rendering, є прапорець «Emulate a focused p
 Тест скорочує `gcTime` до 1 секунди, щоб не чекати 5 хвилин. Він відкриває перелік, прибирає компонент і монтує його
 знову: перший раз через пів секунди, другий раз через півтори:
 
+Файл `spa/src/lab/f3-d03/gc.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/gc.test.tsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/gc.test.tsx, фрагмент
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+import { getJson, type Author } from './api'
+import { installFakeApi, log, now, resetClock } from './fake-api'
+
 // gcTime скорочено до 1 с, щоб тест не чекав 5 хвилин.
 function Authors() {
   const q = useQuery({
@@ -1165,9 +1819,9 @@ test('gcTime', async () => {
 ```text
 після паузи 500 мс записів у кеші: 1
 0 мс: рендер status=success isFetching=true
-10 мс: старт /api/authors
-310 мс: відповідь /api/authors
-310 мс: рендер status=success isFetching=false
+0 мс: старт /api/authors
+300 мс: відповідь /api/authors
+300 мс: рендер status=success isFetching=false
 після паузи 1500 мс записів у кеші: 0
 0 мс: рендер status=pending isFetching=true
 0 мс: старт /api/authors
@@ -1192,8 +1846,15 @@ test('gcTime', async () => {
 починається з 1000 мс і не перевищує 30 секунд. Тест просить автора 9, а підмінений сервер щоразу відповідає
 статусом 500:
 
+Файл `spa/src/lab/f3-d03/retry.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/retry.test.tsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/retry.test.tsx, фрагмент
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+import { getJson, type Author } from './api'
+import { installFakeApi, log, now, resetClock, server } from './fake-api'
+
 function Author9() {
   const q = useQuery({
     queryKey: ['authors', '9'],
@@ -1224,8 +1885,8 @@ test('повтори за замовчуванням', async () => {
 1120 мс: старт /api/authors/9
 1220 мс: відповідь /api/authors/9
 1230 мс: рендер status=pending failureCount=2
-3220 мс: старт /api/authors/9
-3320 мс: відповідь /api/authors/9
+3230 мс: старт /api/authors/9
+3330 мс: відповідь /api/authors/9
 3330 мс: рендер status=pending failureCount=3
 7330 мс: старт /api/authors/9
 7430 мс: відповідь /api/authors/9
@@ -1302,7 +1963,16 @@ npm install @tanstack/react-query-devtools@5.108.4
 **Панель є лише в режимі розробки.** Сторінка `Devtools` каже, що пакет потрапляє в бандл лише тоді, коли
 `process.env.NODE_ENV` дорівнює `'development'`. У коді пакета це записано прямо: в інших режимах `ReactQueryDevtools`
 є функцією, яка повертає `null`. Vite підставляє `production` у продакшн-збірці, тому ми пошукали в зібраному файлі
-слова, характерні для панелі, і не знайшли жодного. У Vitest змінна дорівнює `test`, тому в тестах панель теж нічого
+слова, характерні для панелі, і не знайшли жодного. Ось одне з них, назва кнопки, яка переносить панель в окреме
+вікно:
+
+```text
+$ grep -c 'picture-in-picture' src/lab/f3-d03/dist-query30/assets/*.js
+0
+```
+
+У файлах самого пакета панелі в `node_modules/@tanstack/query-devtools/build` це слово є, а в зібраному застосунку
+його немає. У Vitest змінна дорівнює `test`, тому в тестах панель теж нічого
 не рендерить. Отже, щоб побачити панель, запускайте `npx vite`, а запити й час рахуйте на продакшн-збірці.
 
 **Що показує панель.** Ми відкрили застосунок на сервері розробки в Chrome без вікна розміром 1100 на 760 точок і
@@ -1335,8 +2005,16 @@ npm install @tanstack/react-query-devtools@5.108.4
 кладе `data` у `useState` того самого компонента. Другий передає готові дані дочірньому компоненту, а той кладе їх у
 свій стан. Третій компонент показує `data` напряму:
 
+Файл `spa/src/lab/f3-d03/focus.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/focus.test.tsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/focus.test.tsx, фрагмент
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { test } from 'vitest'
+import { getJson, type Author } from './api'
+import { installFakeApi, log, resetClock, server } from './fake-api'
+
 const authorsQuery = (staleTime: number) => ({
   queryKey: ['authors'],
   queryFn: ({ signal }: { signal: AbortSignal }) => getJson<Author[]>('/api/authors', signal),
@@ -1366,14 +2044,7 @@ function EditableList({ initial }: { initial: Author[] }) {
   const [authors] = useState(initial)
   return <p>копія в дитині: {authors.map((a) => a.name).join(', ')}</p>
 }
-```
 
-Функція `authorsQuery` збирає однакові налаштування запиту для всіх трьох компонентів, щоб ключ і функція запиту
-напевно збігалися. Тест показує три компоненти, чекає на дані, а потім змінює «базу» підміненого сервера, ніби інша
-людина додала авторку. Після цього тест подає подію `visibilitychange`, тобто імітує повернення на вкладку:
-
-```tsx
-// src/library/lab/focus.test.tsx, фрагмент
 // Людина пішла на іншу вкладку й повернулася: браузер подає подію visibilitychange.
 function returnToTab() {
   window.dispatchEvent(new Event('visibilitychange'))
@@ -1390,15 +2061,24 @@ for (const staleTime of [0, 30_000]) {
       </QueryClientProvider>,
     )
     await screen.findByText(/напряму: Леся/)
-    // …друкуємо рядок «до»
+    await new Promise((r) => setTimeout(r, 50))
+    const lines = [`staleTime ${staleTime}, visibilityState ${document.visibilityState}`]
+    lines.push('  до:    ' + [...document.querySelectorAll('p')].map((p) => p.textContent).join(' | '))
     server.authors.push({ id: 3, name: 'Ольга Кобилянська', years: '1863–1942' }) // хтось додав автора
     resetClock()
     returnToTab()
     await new Promise((r) => setTimeout(r, 500))
-    // …друкуємо журнал і рядок «після»
+    lines.push(...log.map((l) => '  ' + l))
+    lines.push('  після: ' + [...document.querySelectorAll('p')].map((p) => p.textContent).join(' | '))
+    console.log(lines.join('\n'))
   })
 }
 ```
+
+Функція `authorsQuery` збирає однакові налаштування запиту для всіх трьох компонентів, щоб ключ і функція запиту
+напевно збігалися. Тест показує три компоненти, чекає на дані, а потім змінює «базу» підміненого сервера, ніби інша
+людина додала авторку. Після цього функція `returnToTab` подає подію `visibilitychange`, тобто імітує повернення на
+вкладку. Тест надрукував:
 
 ```text
 staleTime 0, visibilityState visible

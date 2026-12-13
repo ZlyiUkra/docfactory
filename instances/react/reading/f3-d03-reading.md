@@ -22,7 +22,12 @@ keys with variables», «Important Defaults stale queries refetched», «ReactQu
 «React Quick Start useQuery useMutation QueryClientProvider Todos» сервер першим знаходить саме сторінки для React.
 
 Приклади на сторінках написано на TypeScript без типів, тобто так, ніби це JavaScript, а ваш проєкт написано на
-TypeScript зі строгою перевіркою. Вікна з кодом на сторінках ми не запускали. Твердження, біля яких стоять слова «наш
+TypeScript зі строгою перевіркою. Чотири приклади зі сторінок ми запустили у Vitest і показуємо поруч із ними, що
+вони надрукували. Ці файли лежать у теці лабораторії лекції, `spa/src/lab/f3-d03/`, і їхні назви починаються з
+`docs-`. Типів у прикладах немає, тому файли мають закінчення `.jsx` чи `.js`, і TypeScript їх не перевіряє. Над
+кожним файлом стоїть команда, яка його запускає, а в коментарі на початку файла сказано, що ми змінили порівняно зі
+сторінкою. Решта прикладів має позначку «Уривок»: вони спираються на змінні чи функції, яких сторінка не показує.
+Твердження, біля яких стоять слова «наш
 запуск», перевірено на TanStack Query 5.108.4 і React 19.3.1: частину у Vitest 5.1.0 із середовищем jsdom, тобто без
 справжнього браузера, частину в `chrome-headless-shell` версії 158. Об'єкт наших запусків описано в лекції: домашня
 бібліотека з переліком авторів і сторінкою автора. Код, який дав кожен результат, і справжній вивід стоять у лекції
@@ -75,15 +80,25 @@ Devtools.
 
 ### `Enough talk, show me some code already!`
 
-Приклад отримує з API GitHub відомості про сховище коду TanStack Query і показує назву, опис і кількість зірок:
+Приклад отримує з API GitHub відомості про сховище коду TanStack Query і показує назву, опис і кількість зірок. Ми
+запустили його без змін. У jsdom мережі немає, тому тест підміняє `fetch`, і на адресу API GitHub приходить вигаданий
+опис сховища:
 
-```tsx
-// приклад зі сторінки Overview, версія 5.108.4
+Файл `spa/src/lab/f3-d03/docs-overview.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/docs-overview.test.jsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки Overview, розділ «Enough talk, show me some code already!», версія 5.108.4, без змін.
+// У jsdom мережі немає, тому тест підміняє fetch: на адресу API GitHub приходить вигаданий опис сховища.
+// Компонент App рендерить сам тест і друкує текст сторінки до відповіді й після неї.
+import { render, screen } from '@testing-library/react';
+import { test, vi } from 'vitest';
 import {
   QueryClient,
   QueryClientProvider,
   useQuery,
 } from '@tanstack/react-query'
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const queryClient = new QueryClient()
 
@@ -121,7 +136,28 @@ function Example() {
     </div>
   )
 }
+
+test('приклад зі сторінки Overview', async () => {
+  // Вигадана відповідь API: справжні числа сховища тут не потрібні.
+  vi.stubGlobal('fetch', async (url) => {
+    console.log('запит:', url);
+    return Response.json({ name: 'query', description: 'Опис сховища', subscribers_count: 1, stargazers_count: 2, forks_count: 3 });
+  });
+  const { container } = render(<App />);
+  console.log('одразу:', container.textContent);
+  await screen.findByRole('heading');
+  console.log('після відповіді:', container.textContent);
+});
 ```
+
+```text
+запит: https://api.github.com/repos/TanStack/query
+одразу: Loading...
+після відповіді: queryОпис сховища👀 1 ✨ 2 🍴 3
+```
+
+Поки відповіді немає, компонент показує `Loading...`. Коли функція запиту повернула JSON, на екрані з'явилися назва,
+опис і три числа.
 
 | Що в коді | Що це означає для вас |
 |-----------|------------------------|
@@ -158,10 +194,39 @@ function Example() {
 
 **Якщо часу мало,** прочитайте приклад і зупиніться на рядку `useQuery`: мутації й інвалідація прийдуть у днях 4 і 5.
 
-Ось приклад:
+Ось приклад. Ми запустили його, змінивши лише шлях імпорту: модуля `../my-api` сторінка не показує, тому його
+замінив вигаданий модуль `docs-my-api.js`, у якому справи лежать у пам'яті:
 
-```tsx
-// приклад зі сторінки Quick Start, версія 5.108.4
+Файл `spa/src/lab/f3-d03/docs-my-api.js`:
+
+```js
+// Вигаданий модуль '../my-api' для прикладу зі сторінки Quick Start: справи лежать у пам'яті,
+// а кожна функція відповідає через 50 мс і пише в консоль, що її викликали.
+const todos = [{ id: 1, title: 'Buy milk' }];
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function getTodos() {
+  console.log('getTodos');
+  await wait(50);
+  return [...todos];
+}
+
+export async function postTodo(todo) {
+  console.log('postTodo', todo.title);
+  await wait(50);
+  todos.push(todo);
+  return todo;
+}
+```
+
+Файл `spa/src/lab/f3-d03/docs-quick-start.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/docs-quick-start.test.jsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки Quick Start, версія 5.108.4. Змінено лише шлях імпорту: замість '../my-api'
+// стоїть вигаданий модуль './docs-my-api.js'. Перед прикладом додано рядок, який створює елемент #root
+// у документі jsdom, а після нього тест, який натискає кнопку й друкує список справ.
+import { act, fireEvent, screen } from '@testing-library/react'
+import { test } from 'vitest'
 import {
   useQuery,
   useMutation,
@@ -170,7 +235,9 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { getTodos, postTodo } from '../my-api'
+import { getTodos, postTodo } from './docs-my-api.js'
+
+document.body.innerHTML = '<div id="root"></div>'
 
 // Create a client
 const queryClient = new QueryClient()
@@ -223,7 +290,28 @@ function Todos() {
 }
 
 createRoot(document.getElementById('root')).render(<App />)
+
+const list = () => [...document.querySelectorAll('li')].map((li) => li.textContent).join(', ') || '(порожньо)'
+
+test('приклад зі сторінки Quick Start', async () => {
+  await act(() => new Promise((r) => setTimeout(r, 100)))
+  console.log('список:', list())
+  fireEvent.click(screen.getByRole('button', { name: 'Add Todo' }))
+  await act(() => new Promise((r) => setTimeout(r, 200)))
+  console.log('після Add Todo:', list())
+})
 ```
+
+```text
+getTodos
+список: Buy milk
+postTodo Do Laundry
+getTodos
+після Add Todo: Buy milk, Do Laundry
+```
+
+Перший рядок показує, що `useQuery` викликав `getTodos`. Після натискання «Add Todo» мутація викликала `postTodo`, а
+`invalidateQueries` в `onSuccess` змусила бібліотеку викликати `getTodos` ще раз, тому в списку з'явилася нова справа.
 
 | Що в коді | Що це означає для вас |
 |-----------|------------------------|
@@ -279,10 +367,29 @@ React 19 уже не існує. Якщо сервер покаже вам ст�
 І три додаткові поля: `error` з помилкою, `data` з даними й `isFetching`, яке дорівнює `true` щоразу, коли запит іде,
 зокрема у фоні.
 
-Третій приклад показує рекомендований порядок перевірок:
+Третій приклад показує рекомендований порядок перевірок. Ми запустили компонент `Todos` без змін двічі: коли
+вигаданий сервер відповідає переліком і коли він відповідає помилкою:
 
-```tsx
-// приклад зі сторінки Queries
+Файл `spa/src/lab/f3-d03/docs-queries.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/docs-queries.test.jsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки Queries, третій розділ Query Basics: компонент Todos без змін.
+// Додано вигадану функцію fetchTodoList, клієнт із провайдером і тест для двох випадків:
+// сервер відповів переліком справ і сервер відповів помилкою.
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import { test } from 'vitest';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+let fail = false;
+// Вигаданий запит: через 50 мс повертає дві справи або кидає помилку.
+async function fetchTodoList() {
+  await new Promise((r) => setTimeout(r, 50));
+  if (fail) throw new Error('server is down');
+  return [{ id: 1, title: 'Buy milk' }, { id: 2, title: 'Walk the dog' }];
+}
+
 function Todos() {
   const { isPending, isError, data, error } = useQuery({
     queryKey: ['todos'],
@@ -306,7 +413,30 @@ function Todos() {
     </ul>
   )
 }
+
+for (const failing of [false, true]) {
+  test(failing ? 'сервер відповів помилкою' : 'сервер відповів переліком', async () => {
+    fail = failing;
+    // retry: false вимикає повтори, щоб помилка з'явилася одразу, а не через сім секунд.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container } = render(<QueryClientProvider client={client}><Todos /></QueryClientProvider>);
+    console.log(`${failing ? 'помилка' : 'перелік'}, одразу:`, container.innerHTML);
+    await screen.findByText(failing ? /Error/ : 'Walk the dog');
+    console.log(`${failing ? 'помилка' : 'перелік'}, потім:`, container.innerHTML);
+  });
+}
 ```
+
+```text
+перелік, одразу: <span>Loading...</span>
+перелік, потім: <ul><li>Buy milk</li><li>Walk the dog</li></ul>
+помилка, одразу: <span>Loading...</span>
+помилка, потім: <span>Error: server is down</span>
+```
+
+В обох випадках спершу стояв `Loading...`, бо даних ще не було. Потім компонент показав або перелік, або текст
+помилки. Налаштування `retry: false` у тесті вимикає повтори, про які розповідає сторінка `Important Defaults`, інакше
+помилка з'явилася б лише через кілька секунд.
 
 Коментар в останньому блоці каже: «тут уже можна вважати, що `isSuccess === true`». Речення під четвертим прикладом
 додає, що TypeScript теж звужує тип `data`, якщо ви перевірили `pending` і `error`. Наш запуск `tsc` це підтвердив:
@@ -367,6 +497,8 @@ key`.
 Найпростіший ключ складається зі сталих значень. Сторінка радить його для загальних переліків і для даних без
 ієрархії:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Query Keys
 // A list of todos
@@ -382,6 +514,8 @@ useQuery({ queryKey: ['something', 'special'], ... })
 
 Коли для опису даних потрібно більше, у масив додають змінні. Сторінка називає два випадки: ієрархічні чи вкладені
 ресурси, де зазвичай додають номер запису, і запити з додатковими параметрами, де зазвичай додають об'єкт:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Query Keys
@@ -404,6 +538,8 @@ useQuery({ queryKey: ['todos', { type: 'done' }], ... })
 той самий ключ завжди дає той самий рядок. Сторінка показує, що порядок полів в об'єкті значення не має, і всі три
 такі запити однакові:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Query Keys
 useQuery({ queryKey: ['todos', { status, page }], ... })
@@ -413,12 +549,55 @@ useQuery({ queryKey: ['todos', { page, status, other: undefined }], ... })
 
 А порядок елементів масиву має значення, тому ці три запити різні:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Query Keys
 useQuery({ queryKey: ['todos', status, page], ... })
 useQuery({ queryKey: ['todos', page, status], ...})
 useQuery({ queryKey: ['todos', undefined, page, status], ...})
 ```
+
+Ми передали всі шість ключів функції `hashKey`, якою бібліотека перетворює ключ на рядок:
+
+Файл `spa/src/lab/f3-d03/docs-query-keys.test.js`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/docs-query-keys.test.js --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
+```js
+// Ключі з розділу Query Keys are hashed deterministically! сторінки Query Keys.
+// Замість useQuery тест передає ті самі ключі функції hashKey, якою бібліотека перетворює ключ на рядок.
+// Значення status і page вигадані.
+import { hashKey } from '@tanstack/react-query';
+import { test } from 'vitest';
+
+const status = 'done';
+const page = 2;
+
+test('однакові й різні ключі', () => {
+  console.log('порядок полів в об\'єкті:');
+  console.log(' ', hashKey(['todos', { status, page }]));
+  console.log(' ', hashKey(['todos', { page, status }]));
+  console.log(' ', hashKey(['todos', { page, status, other: undefined }]));
+  console.log('порядок елементів масиву:');
+  console.log(' ', hashKey(['todos', status, page]));
+  console.log(' ', hashKey(['todos', page, status]));
+  console.log(' ', hashKey(['todos', undefined, page, status]));
+});
+```
+
+```text
+порядок полів в об'єкті:
+  ["todos",{"page":2,"status":"done"}]
+  ["todos",{"page":2,"status":"done"}]
+  ["todos",{"page":2,"status":"done"}]
+порядок елементів масиву:
+  ["todos","done",2]
+  ["todos",2,"done"]
+  ["todos",null,2,"done"]
+```
+
+Перші три ключі дали той самий рядок. Поле `other: undefined` зникло, а поля об'єкта стали за абеткою. Останні три
+ключі дали різні рядки, а `undefined` усередині масиву перетворився на `null`, тому третій ключ відрізняється від
+другого.
 
 Наш запуск перевірив це функцією `hashKey`, якою бібліотека перетворює ключі. Ключі `['books', { page: 2, sort:
 'title' }]` і `['books', { sort: 'title', page: 2 }]` дали однаковий рядок, а `['books', 2, 'title']` і
@@ -430,6 +609,8 @@ useQuery({ queryKey: ['todos', undefined, page, status], ...})
 
 Заголовок і є правилом: якщо функція запиту залежить від змінної, покладіть цю змінну в ключ. Ключ однозначно описує
 дані, тому в ньому мусить бути кожна змінна, яка змінюється:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Query Keys
@@ -561,20 +742,31 @@ your `staleTime` settings» означають, що для значення, я
 Наш запуск перевірив це методами клієнта `fetchQuery`, який виконує запит і кладе результат у кеш, і
 `getQueryData`, який читає дані з кешу так, як їх отримує компонент:
 
+Файл `spa/src/lab/f3-d03/sharing.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d03/sharing.test.tsx --config src/lab/f3-d03/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/library/lab/sharing.test.tsx, фрагмент
-// Дані беремо з кешу: саме їх отримує компонент як data.
-const read = () => client.getQueryData<Author[]>(['authors'])!
-await client.fetchQuery(options)
-const first = read()
-await client.fetchQuery({ ...options, staleTime: 0 })
-const same = read()
-console.log('ті самі дані з сервера: той самий масив?', same === first)
-server.authors[1] = { ...server.authors[1], years: '1856–1916 (уточнено)' }
-await client.fetchQuery({ ...options, staleTime: 0 })
-const changed = read()
-console.log('змінено Франка: той самий масив?', changed === first,
-  '| той самий об’єкт Лесі?', changed[0] === first[0], '| той самий об’єкт Франка?', changed[1] === first[1])
+import { QueryClient } from '@tanstack/react-query'
+import { test } from 'vitest'
+import { getJson, type Author } from './api'
+import { installFakeApi, server } from './fake-api'
+
+test('структурне спільне використання', async () => {
+  installFakeApi(10)
+  const client = new QueryClient()
+  const options = { queryKey: ['authors'], queryFn: () => getJson<Author[]>('/api/authors') }
+  // Дані беремо з кешу: саме їх отримує компонент як data.
+  const read = () => client.getQueryData<Author[]>(['authors'])!
+  await client.fetchQuery(options)
+  const first = read()
+  await client.fetchQuery({ ...options, staleTime: 0 })
+  const same = read()
+  console.log('ті самі дані з сервера: той самий масив?', same === first)
+  server.authors[1] = { ...server.authors[1], years: '1856–1916 (уточнено)' }
+  await client.fetchQuery({ ...options, staleTime: 0 })
+  const changed = read()
+  console.log('змінено Франка: той самий масив?', changed === first,
+    '| той самий об’єкт Лесі?', changed[0] === first[0], '| той самий об’єкт Франка?', changed[1] === first[1])
+})
 ```
 
 ```text
@@ -626,6 +818,8 @@ Chrome, Firefox і Edge є окремі розширення браузера, �
 
 **Плаваючий режим** означає, що панель живе поверх застосунку й відкривається кнопкою в куті екрана. Чи відкрита
 панель, бібліотека запам'ятовує в `localStorage`. Сторінка радить ставити компонент якомога ближче до кореня:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Devtools
