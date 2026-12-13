@@ -13,6 +13,12 @@
 `.tsx`. Приклади цього розбору запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node, а
 не в самому браузері.
 
+Кожен приклад лежить у тій самій теці `spa/src/lab/f1-d08/`, що й приклади лекції, і запускається так само: над ним
+стоїть команда, яку виконують із теки `spa`. Приклад зі сторінки документації ми переносимо в файл тесту майже без
+змін, а що саме змінили, сказано в коментарі над кодом. Під кожним прикладом стоїть те, що надрукував запуск. Сторінки
+React часто викликають `alert`, а jsdom не вміє показувати таке вікно. Тому тести підміняють `alert` записом
+`vi.spyOn(window, 'alert')`, і замість вікна в консолі з'являється рядок `alert: …`.
+
 ## `Render and Commit`
 
 **Де читати:** [react.dev/learn/render-and-commit](https://react.dev/learn/render-and-commit).
@@ -85,14 +91,142 @@ React вживається слово painting. Лекція «Як браузе
 цю мить. Далі йде образ, який варто прочитати буквально: стан живе в самому React поза вашою функцією, як на полиці.
 Викликаючи компонент, React дає йому значення для цього конкретного рендеру.
 
-Потім іде досвід із кнопкою «+3», яка додає лише один. Сторінка пояснює його **методом підстановки**: подумки
-підставте значення стану в код обробника, і ви побачите `setNumber(0 + 1)` три рази. Цей прийом варто взяти собі. Він
-працює для будь-якого обробника.
+Потім іде досвід із кнопкою «+3», яка додає лише один. Ось він у файлі тесту, який клацає кнопку один раз:
+
+Файл `spa/src/lab/f1-d08/docs-plus-three.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/docs-plus-three.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки State as a Snapshot, розділ Rendering takes a snapshot in time. Прибрано лише export default.
+
+function Counter() {
+  const [number, setNumber] = useState(0);
+
+  return (
+    <>
+      <h1>{number}</h1>
+      <button onClick={() => {
+        setNumber(number + 1);
+        setNumber(number + 1);
+        setNumber(number + 1);
+      }}>+3</button>
+    </>
+  )
+}
+
+test('Counter зі сторінки', async () => {
+  const user = userEvent.setup()
+  render(<Counter />)
+  await user.click(screen.getByRole('button'))
+  console.log('після клацання на екрані:', screen.getByRole('heading').textContent)
+})
+```
+
+```text
+після клацання на екрані: 1
+```
+
+Сторінка пояснює це **методом підстановки**: подумки підставте значення стану в код обробника, і ви побачите
+`setNumber(0 + 1)` три рази. Цей прийом варто взяти собі. Він працює для будь-якого обробника.
 
 ### `State over time`
 
-Це найважливіший розділ. Перший досвід викликає `setNumber(number + 5)`, а потім `alert(number)`. Другий досвід
-запускає `alert` із затримкою три секунди, уже після нового рендеру, і показує те саме старе число. Жирне речення
+Це найважливіший розділ. Перший досвід викликає `setNumber(number + 5)`, а потім `alert(number)`:
+
+Файл `spa/src/lab/f1-d08/docs-plus-five-alert.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/docs-plus-five-alert.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+// Код компонента узято зі сторінки State as a Snapshot, розділ State over time, перший приклад. Прибрано лише export default.
+
+function Counter() {
+  const [number, setNumber] = useState(0);
+
+  return (
+    <>
+      <h1>{number}</h1>
+      <button onClick={() => {
+        setNumber(number + 5);
+        alert(number);
+      }}>+5</button>
+    </>
+  )
+}
+
+test('Counter зі сторінки', async () => {
+  const user = userEvent.setup()
+  // jsdom не вміє показувати alert, тому тест підміняє його друком у консоль.
+  vi.spyOn(window, 'alert').mockImplementation((message) => console.log('alert:', message))
+  render(<Counter />)
+  await user.click(screen.getByRole('button'))
+  console.log('після клацання на екрані:', screen.getByRole('heading').textContent)
+})
+```
+
+```text
+alert: 0
+після клацання на екрані: 5
+```
+
+Другий досвід запускає `alert` із затримкою три секунди, уже після нового рендеру. Тест не чекає три секунди, а
+проматує їх підробленим часом, про який іде мова в розділі про `vi.useFakeTimers` нижче:
+
+Файл `spa/src/lab/f1-d08/docs-plus-five-timeout.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/docs-plus-five-timeout.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+// Код компонента узято зі сторінки State as a Snapshot, розділ State over time, другий приклад. Прибрано лише export default.
+
+function Counter() {
+  const [number, setNumber] = useState(0);
+
+  return (
+    <>
+      <h1>{number}</h1>
+      <button onClick={() => {
+        setNumber(number + 5);
+        setTimeout(() => {
+          alert(number);
+        }, 3000);
+      }}>+5</button>
+    </>
+  )
+}
+
+test('Counter зі сторінки', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  // jsdom не вміє показувати alert, тому тест підміняє його друком у консоль.
+  vi.spyOn(window, 'alert').mockImplementation((message) => console.log('alert:', message))
+  render(<Counter />)
+  await user.click(screen.getByRole('button'))
+  console.log('після клацання на екрані:', screen.getByRole('heading').textContent)
+  await act(async () => { vi.advanceTimersByTime(3000) }) // проматуємо три секунди
+  vi.useRealTimers()
+})
+```
+
+```text
+після клацання на екрані: 5
+alert: 0
+```
+
+Екран уже показує 5, а `alert` через три секунди все одно показав 0. Жирне речення
 каже, що значення змінної стану ніколи не змінюється в межах рендеру, навіть якщо код обробника асинхронний.
 
 Далі сторінка пояснює, чим це корисно, на формі із затримкою п'ять секунд: якщо адресата змінили під час затримки,
@@ -136,20 +270,135 @@ React вживається слово painting. Лекція «Як браузе
 ### `Updating the same state multiple times before the next render`
 
 Сторінка вводить **оновлювач** (updater function), тобто функцію `n => n + 1`, передану в `set`. Вона прямо каже, що
-це нечастий випадок. Далі йдуть два кроки: React ставить функцію в чергу, а під час наступного рендеру проходить чергу
-й видає кінцевий стан. Таблиця показує три рядки зі стовпцями «що в черзі», «`n`» і «що повертає».
+це нечастий випадок. Ось приклад сторінки з трьома оновлювачами:
+
+Файл `spa/src/lab/f1-d08/docs-updater-three.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/docs-updater-three.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Queueing a Series of State Updates, розділ Updating the same state multiple times before the next render. Прибрано лише export default.
+
+function Counter() {
+  const [number, setNumber] = useState(0);
+
+  return (
+    <>
+      <h1>{number}</h1>
+      <button onClick={() => {
+        setNumber(n => n + 1);
+        setNumber(n => n + 1);
+        setNumber(n => n + 1);
+      }}>+3</button>
+    </>
+  )
+}
+
+test('Counter зі сторінки', async () => {
+  const user = userEvent.setup()
+  render(<Counter />)
+  await user.click(screen.getByRole('button'))
+  console.log('після клацання на екрані:', screen.getByRole('heading').textContent)
+})
+```
+
+```text
+після клацання на екрані: 3
+```
+
+Далі сторінка пояснює два кроки: React ставить функцію в чергу, а під час наступного рендеру проходить чергу й видає
+кінцевий стан. Таблиця показує три рядки зі стовпцями «що в черзі», «`n`» і «що повертає».
 
 Лекція показує одну деталь, якої на сторінці немає: у нашому запуску при першому клацанні перший оновлювач виконався
 ще всередині виклику `set`. На результат це не впливає, але покладатися на момент виклику не можна.
 
 ### `What happens if you update state after replacing it`
 
-Черга містить заміну на `5` і оновлювач. Заміна дає 5, а оновлювач отримує 5 і повертає 6. Примітка `Note` додає
+Черга містить заміну на `5` і оновлювач. Заміна дає 5, а оновлювач отримує 5 і повертає 6:
+
+Файл `spa/src/lab/f1-d08/docs-update-after-replace.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/docs-update-after-replace.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Queueing a Series of State Updates, розділ What happens if you update state after replacing it. Прибрано лише export default.
+
+function Counter() {
+  const [number, setNumber] = useState(0);
+
+  return (
+    <>
+      <h1>{number}</h1>
+      <button onClick={() => {
+        setNumber(number + 5);
+        setNumber(n => n + 1);
+      }}>Increase the number</button>
+    </>
+  )
+}
+
+test('Counter зі сторінки', async () => {
+  const user = userEvent.setup()
+  render(<Counter />)
+  await user.click(screen.getByRole('button'))
+  console.log('після клацання на екрані:', screen.getByRole('heading').textContent)
+})
+```
+
+```text
+після клацання на екрані: 6
+``` Примітка `Note` додає
 корисну думку: запис `setState(5)` працює так само, як `setState(n => 5)`, де `n` не використовується.
 
 ### `What happens if you replace state after updating it`
 
-Сюди додано третій запис, заміну на `42`. Результат 42 не залежить від того, що було раніше. Наприкінці розділу стоїть
+Сюди додано третій запис, заміну на `42`. Результат 42 не залежить від того, що було раніше:
+
+Файл `spa/src/lab/f1-d08/docs-replace-after-update.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/docs-replace-after-update.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Queueing a Series of State Updates, розділ What happens if you replace state after updating it. Прибрано лише export default.
+
+function Counter() {
+  const [number, setNumber] = useState(0);
+
+  return (
+    <>
+      <h1>{number}</h1>
+      <button onClick={() => {
+        setNumber(number + 5);
+        setNumber(n => n + 1);
+        setNumber(42);
+      }}>Increase the number</button>
+    </>
+  )
+}
+
+test('Counter зі сторінки', async () => {
+  const user = userEvent.setup()
+  render(<Counter />)
+  await user.click(screen.getByRole('button'))
+  console.log('після клацання на екрані:', screen.getByRole('heading').textContent)
+})
+```
+
+```text
+після клацання на екрані: 42
+``` Наприкінці розділу стоїть
 підсумок, який варто запам'ятати: функція-оновлювач лягає в чергу, а будь-яке інше значення лягає в чергу як заміна.
 
 Абзац нижче каже, що оновлювачі виконуються під час рендеру, тому мають бути чистими й не можуть викликати `set`. У
@@ -183,7 +432,15 @@ React вживається слово painting. Лекція «Як браузе
 Сторінка показує обробник із трьома `console.log`, і всі вони друкують те саме. Порада така: якщо наступне значення
 потрібне зараз, збережіть його в окрему змінну перед викликом `set`.
 
+Файл `spa/src/lab/f1-d08/next-value.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/next-value.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Till() {
   const [cups, setCups] = useState(2)
   function add() {
@@ -194,9 +451,12 @@ function Till() {
   return <button onClick={add}>Чашок: {cups}</button>
 }
 
-render(<Till />)
-await user.click(screen.getByRole('button'))
-console.log(screen.getByRole('button').textContent)
+test('наступне значення в окремій змінній', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Till />)
+  await user.click(screen.getByRole('button'))
+  console.log(screen.getByRole('button').textContent)
+})
 ```
 
 ```text
@@ -209,7 +469,15 @@ cups = 2 | next = 3
 React пропускає оновлення, якщо нове значення збігається зі старим за порівнянням `Object.is`. Типовий випадок
 виникає, коли змінено сам об'єкт і передано той самий об'єкт у `set`:
 
+Файл `spa/src/lab/f1-d08/same-object.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/same-object.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 let renders = 0
 function Till() {
   renders = renders + 1
@@ -217,10 +485,13 @@ function Till() {
   return <button onClick={() => { order.cups = order.cups + 1; setOrder(order) }}>Чашок: {order.cups}</button>
 }
 
-render(<Till />)
-await user.click(screen.getByRole('button'))
-await user.click(screen.getByRole('button'))
-console.log(screen.getByRole('button').textContent, '| рендерів:', renders)
+test('той самий об\'єкт у set', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Till />)
+  await user.click(screen.getByRole('button'))
+  await user.click(screen.getByRole('button'))
+  console.log(screen.getByRole('button').textContent, '| рендерів:', renders)
+})
 ```
 
 ```text
@@ -239,10 +510,17 @@ console.log(screen.getByRole('button').textContent, '| рендерів:', rende
 ### `My initializer or updater function runs twice`
 
 У `Strict Mode` React викликає двічі функцію компонента, початкове значення у вигляді функції й оновлювач. Обробники
-він двічі не викликає. Ось оновлювач у цьому режимі. Вивід показано лише для другого клацання, бо на першому діє
-виняток, описаний у лекції:
+він двічі не викликає. Ось оновлювач у цьому режимі:
+
+Файл `spa/src/lab/f1-d08/updater-twice.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/updater-twice.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Till() {
   const [cups, setCups] = useState(0)
   return (
@@ -252,21 +530,28 @@ function Till() {
   )
 }
 
-render(<StrictMode><Till /></StrictMode>)
-await user.click(screen.getByRole('button'))
-console.log('--- друге клацання')
-await user.click(screen.getByRole('button'))
-console.log(screen.getByRole('button').textContent)
+test('оновлювач у StrictMode', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<StrictMode><Till /></StrictMode>)
+  await user.click(screen.getByRole('button'))
+  console.log('--- друге клацання')
+  await user.click(screen.getByRole('button'))
+  console.log(screen.getByRole('button').textContent)
+})
 ```
 
 ```text
+оновлювач, c = 0
+оновлювач, c = 0
 --- друге клацання
 оновлювач, c = 1
 оновлювач, c = 1
 Чашок: 2
 ```
 
-Лічильник показує 2, а не 4, бо один із двох результатів React відкидає. Сторінка показує, навіщо це потрібно: якщо
+Перші два рядки дало перше клацання. На ньому діє виняток, описаний у лекції: оновлювач виконався один раз усередині
+виклику `set` і ще раз під час рендеру. Друге клацання дало два рядки з `c = 1`, бо `Strict Mode` викликав оновлювач
+двічі. Лічильник показує 2, а не 4, бо один із двох результатів React відкидає. Сторінка показує, навіщо це потрібно: якщо
 оновлювач змінює масив у стані через `push`, елемент додасться двічі, і ви помітите помилку.
 
 ### `I'm trying to set state to a function, but it gets called instead`
@@ -305,13 +590,20 @@ vi.useRealTimers())`, щоб вона не протекла в наступни�
 Функція виконує всі таймери, час яких настав у межах заданої кількості мілісекунд. Запис сторінки показує
 `setInterval` на 50 мс і проматування на 150 мс, що дає три виклики. Ось те саме з `setTimeout`:
 
+Файл `spa/src/lab/f1-d08/fake-timeout.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/fake-timeout.test.tsx --disable-console-intercept`:
+
 ```tsx
-const report = vi.fn()
-vi.useFakeTimers()
-setTimeout(report, 3000)
-console.log('до проматування:', report.mock.calls.length)
-vi.advanceTimersByTime(3000)
-console.log('після проматування:', report.mock.calls.length)
+// @vitest-environment jsdom
+import { test, vi } from 'vitest'
+
+test('setTimeout і підроблений час', () => {
+  const report = vi.fn()
+  vi.useFakeTimers()
+  setTimeout(report, 3000)
+  console.log('до проматування:', report.mock.calls.length)
+  vi.advanceTimersByTime(3000)
+  console.log('після проматування:', report.mock.calls.length)
+})
 ```
 
 ```text

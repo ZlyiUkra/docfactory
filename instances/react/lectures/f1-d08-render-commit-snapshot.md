@@ -40,10 +40,10 @@ React робить, коли функцію `set` викликали кільк�
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
 | 1 | Три кроки й знімок стану | каса, яка рахує не так; запуск, рендер і коміт; рендер раніше за запис у документ; коміт змінює лише різницю; знімок стану; метод підстановки; чому не допомагає `flushSync` і `await` | 25 хвилин | назвати кроки між викликом `set` і новим текстом на екрані і передбачити, яке значення прочитає обробник |
-| 2 | Черга оновлень і таймер | пакетування і його межі; значення проти оновлювача в черзі; мішана черга; коли виконується оновлювач; коли стан не змінюється; дві пастки з функціями; таймер зі старим знімком; підроблені таймери в тесті | 25 хвилин | вибрати між значенням і оновлювачем, простежити чергу оновлень і перевірити таймер у тесті без очікування |
-| 3 | Одне клацання від початку до кінця | покроковий приклад одного клацання; рецепт із переліком варіантів; хто яку помилку ловить; типові хибні уявлення; запитання за всю лекцію | 15 хвилин | пройти одне клацання крок за кроком і сказати, який інструмент зловить кожну помилку зі станом |
+| 2 | Черга оновлень і таймер | пакетування і його межі; значення проти оновлювача в черзі; мішана черга; коли виконується оновлювач; коли стан не змінюється; дві пастки з функціями; таймер зі старим знімком; підроблені таймери в тесті | 30 хвилин | вибрати між значенням і оновлювачем, простежити чергу оновлень і перевірити таймер у тесті без очікування |
+| 3 | Одне клацання від початку до кінця | покроковий приклад одного клацання; рецепт із переліком варіантів; хто яку помилку ловить; типові хибні уявлення; запитання за всю лекцію | 20 хвилин | пройти одне клацання крок за кроком і сказати, який інструмент зловить кожну помилку зі станом |
 
-**Разом на всю лекцію:** 65 хвилин.
+**Разом на всю лекцію:** 75 хвилин.
 
 ## Частина 1 з 3. Три кроки й знімок стану
 
@@ -54,6 +54,8 @@ React робить, коли функцію `set` викликали кільк�
 ## Каса, яка рахує не так
 
 Каса в кав'ярні має кнопку «Три чашки». Ви пишете обробник так, як підказує досвід з JavaScript:
+
+Уривок, окремо не запускається:
 
 ```tsx
 function addThree() {
@@ -87,44 +89,38 @@ components». Функція повертає опис розмітки. Якщ�
 **Коміт** є записом у документ. React порівнює новий опис із попереднім і змінює в DOM лише те, що відрізняється. При
 першому показі він створює всі вузли й додає їх у документ.
 
-Приклади цієї лекції можна запустити самому. Кожен приклад лежить у власному файлі, ім'я якого закінчується на
-`.test.tsx`. Кожен такий файл починається з тих самих рядків, а сам приклад стоїть усередині виклику `test`:
-
-```tsx
-// @vitest-environment jsdom
-// Цей коментар просить Vitest створити імітацію браузера, бо без документа компонент показати ніде.
-import { StrictMode, useState } from 'react'
-import { flushSync } from 'react-dom'
-import { createRoot } from 'react-dom/client'
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { test, vi } from 'vitest'
-
-test('приклад', async () => {
-  const user = userEvent.setup() // цей об'єкт клацає й набирає текст замість людини
-  // сюди вставляємо код прикладу
-})
-```
-
-Далі ми цих рядків не повторюємо. Команда `npx vitest run <файл> --disable-console-intercept --reporter=dot` запускає
-файл і друкує рядки `console.log` без службових заголовків. У блоках виводу стоять лише ці рядки, а підсумок Vitest ми
-не показуємо.
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом тестів у теці `spa/src/lab/f1-d08/`. У
+файлі лежать і компоненти, і тест, який їх показує й клацає. Над кожним прикладом стоїть команда, яка запускає його з
+теки `spa`. Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log`
+одразу, без службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукували сам код і React, а
+підсумок Vitest ми не показуємо. Частина прикладів навмисно порушує правила, і `tsc` та лінтер знайдуть ці порушення,
+коли перевірятимуть увесь `spa/src`. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку
+`spa/src/lab/f1-d08/`. Практика дня лежить в іншій теці, `spa/src/lessons/f1-d08/`, і від цього не постраждає.
 
 Запуск і рендер не відбуваються одночасно. Ось що видно при першому показі, якщо викликати React без допоміжних
 функцій Testing Library:
 
+Файл `spa/src/lab/f1-d08/trigger.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/trigger.test.tsx --disable-console-intercept`:
+
 ```tsx
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false })
+// @vitest-environment jsdom
+import { createRoot } from 'react-dom/client'
+import { test } from 'vitest'
+
 function Hello() {
   console.log('React викликав Hello')
   return <p>Вітаємо</p>
 }
-const box = document.createElement('div')
-const root = createRoot(box)
-root.render(<Hello />)
-console.log('одразу після root.render:', JSON.stringify(box.innerHTML))
-await new Promise((resolve) => setTimeout(resolve))
-console.log('трохи пізніше:', JSON.stringify(box.innerHTML))
+
+test('запуск і рендер', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false })
+  const box = document.createElement('div')
+  const root = createRoot(box)
+  root.render(<Hello />)
+  console.log('одразу після root.render:', JSON.stringify(box.innerHTML))
+  await new Promise((resolve) => setTimeout(resolve))
+  console.log('трохи пізніше:', JSON.stringify(box.innerHTML))
+})
 ```
 
 ```text
@@ -144,7 +140,15 @@ React друкує попередження, що оновлення відбу�
 читає текст чека прямо з документа, щоб ми побачили, що там лежить у цю мить. Спостерігач `MutationObserver` є засобом
 браузера, який записує зміни текстів і вузлів у документі, і jsdom теж його має:
 
+Файл `spa/src/lab/f1-d08/three-steps.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/three-steps.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Receipt({ cups }: { cups: number }) {
   console.log('  рендер Receipt, cups =', cups)
   return <p id="receipt">Чашок: {cups}</p>
@@ -168,25 +172,28 @@ function Order() {
   )
 }
 
-console.log('Перший показ')
-const { container } = render(<Order />)
-const input = screen.getByLabelText<HTMLInputElement>('побажання')
-await user.type(input, 'без цукру')
-const changes: MutationRecord[] = []
-const observer = new MutationObserver((list) => changes.push(...list))
-observer.observe(container, { subtree: true, childList: true, characterData: true, characterDataOldValue: true })
-function report() {
-  changes.push(...observer.takeRecords())
-  console.log('  змін у документі:', changes.length, changes.map((r) => `${r.oldValue} → ${r.target.textContent}`))
-  changes.length = 0
-}
-console.log('Клацання «Ще чашка»')
-fireEvent.click(screen.getByRole('button', { name: 'Ще чашка' }))
-report()
-console.log('Клацання «Рендер без змін»')
-fireEvent.click(screen.getByRole('button', { name: 'Рендер без змін' }))
-report()
-console.log('те саме поле?', input === screen.getByLabelText('побажання'), '| у полі:', input.value)
+test('три кроки на одному компоненті', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  console.log('Перший показ')
+  const { container } = render(<Order />)
+  const input = screen.getByLabelText<HTMLInputElement>('побажання')
+  await user.type(input, 'без цукру')
+  const changes: MutationRecord[] = []
+  const observer = new MutationObserver((list) => changes.push(...list))
+  observer.observe(container, { subtree: true, childList: true, characterData: true, characterDataOldValue: true })
+  function report() {
+    changes.push(...observer.takeRecords())
+    console.log('  змін у документі:', changes.length, changes.map((r) => `${r.oldValue} → ${r.target.textContent}`))
+    changes.length = 0
+  }
+  console.log('Клацання «Ще чашка»')
+  fireEvent.click(screen.getByRole('button', { name: 'Ще чашка' }))
+  report()
+  console.log('Клацання «Рендер без змін»')
+  fireEvent.click(screen.getByRole('button', { name: 'Рендер без змін' }))
+  report()
+  console.log('те саме поле?', input === screen.getByLabelText('побажання'), '| у полі:', input.value)
+})
 ```
 
 ```text
@@ -227,20 +234,55 @@ Commit` пояснює це так: поле стоїть у тому самом
 некероване, тобто текст тримає сам браузер.
 
 Є одне уточнення, яке помітно лише інструментом. Досі спостерігач стежив за текстами й складом вузлів. Тепер він
-стежитиме лише за атрибутами, а компонент `Order` лишається тим самим:
+стежитиме лише за атрибутами, а компоненти `Receipt`, `Footer` і `Order` файл повторює з попереднього прикладу без
+змін:
+
+Файл `spa/src/lab/f1-d08/attributes.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/attributes.test.tsx --disable-console-intercept`:
 
 ```tsx
-const { container } = render(<Order />)
-const input = screen.getByLabelText<HTMLInputElement>('побажання')
-await user.type(input, 'без цукру')
-const observer = new MutationObserver(() => {})
-observer.observe(container, { subtree: true, attributes: true, attributeOldValue: true })
-fireEvent.click(screen.getByRole('button', { name: 'Рендер без змін' }))
-for (const record of observer.takeRecords()) {
-  // oldValue є значенням атрибута перед цією зміною, а null означає, що атрибута не було
-  console.log((record.target as Element).tagName, record.attributeName, 'було:', JSON.stringify(record.oldValue))
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+function Receipt({ cups }: { cups: number }) {
+  console.log('  рендер Receipt, cups =', cups)
+  return <p id="receipt">Чашок: {cups}</p>
 }
-console.log('у полі:', input.value, '| код поля:', input.outerHTML)
+function Footer() {
+  console.log('  рендер Footer')
+  return <small>Дякуємо!</small>
+}
+function Order() {
+  const [cups, setCups] = useState(1)
+  const [, setTick] = useState(0)
+  console.log('  рендер Order: cups =', cups, '| у документі зараз:', document.getElementById('receipt')?.textContent)
+  return (
+    <>
+      <Receipt cups={cups} />
+      <input aria-label="побажання" />
+      <button onClick={() => setCups(cups + 1)}>Ще чашка</button>
+      <button onClick={() => setTick((t) => t + 1)}>Рендер без змін</button>
+      <Footer />
+    </>
+  )
+}
+
+test('атрибути під час рендеру без змін', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  const { container } = render(<Order />)
+  const input = screen.getByLabelText<HTMLInputElement>('побажання')
+  await user.type(input, 'без цукру')
+  const observer = new MutationObserver(() => {})
+  observer.observe(container, { subtree: true, attributes: true, attributeOldValue: true })
+  fireEvent.click(screen.getByRole('button', { name: 'Рендер без змін' }))
+  for (const record of observer.takeRecords()) {
+    // oldValue є значенням атрибута перед цією зміною, а null означає, що атрибута не було
+    console.log((record.target as Element).tagName, record.attributeName, 'було:', JSON.stringify(record.oldValue))
+  }
+  console.log('у полі:', input.value, '| код поля:', input.outerHTML)
+})
 ```
 
 ```text
@@ -292,7 +334,15 @@ React його поставив. Рядок із порожніми лапкам
 
 Це можна побачити прямо. Збережемо обробник кожного рендеру в масив і викличемо старі обробники пізніше:
 
+Файл `spa/src/lab/f1-d08/snapshot.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/snapshot.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 const reports: (() => void)[] = []
 
 function Order() {
@@ -304,13 +354,16 @@ function Order() {
   return <button onClick={() => setCups(cups + 1)}>Чашок: {cups}</button>
 }
 
-render(<Order />)
-await user.click(screen.getByRole('button'))
-await user.click(screen.getByRole('button'))
-console.log('на кнопці:', screen.getByRole('button').textContent, '| рендерів:', reports.length)
-reports[0]()
-reports[1]()
-reports[2]()
+test('знімок стану в обробниках', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Order />)
+  await user.click(screen.getByRole('button'))
+  await user.click(screen.getByRole('button'))
+  console.log('на кнопці:', screen.getByRole('button').textContent, '| рендерів:', reports.length)
+  reports[0]()
+  reports[1]()
+  reports[2]()
+})
 ```
 
 ```text
@@ -345,7 +398,16 @@ setTimeout(() => alert('чашок: ' + 0), 3000)
 найсильнішим способом. React має функцію `flushSync`, яка змушує його виконати рендер і коміт просто зараз, ще до
 наступного рядка. Вона потрібна для рідкісних випадків, коли документ має оновитися негайно. Порівняймо:
 
+Файл `spa/src/lab/f1-d08/flush-sync.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/flush-sync.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { flushSync } from 'react-dom'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Order() {
   const [cups, setCups] = useState(1)
   const text = () => document.getElementById('receipt')!.textContent
@@ -364,9 +426,12 @@ function Order() {
   )
 }
 
-render(<Order />)
-await user.click(screen.getByRole('button', { name: 'звичайно' }))
-await user.click(screen.getByRole('button', { name: 'flushSync' }))
+test('set і flushSync', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Order />)
+  await user.click(screen.getByRole('button', { name: 'звичайно' }))
+  await user.click(screen.getByRole('button', { name: 'flushSync' }))
+})
 ```
 
 ```text
@@ -444,7 +509,15 @@ React робить, коли `set` викликали кілька разів п
 **Пакетуванням** (batching) називають те, що кілька викликів `set` дають один рендер. Без нього кожен виклик `set`
 запускав би окремий рендер, і людина могла б побачити наполовину оновлений екран. Ось як далеко це правило сягає:
 
+Файл `spa/src/lab/f1-d08/batch-two.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/batch-two.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 let parents = 0
 let children = 0
 function Child({ onDone }: { onDone: () => void }) {
@@ -458,10 +531,13 @@ function Parent() {
   return <><Child onDone={() => setTotal(total + 1)} /><p>Разом: {total}</p></>
 }
 
-render(<Parent />)
-console.log('перший показ: батько', parents, '| дитина', children)
-await user.click(screen.getByRole('button'))
-console.log('після клацання: батько', parents, '| дитина', children)
+test('один рендер на два компоненти', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Parent />)
+  console.log('перший показ: батько', parents, '| дитина', children)
+  await user.click(screen.getByRole('button'))
+  console.log('після клацання: батько', parents, '| дитина', children)
+})
 ```
 
 ```text
@@ -474,7 +550,15 @@ console.log('після клацання: батько', parents, '| дитин�
 React викликав компонент. Кожен рядок ми запустили в jsdom через Testing Library, а в браузері не запускали. Її обгортка
 `act` змушує React завершити роботу відразу після події:
 
+Файл `spa/src/lab/f1-d08/batch-cases.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/batch-cases.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 let renders = 0
 function Batch() {
   renders = renders + 1 // кожен виклик компонента додає одиницю
@@ -499,12 +583,15 @@ async function count(name: string, action: () => Promise<void>) {
 }
 const button = (name: string) => screen.getByRole('button', { name })
 
-render(<Batch />)
-await count('два set в обробнику', () => user.click(button('обробник')))
-await count('два set у setTimeout', () => user.click(button('таймер')))
-await count('set, await проміса, set', () => user.click(button('await проміса')))
-await count('set, await таймера, set', () => user.click(button('await таймера')))
-await count('подвійне клацання', () => user.dblClick(button('один set')))
+test('межі пакетування', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Batch />)
+  await count('два set в обробнику', () => user.click(button('обробник')))
+  await count('два set у setTimeout', () => user.click(button('таймер')))
+  await count('set, await проміса, set', () => user.click(button('await проміса')))
+  await count('set, await таймера, set', () => user.click(button('await таймера')))
+  await count('подвійне клацання', () => user.dblClick(button('один set')))
+})
 ```
 
 ```text
@@ -550,7 +637,15 @@ set, await таймера, set | рендерів: 2
 
 Візьмемо чергу, де є обидва види. Кнопка викликає чотири `set` поспіль, а `cups` спочатку дорівнює 1:
 
+Файл `spa/src/lab/f1-d08/queue-mixed.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/queue-mixed.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Till() {
   const [cups, setCups] = useState(1)
   function mixed() {
@@ -573,11 +668,14 @@ function Till() {
   )
 }
 
-render(<Till />)
-await user.click(screen.getByRole('button', { name: 'мішана' }))
-console.log(screen.getByText(/Чашок/).textContent)
-await user.click(screen.getByRole('button', { name: 'навпаки' }))
-console.log(screen.getByText(/Чашок/).textContent)
+test('мішана черга', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Till />)
+  await user.click(screen.getByRole('button', { name: 'мішана' }))
+  console.log(screen.getByText(/Чашок/).textContent)
+  await user.click(screen.getByRole('button', { name: 'навпаки' }))
+  console.log(screen.getByText(/Чашок/).textContent)
+})
 ```
 
 ```text
@@ -601,7 +699,15 @@ console.log(screen.getByText(/Чашок/).textContent)
 Сторінка каже, що React проходить чергу під час наступного рендеру, коли компонент викликає `useState`. Перевірмо, де
 стоять оновлювачі серед інших рядків:
 
+Файл `spa/src/lab/f1-d08/updater-time.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/updater-time.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Till() {
   console.log('рендер: початок')
   const [cups, setCups] = useState(0)
@@ -615,11 +721,14 @@ function Till() {
   return <button onClick={add}>Чашок: {cups}</button>
 }
 
-render(<Till />)
-console.log('--- перше клацання')
-await user.click(screen.getByRole('button'))
-console.log('--- друге клацання')
-await user.click(screen.getByRole('button'))
+test('коли виконується оновлювач', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Till />)
+  console.log('--- перше клацання')
+  await user.click(screen.getByRole('button'))
+  console.log('--- друге клацання')
+  await user.click(screen.getByRole('button'))
+})
 ```
 
 ```text
@@ -649,16 +758,41 @@ await user.click(screen.getByRole('button'))
 
 Висновок з цього простий: не робіть в оновлювачі нічого, що залежить від моменту виклику. Сторінка вимагає, щоб
 оновлювач був чистим і лише повертав результат. У `StrictMode`, тобто в перевірному режимі розробки, React викликає
-кожен оновлювач двічі й один результат відкидає. Перевіримо це на тому самому компоненті `Till`. Змінилося лише те, що
-компонент тепер показано всередині `StrictMode`, а наприкінці друкується текст кнопки:
+кожен оновлювач двічі й один результат відкидає. Перевіримо це на тому самому компоненті `Till`, який файл повторює з
+попереднього досліду. Змінилося лише те, що компонент тепер показано всередині `StrictMode`, а наприкінці друкується
+текст кнопки:
+
+Файл `spa/src/lab/f1-d08/updater-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/updater-strict.test.tsx --disable-console-intercept`:
 
 ```tsx
-render(<StrictMode><Till /></StrictMode>)
-console.log('--- перше клацання')
-await user.click(screen.getByRole('button'))
-console.log('--- друге клацання')
-await user.click(screen.getByRole('button'))
-console.log(screen.getByRole('button').textContent)
+// @vitest-environment jsdom
+import { StrictMode, useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+function Till() {
+  console.log('рендер: початок')
+  const [cups, setCups] = useState(0)
+  console.log('рендер: cups =', cups)
+  function add() {
+    console.log('обробник: початок')
+    setCups((c) => { console.log('  перший оновлювач, c =', c); return c + 1 })
+    setCups((c) => { console.log('  другий оновлювач, c =', c); return c + 1 })
+    console.log('обробник: кінець')
+  }
+  return <button onClick={add}>Чашок: {cups}</button>
+}
+
+test('оновлювачі в StrictMode', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<StrictMode><Till /></StrictMode>)
+  console.log('--- перше клацання')
+  await user.click(screen.getByRole('button'))
+  console.log('--- друге клацання')
+  await user.click(screen.getByRole('button'))
+  console.log(screen.getByRole('button').textContent)
+})
 ```
 
 ```text
@@ -701,23 +835,35 @@ console.log(screen.getByRole('button').textContent)
 Якщо нове значення збігається зі старим, React пропускає оновлення. Він порівнює значення через `Object.is`, тобто
 функцію, яка перевіряє, чи це те саме значення:
 
+Файл `spa/src/lab/f1-d08/same-value.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/same-value.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 let renders = 0
 function Same() {
   renders = renders + 1
   const [cups, setCups] = useState(1)
   return <><button onClick={() => setCups(1)}>Записати 1</button><button onClick={() => setCups(2)}>Записати 2</button><p>{cups}</p></>
 }
-const click = async (name: string) => {
-  await user.click(screen.getByRole('button', { name }))
-  console.log(name, '| рендерів усього:', renders)
-}
 
-render(<Same />)
-await click('Записати 1')
-await click('Записати 2')
-await click('Записати 2')
-await click('Записати 2')
+test('те саме значення', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  const click = async (name: string) => {
+    await user.click(screen.getByRole('button', { name }))
+    console.log(name, '| рендерів усього:', renders)
+  }
+
+  render(<Same />)
+  await click('Записати 1')
+  await click('Записати 2')
+  await click('Записати 2')
+  await click('Записати 2')
+})
 ```
 
 ```text
@@ -740,15 +886,26 @@ React ще раз викликає компонент, а вже потім пр
 
 **Оновлювач без `return`.** Запис `setCups((c) => { c + 1 })` має фігурні дужки, тому нічого не повертає:
 
+Файл `spa/src/lab/f1-d08/forgot-return.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/forgot-return.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Forgot() {
   const [cups, setCups] = useState(1)
   return <button onClick={() => setCups((c) => { c + 1 })}>Чашок: {cups}</button>
 }
 
-render(<Forgot />)
-await user.click(screen.getByRole('button'))
-console.log('на кнопці:', JSON.stringify(screen.getByRole('button').textContent))
+test('оновлювач без return', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Forgot />)
+  await user.click(screen.getByRole('button'))
+  console.log('на кнопці:', JSON.stringify(screen.getByRole('button').textContent))
+})
 ```
 
 ```text
@@ -763,7 +920,15 @@ console.log('на кнопці:', JSON.stringify(screen.getByRole('button').text
 викличе `other` і запише результат. Так само поводиться `useState(other)` при першому показі. Довідник радить
 дописувати стрілку: `setHandler(() => other)`. Ось усі три випадки на одному компоненті:
 
+Файл `spa/src/lab/f1-d08/function-in-state.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/function-in-state.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function basic() {
   console.log('React викликав basic')
   return 100
@@ -783,9 +948,12 @@ function Plan() {
   )
 }
 
-render(<Plan />)
-await user.click(screen.getByRole('button', { name: 'без стрілки' }))
-await user.click(screen.getByRole('button', { name: 'зі стрілкою' }))
+test('функція в стані', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Plan />)
+  await user.click(screen.getByRole('button', { name: 'без стрілки' }))
+  await user.click(screen.getByRole('button', { name: 'зі стрілкою' }))
+})
 ```
 
 ```text
@@ -815,7 +983,15 @@ React викликав premium
 обчислює нове значення зі старого. Подивімося на другий наслідок, якого немає на сторінці дня. Кнопка відкладає
 поповнення на секунду, а людина клацає тричі, поки ця секунда не минула:
 
+Файл `spa/src/lab/f1-d08/delayed.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/delayed.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
 function Delayed() {
   const [byValue, setByValue] = useState(0)
   const [byUpdater, setByUpdater] = useState(0)
@@ -828,14 +1004,16 @@ function Delayed() {
   return <button onClick={later}>Числом: {byValue}, оновлювачем: {byUpdater}</button>
 }
 
-vi.useFakeTimers({ shouldAdvanceTime: true })
-const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-render(<Delayed />)
-await timedUser.click(screen.getByRole('button'))
-await timedUser.click(screen.getByRole('button'))
-await timedUser.click(screen.getByRole('button'))
-await act(async () => { vi.advanceTimersByTime(1000) })
-console.log(screen.getByRole('button').textContent)
+test('таймер і знімок', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  render(<Delayed />)
+  await timedUser.click(screen.getByRole('button'))
+  await timedUser.click(screen.getByRole('button'))
+  await timedUser.click(screen.getByRole('button'))
+  await act(async () => { vi.advanceTimersByTime(1000) })
+  console.log(screen.getByRole('button').textContent)
+})
 ```
 
 ```text
@@ -859,13 +1037,22 @@ console.log(screen.getByRole('button').textContent)
 **Друга.** Testing Library після кожної дії чекає на справжній `setTimeout(0)`. Якщо таймери повністю зупинені, цього
 не станеться, і тест зависне. Перевірмо запис `vi.useFakeTimers()` без параметрів:
 
+Файл `spa/src/lab/f1-d08/fake-timers-hang.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/fake-timers-hang.test.tsx --disable-console-intercept`:
+
 ```tsx
-vi.useFakeTimers() // без параметрів таймери повністю зупинені
-const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-render(<button>Чашка</button>)
-console.log('клацаємо')
-await timedUser.click(screen.getByRole('button'))
-console.log('клацання завершилося')
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+test('таймери повністю зупинені', async () => {
+  vi.useFakeTimers() // без параметрів таймери повністю зупинені
+  const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  render(<button>Чашка</button>)
+  console.log('клацаємо')
+  await timedUser.click(screen.getByRole('button'))
+  console.log('клацання завершилося')
+})
 ```
 
 Із довгого звіту Vitest тут лишено рядок друку й рядок помилки:
@@ -881,15 +1068,24 @@ Error: Test timed out in 5000ms.
 Параметр `shouldAdvanceTime: true` змушує підроблений час іти разом зі справжнім, і тест проходить. Звідси побічний
 наслідок: підроблений час рухається й сам. Ось таймер на 1000 мс, який ми проматуємо лише на 999 мс:
 
+Файл `spa/src/lab/f1-d08/advance-time.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/advance-time.test.tsx --disable-console-intercept`:
+
 ```tsx
-vi.useFakeTimers({ shouldAdvanceTime: true })
-const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-const spy = vi.fn() // шпигун запам'ятовує кожен свій виклик
-render(<button onClick={() => setTimeout(spy, 1000)}>Запустити</button>)
-await timedUser.click(screen.getByRole('button'))
-console.log('викликів до проматування:', spy.mock.calls.length)
-vi.advanceTimersByTime(999)
-console.log('викликів після 999 мс:', spy.mock.calls.length)
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+test('час іде разом зі справжнім', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  const spy = vi.fn() // шпигун запам'ятовує кожен свій виклик
+  render(<button onClick={() => setTimeout(spy, 1000)}>Запустити</button>)
+  await timedUser.click(screen.getByRole('button'))
+  console.log('викликів до проматування:', spy.mock.calls.length)
+  vi.advanceTimersByTime(999)
+  console.log('викликів після 999 мс:', spy.mock.calls.length)
+})
 ```
 
 ```text
@@ -903,19 +1099,42 @@ console.log('викликів після 999 мс:', spy.mock.calls.length)
 
 Є ще третя особливість, яка стосується лише таймера, що змінює стан. Тоді проматування треба обгорнути в `await
 act(async () => { ... })`, як у прикладі вище, інакше React не встигне оновити екран до наступного рядка. Перевірмо це
-на тому самому компоненті `Delayed`. Проматування тепер стоїть без `act`, а порожній виклик `act` стоїть після друку:
+на тому самому компоненті `Delayed`, який файл повторює з досліду вище. Проматування тепер стоїть без `act`, а
+порожній виклик `act` стоїть після друку:
+
+Файл `spa/src/lab/f1-d08/delayed-no-act.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/delayed-no-act.test.tsx --disable-console-intercept`:
 
 ```tsx
-vi.useFakeTimers({ shouldAdvanceTime: true })
-const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-render(<Delayed />)
-await timedUser.click(screen.getByRole('button'))
-await timedUser.click(screen.getByRole('button'))
-await timedUser.click(screen.getByRole('button'))
-vi.advanceTimersByTime(1000)
-console.log('без act:', screen.getByRole('button').textContent)
-await act(async () => {}) // дає React завершити відкладену роботу
-console.log('після act:', screen.getByRole('button').textContent)
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+function Delayed() {
+  const [byValue, setByValue] = useState(0)
+  const [byUpdater, setByUpdater] = useState(0)
+  function later() {
+    setTimeout(() => {
+      setByValue(byValue + 1)
+      setByUpdater((n) => n + 1)
+    }, 1000)
+  }
+  return <button onClick={later}>Числом: {byValue}, оновлювачем: {byUpdater}</button>
+}
+
+test('проматування без act', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  render(<Delayed />)
+  await timedUser.click(screen.getByRole('button'))
+  await timedUser.click(screen.getByRole('button'))
+  await timedUser.click(screen.getByRole('button'))
+  vi.advanceTimersByTime(1000)
+  console.log('без act:', screen.getByRole('button').textContent)
+  await act(async () => {}) // дає React завершити відкладену роботу
+  console.log('після act:', screen.getByRole('button').textContent)
+})
 ```
 
 ```text
@@ -929,9 +1148,16 @@ console.log('після act:', screen.getByRole('button').textContent)
 
 Чому в завданні дня взагалі стоїть `onReport`, а не `alert`? Подивімося, що робить `alert` у jsdom:
 
+Файл `spa/src/lab/f1-d08/alert-jsdom.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/alert-jsdom.test.tsx --disable-console-intercept`:
+
 ```tsx
-const answer = window.alert('чашок: 0')
-console.log('alert повернув:', answer)
+// @vitest-environment jsdom
+import { test } from 'vitest'
+
+test('alert у jsdom', () => {
+  const answer = window.alert('чашок: 0')
+  console.log('alert повернув:', answer)
+})
 ```
 
 ```text
@@ -959,11 +1185,11 @@ alert повернув: undefined
 ## Зупинка після частини 2: перевірте себе
 
 **1. Кнопка викликає `setCups(cups + 2)`, `setCups(c => c * 2)`, `setCups(10)`, `setCups(c => c - 1)` при `cups = 1`.
-Що**
+Що буде після рендеру?**
 
 <details><summary>Відповідь</summary>
 
-буде після рендеру? 9. Черга дає 3, потім 6, потім заміну на 10, потім 9.
+9. Черга дає 3, потім 6, потім заміну на 10, потім 9.
 
 </details>
 
@@ -993,7 +1219,15 @@ Testing Library після дії чекає справжній `setTimeout(0)`,
 
 Зберемо все разом. Компонент `Till` має стан `cups`, початкове значення 1. Обробник робить чотири речі:
 
+Файл `spa/src/lab/f1-d08/one-click.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/one-click.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
 function Till() {
   const [cups, setCups] = useState(1)
   console.log('рендер: cups =', cups)
@@ -1006,12 +1240,14 @@ function Till() {
   return <button onClick={handleClick}>Чашок: {cups}</button>
 }
 
-vi.useFakeTimers({ shouldAdvanceTime: true })
-const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-render(<Till />)
-await timedUser.click(screen.getByRole('button'))
-console.log('на кнопці:', screen.getByRole('button').textContent)
-vi.advanceTimersByTime(1000)
+test('одне клацання від початку до кінця', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const timedUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  render(<Till />)
+  await timedUser.click(screen.getByRole('button'))
+  console.log('на кнопці:', screen.getByRole('button').textContent)
+  vi.advanceTimersByTime(1000)
+})
 ```
 
 ```text
@@ -1044,7 +1280,11 @@ vi.advanceTimersByTime(1000)
 У файлі `queue.ts` цей опис даних записано типом. Ось той самий шаблон на іншому прикладі: знижка задана або готовою
 ціною, або функцією від старої ціни.
 
-```tsx
+Файл `spa/src/lab/f1-d08/discount.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/discount.test.ts --disable-console-intercept`:
+
+```ts
+import { test } from 'vitest'
+
 type Discount = number | ((price: number) => number)
 
 function applyDiscount(price: number, discount: Discount): number {
@@ -1054,8 +1294,10 @@ function applyDiscount(price: number, discount: Discount): number {
   return discount
 }
 
-console.log(applyDiscount(100, 80))
-console.log(applyDiscount(100, (p) => p / 2))
+test('applyDiscount', () => {
+  console.log(applyDiscount(100, 80))
+  console.log(applyDiscount(100, (p) => p / 2))
+})
 ```
 
 ```text
@@ -1085,7 +1327,9 @@ console.log(applyDiscount(100, (p) => p / 2))
 | `setCups` у тілі компонента | мовчить | `react-hooks/set-state-in-render` | `Too many re-renders` |
 | `order.cups = 5; setOrder(order)` | мовчить | `react-hooks/immutability` | екран не змінюється |
 
-Останні чотири рядки таблиці можна перевірити таким файлом `src/mistakes.tsx`:
+Останні чотири рядки таблиці можна перевірити таким файлом:
+
+Файл `spa/src/lab/f1-d08/mistakes.tsx`:
 
 ```tsx
 import { useState } from 'react'
@@ -1114,17 +1358,25 @@ export function SameObject() {
 }
 ```
 
-Команда `npx tsc --noEmit -p tsconfig.app.json --pretty false` знаходить дві помилки:
+Команда `tsc` знаходить у ньому дві помилки:
 
 ```text
-src/mistakes.tsx(6,35): error TS2588: Cannot assign to 'cups' because it is a constant.
-src/mistakes.tsx(10,41): error TS2345: Argument of type '(c: number) => void' is not assignable to parameter of type 'SetStateAction<number>'.
+$ npx tsc --noEmit -p tsconfig.app.json --pretty false
+src/lab/f1-d08/mistakes.tsx(6,35): error TS2588: Cannot assign to 'cups' because it is a constant.
+src/lab/f1-d08/mistakes.tsx(10,41): error TS2345: Argument of type '(c: number) => void' is not assignable to parameter of type 'SetStateAction<number>'.
   Type '(c: number) => void' is not assignable to type '(prevState: number) => number'.
     Type 'void' is not assignable to type 'number'.
 ```
 
-Команда `npx eslint src/mistakes.tsx` знаходить три помилки. До кожної вона друкує довге пояснення зі шматком коду, тому
-тут лишено лише номер рядка й назву правила:
+Команда `npx eslint src/lab/f1-d08/mistakes.tsx` знаходить три помилки. До кожної вона друкує довге пояснення зі
+шматком коду. Тому ми просимо ESLint видати результат у форматі JSON, а короткий скрипт Node друкує з нього лише номер
+рядка й назву правила. Команду запускають з теки `spa`:
+
+```bash
+npx eslint src/lab/f1-d08/mistakes.tsx -f json | node -e "
+  const [file] = JSON.parse(require('fs').readFileSync(0))
+  for (const m of file.messages) console.log('рядок ' + m.line + ':', m.ruleId)"
+```
 
 ```text
 рядок 10: @typescript-eslint/no-unused-expressions
@@ -1132,31 +1384,38 @@ src/mistakes.tsx(10,41): error TS2345: Argument of type '(c: number) => void' is
 рядок 20: react-hooks/immutability
 ```
 
-Рядок 6 у цьому виводі відсутній, тому ESLint про `cups++` мовчить. Тепер запустимо ці компоненти у файлі
-`src/mistakes.test.tsx`, щоб побачити стовпець «Під час роботи»:
+Рядок 6 у цьому виводі відсутній, тому ESLint про `cups++` мовчить. Тепер запустимо ці компоненти у файлі тестів
+поруч, щоб побачити стовпець «Під час роботи». Файл імпортує чотири компоненти з `mistakes.tsx`:
+
+Файл `spa/src/lab/f1-d08/mistakes.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d08/mistakes.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
 import { Increment, InBody, NoReturn, SameObject } from './mistakes'
 
-window.addEventListener('error', (event) => {
-  event.preventDefault() // не даємо jsdom друкувати весь стек, беремо лише текст помилки
-  console.log('помилка в обробнику:', String(event.error))
+test('помилки під час роботи', () => {
+  window.addEventListener('error', (event) => {
+    event.preventDefault() // не даємо jsdom друкувати весь стек, беремо лише текст помилки
+    console.log('помилка в обробнику:', String(event.error))
+  })
+  const first = render(<Increment />)
+  fireEvent.click(screen.getByRole('button'))
+  first.unmount()
+  const second = render(<NoReturn />)
+  fireEvent.click(screen.getByRole('button'))
+  console.log('на кнопці:', JSON.stringify(screen.getByRole('button').textContent))
+  second.unmount()
+  try {
+    render(<InBody />)
+  } catch (error) {
+    console.log('помилка під час рендеру:', (error as Error).message)
+  }
+  render(<SameObject />)
+  fireEvent.click(screen.getByRole('button'))
+  console.log('на кнопці:', screen.getByRole('button').textContent)
 })
-const first = render(<Increment />)
-fireEvent.click(screen.getByRole('button'))
-first.unmount()
-const second = render(<NoReturn />)
-fireEvent.click(screen.getByRole('button'))
-console.log('на кнопці:', JSON.stringify(screen.getByRole('button').textContent))
-second.unmount()
-try {
-  render(<InBody />)
-} catch (error) {
-  console.log('помилка під час рендеру:', (error as Error).message)
-}
-render(<SameObject />)
-fireEvent.click(screen.getByRole('button'))
-console.log('на кнопці:', screen.getByRole('button').textContent)
 ```
 
 ```text
@@ -1169,7 +1428,9 @@ console.log('на кнопці:', screen.getByRole('button').textContent)
 Рядки виводу йдуть у тому самому порядку, що й компоненти у файлі. Останній рядок показує, що кнопка лишилася зі старим
 числом, хоча `order.cups` уже дорівнює 5.
 
-Перші чотири рядки таблиці перевіряє ось такий файл `src/silent.tsx`. Обробник `addThree` узято з початку лекції:
+Перші чотири рядки таблиці перевіряє ось такий файл. Обробник `addThree` узято з початку лекції:
+
+Файл `spa/src/lab/f1-d08/silent.tsx`:
 
 ```tsx
 import { useState } from 'react'
