@@ -15,6 +15,15 @@
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
 
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d18/`. Файл, ім'я
+якого закінчується на `.test.tsx`, Vitest запускає як тест, а над ним стоїть команда, яка запускає його з теки `spa`.
+Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log` одразу, без
+службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок Vitest ми не
+показуємо. Кілька файлів теки не є тестами: у них лежать замінник служби доставки й компоненти, які перевіряє лінтер.
+Частина прикладів навмисно порушує правила, і лінтер знайде ці порушення, коли перевірятиме увесь `spa/src`. Тому, коли
+ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f1-d18/`. Практика дня лежить в іншій теці,
+`spa/src/lessons/f1-d18/`, і від цього не постраждає.
+
 Практика дня просить зробити вибір кімнати чату й перемикач теми сповіщень. Щоб не показувати готового розв'язку,
 лекція бере інший об'єкт: сторінку, яка стежить за кур'єром, номер замовлення й одиниці відстані.
 
@@ -42,10 +51,10 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Життєвий цикл ефекту | скарга на зайве перепідключення; життєвий цикл компонента і життєвий цикл ефекту; порядок рендеру, старого прибирання й нового ефекту; як React вирішує перезапустити ефект; пастка «при монтуванні»; реактивні значення; кожен ефект синхронізує одну річ | 25 хвилин | пояснити, коли React перезапустить ефект, і правильно скласти список залежностей |
-| 2 | Події ефекту | обробник чи ефект; два неправильні виходи й `useEffectEvent`; як подія ефекту бачить найновіше значення; де її можна викликати; подія ефекту не ховає залежність; аргумент чи найновіше значення; запитання за всю лекцію | 30 хвилин | прочитати в ефекті свіже значення через `useEffectEvent`, не додаючи його в залежності |
+| 1 | Життєвий цикл ефекту | скарга на зайве перепідключення; життєвий цикл компонента і життєвий цикл ефекту; порядок рендеру, старого прибирання й нового ефекту; як React вирішує перезапустити ефект; пастка «при монтуванні»; реактивні значення; кожен ефект синхронізує одну річ | 30 хвилин | пояснити, коли React перезапустить ефект, і правильно скласти список залежностей |
+| 2 | Події ефекту | обробник чи ефект; два неправильні виходи й `useEffectEvent`; як подія ефекту бачить найновіше значення; де її можна викликати; подія ефекту не ховає залежність; аргумент чи найновіше значення; запитання за всю лекцію | 35 хвилин | прочитати в ефекті свіже значення через `useEffectEvent`, не додаючи його в залежності |
 
-**Разом на всю лекцію:** 55 хвилин.
+**Разом на всю лекцію:** 65 хвилин.
 
 ## Частина 1 з 2. Життєвий цикл ефекту
 
@@ -66,8 +75,10 @@
 Усі досліди лекції беруть ці функції з одного файлу. Справжньої мережі в ньому немає, а функція `step` виконує одну дію
 тесту й друкує один рядок: назву дії й усе, що за цю дію потрапило в журнал.
 
+Файл `spa/src/lab/f1-d18/tracking.ts`:
+
 ```ts
-// src/tracking.ts
+// Замінник служби доставки: журнал дій і канали без справжньої мережі.
 export type Units = 'km' | 'mi'
 
 export function formatDistance(km: number, units: Units): string {
@@ -128,6 +139,8 @@ export function step<T>(name: string, action: () => T): T {
 
 Перша спроба виглядає розумно:
 
+Частина файла `spa/src/lab/f1-d18/deps.test.tsx`, окремо не запускається:
+
 ```tsx
 function TrackerDeps({ orderId, units }: { orderId: string; units: Units }) {
   useEffect(() => {
@@ -142,20 +155,32 @@ function TrackerDeps({ orderId, units }: { orderId: string; units: Units }) {
 }
 ```
 
-Тест показує компонент, надсилає відстань, перемикає одиниці й надсилає ще одну відстань. Компоненти лекції й тести
-лежать в одному файлі `src/tracker.test.tsx`, а всі наступні приклади дописуються в нього ж:
+Тест показує компонент, надсилає відстань, перемикає одиниці й надсилає ще одну відстань. Компонент і тест лежать в
+одному файлі, а кожен наступний дослід має власний файл:
+
+Файл `spa/src/lab/f1-d18/deps.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/deps.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
-import { StrictMode, useEffect, useEffectEvent, useRef } from 'react'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, test, vi } from 'vitest'
-import {
-  createTracking, formatDistance, logVisit, notify, say, sendPosition, step, type Units,
-} from './tracking'
+import { useEffect } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { createTracking, formatDistance, notify, sendPosition, step, type Units } from './tracking'
 
 // Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
 afterEach(cleanup)
+
+function TrackerDeps({ orderId, units }: { orderId: string; units: Units }) {
+  useEffect(() => {
+    const tracking = createTracking(orderId)
+    tracking.onPosition((km) => {
+      notify(`Кур'єр за ${formatDistance(km, units)}`)
+    })
+    tracking.open()
+    return () => tracking.close()
+  }, [orderId, units])
+  return <h1>Замовлення {orderId}</h1>
+}
 
 test('одиниці в залежностях', () => {
   const view = step('одиниці в залежностях, показ', () =>
@@ -169,9 +194,7 @@ test('одиниці в залежностях', () => {
 })
 ```
 
-Перший рядок файлу просить Vitest запускати його під jsdom. Команда
-`npx vitest run src/tracker.test.tsx --disable-console-intercept` запускає файл, а прапорець у кінці прибирає службові
-рядки навколо `console.log`. Цей тест друкує таке:
+Перший рядок файлу просить Vitest запускати його під jsdom. Цей тест друкує таке:
 
 ```text
 одиниці в залежностях, показ | відкрито A-17
@@ -198,6 +221,8 @@ test('одиниці в залежностях', () => {
 станом, а функція прибирання **зупиняє** цю синхронізацію. Подивімося на ефект без одиниць, який записує ще й кожен
 рендер:
 
+Частина файла `spa/src/lab/f1-d18/five-events.test.tsx`, окремо не запускається:
+
 ```tsx
 function TrackerOne({ orderId }: { orderId: string }) {
   say(`рендер ${orderId}`)
@@ -215,7 +240,30 @@ function TrackerOne({ orderId }: { orderId: string }) {
 Запис під час рендеру порушує чистоту компонента, і ми робимо його лише для цього досліду. Тест проводить компонент
 через п'ять подій:
 
+Файл `spa/src/lab/f1-d18/five-events.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/five-events.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { createTracking, say, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function TrackerOne({ orderId }: { orderId: string }) {
+  say(`рендер ${orderId}`)
+  useEffect(() => {
+    const tracking = createTracking(orderId)
+    tracking.open()
+    return () => {
+      tracking.close()
+    }
+  }, [orderId])
+  return <h1>Замовлення {orderId}</h1>
+}
+
 test('пʼять подій', () => {
   const view = step('показ A-17', () => render(<TrackerOne orderId="A-17" />))
   step('новий рендер, те саме A-17', () => view.rerender(<TrackerOne orderId="A-17" />))
@@ -266,7 +314,30 @@ test('пʼять подій', () => {
 Тема «Синхронізація ефектами» показала, що `<StrictMode>` у розробці робить зайвий цикл запуску й зупинки. Цей тест
 запускає той самий компонент у цьому режимі:
 
+Файл `spa/src/lab/f1-d18/one-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/one-strict.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { createTracking, say, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function TrackerOne({ orderId }: { orderId: string }) {
+  say(`рендер ${orderId}`)
+  useEffect(() => {
+    const tracking = createTracking(orderId)
+    tracking.open()
+    return () => {
+      tracking.close()
+    }
+  }, [orderId])
+  return <h1>Замовлення {orderId}</h1>
+}
+
 test('TrackerOne під StrictMode', () => {
   const show = (orderId: string) => (
     <StrictMode>
@@ -311,7 +382,18 @@ StrictMode, компонент зник | закрито B-42
 Перший рядок таблиці дає найгрубішу версію нашої скарги. Той самий ефект без масиву реагує навіть на рендер із
 незмінними пропсами:
 
+Файл `spa/src/lab/f1-d18/no-array.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/no-array.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { createTracking, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 function NoArray({ orderId }: { orderId: string }) {
   useEffect(() => {
     const tracking = createTracking(orderId)
@@ -339,6 +421,8 @@ test('без масиву', () => {
 Людина, яка думає категоріями компонента, каже собі: «Мені треба підключитися при монтуванні й відключитися при
 розмонтуванні, отже, порожній масив». Перевірмо це:
 
+Частина файла `spa/src/lab/f1-d18/on-mount.test.tsx`, окремо не запускається:
+
 ```tsx
 function OnMount({ orderId }: { orderId: string }) {
   useEffect(() => {
@@ -353,7 +437,28 @@ function OnMount({ orderId }: { orderId: string }) {
 
 Тест показує компонент із A-17, переводить його на B-42 і друкує заголовок з екрана:
 
+Файл `spa/src/lab/f1-d18/on-mount.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/on-mount.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { createTracking, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function OnMount({ orderId }: { orderId: string }) {
+  useEffect(() => {
+    const tracking = createTracking(orderId)
+    tracking.open()
+    return () => tracking.close()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return <h1>Замовлення {orderId}</h1>
+}
+
 test('порожній масив', () => {
   const view = step('порожній масив, показ', () => render(<OnMount orderId="A-17" />))
   step('порожній масив, перехід на B-42', () => view.rerender(<OnMount orderId="B-42" />))
@@ -370,18 +475,36 @@ test('порожній масив', () => {
 Екран показує B-42, а канал досі підключений до A-17, бо при переході журнал лишився порожнім. Сповіщення надходитимуть
 про чуже замовлення, і жодна помилка про це не повідомить. Коментар у коді вимкнув правило лінту для наступного рядка.
 
-Перевірмо, що каже лінт без коментаря. Покладіть компонент в окремий файл `src/OnMount.tsx` і видаліть рядок із
-коментарем. Перед словом `function` допишіть `export`, а над компонентом поставте два рядки імпорту: перший бере
-`useEffect` з `react`, другий бере `createTracking` з `./tracking`. Команда
-`npx eslint src/OnMount.tsx; echo "код завершення $?"` друкує шлях до файлу, а під ним такі рядки:
+Перевірмо, що каже лінт без коментаря. Ось той самий компонент в окремому файлі, уже без рядка з
+коментарем:
+
+Файл `spa/src/lab/f1-d18/OnMount.tsx`:
+
+```tsx
+import { useEffect } from 'react'
+import { createTracking } from './tracking'
+
+export function OnMount({ orderId }: { orderId: string }) {
+  useEffect(() => {
+    const tracking = createTracking(orderId)
+    tracking.open()
+    return () => tracking.close()
+  }, [])
+  return <h1>Замовлення {orderId}</h1>
+}
+```
+
+Команда `npx eslint src/lab/f1-d18/OnMount.tsx; echo "код завершення $?"`, запущена з теки `spa`, друкує шлях до файлу,
+а під ним такі рядки:
 
 ```text
-  8:6  warning  React Hook useEffect has a missing dependency: 'orderId'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+src/lab/f1-d18/OnMount.tsx
+  9:6  warning  React Hook useEffect has a missing dependency: 'orderId'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
 ✖ 1 problem (0 errors, 1 warning)
 код завершення 0
 ```
 
-Запис `8:6` на початку означає восьмий рядок файлу й шосту позицію в ньому, тобто масив `[]`.
+Запис `9:6` на початку означає дев'ятий рядок файлу й шосту позицію в ньому, тобто масив `[]`.
 
 Зверніть увагу на останній рядок. Правило `exhaustive-deps` за замовчуванням дає попередження, а не помилку, тому
 команда `eslint` завершується успішно, і попередження легко пропустити.
@@ -399,7 +522,11 @@ test('порожній масив', () => {
 Подивімося, як лінт ставиться до різних значень. Ефект нижче читає чотири значення, а лінт вимагає записати в список
 лише одне з них:
 
+Файл `spa/src/lab/f1-d18/Stable.tsx`:
+
 ```tsx
+import { useEffect, useRef, useState } from 'react'
+
 const BASE = 'https://example.test'
 export function Stable({ orderId }: { orderId: string }) {
   const [n, setN] = useState(0)
@@ -434,7 +561,11 @@ export function Stable({ orderId }: { orderId: string }) {
 Деякі значення змінюються без участі React. Лекція «Ref» пояснила, що запис у `ref.current` не викликає рендеру.
 Значення `location.pathname` змінює браузер. Спробуймо записати їх у список:
 
+Файл `spa/src/lab/f1-d18/Mutable.tsx`:
+
 ```tsx
+import { useEffect, useRef } from 'react'
+
 export function Mutable() {
   const seen = useRef(0)
   useEffect(() => {
@@ -444,7 +575,7 @@ export function Mutable() {
 }
 ```
 
-Команда `npx eslint` на цьому компоненті серед інших рядків друкує попередження й помилку:
+Команда `npx eslint src/lab/f1-d18/Mutable.tsx` серед інших рядків друкує попередження й помилку:
 
 ```text
 React Hook useEffect has unnecessary dependencies: 'location.pathname' and 'seen.current'. Either exclude them or remove the dependency array. Mutable values like 'seen.current' aren't valid dependencies because mutating them doesn't re-render the component
@@ -462,6 +593,8 @@ Error: Cannot access refs during render
 виклик в уже наявний ефект, бо його запускає той самий номер. Припустімо також, що згодом адреса сервера каналу стала
 змінною:
 
+Частина файла `spa/src/lab/f1-d18/one-two-effects.test.tsx`, окремо не запускається:
+
 ```tsx
 function OneEffect({ orderId, server }: { orderId: string; server: string }) {
   useEffect(() => {
@@ -476,7 +609,28 @@ function OneEffect({ orderId, server }: { orderId: string; server: string }) {
 
 Той самий код можна записати двома ефектами. Тест запускає обидва варіанти й змінює лише сервер:
 
+Файл `spa/src/lab/f1-d18/one-two-effects.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/one-two-effects.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { createTracking, logVisit, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function OneEffect({ orderId, server }: { orderId: string; server: string }) {
+  useEffect(() => {
+    logVisit(orderId)
+    const tracking = createTracking(`${server}/${orderId}`)
+    tracking.open()
+    return () => tracking.close()
+  }, [orderId, server])
+  return null
+}
+
 function TwoEffects({ orderId, server }: { orderId: string; server: string }) {
   // Запис відвідування залежить лише від номера.
   useEffect(() => {
@@ -587,6 +741,8 @@ A-17. Функцію прибирання створено під час рен�
 
 Приберемо `units` зі списку й заглушимо лінт коментарем:
 
+Частина файла `spa/src/lab/f1-d18/silenced.test.tsx`, окремо не запускається:
+
 ```tsx
 function TrackerSilenced({ orderId, units }: { orderId: string; units: Units }) {
   useEffect(() => {
@@ -604,7 +760,31 @@ function TrackerSilenced({ orderId, units }: { orderId: string; units: Units }) 
 
 Тест повторює дії з першого тесту, а показ компонента стоїть поза `step`, тому у вивід не потрапляє:
 
+Файл `spa/src/lab/f1-d18/silenced.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/silenced.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { createTracking, formatDistance, notify, sendPosition, step, type Units } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function TrackerSilenced({ orderId, units }: { orderId: string; units: Units }) {
+  useEffect(() => {
+    const tracking = createTracking(orderId)
+    tracking.onPosition((km) => {
+      notify(`Кур'єр за ${formatDistance(km, units)}`)
+    })
+    tracking.open()
+    return () => tracking.close()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId])
+  return <h1>Замовлення {orderId}</h1>
+}
+
 test('вимкнений лінт', () => {
   const view = render(<TrackerSilenced orderId="A-17" units="km" />)
   step('вимкнений лінт, 5 км', () => sendPosition(5))
@@ -631,8 +811,13 @@ test('вимкнений лінт', () => {
 Хук `useEffectEvent` виносить нереактивну частину з ефекту. Функцію, яку він повертає, називають **подією ефекту**,
 англійською Effect Event:
 
+Файл `spa/src/lab/f1-d18/tracker-event.tsx`:
+
 ```tsx
-function TrackerEvent({ orderId, units }: { orderId: string; units: Units }) {
+import { useEffect, useEffectEvent } from 'react'
+import { createTracking, formatDistance, notify, type Units } from './tracking'
+
+export function TrackerEvent({ orderId, units }: { orderId: string; units: Units }) {
   const onPosition = useEffectEvent((km: number) => {
     notify(`Кур'єр за ${formatDistance(km, units)}`)
   })
@@ -662,7 +847,18 @@ function TrackerEvent({ orderId, units }: { orderId: string; units: Units }) {
 
 Тест повторює ті самі дії, а потім ще переводить компонент на інше замовлення, надсилає відстань і прибирає компонент:
 
+Файл `spa/src/lab/f1-d18/event.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/event.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { sendPosition, step } from './tracking'
+import { TrackerEvent } from './tracker-event.tsx'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 test('подія ефекту', () => {
   const view = step('подія ефекту, показ', () =>
     render(<TrackerEvent orderId="A-17" units="km" />),
@@ -708,7 +904,19 @@ test('подія ефекту', () => {
 нового рядка про підключення. Під `<StrictMode>` компонент дав той самий результат, лише з додатковим циклом при
 показі:
 
+Файл `spa/src/lab/f1-d18/event-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/event-strict.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { step, type Units } from './tracking'
+import { TrackerEvent } from './tracker-event.tsx'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 test('подія ефекту під StrictMode', () => {
   const show = (units: Units) => (
     <StrictMode>
@@ -735,7 +943,18 @@ test('подія ефекту під StrictMode', () => {
 функція читає `units` останнього рендеру? Ось дослід. Перший ефект зберігає функцію першого рендеру й один раз викликає
 її, а другий викликає її при кожній зміні одиниць. Окремо порівняємо самі функції двох рендерів:
 
+Файл `spa/src/lab/f1-d18/first-function.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/first-function.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useEffectEvent, useRef } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { say, step, type Units } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
 function FirstFunction({ units }: { units: Units }) {
   const read = useEffectEvent(() => `перша функція бачить ${units}`)
   const first = useRef<() => string>(() => '')
@@ -788,8 +1007,10 @@ test('функція першого рендеру', () => {
 ефект перезапускатиметься після кожного рендеру, і помилка буде помітна одразу. Компонент покладено в окремий файл, щоб
 перевірити його лінтом:
 
+Файл `spa/src/lab/f1-d18/InDeps.tsx`:
+
 ```tsx
-// src/InDeps.tsx
+// Подію ефекту тут навмисно записано в список залежностей.
 import { useEffect, useEffectEvent } from 'react'
 import { say } from './tracking'
 
@@ -805,10 +1026,19 @@ export function InDeps({ orderId }: { orderId: string }) {
 }
 ```
 
-Тест у файлі `src/tracker.test.tsx` показує компонент і рендерить його ще двічі з тим самим номером:
+Тест показує компонент і рендерить його ще двічі з тим самим номером:
+
+Файл `spa/src/lab/f1-d18/in-deps.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/in-deps.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { step } from './tracking'
 import { InDeps } from './InDeps'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
 
 test('подія в залежностях', () => {
   step('подія в залежностях, три рендери', () => {
@@ -819,7 +1049,7 @@ test('подія в залежностях', () => {
 })
 ```
 
-Перший рядок нижче надрукував тест, а другий надрукувала команда `npx eslint src/InDeps.tsx`:
+Перший рядок нижче надрукував тест, а другий надрукувала команда `npx eslint src/lab/f1-d18/InDeps.tsx`:
 
 ```text
 подія в залежностях, три рендери | відкрито A-17, прибрано, відкрито A-17, прибрано, відкрито A-17
@@ -831,8 +1061,10 @@ test('подія в залежностях', () => {
 Подію ефекту можна викликати лише всередині ефекту чи іншої події ефекту того самого компонента. Лінт перевіряє це
 правилом `rules-of-hooks`. Файл нижче пробує всі місця виклику:
 
+Файл `spa/src/lab/f1-d18/Places.tsx`:
+
 ```tsx
-// src/Places.tsx
+// Кожен компонент нижче викликає подію ефекту в іншому місці.
 import { useEffect, useEffectEvent } from 'react'
 import { say } from './tracking'
 
@@ -877,7 +1109,7 @@ export function InOwnHook() {
 }
 ```
 
-Команда `npx eslint src/Places.tsx` під шляхом до файлу друкує чотири помилки:
+Команда `npx eslint src/lab/f1-d18/Places.tsx` під шляхом до файлу друкує чотири помилки:
 
 ```text
   25:3   error  `onPing` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component                                                      react-hooks/rules-of-hooks
@@ -890,8 +1122,17 @@ export function InOwnHook() {
 Рядки 25, 31, 36 і 41 належать компонентам `DuringRender`, `InClick`, `AsProp` і `InOwnHook`. Компонент
 `InEffect` лежить вище, і для нього лінт нічого не надрукував. Тест запускає два компоненти, щоб побачити, що станеться під час виконання:
 
+Файл `spa/src/lab/f1-d18/places.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/places.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { step } from './tracking'
 import { DuringRender, InClick } from './Places'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
 
 test('виклик під час рендеру', () => {
   try {
@@ -932,6 +1173,8 @@ test('виклик в обробнику', () => {
 Подія ефекту дає спокусу прибирати з ефекту все, що заважає. Тут вона дає ту саму помилку, що й порожній масив, тільки
 тепер її не бачить навіть лінт:
 
+Частина файла `spa/src/lab/f1-d18/hides.test.tsx`, окремо не запускається:
+
 ```tsx
 function Hides({ orderId }: { orderId: string }) {
   const onOpen = useEffectEvent(() => {
@@ -947,7 +1190,29 @@ function Hides({ orderId }: { orderId: string }) {
 
 Тест робить те саме, що й тест для порожнього масиву:
 
+Файл `spa/src/lab/f1-d18/hides.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/hides.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useEffectEvent } from 'react'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, test } from 'vitest'
+import { createTracking, step } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function Hides({ orderId }: { orderId: string }) {
+  const onOpen = useEffectEvent(() => {
+    const tracking = createTracking(orderId)
+    tracking.open()
+  })
+  useEffect(() => {
+    onOpen()
+  }, [])
+  return <h1>Замовлення {orderId}</h1>
+}
+
 test('сховане замовлення', () => {
   const view = step('сховане замовлення, показ', () => render(<Hides orderId="A-17" />))
   step('сховане замовлення, перехід на B-42', () => view.rerender(<Hides orderId="B-42" />))
@@ -976,6 +1241,8 @@ test('сховане замовлення', () => {
 «стежимо за замовленням» через дві секунди після відкриття. Користувач швидко перейшов з A-17 на B-42. Є два способи
 записати подію:
 
+Частина файла `spa/src/lab/f1-d18/delayed.test.tsx`, окремо не запускається:
+
 ```tsx
 function DelayedArg({ orderId, units }: { orderId: string; units: Units }) {
   const onOpened = useEffectEvent((openedId: string) => {
@@ -992,7 +1259,28 @@ function DelayedArg({ orderId, units }: { orderId: string; units: Units }) {
 номер аргументом. Заради цього досліду ефекти не мають прибирання, тому обидва таймери спрацьовують. Ось перший спосіб і
 тест, який перевіряє обидва. Фальшиві таймери Vitest дають тесту перемотати дві секунди без справжнього очікування:
 
+Файл `spa/src/lab/f1-d18/delayed.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/delayed.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useEffectEvent } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, test, vi } from 'vitest'
+import { notify, step, type Units } from './tracking'
+
+// Прибирає компонент після кожного тесту, тому його канал не отримає чужих відстаней.
+afterEach(cleanup)
+
+function DelayedArg({ orderId, units }: { orderId: string; units: Units }) {
+  const onOpened = useEffectEvent((openedId: string) => {
+    notify(`Стежимо за ${openedId}, одиниці ${units}`)
+  })
+  useEffect(() => {
+    setTimeout(() => onOpened(orderId), 2000)
+  }, [orderId])
+  return null
+}
+
 function DelayedInside({ orderId }: { orderId: string }) {
   const onOpened = useEffectEvent(() => {
     notify(`Стежимо за ${orderId}`)
@@ -1039,6 +1327,8 @@ test('аргумент чи найновіше значення', () => {
 Практика цього плану йде за рецептом книжки How to Design Programs. Рецепт вимагає прикладів із відомим результатом, а
 вони можливі для функцій, які обчислюють значення. Сьогоднішній код легко поділити за цим принципом. Перетворення
 відстані на текст є чистою функцією, яку можна перевірити рівностями:
+
+Уривок, окремо не запускається:
 
 ```ts
 export function formatDistance(km: number, units: 'km' | 'mi'): string {

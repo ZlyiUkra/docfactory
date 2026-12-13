@@ -11,7 +11,9 @@
 Приклади в документації React написані на JavaScript у файлах `.js`, а ваш проєкт написано на TypeScript у файлах
 `.tsx`. Глави показують вікна з кодом, які можна запускати просто на сторінці, і в них консоль показує журнал
 підключень. Самі ці вікна ми не запускали. Приклади цього розбору запущено на React 19.3 у Vitest під jsdom, тобто в
-імітації браузера всередині Node. Глава `Separating Events from Effects` показує приклад, дуже близький до вашої
+імітації браузера всередині Node. Приклад зі сторінки документації лежить у тій самій теці `spa/src/lab/f1-d18/`, що й
+приклади лекції, у файлі `.test.jsx`, тобто на JavaScript, як на сторінці. Над файлом стоїть команда, яку виконують із
+теки `spa`, а під ним те, що надрукував запуск. Глава `Separating Events from Effects` показує приклад, дуже близький до вашої
 практики, тому його код відкривайте після власної спроби.
 
 ## `Lifecycle of Reactive Effects`
@@ -37,7 +39,93 @@
 
 **`Why synchronization may need to happen more than once`.** Користувач обрав іншу кімнату. Екран уже показує нову
 кімнату, а ефект досі підключений до старої. Глава підкреслює, що ви вже навчили React обох потрібних дій, тому йому
-лишається виконати їх у правильному порядку.
+лишається виконати їх у правильному порядку. Ось живий приклад глави у файлі тесту. Тест відкриває чат, вибирає
+кімнату `travel` і закриває чат, а рядки з трьома дефісами друкує сам тест, щоб було видно, яка дія що спричинила:
+
+Файл `spa/src/lab/f1-d18/docs-rooms.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d18/docs-rooms.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { StrictMode, useState, useEffect } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Lifecycle of Reactive Effects, розділ How React verifies that your Effect can re-synchronize.
+// Файли App.js і chat.js зібрано в один, тому рядок import createConnection прибрано, а також прибрано export.
+// Пісочниця сторінки показує застосунок у StrictMode, тому тест робить те саме.
+const serverUrl = 'https://localhost:1234';
+
+function ChatRoom({ roomId }) {
+  useEffect(() => {
+    const connection = createConnection(serverUrl, roomId);
+    connection.connect();
+    return () => connection.disconnect();
+  }, [roomId]);
+  return <h1>Welcome to the {roomId} room!</h1>;
+}
+
+function App() {
+  const [roomId, setRoomId] = useState('general');
+  const [show, setShow] = useState(false);
+  return (
+    <>
+      <label>
+        Choose the chat room:{' '}
+        <select
+          value={roomId}
+          onChange={e => setRoomId(e.target.value)}
+        >
+          <option value="general">general</option>
+          <option value="travel">travel</option>
+          <option value="music">music</option>
+        </select>
+      </label>
+      <button onClick={() => setShow(!show)}>
+        {show ? 'Close chat' : 'Open chat'}
+      </button>
+      {show && <hr />}
+      {show && <ChatRoom roomId={roomId} />}
+    </>
+  );
+}
+
+function createConnection(serverUrl, roomId) {
+  // A real implementation would actually connect to the server
+  return {
+    connect() {
+      console.log('✅ Connecting to "' + roomId + '" room at ' + serverUrl + '...');
+    },
+    disconnect() {
+      console.log('❌ Disconnected from "' + roomId + '" room at ' + serverUrl);
+    }
+  };
+}
+
+test('кімната відкривається, змінюється й закривається', () => {
+  render(<StrictMode><App /></StrictMode>)
+  console.log('--- Open chat')
+  fireEvent.click(screen.getByRole('button'))
+  console.log('--- вибрано travel')
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'travel' } })
+  console.log('--- Close chat')
+  fireEvent.click(screen.getByRole('button'))
+})
+```
+
+```text
+--- Open chat
+✅ Connecting to "general" room at https://localhost:1234...
+❌ Disconnected from "general" room at https://localhost:1234
+✅ Connecting to "general" room at https://localhost:1234...
+--- вибрано travel
+❌ Disconnected from "general" room at https://localhost:1234
+✅ Connecting to "travel" room at https://localhost:1234...
+--- Close chat
+❌ Disconnected from "travel" room at https://localhost:1234
+```
+
+Перші три рядки після відкриття чату дала перевірка `<StrictMode>`, про яку глава каже нижче. Зміна кімнати дала два
+рядки: спершу прибирання старої кімнати, потім підключення нової.
 
 **`How React re-synchronizes your Effect`.** Цей підрозділ описує порядок покроково: спершу прибирання від старого
 запуску, яке бачить старий номер кімнати, а потім тіло ефекту нового рендеру. Лекція показала цей порядок журналом із
