@@ -13,6 +13,14 @@
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
 
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d11/`. Файл, ім'я
+якого закінчується на `.test.tsx` чи `.test.ts`, Vitest запускає як тест, а над ним стоїть команда, яка запускає його
+з теки `spa`. Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log`
+одразу, без службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок
+Vitest ми не показуємо. Частина прикладів навмисно містить помилки, і `tsc` та лінтер знайдуть їх, коли
+перевірятимуть увесь `spa/src`. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку
+`spa/src/lab/f1-d11/`. Практика дня лежить в іншій теці, `spa/src/lessons/f1-d11/`, і від цього не постраждає.
+
 **Після лекції ви зможете пояснити:**
 
 - чому екран показує застарілі дані, хоча компонент викликано знову;
@@ -36,11 +44,11 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Перші правила й обчислене значення | телефонна книга, яка розходиться сама з собою; п'ять правил і одна мета; об'єднувати те, що змінюється разом; уникати суперечностей; не зберігати те, що можна обчислити; скільки коштує обчислення; чому не ефект | 25 хвилин | знайти в стані значення, яке можна обчислити, і перенести його обчислення в тіло компонента |
-| 2 | Пропс, `id` і плоска таблиця | чому пропс не кладуть у стан і коли `useState(initialValue)` правильний; `defaultValue` як ще одна копія; `id` замість копії обраного; п'ять тонкощів запису з `id`; дерево проти плоскої таблиці; що треба знати про плоску таблицю | 25 хвилин | зберігати обране як `id`, оновлювати чернетку з пропса через `key` і вибрати між деревом і плоскою таблицею |
+| 1 | Перші правила й обчислене значення | телефонна книга, яка розходиться сама з собою; п'ять правил і одна мета; об'єднувати те, що змінюється разом; уникати суперечностей; не зберігати те, що можна обчислити; скільки коштує обчислення; чому не ефект | 35 хвилин | знайти в стані значення, яке можна обчислити, і перенести його обчислення в тіло компонента |
+| 2 | Пропс, `id` і плоска таблиця | чому пропс не кладуть у стан і коли `useState(initialValue)` правильний; `defaultValue` як ще одна копія; `id` замість копії обраного; п'ять тонкощів запису з `id`; дерево проти плоскої таблиці; що треба знати про плоску таблицю | 35 хвилин | зберігати обране як `id`, оновлювати чернетку з пропса через `key` і вибрати між деревом і плоскою таблицею |
 | 3 | Рецепт і підсумок | рецепт, у якому опис даних вирішує наперед; як рецепт рахує `useState`; хто яку помилку ловить; типові хибні уявлення; запитання за всю лекцію | 10 хвилин | спроєктувати стан нового екрана за рецептом і перевірити, що кожен факт лежить в одному місці |
 
-**Разом на всю лекцію:** 60 хвилин.
+**Разом на всю лекцію:** 80 хвилин.
 
 ## Частина 1 з 3. Перші правила й обчислене значення
 
@@ -52,6 +60,8 @@
 
 Ви пишете телефонну книгу. У ній є список контактів, лічильник над списком і панель обраного контакта. Ви додаєте стан
 для кожної речі, яку показує екран:
+
+Частина файла `spa/src/lab/f1-d11/phonebook.test.tsx`, окремо не запускається:
 
 ```tsx
 type Contact = { id: number; name: string }
@@ -93,8 +103,10 @@ function Phonebook() {
 
 Вимоги лекції «Об'єкти й масиви в стані» тут виконано: жодної мутації, усі масиви нові. Тест обирає Ірину, дописує до
 її імені пробіл і літеру К і видаляє двох людей. Після кожної дії тест друкує імена в полях і обидва абзаци. Компонент
-`Phonebook` і цей тест лежать в одному файлі, ім'я якого закінчується на `.test.tsx`. Рядки імпорту стоять на початку
-файла, над компонентом. Команда `npx vitest run` запускає такий файл:
+`Phonebook` і цей тест лежать в одному файлі. Ось увесь файл: імпорти вгорі, під ними компонент, функція `report`, яка
+друкує один рядок про екран, і сам тест:
+
+Файл `spa/src/lab/f1-d11/phonebook.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/phonebook.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -103,6 +115,42 @@ import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { test } from 'vitest'
+
+type Contact = { id: number; name: string }
+const START: Contact[] = [{ id: 1, name: 'Ірина' }, { id: 2, name: 'Богдан' }, { id: 3, name: 'Марта' }]
+
+function Phonebook() {
+  const [contacts, setContacts] = useState(START)
+  const [count, setCount] = useState(START.length)
+  const [selected, setSelected] = useState<Contact | null>(null)
+
+  function rename(id: number, name: string) {
+    setContacts(contacts.map((c) => (c.id === id ? { ...c, name } : c)))
+  }
+  function remove(id: number) {
+    setContacts(contacts.filter((c) => c.id !== id))
+  }
+  function add() {
+    setContacts([...contacts, { id: 4, name: 'Назар' }])
+    setCount(count + 1)
+  }
+  return (
+    <>
+      <p>Контактів: {count}</p>
+      <ul>
+        {contacts.map((c) => (
+          <li key={c.id}>
+            <input aria-label={`Ім'я ${c.id}`} value={c.name} onChange={(e) => rename(c.id, e.target.value)} />
+            <button onClick={() => setSelected(c)}>Обрати {c.id}</button>
+            <button onClick={() => remove(c.id)}>Видалити {c.id}</button>
+          </li>
+        ))}
+      </ul>
+      <button onClick={add}>Додати</button>
+      <p>{selected === null ? 'Нікого не обрано' : `Обрано: ${selected.name}`}</p>
+    </>
+  )
+}
 
 function report(action: string) {
   // Збираємо текст із кожного поля вводу, а потім читаємо обидва абзаци так, як їх бачить людина.
@@ -126,9 +174,7 @@ test('телефонна книга', async () => {
 })
 ```
 
-Решта прикладів із React у цій лекції мають ті самі рядки імпорту й запускаються так само. Кожен приклад лежить в
-окремому файлі, тому однакові назви компонентів одна одній не заважають. Далі ми показуємо лише компоненти й те, що
-стоїть усередині функції `test`. Ось що надрукував цей тест:
+Ось що надрукував цей тест:
 
 ```text
 обрали Ірину           Ірина, Богдан, Марта           | Контактів: 3 | Обрано: Ірина
@@ -171,6 +217,8 @@ test('телефонна книга', async () => {
 Товар коштує 4100 гривень, а кнопка перераховує ціну в євро. Поміркуйте про два записи. Суму й валюту можна тримати
 окремо або разом:
 
+Частина файла `spa/src/lab/f1-d11/merge-state.test.tsx`, окремо не запускається:
+
 ```tsx
 function Two() {
   const [amount, setAmount] = useState(4100)
@@ -189,14 +237,40 @@ function One() {
 }
 ```
 
-Тест клацає обидві кнопки й друкує написи на них:
+Ось увесь файл. Тест клацає обидві кнопки й друкує написи на них:
+
+Файл `spa/src/lab/f1-d11/merge-state.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/merge-state.test.tsx --disable-console-intercept`:
 
 ```tsx
-const user = userEvent.setup()
-render(<><Two /><One /></>)
-await user.click(screen.getByText(/Два стани/))
-await user.click(screen.getByText(/Один стан/))
-console.log(screen.getByText(/Два стани/).textContent, '|', screen.getByText(/Один стан/).textContent)
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+function Two() {
+  const [amount, setAmount] = useState(4100)
+  const [currency, setCurrency] = useState('грн')
+  function toEuro() {
+    setCurrency('євро')
+  }
+  return <button onClick={toEuro}>Два стани: {amount} {currency}</button>
+}
+function One() {
+  const [price, setPrice] = useState({ amount: 4100, currency: 'грн' })
+  function toEuro() {
+    setPrice({ amount: price.amount / 41, currency: 'євро' })
+  }
+  return <button onClick={toEuro}>Один стан: {price.amount} {price.currency}</button>
+}
+
+test('один стан проти двох', async () => {
+  const user = userEvent.setup()
+  render(<><Two /><One /></>)
+  await user.click(screen.getByText(/Два стани/))
+  await user.click(screen.getByText(/Один стан/))
+  console.log(screen.getByText(/Два стани/).textContent, '|', screen.getByText(/Один стан/).textContent)
+})
 ```
 
 ```text
@@ -207,8 +281,10 @@ console.log(screen.getByText(/Два стани/).textContent, '|', screen.getBy
 весь об'єкт. Сума й валюта мають сенс лише разом, адже число 4100 без валюти нічого не означає.
 
 Є й зворотний бік. Функція `set` замінює значення цілком, про що вже казала лекція «Події й стан». Якщо передати лише
-частину об'єкта, друге поле зникне. TypeScript тут допомагає. Запишемо такий файл `src/partial.tsx` і запустимо
-компілятор командою `npx tsc --noEmit -p tsconfig.app.json`:
+частину об'єкта, друге поле зникне. TypeScript тут допомагає. Запишемо такий файл і запустимо з теки `spa`
+компілятор командою `npx tsc --noEmit -p tsconfig.app.json --pretty false`:
+
+Файл `spa/src/lab/f1-d11/partial.tsx`:
 
 ```tsx
 import { useState } from 'react'
@@ -222,7 +298,7 @@ export function Partial() {
 бракує:
 
 ```text
-src/partial.tsx(4,42): error TS2345: Argument of type '{ amount: number; }' is not assignable to parameter of type 'SetStateAction<{ amount: number; currency: string; }>'.
+src/lab/f1-d11/partial.tsx(4,42): error TS2345: Argument of type '{ amount: number; }' is not assignable to parameter of type 'SetStateAction<{ amount: number; currency: string; }>'.
   Property 'currency' is missing in type '{ amount: number; }' but required in type '{ amount: number; currency: string; }'.
 ```
 
@@ -239,6 +315,8 @@ src/partial.tsx(4,42): error TS2345: Argument of type '{ amount: number; }' is n
 `isSent`, які можуть обидва дорівнювати `true`, і замінює їх одним `status`. Глава додає корисне зауваження: якщо вам
 зручно мати прапорець для читабельності, напишіть звичайну константу:
 
+Уривок, окремо не запускається:
+
 ```tsx
 const isSending = status === 'sending'
 ```
@@ -250,6 +328,8 @@ const isSending = status === 'sending'
 Кошик книгарні показує суму й кількість книжок. Сума залежить від ціни й кількості кожної книжки. Порівняємо три
 варіанти. У першому сума лежить в окремому стані, у другому її обчислюють, а третій об'єднує список і суму в один
 об'єкт, бо хтось вирішив, що тоді `useState` буде менше:
+
+Частина файла `spa/src/lab/f1-d11/cart.test.tsx`, окремо не запускається:
 
 ```tsx
 function Stored() {
@@ -290,9 +370,18 @@ function OneObject() {
 ```
 
 Компонент `Cart` лише показує суму й дві кнопки. Спочатку в кошику книжка за 300 гривень в одному примірнику й книжка
-за 450 гривень у двох примірниках. Для кожного варіанта тест додає ще одну першу книжку, а потім прибирає другу:
+за 450 гривень у двох примірниках. Ось увесь файл: тип книжки й початковий кошик, компонент `Cart`, три варіанти й тест. Для кожного варіанта тест
+додає ще одну першу книжку, а потім прибирає другу:
+
+Файл `spa/src/lab/f1-d11/cart.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/cart.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 type Book = { id: number; price: number; qty: number }
 const BOOKS: Book[] = [{ id: 1, price: 300, qty: 1 }, { id: 2, price: 450, qty: 2 }] // разом 1200 гривень
 
@@ -307,15 +396,52 @@ function Cart({ name, books, total, inc, remove }: CartProps) {
   )
 }
 
-// Усередині test:
-const user = userEvent.setup()
-render(<><Stored /><Computed /><OneObject /></>)
-for (const name of ['у стані', 'обчислена', "один об'єкт"]) {
-  await user.click(screen.getByText(`${name}: додати першу`))
-  console.log(screen.getByText(new RegExp(`^${name}: сума`)).textContent)
-  await user.click(screen.getByText(`${name}: прибрати другу`))
-  console.log(screen.getByText(new RegExp(`^${name}: сума`)).textContent)
+function Stored() {
+  const [books, setBooks] = useState(BOOKS)
+  const [total, setTotal] = useState(1200)
+  function inc(id: number) {
+    const next = books.map((b) => (b.id === id ? { ...b, qty: b.qty + 1 } : b))
+    setBooks(next)
+    setTotal(next.reduce((sum, b) => sum + b.price * b.qty, 0))
+  }
+  function remove(id: number) {
+    setBooks(books.filter((b) => b.id !== id))
+  }
+  return <Cart name="у стані" books={books} total={total} inc={inc} remove={remove} />
 }
+function Computed() {
+  const [books, setBooks] = useState(BOOKS)
+  const total = books.reduce((sum, b) => sum + b.price * b.qty, 0)
+  function inc(id: number) {
+    setBooks(books.map((b) => (b.id === id ? { ...b, qty: b.qty + 1 } : b)))
+  }
+  function remove(id: number) {
+    setBooks(books.filter((b) => b.id !== id))
+  }
+  return <Cart name="обчислена" books={books} total={total} inc={inc} remove={remove} />
+}
+function OneObject() {
+  const [cart, setCart] = useState({ books: BOOKS, total: 1200 })
+  function inc(id: number) {
+    const books = cart.books.map((b) => (b.id === id ? { ...b, qty: b.qty + 1 } : b))
+    setCart({ books, total: books.reduce((sum, b) => sum + b.price * b.qty, 0) })
+  }
+  function remove(id: number) {
+    setCart({ ...cart, books: cart.books.filter((b) => b.id !== id) })
+  }
+  return <Cart name="один об'єкт" books={cart.books} total={cart.total} inc={inc} remove={remove} />
+}
+
+test('сума в стані й обчислена', async () => {
+  const user = userEvent.setup()
+  render(<><Stored /><Computed /><OneObject /></>)
+  for (const name of ['у стані', 'обчислена', "один об'єкт"]) {
+    await user.click(screen.getByText(`${name}: додати першу`))
+    console.log(screen.getByText(new RegExp(`^${name}: сума`)).textContent)
+    await user.click(screen.getByText(`${name}: прибрати другу`))
+    console.log(screen.getByText(new RegExp(`^${name}: сума`)).textContent)
+  }
+})
 ```
 
 ```text
@@ -357,24 +483,30 @@ for (const name of ['у стані', 'обчислена', "один об'єкт
 Це перше заперечення, яке виникає: кожен рендер заново обходить список. Виміряємо час `reduce` на масиві різного
 розміру. Тест запускає обчислення двадцять разів і друкує медіану, тобто значення посередині впорядкованого ряду:
 
+Файл `spa/src/lab/f1-d11/reduce-time.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/reduce-time.test.ts --disable-console-intercept`:
+
 ```ts
-for (const size of [1000, 10000, 100000]) {
-  const books = Array.from({ length: size }, (_, i) => ({ id: i, price: i % 500, qty: 1 + (i % 3) }))
-  const times: number[] = []
-  for (let run = 0; run < 20; run++) {
-    const startedAt = performance.now()
-    books.reduce((sum, b) => sum + b.price * b.qty, 0)
-    times.push(performance.now() - startedAt)
+import { test } from 'vitest'
+
+test('скільки коштує reduce', () => {
+  for (const size of [1000, 10000, 100000]) {
+    const books = Array.from({ length: size }, (_, i) => ({ id: i, price: i % 500, qty: 1 + (i % 3) }))
+    const times: number[] = []
+    for (let run = 0; run < 20; run++) {
+      const startedAt = performance.now()
+      books.reduce((sum, b) => sum + b.price * b.qty, 0)
+      times.push(performance.now() - startedAt)
+    }
+    times.sort((a, b) => a - b) // після сортування значення посередині стоїть на місці з номером 10
+    console.log(`${size} елементів: ${times[10].toFixed(3)} мс`)
   }
-  times.sort((a, b) => a - b) // після сортування значення посередині стоїть на місці з номером 10
-  console.log(`${size} елементів: ${times[10].toFixed(3)} мс`)
-}
+})
 ```
 
 ```text
-1000 елементів: 0.013 мс
-10000 елементів: 0.117 мс
-100000 елементів: 1.405 мс
+1000 елементів: 0.011 мс
+10000 елементів: 0.096 мс
+100000 елементів: 1.250 мс
 ```
 
 Числа стосуються однієї машини й Node, а не браузера, і кожен запуск дає трохи інші значення, але порядок величин
@@ -391,6 +523,8 @@ Effect` радить виміряти час і думати про кешува
 React запускає вже після того, як оновив екран. Докладно ефекти вивчають теми «Синхронізація ефектами» й «Коли ефект
 не потрібен», але ця пастка трапляється раніше, тому подивимося на неї зараз. Компонент показує назву міста великими
 літерами двома способами:
+
+Частина файла `spa/src/lab/f1-d11/effect-copy.test.tsx`, окремо не запускається:
 
 ```tsx
 import { useEffect, useState } from 'react'
@@ -412,17 +546,44 @@ function Direct() {
 }
 ```
 
-Тест показує кожен компонент окремо, набирає одну літеру й друкує записи, які з'явилися після цього:
+Ось увесь файл. Тест показує кожен компонент окремо, набирає одну літеру й друкує записи, які з'явилися після цього:
+
+Файл `spa/src/lab/f1-d11/effect-copy.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/effect-copy.test.tsx --disable-console-intercept`:
 
 ```tsx
-const user = userEvent.setup()
-for (const Shown of [WithEffect, Direct]) {
-  const { unmount } = render(<Shown />)
-  log.length = 0 // стираємо запис першого показу, бо нас цікавить лише те, що стається після літери
-  await user.type(screen.getByLabelText('Місто'), 'Р')
-  for (const line of log) console.log(line)
-  unmount() // прибираємо компонент, щоб у документі не було двох однакових полів
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+const log: string[] = [] // сюди кожен виклик компонента записує те, що побачив
+function WithEffect() {
+  const [city, setCity] = useState('')
+  const [label, setLabel] = useState('')
+  useEffect(() => {
+    setLabel(city.toUpperCase())
+  }, [city])
+  log.push(`з ефектом: city=${city} label=${label}`)
+  return <input aria-label="Місто" value={city} onChange={(e) => setCity(e.target.value)} />
 }
+function Direct() {
+  const [city, setCity] = useState('')
+  const label = city.toUpperCase()
+  log.push(`без ефекту: city=${city} label=${label}`)
+  return <input aria-label="Місто" value={city} onChange={(e) => setCity(e.target.value)} />
+}
+
+test('ефект проти обчислення', async () => {
+  const user = userEvent.setup()
+  for (const Shown of [WithEffect, Direct]) {
+    const { unmount } = render(<Shown />)
+    log.length = 0 // стираємо запис першого показу, бо нас цікавить лише те, що стається після літери
+    await user.type(screen.getByLabelText('Місто'), 'Р')
+    for (const line of log) console.log(line)
+    unmount() // прибираємо компонент, щоб у документі не було двох однакових полів
+  }
+})
 ```
 
 ```text
@@ -436,13 +597,32 @@ for (const Shown of [WithEffect, Direct]) {
 в ньому узгоджені. Сторінка `You Might Not Need an Effect` каже те саме: обчислення під час рендеру швидше, простіше й
 не дає змінним розійтися.
 
-Цю помилку помічає лінт вашого проєкту. Покладіть в окремий файл рядок імпорту, оголошення `log` і всю функцію
-`WithEffect` із коду вище, а перед функцією напишіть слово `export`. Запустіть команду `npx eslint`. Правило
-`react-hooks/set-state-in-effect` з пакета `eslint-plugin-react-hooks` надрукує довге повідомлення. Ось його перший
-рядок, де запис `7:5` означає рядок 7 і символ 5, тобто виклик `setLabel`:
+Цю помилку помічає лінт вашого проєкту. Ось той самий компонент `WithEffect` в окремому файлі, де перед функцією
+стоїть слово `export`:
+
+Файл `spa/src/lab/f1-d11/with-effect.tsx`:
+
+```tsx
+import { useEffect, useState } from 'react'
+const log: string[] = [] // сюди кожен виклик компонента записує те, що побачив
+export function WithEffect() {
+  const [city, setCity] = useState('')
+  const [label, setLabel] = useState('')
+  useEffect(() => {
+    setLabel(city.toUpperCase())
+  }, [city])
+  log.push(`з ефектом: city=${city} label=${label}`)
+  return <input aria-label="Місто" value={city} onChange={(e) => setCity(e.target.value)} />
+}
+```
+
+Команда `npx eslint src/lab/f1-d11/with-effect.tsx`, запущена з теки `spa`, друкує довге повідомлення правила
+`react-hooks/set-state-in-effect` з пакета `eslint-plugin-react-hooks`. Ось його перші рядки: спершу шлях до файла, а
+під ним запис `7:5`, який означає рядок 7 і символ 5, тобто виклик `setLabel`:
 
 ```text
-7:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+src/lab/f1-d11/with-effect.tsx
+  7:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
 ```
 
 Якщо ви бачите таке повідомлення на обчисленому значенні, приберіть ефект і другий стан, а значення обчисліть у тілі
@@ -497,6 +677,8 @@ for (const Shown of [WithEffect, Direct]) {
 
 Компонент показує одиницю виміру, отриману пропсом. Хтось вирішує покласти її в стан «про всяк випадок»:
 
+Частина файла `spa/src/lab/f1-d11/prop-in-state.test.tsx`, окремо не запускається:
+
 ```tsx
 function Mirror({ unit }: { unit: string }) {
   const [shown] = useState(unit)
@@ -507,13 +689,30 @@ function Direct({ unit }: { unit: string }) {
 }
 ```
 
-Тест показує обидва компоненти з `°C`, а потім передає `°F`. Функція `rerender` викликає ті самі компоненти з новими
+Ось увесь файл. Тест показує обидва компоненти з `°C`, а потім передає `°F`. Функція `rerender` викликає ті самі компоненти з новими
 пропсами, як це зробив би батьківський компонент:
 
+Файл `spa/src/lab/f1-d11/prop-in-state.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/prop-in-state.test.tsx --disable-console-intercept`:
+
 ```tsx
-const { rerender } = render(<><Mirror unit="°C" /><Direct unit="°C" /></>)
-rerender(<><Mirror unit="°F" /><Direct unit="°F" /></>)
-console.log(screen.getByText(/Дзеркало/).textContent, '|', screen.getByText(/Напряму/).textContent)
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+function Mirror({ unit }: { unit: string }) {
+  const [shown] = useState(unit)
+  return <p>Дзеркало: {shown}</p>
+}
+function Direct({ unit }: { unit: string }) {
+  return <p>Напряму: {unit}</p>
+}
+
+test('пропс у стані', () => {
+  const { rerender } = render(<><Mirror unit="°C" /><Direct unit="°C" /></>)
+  rerender(<><Mirror unit="°F" /><Direct unit="°F" /></>)
+  console.log(screen.getByText(/Дзеркало/).textContent, '|', screen.getByText(/Напряму/).textContent)
+})
 ```
 
 ```text
@@ -532,6 +731,8 @@ console.log(screen.getByText(/Дзеркало/).textContent, '|', screen.getByT
 цей намір назвою: пропс називають `initialName` або `defaultName`, щоб читач коду знав, що подальші зміни цього пропса
 ігноруються.
 
+Частина файла `spa/src/lab/f1-d11/draft-key.test.tsx`, окремо не запускається:
+
 ```tsx
 function NameDraft({ initialName, onSave }: { initialName: string; onSave: (name: string) => void }) {
   const [draft, setDraft] = useState(initialName)
@@ -544,18 +745,39 @@ function NameDraft({ initialName, onSave }: { initialName: string; onSave: (name
 }
 ```
 
-Але виникає нове питання: що робити, коли людина перейшла до іншого контакта? Перевіримо:
+Але виникає нове питання: що робити, коли людина перейшла до іншого контакта? Перевіримо це файлом, у якому стоїть
+сам компонент і тест:
+
+Файл `spa/src/lab/f1-d11/draft-key.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/draft-key.test.tsx --disable-console-intercept`:
 
 ```tsx
-const user = userEvent.setup()
-const value = () => screen.getByLabelText<HTMLInputElement>('Чернетка').value // текст у полі просто зараз
-const { rerender } = render(<NameDraft initialName="Ірина" onSave={() => {}} />)
-await user.type(screen.getByLabelText('Чернетка'), ' К')
-console.log('після набору:', value())
-rerender(<NameDraft initialName="Богдан" onSave={() => {}} />)
-console.log('інший контакт без key:', value())
-rerender(<NameDraft key={2} initialName="Богдан" onSave={() => {}} />)
-console.log('інший контакт з key:', value())
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+function NameDraft({ initialName, onSave }: { initialName: string; onSave: (name: string) => void }) {
+  const [draft, setDraft] = useState(initialName)
+  return (
+    <>
+      <input aria-label="Чернетка" value={draft} onChange={(e) => setDraft(e.target.value)} />
+      <button onClick={() => onSave(draft)}>Зберегти</button>
+    </>
+  )
+}
+
+test('чернетка й key', async () => {
+  const user = userEvent.setup()
+  const value = () => screen.getByLabelText<HTMLInputElement>('Чернетка').value // текст у полі просто зараз
+  const { rerender } = render(<NameDraft initialName="Ірина" onSave={() => {}} />)
+  await user.type(screen.getByLabelText('Чернетка'), ' К')
+  console.log('після набору:', value())
+  rerender(<NameDraft initialName="Богдан" onSave={() => {}} />)
+  console.log('інший контакт без key:', value())
+  rerender(<NameDraft key={2} initialName="Богдан" onSave={() => {}} />)
+  console.log('інший контакт з key:', value())
+})
 ```
 
 ```text
@@ -571,6 +793,8 @@ console.log('інший контакт з key:', value())
 **Ще одна копія: `defaultValue`.** Поле вводу теж уміє зберігати копію значення. Лекція «Списки й ключі» пояснила, що
 некероване поле тримає текст у вузлі документа. Атрибут `defaultValue` задає лише початковий текст такого поля:
 
+Частина файла `spa/src/lab/f1-d11/default-value.test.tsx`, окремо не запускається:
+
 ```tsx
 function A({ name }: { name: string }) {
   return <input aria-label="defaultValue" defaultValue={name} />
@@ -580,14 +804,29 @@ function B({ name }: { name: string }) {
 }
 ```
 
-Тест показує обидва поля з ім'ям Ірина, а потім передає Богдана й друкує текст кожного поля:
+Ось увесь файл. Тест показує обидва поля з ім'ям Ірина, а потім передає Богдана й друкує текст кожного поля:
+
+Файл `spa/src/lab/f1-d11/default-value.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/default-value.test.tsx --disable-console-intercept`:
 
 ```tsx
-const { rerender } = render(<><A name="Ірина" /><B name="Ірина" /></>)
-rerender(<><A name="Богдан" /><B name="Богдан" /></>)
-for (const label of ['defaultValue', 'value']) {
-  console.log(label, screen.getByLabelText<HTMLInputElement>(label).value)
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+function A({ name }: { name: string }) {
+  return <input aria-label="defaultValue" defaultValue={name} />
 }
+function B({ name }: { name: string }) {
+  return <input aria-label="value" value={name} onChange={() => {}} />
+}
+
+test('defaultValue', () => {
+  const { rerender } = render(<><A name="Ірина" /><B name="Ірина" /></>)
+  rerender(<><A name="Богдан" /><B name="Богдан" /></>)
+  for (const label of ['defaultValue', 'value']) {
+    console.log(label, screen.getByLabelText<HTMLInputElement>(label).value)
+  }
+})
 ```
 
 ```text
@@ -600,9 +839,22 @@ value Богдан
 ## Не дублювати: `id` замість копії
 
 Тепер повернемося до телефонної книги. Приберемо обидві зайві змінні: кількість обчислимо, а від обраного контакта
-лишимо лише `id`. Зверніть увагу, скільки коду зникло:
+лишимо лише `id`. Зверніть увагу, скільки коду зникло. Файл
+повторює тест і функцію `report` з першого прикладу, змінився лише компонент:
+
+Файл `spa/src/lab/f1-d11/phonebook-id.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/phonebook-id.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+// Цей коментар просить Vitest створити імітацію браузера, бо без документа компонент показати ніде.
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+type Contact = { id: number; name: string }
+const START: Contact[] = [{ id: 1, name: 'Ірина' }, { id: 2, name: 'Богдан' }, { id: 3, name: 'Марта' }]
+
 function Phonebook() {
   const [contacts, setContacts] = useState(START)
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -629,9 +881,30 @@ function Phonebook() {
     </>
   )
 }
+
+function report(action: string) {
+  // Збираємо текст із кожного поля вводу, а потім читаємо обидва абзаци так, як їх бачить людина.
+  const names = screen.getAllByRole<HTMLInputElement>('textbox').map((input) => input.value).join(', ')
+  const count = screen.getByText(/^Контактів/).textContent
+  const panel = screen.getByText(/обрано/i).textContent
+  console.log(action.padEnd(22), names.padEnd(30), '|', count, '|', panel)
+}
+
+test('телефонна книга', async () => {
+  const user = userEvent.setup() // цей об'єкт клацає й набирає текст так, як це робить людина
+  render(<Phonebook />)
+  await user.click(screen.getByText('Обрати 1'))
+  report('обрали Ірину')
+  await user.type(screen.getByLabelText("Ім'я 1"), ' К')
+  report('дописали « К»')
+  await user.click(screen.getByText('Видалити 2'))
+  report('видалили Богдана')
+  await user.click(screen.getByText('Видалити 1'))
+  report('видалили Ірину')
+})
 ```
 
-Той самий тест із функцією `report` тепер друкує:
+Тепер тест друкує:
 
 ```text
 обрали Ірину           Ірина, Богдан, Марта           | Контактів: 3 | Обрано: Ірина
@@ -652,7 +925,16 @@ function Phonebook() {
 при кожному своєму виклику. Функція `label` запам'ятовує номер об'єкта у `WeakMap`. Це словник, у якому ключем є сам
 об'єкт, тому той самий об'єкт завжди отримує той самий номер, а новий об'єкт отримує наступний:
 
+Файл `spa/src/lab/f1-d11/steps.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/steps.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+type Contact = { id: number; name: string }
 const START: Contact[] = [{ id: 1, name: 'Ірина' }, { id: 2, name: 'Богдан' }]
 const numbers = new WeakMap<Contact, number>()
 let nextNumber = 0
@@ -676,12 +958,13 @@ function Steps() {
   )
 }
 
-// Усередині test:
-const user = userEvent.setup()
-render(<Steps />)
-await user.click(screen.getByText('Обрати'))
-await user.click(screen.getByText('Перейменувати'))
-await user.click(screen.getByText('Видалити'))
+test('покроково з посиланнями', async () => {
+  const user = userEvent.setup()
+  render(<Steps />)
+  await user.click(screen.getByText('Обрати'))
+  await user.click(screen.getByText('Перейменувати'))
+  await user.click(screen.getByText('Видалити'))
+})
 ```
 
 Перший рядок виводу надрукував перший показ, а кожен наступний рядок надрукувало одне клацання:
@@ -706,15 +989,24 @@ await user.click(screen.getByText('Видалити'))
 
 ### П'ять тонкощів цього запису
 
-Тест перевіряє кілька випадків на контактах, де `id` починається з нуля:
+Перевіримо кілька випадків на контактах, де `id` починається з нуля. Кожен випадок лежить в окремому файлі, а кожен
+файл починається з тих самих трьох контактів:
+
+Файл `spa/src/lab/f1-d11/find-zero.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/find-zero.test.ts --disable-console-intercept`:
 
 ```ts
-const contacts: Contact[] = [{ id: 0, name: 'Ірина' }, { id: 1, name: 'Богдан' }, { id: 2, name: 'Марта' }]
-console.log('find без збігу:', contacts.find((c) => c.id === 9))
-const selectedId = 0
-const bad = selectedId ? contacts.find((c) => c.id === selectedId) : null
-const good = selectedId !== null ? contacts.find((c) => c.id === selectedId) : null
-console.log('перевірка істинності при id 0:', bad, '| перевірка на null:', good?.name)
+import { test } from 'vitest'
+
+type Contact = { id: number; name: string }
+
+test('find і нуль', () => {
+  const contacts: Contact[] = [{ id: 0, name: 'Ірина' }, { id: 1, name: 'Богдан' }, { id: 2, name: 'Марта' }]
+  console.log('find без збігу:', contacts.find((c) => c.id === 9))
+  const selectedId = 0
+  const bad = selectedId ? contacts.find((c) => c.id === selectedId) : null
+  const good = selectedId !== null ? contacts.find((c) => c.id === selectedId) : null
+  console.log('перевірка істинності при id 0:', bad, '| перевірка на null:', good?.name)
+})
 ```
 
 ```text
@@ -733,12 +1025,22 @@ find без збігу: undefined
 **Позиція не є назвою.** Підсумок глави каже, що для вибору можна зберігати `id` або індекс, тобто позицію в масиві.
 Індекс працює лише тоді, коли позиції не змінюються. Подивімося, що стається після видалення:
 
+Файл `spa/src/lab/f1-d11/by-index.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/by-index.test.ts --disable-console-intercept`:
+
 ```ts
-const index = 1
-const withoutFirst = contacts.filter((c) => c.id !== 0)
-console.log('за позицією до видалення:', contacts[index].name, '| після:', withoutFirst[index].name)
-const byId = 1
-console.log('за id до видалення:', contacts.find((c) => c.id === byId)?.name, '| після:', withoutFirst.find((c) => c.id === byId)?.name)
+import { test } from 'vitest'
+
+type Contact = { id: number; name: string }
+
+const contacts: Contact[] = [{ id: 0, name: 'Ірина' }, { id: 1, name: 'Богдан' }, { id: 2, name: 'Марта' }]
+
+test('позиція проти id', () => {
+  const index = 1
+  const withoutFirst = contacts.filter((c) => c.id !== 0)
+  console.log('за позицією до видалення:', contacts[index].name, '| після:', withoutFirst[index].name)
+  const byId = 1
+  console.log('за id до видалення:', contacts.find((c) => c.id === byId)?.name, '| після:', withoutFirst.find((c) => c.id === byId)?.name)
+})
 ```
 
 ```text
@@ -752,10 +1054,20 @@ console.log('за id до видалення:', contacts.find((c) => c.id === by
 **Порівнюйте `id`, а не об'єкти.** Так само ламається підсвічування, якщо порівнювати об'єкт із запам'ятованим
 об'єктом. Перейменування створює новий об'єкт, тому рівність зникає:
 
+Файл `spa/src/lab/f1-d11/by-object.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/by-object.test.ts --disable-console-intercept`:
+
 ```ts
-const obj = contacts[1]
-const renamed = contacts.map((c) => (c.id === 1 ? { ...c, name: 'Богдан К' } : c))
-console.log('підсвітка за об\'єктом:', renamed.map((c) => c === obj), '| за id:', renamed.map((c) => c.id === 1))
+import { test } from 'vitest'
+
+type Contact = { id: number; name: string }
+
+const contacts: Contact[] = [{ id: 0, name: 'Ірина' }, { id: 1, name: 'Богдан' }, { id: 2, name: 'Марта' }]
+
+test('порівняння об\'єктів', () => {
+  const obj = contacts[1]
+  const renamed = contacts.map((c) => (c.id === 1 ? { ...c, name: 'Богдан К' } : c))
+  console.log('підсвітка за об\'єктом:', renamed.map((c) => c === obj), '| за id:', renamed.map((c) => c.id === 1))
+})
 ```
 
 ```text
@@ -769,13 +1081,23 @@ disappearing selection`.
 це нормально: `find` нічого не знаходить, панель правдива. Але якщо згодом з'явиться новий контакт із тим самим `id`,
 обраність раптом з'явиться на ньому:
 
+Файл `spa/src/lab/f1-d11/reused-id.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/reused-id.test.ts --disable-console-intercept`:
+
 ```ts
-let list = contacts
-const stale = 2
-list = list.filter((c) => c.id !== 2)
-console.log('після видалення:', list.find((c) => c.id === stale)?.name)
-list = [...list, { id: 2, name: 'Назар' }]
-console.log('новий контакт із тим самим id:', list.find((c) => c.id === stale)?.name)
+import { test } from 'vitest'
+
+type Contact = { id: number; name: string }
+
+const contacts: Contact[] = [{ id: 0, name: 'Ірина' }, { id: 1, name: 'Богдан' }, { id: 2, name: 'Марта' }]
+
+test('повторний id', () => {
+  let list = contacts
+  const stale = 2
+  list = list.filter((c) => c.id !== 2)
+  console.log('після видалення:', list.find((c) => c.id === stale)?.name)
+  list = [...list, { id: 2, name: 'Назар' }]
+  console.log('новий контакт із тим самим id:', list.find((c) => c.id === stale)?.name)
+})
 ```
 
 ```text
@@ -794,6 +1116,8 @@ console.log('новий контакт із тим самим id:', list.find((c
 
 Останнє правило стосується дерев. Структура університету має чотири рівні: університет, факультет, кафедра, група. Її
 можна записати двома способами:
+
+Частина файла `spa/src/lab/f1-d11/tree-vs-table.test.ts`, окремо не запускається:
 
 ```ts
 type Tree = { title: string; children: Tree[] }
@@ -825,6 +1149,8 @@ const table: Record<number, Unit> = {
 Приберемо групу А. Лекція «Об'єкти й масиви в стані» пояснила, що заради зміни на глибині треба скопіювати кожен
 об'єкт на шляху до неї:
 
+Частина файла `spa/src/lab/f1-d11/tree-vs-table.test.ts`, окремо не запускається:
+
 ```ts
 const faculty = tree.children[0]
 const department = faculty.children[0]
@@ -848,22 +1174,66 @@ const nextTable = { ...table, [parent.id]: nextParent }
 поля, і розбір читання до лекції «Об'єкти й масиви в стані» вже показував його. Подивимося, які об'єкти лишилися
 спільними зі старими даними. Оператор `===` дає `true`, лише коли зліва й справа стоїть той самий об'єкт:
 
+Файл `spa/src/lab/f1-d11/tree-vs-table.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/tree-vs-table.test.ts --disable-console-intercept`:
+
 ```ts
-const nextDepartment = nextTree.children[0].children[0]
-console.log('дерево:', nextDepartment.children.map((g) => g.title))
-console.log(
-  'спільні зі старим: Група Б', nextDepartment.children[0] === department.children[1],
-  '| кафедра', nextDepartment === department,
-  '| факультет', nextTree.children[0] === faculty,
-  '| корінь', nextTree === tree,
-)
-console.log('таблиця:', nextParent.childIds.map((id) => nextTable[id].title))
-console.log(
-  'спільні зі старим: корінь', nextTable[0] === table[0],
-  '| факультет', nextTable[1] === table[1],
-  '| кафедра', nextTable[2] === table[2],
-  '| сама таблиця', nextTable === table,
-)
+import { test } from 'vitest'
+
+type Tree = { title: string; children: Tree[] }
+type Unit = { id: number; title: string; childIds: number[] }
+
+const tree: Tree = {
+  title: 'Університет',
+  children: [{
+    title: 'Факультет',
+    children: [{
+      title: 'Кафедра',
+      children: [{ title: 'Група А', children: [] }, { title: 'Група Б', children: [] }],
+    }],
+  }],
+}
+const table: Record<number, Unit> = {
+  0: { id: 0, title: 'Університет', childIds: [1] },
+  1: { id: 1, title: 'Факультет', childIds: [2] },
+  2: { id: 2, title: 'Кафедра', childIds: [3, 4] },
+  3: { id: 3, title: 'Група А', childIds: [] },
+  4: { id: 4, title: 'Група Б', childIds: [] },
+}
+
+test('дерево проти таблиці', () => {
+  const faculty = tree.children[0]
+  const department = faculty.children[0]
+  const nextTree: Tree = {
+    ...tree,
+    children: [{
+      ...faculty,
+      children: [{
+        ...department,
+        children: department.children.filter((g) => g.title !== 'Група А'),
+      }],
+    }],
+  }
+
+  const parent = table[2]
+  const nextParent = { ...parent, childIds: parent.childIds.filter((id) => id !== 3) }
+  const nextTable = { ...table, [parent.id]: nextParent }
+
+  const nextDepartment = nextTree.children[0].children[0]
+  console.log('дерево:', nextDepartment.children.map((g) => g.title))
+  console.log(
+    'спільні зі старим: Група Б', nextDepartment.children[0] === department.children[1],
+    '| кафедра', nextDepartment === department,
+    '| факультет', nextTree.children[0] === faculty,
+    '| корінь', nextTree === tree,
+  )
+  console.log('таблиця:', nextParent.childIds.map((id) => nextTable[id].title))
+  console.log(
+    'спільні зі старим: корінь', nextTable[0] === table[0],
+    '| факультет', nextTable[1] === table[1],
+    '| кафедра', nextTable[2] === table[2],
+    '| сама таблиця', nextTable === table,
+  )
+})
 ```
 
 ```text
@@ -879,36 +1249,45 @@ console.log(
 прибирає
 листок, порівнює нове дерево й нову таблицю зі старими та рахує об'єкти, які стали новими:
 
+Файл `spa/src/lab/f1-d11/depth.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/depth.test.ts --disable-console-intercept`:
+
 ```ts
-function chain(depth: number): Tree {
-  return depth === 0 ? { title: 'листок', children: [] } : { title: `вузол ${depth}`, children: [chain(depth - 1)] }
-}
-// Копіює кожен вузол на шляху вниз, а в останнього предка забирає листок.
-function removeLeaf(node: Tree): Tree {
-  const child = node.children[0]
-  return { ...node, children: child.children.length === 0 ? [] : [removeLeaf(child)] }
-}
-// Спускається двома деревами одночасно й рахує вузли, які не є тими самими об'єктами.
-function countNew(before: Tree, after: Tree | undefined): number {
-  if (after === undefined) return 0
-  return (before === after ? 0 : 1) + countNew(before.children[0], after.children[0])
-}
+import { test } from 'vitest'
 
-for (const depth of [2, 4, 8, 16]) {
-  const oldTree = chain(depth)
-  const newTree = removeLeaf(oldTree)
+type Tree = { title: string; children: Tree[] }
+type Unit = { id: number; title: string; childIds: number[] }
 
-  const oldTable: Record<number, Unit> = {}
-  for (let id = 0; id <= depth; id++) {
-    oldTable[id] = { id, title: `запис ${id}`, childIds: id < depth ? [id + 1] : [] }
+test('глибина', () => {
+  function chain(depth: number): Tree {
+    return depth === 0 ? { title: 'листок', children: [] } : { title: `вузол ${depth}`, children: [chain(depth - 1)] }
   }
-  const last = oldTable[depth - 1] // предок листка; листок має номер depth
-  const newTable = { ...oldTable, [last.id]: { ...last, childIds: [] } }
-  const changedRows = Object.keys(oldTable).filter((id) => newTable[Number(id)] !== oldTable[Number(id)])
+  // Копіює кожен вузол на шляху вниз, а в останнього предка забирає листок.
+  function removeLeaf(node: Tree): Tree {
+    const child = node.children[0]
+    return { ...node, children: child.children.length === 0 ? [] : [removeLeaf(child)] }
+  }
+  // Спускається двома деревами одночасно й рахує вузли, які не є тими самими об'єктами.
+  function countNew(before: Tree, after: Tree | undefined): number {
+    if (after === undefined) return 0
+    return (before === after ? 0 : 1) + countNew(before.children[0], after.children[0])
+  }
 
-  // У таблиці до змінених записів додаємо сам новий об'єкт таблиці.
-  console.log(`глибина ${depth}: копій у дереві ${countNew(oldTree, newTree)}, у таблиці ${changedRows.length + 1}`)
-}
+  for (const depth of [2, 4, 8, 16]) {
+    const oldTree = chain(depth)
+    const newTree = removeLeaf(oldTree)
+
+    const oldTable: Record<number, Unit> = {}
+    for (let id = 0; id <= depth; id++) {
+      oldTable[id] = { id, title: `запис ${id}`, childIds: id < depth ? [id + 1] : [] }
+    }
+    const last = oldTable[depth - 1] // предок листка; листок має номер depth
+    const newTable = { ...oldTable, [last.id]: { ...last, childIds: [] } }
+    const changedRows = Object.keys(oldTable).filter((id) => newTable[Number(id)] !== oldTable[Number(id)])
+
+    // У таблиці до змінених записів додаємо сам новий об'єкт таблиці.
+    console.log(`глибина ${depth}: копій у дереві ${countNew(oldTree, newTree)}, у таблиці ${changedRows.length + 1}`)
+  }
+})
 ```
 
 ```text
@@ -924,10 +1303,30 @@ for (const depth of [2, 4, 8, 16]) {
 ### Що треба знати про плоску таблицю
 
 **Видалений запис лишається в таблиці.** Код із `nextTable` вище забрав номер із `childIds`, але сам запис лишився.
-Прочитаємо нову таблицю за номером 3, де лежала група А, і порахуємо її записи:
+Прочитаємо нову таблицю за номером 3, де лежала група А, і порахуємо її записи. Файл повторює таблицю й видалення з
+попереднього досліду:
+
+Файл `spa/src/lab/f1-d11/table-leftover.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/table-leftover.test.ts --disable-console-intercept`:
 
 ```ts
-console.log('запис Групи А досі в таблиці:', nextTable[3].title, '| усього записів:', Object.keys(nextTable).length)
+import { test } from 'vitest'
+
+type Unit = { id: number; title: string; childIds: number[] }
+
+const table: Record<number, Unit> = {
+  0: { id: 0, title: 'Університет', childIds: [1] },
+  1: { id: 1, title: 'Факультет', childIds: [2] },
+  2: { id: 2, title: 'Кафедра', childIds: [3, 4] },
+  3: { id: 3, title: 'Група А', childIds: [] },
+  4: { id: 4, title: 'Група Б', childIds: [] },
+}
+
+test('запис лишився в таблиці', () => {
+  const parent = table[2]
+  const nextParent = { ...parent, childIds: parent.childIds.filter((id) => id !== 3) }
+  const nextTable = { ...table, [parent.id]: nextParent }
+  console.log('запис Групи А досі в таблиці:', nextTable[3].title, '| усього записів:', Object.keys(nextTable).length)
+})
 ```
 
 ```text
@@ -940,16 +1339,32 @@ console.log('запис Групи А досі в таблиці:', nextTable[3]
 бібліотеки. Цей код читає початкову таблицю `table` і лежить в окремому файлі, бо назва `parent` позначає в ньому
 інший запис, ніж у коді вище:
 
+Файл `spa/src/lab/f1-d11/remove-subtree.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/remove-subtree.test.ts --disable-console-intercept`:
+
 ```ts
-const removeSubtree = (t: Record<number, Unit>, id: number): Record<number, Unit> => {
-  const { [id]: gone, ...rest } = t
-  return gone.childIds.reduce(removeSubtree, rest)
+import { test } from 'vitest'
+
+type Unit = { id: number; title: string; childIds: number[] }
+
+const table: Record<number, Unit> = {
+  0: { id: 0, title: 'Університет', childIds: [1] },
+  1: { id: 1, title: 'Факультет', childIds: [2] },
+  2: { id: 2, title: 'Кафедра', childIds: [3, 4] },
+  3: { id: 3, title: 'Група А', childIds: [] },
+  4: { id: 4, title: 'Група Б', childIds: [] },
 }
-const parent = table[1]
-const cut = { ...table, 1: { ...parent, childIds: parent.childIds.filter((id) => id !== 2) } }
-console.log('записів, якщо лише забрати id у батька:', Object.keys(cut).length)
-console.log('записів, якщо прибрати й нащадків:', Object.keys(removeSubtree(cut, 2)).length)
-console.log('записів у початковій таблиці:', Object.keys(table).length)
+
+test('прибрати нащадків', () => {
+  const removeSubtree = (t: Record<number, Unit>, id: number): Record<number, Unit> => {
+    const { [id]: gone, ...rest } = t
+    return gone.childIds.reduce(removeSubtree, rest)
+  }
+  const parent = table[1]
+  const cut = { ...table, 1: { ...parent, childIds: parent.childIds.filter((id) => id !== 2) } }
+  console.log('записів, якщо лише забрати id у батька:', Object.keys(cut).length)
+  console.log('записів, якщо прибрати й нащадків:', Object.keys(removeSubtree(cut, 2)).length)
+  console.log('записів у початковій таблиці:', Object.keys(table).length)
+})
 ```
 
 ```text
@@ -962,14 +1377,21 @@ console.log('записів у початковій таблиці:', Object.key
 `rest`. Функція `reduce` проходить усіх дітей і щоразу забирає їхні гілки. Початкову таблицю не змінено.
 
 **Запис за номером може бути порожнім, а TypeScript про це не скаже.** Цей код компілюється без помилок, хоча запису з
-номером 99 немає:
+номером 99 немає. Тест падає, і Vitest друкує назву тесту й саму помилку:
+
+Файл `spa/src/lab/f1-d11/missing-row.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/missing-row.test.ts --disable-console-intercept`:
 
 ```ts
-const table: Record<number, { title: string }> = { 0: { title: 'Корінь' } }
-console.log(table[99].title)
+import { test } from 'vitest'
+
+test('запис за номером', () => {
+  const table: Record<number, { title: string }> = { 0: { title: 'Корінь' } }
+  console.log(table[99].title)
+})
 ```
 
 ```text
+ FAIL  src/lab/f1-d11/missing-row.test.ts > запис за номером
 TypeError: Cannot read properties of undefined (reading 'title')
 ```
 

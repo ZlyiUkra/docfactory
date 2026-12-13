@@ -12,6 +12,12 @@
 `.tsx`. Приклади цього розбору запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node, а
 не в самому браузері.
 
+Кожен приклад лежить у тій самій теці `spa/src/lab/f1-d11/`, що й приклади лекції. Над файлом стоїть команда, яку
+виконують із теки `spa`, а під ним те, що надрукував запуск. Приклади зі сторінок документації лежать у файлах
+`.test.jsx`, тобто лишаються на JavaScript, як на сторінці, і `tsc` їх не перевіряє. Код компонента ми переносимо
+майже без змін, а що саме змінили, сказано в коментарі над кодом. Під компонентом стоїть тест, який набирає текст чи
+клацає замість людини.
+
 ## `Choosing the State Structure`
 
 **Де читати:** [react.dev/learn/choosing-the-state-structure](https://react.dev/learn/choosing-the-state-structure).
@@ -52,7 +58,71 @@ duplication in state`. Саме вони потрібні для вашого з
 
 Форма має три стани: `firstName`, `lastName` і `fullName`. Кожен обробник оновлює два стани. Глава прибирає `fullName`
 і обчислює його під час рендеру. Вона пояснює механізм: коли обробник викликає `set`, React планує новий рендер, а
-наступний рендер знову рахує значення з новими даними.
+наступний рендер знову рахує значення з новими даними. Ось виправлений приклад глави у файлі тесту. Тест набирає ім'я
+й прізвище і друкує абзац:
+
+Файл `spa/src/lab/f1-d11/docs-full-name.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/docs-full-name.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Choosing the State Structure, розділ Avoid redundant state. Прибрано лише export default.
+function Form() {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+
+  const fullName = firstName + ' ' + lastName;
+
+  function handleFirstNameChange(e) {
+    setFirstName(e.target.value);
+  }
+
+  function handleLastNameChange(e) {
+    setLastName(e.target.value);
+  }
+
+  return (
+    <>
+      <h2>Let’s check you in</h2>
+      <label>
+        First name:{' '}
+        <input
+          value={firstName}
+          onChange={handleFirstNameChange}
+        />
+      </label>
+      <label>
+        Last name:{' '}
+        <input
+          value={lastName}
+          onChange={handleLastNameChange}
+        />
+      </label>
+      <p>
+        Your ticket will be issued to: <b>{fullName}</b>
+      </p>
+    </>
+  );
+}
+
+test('fullName обчислюється', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Form />)
+  await user.type(screen.getByLabelText(/First name/), 'Taylor')
+  await user.type(screen.getByLabelText(/Last name/), 'Swift')
+  console.log(screen.getByRole('paragraph').textContent)
+})
+```
+
+```text
+Your ticket will be issued to: Taylor Swift
+```
+
+Обробники не знають про `fullName`, а абзац усе одно показує обидва слова, бо кожен рендер складає їх заново.
 
 **Незнайомі слова.** Слово `redundant` означає надлишковий.
 
@@ -66,9 +136,162 @@ duplication in state`. Саме вони потрібні для вашого з
 ### `Avoid duplication in state`
 
 Меню перекусів для подорожі тримає `items` і `selectedItem`. Обробник редагує назву в списку, а напис «You picked...»
-лишається старим. Глава прибирає копію, тримає `selectedId` і знаходить об'єкт через `items.find(...)` під час
+лишається старим. Ось цей приклад у файлі тесту. Тест дописує слово до назви першого перекусу, який обрано від
+початку:
+
+Файл `spa/src/lab/f1-d11/docs-menu-copy.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/docs-menu-copy.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Choosing the State Structure, розділ Avoid duplication in state. Прибрано лише export default.
+const initialItems = [
+  { title: 'pretzels', id: 0 },
+  { title: 'crispy seaweed', id: 1 },
+  { title: 'granola bar', id: 2 },
+];
+
+function Menu() {
+  const [items, setItems] = useState(initialItems);
+  const [selectedItem, setSelectedItem] = useState(
+    items[0]
+  );
+
+  function handleItemChange(id, e) {
+    setItems(items.map(item => {
+      if (item.id === id) {
+        return {
+          ...item,
+          title: e.target.value,
+        };
+      } else {
+        return item;
+      }
+    }));
+  }
+
+  return (
+    <>
+      <h2>What's your travel snack?</h2>
+      <ul>
+        {items.map((item, index) => (
+          <li key={item.id}>
+            <input
+              value={item.title}
+              onChange={e => {
+                handleItemChange(item.id, e)
+              }}
+            />
+            {' '}
+            <button onClick={() => {
+              setSelectedItem(item);
+            }}>Choose</button>
+          </li>
+        ))}
+      </ul>
+      <p>You picked {selectedItem.title}.</p>
+    </>
+  );
+}
+
+test('копія обраного', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Menu />)
+  console.log('спочатку:', screen.getByRole('paragraph').textContent)
+  await user.type(screen.getAllByRole('textbox')[0], ' sticks')
+  console.log('після правки назви:', screen.getByRole('paragraph').textContent)
+})
+```
+
+```text
+спочатку: You picked pretzels.
+після правки назви: You picked pretzels.
+```
+
+Поле вже показує нову назву, а абзац стару, бо `selectedItem` тримає копію об'єкта. Глава прибирає копію, тримає `selectedId` і знаходить об'єкт через `items.find(...)` під час
 рендеру. Цікавий момент: автори показують обидва стани поруч, щоб було видно, що саме змінилося. Раніше стан містив
-дві копії одного об'єкта, а тепер містить копію й номер.
+дві копії одного об'єкта, а тепер містить об'єкт у списку й номер. Той самий тест на виправленому прикладі:
+
+Файл `spa/src/lab/f1-d11/docs-menu-id.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/docs-menu-id.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято зі сторінки Choosing the State Structure, розділ Avoid duplication in state. Прибрано лише export default.
+const initialItems = [
+  { title: 'pretzels', id: 0 },
+  { title: 'crispy seaweed', id: 1 },
+  { title: 'granola bar', id: 2 },
+];
+
+function Menu() {
+  const [items, setItems] = useState(initialItems);
+  const [selectedId, setSelectedId] = useState(0);
+
+  const selectedItem = items.find(item =>
+    item.id === selectedId
+  );
+
+  function handleItemChange(id, e) {
+    setItems(items.map(item => {
+      if (item.id === id) {
+        return {
+          ...item,
+          title: e.target.value,
+        };
+      } else {
+        return item;
+      }
+    }));
+  }
+
+  return (
+    <>
+      <h2>What's your travel snack?</h2>
+      <ul>
+        {items.map((item, index) => (
+          <li key={item.id}>
+            <input
+              value={item.title}
+              onChange={e => {
+                handleItemChange(item.id, e)
+              }}
+            />
+            {' '}
+            <button onClick={() => {
+              setSelectedId(item.id);
+            }}>Choose</button>
+          </li>
+        ))}
+      </ul>
+      <p>You picked {selectedItem.title}.</p>
+    </>
+  );
+}
+
+test('номер обраного', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Menu />)
+  console.log('спочатку:', screen.getByRole('paragraph').textContent)
+  await user.type(screen.getAllByRole('textbox')[0], ' sticks')
+  console.log('після правки назви:', screen.getByRole('paragraph').textContent)
+})
+```
+
+```text
+спочатку: You picked pretzels.
+після правки назви: You picked pretzels sticks.
+```
+
+Тепер абзац показує нову назву, хоча обробник правки назви не змінився.
 
 **Навіщо це вам.** Це другий і третій пункти вашого завдання. Перевірте, що розумієте, чому редагування оновлює напис
 без жодного додаткового рядка.
@@ -125,15 +348,25 @@ duplication in state`. Саме вони потрібні для вашого з
 Якщо передати функцію, React вважає її **ініціалізатором**: викликає її один раз без аргументів і зберігає результат.
 Ця функція має бути чистою. Перевіримо різницю між викликом функції й передачею самої функції:
 
+Файл `spa/src/lab/f1-d11/init-call.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/init-call.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 let calls = 0
 const make = () => { calls++; return 'x' }
 function A() { const [v] = useState(make()); return <p>{v}</p> }
 function B() { const [v] = useState(make); return <p>{v}</p> }
-const a = render(<A />); a.rerender(<A />); a.rerender(<A />)
-console.log('useState(make()):', calls); calls = 0
-const b = render(<B />); b.rerender(<B />); b.rerender(<B />)
-console.log('useState(make):', calls)
+
+test('виклик проти передачі функції', () => {
+  const a = render(<A />); a.rerender(<A />); a.rerender(<A />)
+  console.log('useState(make()):', calls); calls = 0
+  const b = render(<B />); b.rerender(<B />); b.rerender(<B />)
+  console.log('useState(make):', calls)
+})
 ```
 
 ```text
@@ -256,15 +489,27 @@ expensive?` радить заміряти час і каже: якщо набі�
 `MenuBoard` так позначено кнопку обраного пункту. Значення обчислюється зі стану, тож окремо його не зберігають. Тест
 знаходить таку кнопку за роллю:
 
+Файл `spa/src/lab/f1-d11/aria-pressed.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d11/aria-pressed.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function C() {
   const [id, setId] = useState(1)
   return <>{[1, 2].map((n) => <button key={n} aria-pressed={n === id} onClick={() => setId(n)}>Обрати {n}</button>)}</>
 }
-render(<C />)
-console.log(screen.getByRole('button', { pressed: true }).textContent, screen.getByRole('button', { name: 'Обрати 1' }).outerHTML)
-await user.click(screen.getByRole('button', { name: 'Обрати 2' }))
-console.log(screen.getByRole('button', { pressed: true }).textContent, screen.getByRole('button', { name: 'Обрати 1' }).getAttribute('aria-pressed'))
+
+test('aria-pressed', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<C />)
+  console.log(screen.getByRole('button', { pressed: true }).textContent, screen.getByRole('button', { name: 'Обрати 1' }).outerHTML)
+  await user.click(screen.getByRole('button', { name: 'Обрати 2' }))
+  console.log(screen.getByRole('button', { pressed: true }).textContent, screen.getByRole('button', { name: 'Обрати 1' }).getAttribute('aria-pressed'))
+})
 ```
 
 ```text
