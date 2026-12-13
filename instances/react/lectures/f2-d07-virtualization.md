@@ -7,15 +7,57 @@
 лекцію».
 
 Числа в лекції отримано тим самим способом, що в днях 5 і 6: React 19.3.1, Vite 8.3.6, бібліотека `web-vitals` 6.2.3,
-браузер `chrome-headless-shell` версії 157.0.8103.38, тобто Chromium без вікна, на одному ноутбуці під WSL. Бібліотеки
-віртуалізації взято найновіші стабільні з реєстру npm на день написання: `@tanstack/react-virtual` 3.14.26, яка тягне
-ядро `@tanstack/virtual-core` 3.19.11, і `react-window` 2.5.4. Усі числа INP отримано на продакшн-збірці з
+браузер `chrome-headless-shell` версії 158.0.8127.88, тобто Chromium без вікна, на одному ноутбуці під WSL. Бібліотеки
+віртуалізації взято найновіші стабільні з реєстру npm на день запуску: `@tanstack/react-virtual` 3.14.34, яка тягне
+ядро `@tanstack/virtual-core` 3.20.0, і `react-window` 2.5.6. Усі числа INP отримано на продакшн-збірці з
 уповільненням процесора в чотири рази. Літери набирали справжні події клавіатури, які скрипт надсилав командою
 протоколу інструментів розробника `Input.dispatchKeyEvent`, по одній кожні 150 мс. Якщо біля числа не сказано іншого,
 це медіана п'яти прогонів. Вікна Chrome DevTools ми не відкривали, а розширення React Developer Tools не запускали.
 
 Практика дня віртуалізує ваш довідник відділень. Щоб не показувати розв'язку, лекція бере інший об'єкт: журнал подій
 складу.
+
+Приклади цієї лекції можна запустити самому. Вони лежать у теці `spa/src/lab/f2-d07/`. Сама тека є сторінкою для
+браузера: у ній лежать `index.html` і `main.tsx`, а дані й списки лежать у підтеці `log/`. Параметр адреси `?v=` обирає
+варіант списку. Файли з закінченням `.mjs` є скриптами, які виконує Node, і скриптам із браузером потрібен Chrome,
+запущений із відкритим протоколом інструментів розробника, як пояснила лекція «`useTransition` і перший замір INP».
+Бібліотеки віртуалізації ставить команда `npm install @tanstack/react-virtual react-window` у теці `spa`: перша потрібна
+й вашій практиці, друга лише для порівняння в цій лекції. Над кожним прикладом стоїть команда, яка його запускає, і
+тека, з якої її виконують. Коли ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f2-d07/`
+разом із теками збірок усередині неї. Практика дня лежить в іншій теці, `spa/src/lessons/f2-d07/`, і від цього не
+постраждає.
+
+Усі числа INP отримано на продакшн-збірці лабораторії. Її дають такі команди, з теки `spa`:
+
+```bash
+npx vite build src/lab/f2-d07 --config src/lab/f2-d07/lab.config.ts --outDir dist-prod
+npx vite preview src/lab/f2-d07 --config src/lab/f2-d07/lab.config.ts --outDir dist-prod --port 5231
+```
+
+Файл `spa/src/lab/f2-d07/lab.config.ts`:
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// Налаштування лабораторії: у режимі profile React береться зі збірки для профілювання.
+export default defineConfig(({ mode }) => ({
+  plugins: [react()],
+  resolve: mode === 'profile' ? { alias: { 'react-dom/client': 'react-dom/profiling' } } : {},
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.ts',
+  },
+}))
+```
+
+Файл `spa/src/lab/f2-d07/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
 
 **Після лекції ви зможете пояснити:**
 
@@ -41,11 +83,11 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Чому довгий список гальмує | журнал складу на десять тисяч записів; як порахувати елементи сторінки; INP набору й три частини кожної літери; де саме йде час за трасуванням; чому `memo` не рятує | 25 хвилин | виміряти кількість елементів сторінки й INP набору і показати трасуванням, скільки часу забирає браузер |
+| 1 | Чому довгий список гальмує | журнал складу на десять тисяч записів; як порахувати елементи сторінки; INP набору й три частини кожної літери; де саме йде час за трасуванням; чому `memo` не рятує | 45 хвилин | виміряти кількість елементів сторінки й INP набору і показати трасуванням, скільки часу забирає браузер |
 | 2 | Віртуалізація з TanStack Virtual | ідея віртуалізації і три її умови; як ядро TanStack Virtual рахує видимі рядки; хук `useVirtualizer` і кожна його опція; ключ запису замість індексу; що відбувається під час прокручування; замір після віртуалізації | 25 хвилин | віртуалізувати список через `useVirtualizer` із правильним ключем і порівняти заміри до й після |
 | 3 | Інші випадки й ціна віртуалізації | `react-window`; рядки різної висоти й `measureElement`; React Compiler і `useVirtualizer`; ціна віртуалізації; орієнтир для практики; дві пари чисел у журналі; запитання за всю лекцію | 30 хвилин | вибрати між двома бібліотеками, віртуалізувати рядки різної висоти і вирішити, коли віртуалізація не потрібна |
 
-**Разом на всю лекцію:** 80 хвилин.
+**Разом на всю лекцію:** 100 хвилин.
 
 ## Частина 1 з 3. Чому довгий список гальмує
 
@@ -59,10 +101,14 @@
 угорі стоїть поле пошуку, а нижче записи за кілька днів. Записів десять тисяч. Кожен запис є рядком із часом, рівнем
 важливості й текстом. Ось дані досліду:
 
+Файл `spa/src/lab/f2-d07/log/data.ts`:
+
 ```ts
-// data.ts: журнал подій складу, вигадані записи для дослідів лекції
+// Журнал подій складу: вигадані записи для дослідів лекції.
 export type Level = 'інфо' | 'увага' | 'помилка'
 export type LogEntry = { id: number; time: string; level: Level; text: string }
+
+const LEVELS: Level[] = ['інфо', 'інфо', 'інфо', 'увага', 'інфо', 'інфо', 'помилка', 'інфо']
 
 const TEXTS = [
   'Прийнято посилку',
@@ -74,6 +120,12 @@ const TEXTS = [
   "Кур'єр забрав відправлення",
   'Повернення на склад',
 ]
+
+// Перетворює секунди від півночі на рядок на кшталт 08:00:07.
+function clock(seconds: number): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(Math.floor(seconds / 3600) % 24)}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`
+}
 
 export function makeLog(count: number): LogEntry[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -89,14 +141,20 @@ export function filterLog(log: LogEntry[], query: string): LogEntry[] {
   if (needle === '') return log
   return log.filter((entry) => entry.text.toLowerCase().includes(needle))
 }
+
+export const ROW_HEIGHT = 28
+export const VIEW_HEIGHT = 420
 ```
 
-Функцію `clock`, яка перетворює секунди на рядок `08:00:07`, і масив `LEVELS` з рівнями тут пропущено. Щоб знати,
-скільки записів лишає фільтр після кожної літери, ми запустили на `node` такий скрипт:
+Функція `clock` перетворює секунди на рядок `08:00:07`, а масив `LEVELS` задає рівні важливості по колу. Дві сталі
+наприкінці, висота рядка й висота області списку, знадобляться спискам. Вони лежать тут, а не у файлі зі списками, бо
+правило лінту `react-refresh/only-export-components` просить, щоб файл із компонентами експортував лише компоненти.
+Щоб знати, скільки записів лишає фільтр після кожної літери, ми запустили на `node` такий скрипт:
+
+Файл `spa/src/lab/f2-d07/count.ts`, запуск з теки `spa`: `node src/lab/f2-d07/count.ts`:
 
 ```ts
-// count.ts
-import { filterLog, makeLog } from '../spa/src/lab7/data.ts'
+import { filterLog, makeLog } from './log/data.ts'
 
 const log = makeLog(10000)
 console.log('перший запис:', JSON.stringify(log[0]))
@@ -118,12 +176,16 @@ for (const q of ['', 'с', 'ск', 'скл', 'скла', 'склад']) {
 Слово «склад» ми набиратимемо в кожному досліді. Перша літера «с» лишає всі десять тисяч записів, бо кожен текст має
 слово «запис». Друга літера прибирає половину, третя ще чверть, а далі число не змінюється.
 
-Сторінка тримає текст поля в стані й передає відфільтровані записи в список. Перший варіант списку малює кожен запис:
+Сторінка тримає текст поля в стані й передає відфільтровані записи в список. Усі варіанти списку лежать в одному
+файлі. Перший варіант, `PlainLog`, малює кожен запис. Решту варіантів лекція розбирає там, де вперше бере з них число:
+
+Файл `spa/src/lab/f2-d07/log/lists.tsx`:
 
 ```tsx
-// lists.tsx
-export const ROW_HEIGHT = 28
-export const VIEW_HEIGHT = 420
+import { useVirtualizer } from '@tanstack/react-virtual'
+import { memo, useRef, type CSSProperties } from 'react'
+import { List, type RowComponentProps } from 'react-window'
+import { ROW_HEIGHT, VIEW_HEIGHT, type LogEntry } from './data'
 
 // Один рядок журналу: три елементи, <li>, <time> і <b>, плюс текст.
 export function LogRow({ entry, style }: { entry: LogEntry; style?: CSSProperties }) {
@@ -146,6 +208,105 @@ export function PlainLog({ entries }: { entries: LogEntry[] }) {
     </div>
   )
 }
+
+const MemoRow = memo(LogRow)
+
+// Той самий список, але кожен рядок загорнуто в memo.
+export function MemoLog({ entries }: { entries: LogEntry[] }) {
+  return (
+    <div style={{ height: VIEW_HEIGHT, overflow: 'auto' }} data-count={entries.length}>
+      <ul>
+        {entries.map((entry) => (
+          <MemoRow key={entry.id} entry={entry} />
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// TanStack Virtual: у документі стоять лише видимі рядки й запас.
+export function VirtualLog({ entries, overscan = 5 }: { entries: LogEntry[]; overscan?: number }) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const virtualizer = useVirtualizer({
+    count: entries.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    getItemKey: (index) => entries[index].id,
+    overscan,
+  })
+  return (
+    <div ref={scrollRef} style={{ height: VIEW_HEIGHT, overflow: 'auto' }} data-count={entries.length}>
+      <ul style={{ height: virtualizer.getTotalSize(), position: 'relative', margin: 0 }}>
+        {virtualizer.getVirtualItems().map((item) => (
+          <LogRow
+            key={item.key}
+            entry={entries[item.index]}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: item.size,
+              transform: `translateY(${item.start}px)`,
+            }}
+          />
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// react-window 2: компонент List сам рахує видимі рядки й сам ставить їм style.
+function WindowRow({ index, style, ariaAttributes, entries }: RowComponentProps<{ entries: LogEntry[] }>) {
+  const entry = entries[index]
+  return (
+    <div style={style} {...ariaAttributes}>
+      <time>{entry.time}</time> <b>{entry.level}</b> {entry.text}
+    </div>
+  )
+}
+
+export function WindowLog({ entries }: { entries: LogEntry[] }) {
+  return (
+    <div data-count={entries.length}>
+      <List
+        rowComponent={WindowRow}
+        rowCount={entries.length}
+        rowHeight={ROW_HEIGHT}
+        rowProps={{ entries }}
+        style={{ height: VIEW_HEIGHT }}
+      />
+    </div>
+  )
+}
+
+// Рядки різної висоти: справжню висоту кожного рядка бібліотека міряє після показу.
+export function DynamicLog({ entries }: { entries: LogEntry[] }) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const virtualizer = useVirtualizer({
+    count: entries.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    getItemKey: (index) => entries[index].id,
+    overscan: 5,
+  })
+  return (
+    <div ref={scrollRef} style={{ height: VIEW_HEIGHT, width: 360, overflow: 'auto' }} data-count={entries.length}>
+      <ul data-total={virtualizer.getTotalSize()} style={{ height: virtualizer.getTotalSize(), position: 'relative', margin: 0 }}>
+        {virtualizer.getVirtualItems().map((item) => (
+          <li
+            key={item.key}
+            data-index={item.index}
+            ref={virtualizer.measureElement}
+            style={{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(${item.start}px)` }}
+          >
+            <time>{entries[item.index].time}</time> {entries[item.index].text.repeat(1 + (item.index % 3))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 ```
 
 Зовнішній `<div>` має сталу висоту 420 пікселів і `overflow: 'auto'`. Така властивість CSS каже браузеру: якщо вміст
@@ -156,13 +317,27 @@ export function PlainLog({ entries }: { entries: LogEntry[] }) {
 Рядок дешевий. Він нічого не рахує, як рядок із днів 5 і 6, і повертає три елементи з текстом. Повільність сьогодні
 дасть не обчислення в рендері, а сама кількість рядків.
 
-Ось сторінка, яка обирає варіант списку за параметром адреси `?v=`:
+Ось сторінка, яка обирає варіант списку за параметром адреси `?v=`. Вона ще показує в абзаці над списком останнє
+значення INP від бібліотеки `web-vitals`, і це значення читає скрипт заміру:
+
+Файл `spa/src/lab/f2-d07/main.tsx`:
 
 ```tsx
-// page.tsx
+import { useMemo, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { onINP } from 'web-vitals'
+import { filterLog, makeLog } from './log/data'
+import { DynamicLog, MemoLog, PlainLog, VirtualLog, WindowLog } from './log/lists'
+
 const params = new URLSearchParams(location.search)
 const variant = params.get('v') ?? 'plain'
 const LOG = makeLog(Number(params.get('n') ?? 10000))
+const overscan = Number(params.get('overscan') ?? 5)
+
+// Абзац угорі показує останнє значення INP від web-vitals; його читає скрипт заміру.
+onINP((metric) => {
+  document.getElementById('inp')!.textContent = `${metric.value}`
+}, { reportAllChanges: true })
 
 function LogScreen() {
   const [query, setQuery] = useState('')
@@ -176,13 +351,18 @@ function LogScreen() {
       {variant === 'memo' && <MemoLog entries={entries} />}
       {variant === 'virtual' && <VirtualLog entries={entries} overscan={overscan} />}
       {variant === 'window' && <WindowLog entries={entries} />}
+      {variant === 'dynamic' && <DynamicLog entries={entries} />}
     </>
   )
 }
+
+const inp = document.body.insertBefore(document.createElement('p'), document.getElementById('root'))
+inp.id = 'inp'
+createRoot(document.getElementById('root')!).render(<LogScreen />)
 ```
 
-Інші варіанти списку лекція покаже там, де вперше бере з них число. Параметр `?n=` задає довжину журналу, і він
-знадобиться наприкінці, коли журнал буде коротким.
+Параметр `?n=` задає довжину журналу, і він знадобиться наприкінці, коли журнал буде коротким. Параметр `?overscan=`
+змінює запас віртуалізованого списку.
 
 ## Перше число: скільки елементів має сторінка
 
@@ -190,6 +370,10 @@ function LogScreen() {
 кожен об'єкт цього дерева вузлом. Вузлом є кожен тег, тобто **елемент**, але також кожен шматок тексту між тегами й
 кожен коментар. Стаття web.dev, яку задано на сьогодні, розрізняє ці два слова саме так. Аудит Lighthouse, тобто
 автоматична перевірка сторінки в Chrome, рахує вузли, а простий спосіб із тієї самої статті рахує лише елементи:
+
+Цей рядок вводять на вкладці Console інструментів розробника.
+
+Уривок, окремо не запускається:
 
 ```js
 document.querySelectorAll('*').length
@@ -200,29 +384,165 @@ document.querySelectorAll('*').length
 сторінки» ми називатимемо те, що він повертає, і щоразу пам'ятатимемо, що це елементи.
 
 Скрипт заміру виконує цей вираз у сторінці через протокол інструментів розробника, коли сторінка вже показала список,
-і ще до першої літери. Ось шматок функції `runOnce` зі скрипту `measure7.mjs`:
+і ще до першої літери. Спільні частини скриптів дня, тобто вкладку Chrome, набір слова й зведення записів браузера в
+одну взаємодію на клавішу, зібрано у файлі `page7.mjs`. Функції в ньому ті самі, що в лекції «`useTransition` і перший
+замір INP»:
+
+Файл `spa/src/lab/f2-d07/page7.mjs`:
 
 ```js
-const before = JSON.parse(await evaluate(page, `JSON.stringify({
-  all: document.querySelectorAll('*').length,
-  rows: document.querySelectorAll('#root li, #root [role=listitem]').length,
-  probe: ${JSON.stringify(probe)} ? document.body.textContent.includes(${JSON.stringify(probe)}) : null,
-})`))
+// Спільні частини скриптів цього дня: вкладка Chrome, набір слова й зведення записів браузера.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+export const port = process.env.CDP_PORT ?? '9222'
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+export async function openTab() {
+  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id) pending.get(msg.id)?.(msg.result)
+    else listeners.forEach((f) => f(msg))
+  })
+  const send = (method, params = {}) => new Promise((r) => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params })) })
+  const close = async () => { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`) }
+  return { send, close, on: (f) => listeners.push(f) }
+}
+
+// Функція evaluate надсилає рядок коду в сторінку командою Runtime.evaluate і повертає результат.
+export const evaluate = async (page, expression) =>
+  (await page.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value
+
+export const browserName = async () => (await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).Browser
+
+const KEYS = { с: ['KeyC', 67], к: ['KeyR', 82], л: ['KeyK', 75], а: ['KeyF', 70], д: ['KeyL', 76], в: ['KeyD', 68] }
+
+export async function typeWord(page, word, intervalMs = 150, holdMs = 50) {
+  const jobs = []
+  ;[...word].forEach((ch, i) => {
+    const [code, vk] = KEYS[ch] ?? ['KeyA', 65]
+    const base = { key: ch, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }
+    jobs.push(sleep(i * intervalMs).then(() => page.send('Input.dispatchKeyEvent', { type: 'keyDown', text: ch, unmodifiedText: ch, ...base })))
+    jobs.push(sleep(i * intervalMs + holdMs).then(() => page.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base })))
+  })
+  await Promise.all(jobs)
+}
+
+// Зводить сирі записи браузера в одну взаємодію на клавішу, як у лекції «useTransition і перший замір INP».
+export function interactions(events) {
+  const byId = new Map()
+  for (const e of events) byId.set(e.interactionId, [...(byId.get(e.interactionId) ?? []), e])
+  const rows = []
+  for (const [id, list] of byId) {
+    const worst = list.reduce((a, b) => (b.duration > a.duration ? b : a))
+    const down = list.filter((e) => e.name !== 'keyup')
+    const src = down.length ? down : list
+    const start = Math.min(...src.map((e) => e.startTime))
+    const pStart = Math.min(...src.map((e) => e.processingStart))
+    const pEnd = Math.max(...src.map((e) => e.processingEnd))
+    const dur = Math.max(...src.map((e) => e.duration))
+    rows.push({
+      id,
+      start: +start.toFixed(1),
+      inputDelay: +(pStart - start).toFixed(1),
+      processing: +(pEnd - pStart).toFixed(1),
+      presentation: +(start + dur - pEnd).toFixed(1),
+      duration: worst.duration,
+    })
+  }
+  return rows.sort((a, b) => a.start - b.start)
+}
+
+// Відкриває сторінку з уповільненням і чекає, доки список покаже записи.
+export async function openPage(url) {
+  const page = await openTab()
+  await page.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  await page.send('Page.navigate', { url })
+  await evaluate(page, `new Promise((r) => { const wait = () => (document.querySelector('#root [data-count]') ? setTimeout(r, 500) : setTimeout(wait, 50)); wait() })`)
+  return page
+}
+```
+
+Сам прогін робить функція `runOnce` у скрипті `measure7.mjs`. Якщо запустити цей файл напряму, він робить один прогін і
+друкує результат:
+
+Файл `spa/src/lab/f2-d07/measure7.mjs`:
+
+```js
+// Один прогін: елементи сторінки до й після набору, слово з літерою кожні 150 мс, INP і частини кожної літери.
+// Виклик: node measure7.mjs АДРЕСА [СЛОВО] [ЗАПИСІВ_ПІСЛЯ] [ПРОБА]
+//   наприклад: node src/lab/f2-d07/measure7.mjs "http://localhost:5231/?v=plain"
+import { browserName, evaluate, interactions, openPage, typeWord } from './page7.mjs'
+
+export async function runOnce(url, word = 'склад', expect = 3750, probe = 'запис № 19000') {
+  const page = await openPage(url)
+  await evaluate(page, `window.__events = []; new PerformanceObserver((list) => {
+    for (const e of list.getEntries()) if (e.interactionId) window.__events.push({ name: e.name, interactionId: e.interactionId,
+      startTime: e.startTime, processingStart: e.processingStart, processingEnd: e.processingEnd, duration: e.duration })
+  }).observe({ type: 'event', durationThreshold: 16, buffered: true })`)
+  const before = JSON.parse(await evaluate(page, `JSON.stringify({
+    all: document.querySelectorAll('*').length,
+    rows: document.querySelectorAll('#root li, #root [role=listitem]').length,
+    probe: ${JSON.stringify(probe)} ? document.body.textContent.includes(${JSON.stringify(probe)}) : null,
+  })`))
+  await evaluate(page, `document.querySelector('#root input').focus()`)
+  await typeWord(page, word)
+  // чекаємо, доки фільтр лишить очікувану кількість записів, і ще півтори секунди
+  await evaluate(page, `new Promise((r) => { const end = performance.now() + 8000
+    const wait = () => (document.querySelector('#root [data-count]').dataset.count === '${expect}' || performance.now() > end ? setTimeout(r, 1500) : setTimeout(wait, 50)); wait() })`)
+  const after = JSON.parse(await evaluate(page, `JSON.stringify({
+    field: document.querySelector('#root input').value,
+    count: document.querySelector('#root [data-count]').dataset.count,
+    all: document.querySelectorAll('*').length,
+    rows: document.querySelectorAll('#root li, #root [role=listitem]').length,
+    inp: document.getElementById('inp').textContent,
+    entries: window.__events,
+  })`))
+  await page.close()
+  return { before, after, ints: interactions(after.entries) }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const [url, word = 'склад', expect = '3750'] = process.argv.slice(2)
+  const r = await runOnce(url, word, Number(expect))
+  console.log(`${await browserName()} | ${url} | уповільнення 4× | слово «${word}»`)
+  console.log(`до набору: елементів ${r.before.all} | рядків у документі ${r.before.rows} | текст-проба є: ${r.before.probe}`)
+  console.log(`після набору: поле ${JSON.stringify(r.after.field)} | записів ${r.after.count} | елементів ${r.after.all} | рядків ${r.after.rows}`)
+  console.log('onINP:', r.after.inp, 'мс')
+  console.table(r.ints.map(({ id, start, inputDelay, processing, presentation, duration }) => ({ id, start, inputDelay, processing, presentation, duration })))
+}
+```
+
+Ось шматок функції `runOnce`, який рахує елементи:
+
+Частина файла `spa/src/lab/f2-d07/measure7.mjs`, окремо не запускається:
+
+```js
+  const before = JSON.parse(await evaluate(page, `JSON.stringify({
+    all: document.querySelectorAll('*').length,
+    rows: document.querySelectorAll('#root li, #root [role=listitem]').length,
+    probe: ${JSON.stringify(probe)} ? document.body.textContent.includes(${JSON.stringify(probe)}) : null,
+  })`))
 ```
 
 Функція `evaluate` надсилає рядок коду в сторінку командою `Runtime.evaluate` і повертає результат. Поле `rows` рахує
 рядки списку, а поле `probe` перевіряє, чи є в тексті документа заданий шматок. Друге поле знадобиться в розділі про
-пошук браузера. Один прогін сторінки без віртуалізації надрукував:
+пошук браузера. Один прогін сторінки без віртуалізації, команда
+`node src/lab/f2-d07/measure7.mjs "http://localhost:5231/?v=plain"`, надрукував:
 
 ```text
-HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=plain | уповільнення 4× | слово «склад»
-до набору: елементів 30014 | рядків у документі 10000 | текст-проба є: true
-після набору: поле "склад" | записів 3750 | елементів 11264 | рядків 3750
+HeadlessChrome/158.0.8127.88 | http://localhost:5231/?v=plain | уповільнення 4× | слово «склад»
+до набору: елементів 30010 | рядків у документі 10000 | текст-проба є: true
+після набору: поле "склад" | записів 3750 | елементів 11260 | рядків 3750
 ```
 
-Десять тисяч рядків по три елементи дають 30 000 елементів. Ще 14 належать решті сторінки: `<html>`, `<head>`,
-`<body>`, абзац угорі, корінь React, поле з підписом, область прокручування, сам `<ul>` і кілька службових тегів.
-Після слова «склад» лишилося 3750 рядків і 11 264 елементи: 3750 × 3 = 11 250, і ще 14.
+Десять тисяч рядків по три елементи дають 30 000 елементів. Ще 10 належать решті сторінки: `<html>`, `<head>`,
+`<body>`, тег `<script>`, абзац угорі, корінь React, підпис поля, саме поле, область прокручування й сам `<ul>`. Після
+слова «склад» лишилося 3750 рядків і 11 260 елементів: 3750 × 3 = 11 250, і ще 10.
 
 Стаття web.dev переказує межі Lighthouse так: попередження з'являється, коли вузлів понад 800, а розмір вважається
 надмірним понад 1400. Наша сторінка має в двадцять разів більше, і це ще без текстових вузлів.
@@ -233,25 +553,27 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=plain | упо�
 людини до наступного кадру, а для сторінки беруть найгіршу взаємодію. Там само описано, як скрипт набирає слово й
 групує записи браузера в три частини кожної літери: затримку вводу, роботу обробників і затримку до кадру. Ми взяли
 той самий спосіб без змін. Кінець скрипту `measure7.mjs` друкує число від `onINP`, яке сторінка показала в абзаці
-нагорі, і таблицю частин кожної літери:
+нагорі, і таблицю частин кожної літери, по рядку на взаємодію:
+
+Частина файла `spa/src/lab/f2-d07/measure7.mjs`, окремо не запускається:
 
 ```js
-console.log('onINP:', r.inp)
-console.table(interactions(r.entries)) // по рядку на взаємодію: три частини й тривалість
+  console.log('onINP:', r.after.inp, 'мс')
+  console.table(r.ints.map(({ id, start, inputDelay, processing, presentation, duration }) => ({ id, start, inputDelay, processing, presentation, duration })))
 ```
 
 Ось що він надрукував для того самого прогону:
 
 ```text
-onINP: 632 мс
+onINP: 640 мс
 ┌─────────┬──────┬────────┬────────────┬────────────┬──────────────┬──────────┐
 │ (index) │ id   │ start  │ inputDelay │ processing │ presentation │ duration │
 ├─────────┼──────┼────────┼────────────┼────────────┼──────────────┼──────────┤
-│ 0       │ 6066 │ 3911   │ 74         │ 139.1      │ 378.9        │ 592      │
-│ 1       │ 6073 │ 4050.6 │ 73.7       │ 263.1      │ 119.2        │ 456      │
-│ 2       │ 6080 │ 4200.3 │ 304.5      │ 121.1      │ 206.4        │ 632      │
-│ 3       │ 6087 │ 4350.3 │ 275.6      │ 51.3       │ 153.1        │ 480      │
-│ 4       │ 6094 │ 4500   │ 177.2      │ 46.4       │ 104.4        │ 328      │
+│ 0       │ 7493 │ 2878.9 │ 55.4       │ 178.5      │ 374.1        │ 608      │
+│ 1       │ 7500 │ 3028.8 │ 84.6       │ 249.9      │ 129.5        │ 464      │
+│ 2       │ 7507 │ 3178.9 │ 309.7      │ 130.5      │ 199.8        │ 640      │
+│ 3       │ 7514 │ 3329.6 │ 290.1      │ 50.3       │ 147.6        │ 488      │
+│ 4       │ 7521 │ 3479.9 │ 190.3      │ 49.3       │ 96.4         │ 336      │
 └─────────┴──────┴────────┴────────────┴────────────┴──────────────┴──────────┘
 ```
 
@@ -260,21 +582,75 @@ onINP: 632 мс
 кінця обробників до кадру, і там працює вже браузер: компонування, підготовка малювання й саме малювання.
 
 Подивіться на першу літеру. Фільтр після «с» лишив усі десять тисяч записів, ті самі об'єкти в тому самому порядку,
-тому React не змінив у списку жодного елемента. Проте обробники все одно працювали близько 139 мс: фільтр перебрав
+тому React не змінив у списку жодного елемента. Проте обробники все одно працювали близько 179 мс: фільтр перебрав
 десять тисяч записів, а React викликав `LogRow` десять тисяч разів, щоб дізнатися, що нічого не змінилося. А затримка
-до кадру була 379 мс: браузер готував кадр для сторінки з тридцятьма тисячами елементів, хоча в ній змінився лише
-текст поля. Це один прогін, і ділити 379 мс між компонуванням і малюванням за цією таблицею не можна. Розподіл часу
+до кадру була 374 мс: браузер готував кадр для сторінки з тридцятьма тисячами елементів, хоча в ній змінився лише
+текст поля. Це один прогін, і ділити 374 мс між компонуванням і малюванням за цією таблицею не можна. Розподіл часу
 дає трасування нижче.
 
-П'ять прогонів дали INP з медіаною 568 мс, від 552 до 640. Це оцінка «погано» за порогами web.dev, які ви вже знаєте:
+П'ять прогонів, команда `node src/lab/f2-d07/batch7.mjs "http://localhost:5231/?v=plain" 5`, дали INP з медіаною 688 мс, від 632 до
+696. Це оцінка «погано» за порогами web.dev, які ви вже знаєте:
 до 200 мс добре, понад 500 мс погано.
 
 ### Де саме йде час
 
 Щоб побачити роботу браузера окремо від роботи React, ми записали трасування, тобто журнал усіх задач головного
 потоку, який Chrome веде під час запису профілю на вкладці Performance. Скрипт `trace7.mjs` вмикає такий запис
-командою `Tracing.start`, набирає слово й складає час подій за назвами. Події можуть бути вкладеними одна в одну, тому
-функція `covered` спершу складає відрізки часу без перекриттів:
+командою `Tracing.start`, набирає слово й складає час подій за назвами:
+
+Файл `spa/src/lab/f2-d07/trace7.mjs`:
+
+```js
+// Записує трасування головного потоку під час набору слова й складає час подій за назвами.
+// Виклик: node trace7.mjs АДРЕСА [СЛОВО], наприклад: node src/lab/f2-d07/trace7.mjs "http://localhost:5231/?v=plain"
+import { browserName, evaluate, openPage, sleep, typeWord } from './page7.mjs'
+
+const [url, word = 'склад'] = process.argv.slice(2)
+const page = await openPage(url)
+const events = []
+let done
+const finished = new Promise((r) => (done = r))
+page.on((m) => {
+  if (m.method === 'Tracing.dataCollected') events.push(...m.params.value)
+  if (m.method === 'Tracing.tracingComplete') done()
+})
+await evaluate(page, `document.querySelector('#root input').focus()`)
+await page.send('Tracing.start', { traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline'] }, transferMode: 'ReportEvents' })
+await typeWord(page, word)
+await sleep(2500)
+await page.send('Tracing.end')
+await finished
+await page.close()
+
+// Головний потік сторінки: потік із назвою CrRendererMain, у якому були події клавіш.
+const mainTids = new Set(events.filter((e) => e.name === 'thread_name' && e.args?.name === 'CrRendererMain').map((e) => `${e.pid}:${e.tid}`))
+const withKeys = events.filter((e) => e.name === 'EventDispatch' && /key/.test(e.args?.data?.type ?? '')).map((e) => `${e.pid}:${e.tid}`)
+const onMain = events.filter((e) => mainTids.has(`${e.pid}:${e.tid}`) && withKeys.includes(`${e.pid}:${e.tid}`) && e.ph === 'X')
+
+const covered = (names) => {
+  const spans = onMain.filter((e) => names.includes(e.name)).map((e) => [e.ts, e.ts + (e.dur ?? 0)]).sort((a, b) => a[0] - b[0])
+  let total = 0
+  let end = -Infinity
+  for (const [a, b] of spans) {
+    if (a >= end) { total += b - a; end = b } else if (b > end) { total += b - end; end = b }
+  }
+  return total / 1000 // трасування рахує в мікросекундах
+}
+const times = (name) => onMain.filter((e) => e.name === name).length
+
+console.log(`${await browserName()} | ${url} | уповільнення 4× | слово «${word}»`)
+console.table({
+  'JavaScript: обробники подій і мікрозадачі': { мс: +covered(['EventDispatch', 'RunMicrotasks']).toFixed(1) },
+  'перерахунок стилів (UpdateLayoutTree)': { мс: +covered(['UpdateLayoutTree']).toFixed(1), разів: times('UpdateLayoutTree') },
+  'компонування (Layout)': { мс: +covered(['Layout']).toFixed(1), разів: times('Layout') },
+  'підготовка малювання (PrePaint)': { мс: +covered(['PrePaint']).toFixed(1) },
+  'малювання (Paint)': { мс: +covered(['Paint']).toFixed(1) },
+})
+```
+
+Події можуть бути вкладеними одна в одну, тому функція `covered` спершу складає відрізки часу без перекриттів:
+
+Частина файла `spa/src/lab/f2-d07/trace7.mjs`, окремо не запускається:
 
 ```js
 const covered = (names) => {
@@ -289,18 +665,19 @@ const covered = (names) => {
 ```
 
 Масив `onMain` містить лише події головного потоку сторінки, тобто того потоку, де виконувались обробники клавіш. Ось
-що надрукував скрипт за все слово «склад», тобто за п'ять літер разом:
+що надрукувала команда `node src/lab/f2-d07/trace7.mjs "http://localhost:5231/?v=plain"` за все слово «склад», тобто за п'ять літер
+разом:
 
 ```text
-HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=plain | уповільнення 4× | слово «склад»
+HeadlessChrome/158.0.8127.88 | http://localhost:5231/?v=plain | уповільнення 4× | слово «склад»
 ┌───────────────────────────────────────────┬───────┬───────┐
 │ (index)                                   │ мс    │ разів │
 ├───────────────────────────────────────────┼───────┼───────┤
-│ JavaScript: обробники подій і мікрозадачі │ 656.2 │       │
-│ перерахунок стилів (UpdateLayoutTree)     │ 2.4   │ 5     │
-│ компонування (Layout)                     │ 91.6  │ 8     │
-│ підготовка малювання (PrePaint)           │ 161.3 │       │
-│ малювання (Paint)                         │ 68.7  │       │
+│ JavaScript: обробники подій і мікрозадачі │ 816.1 │       │
+│ перерахунок стилів (UpdateLayoutTree)     │ 3.8   │ 5     │
+│ компонування (Layout)                     │ 114.8 │ 8     │
+│ підготовка малювання (PrePaint)           │ 215   │       │
+│ малювання (Paint)                         │ 110.7 │       │
 └───────────────────────────────────────────┴───────┴───────┘
 ```
 
@@ -310,8 +687,8 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=plain | упо�
 малювання й позначає, що треба перемалювати. Докладніше цей крок лекція не розбирає: нам досить того, що він теж
 обходить кожен елемент.
 
-Читаємо таблицю. JavaScript зайняв 656 мс на п'ять літер. Браузер після цього витратив ще 92 + 161 + 69, тобто близько
-322 мс, на компонування, підготовку малювання й малювання. Обидві частини ростуть із кількістю елементів: React
+Читаємо таблицю. JavaScript зайняв 816 мс на п'ять літер. Браузер після цього витратив ще 115 + 215 + 111, тобто
+близько 441 мс, на компонування, підготовку малювання й малювання. Обидві частини ростуть із кількістю елементів: React
 обходить кожен рядок, а браузер обходить кожен елемент документа, хоча на екрані видно лише п'ятнадцять рядків.
 
 Стаття web.dev каже про це прямо: якщо дія змінює документ, браузер робить роботу з компонування, стилів і малювання,
@@ -321,6 +698,8 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=plain | упо�
 
 Перша думка після лекції «Мемоізація і React Compiler — один замір» така: загорнути рядок у `memo`, і React не
 викликатиме рядки, чиї пропси не змінилися. Ось цей варіант:
+
+Частина файла `spa/src/lab/f2-d07/log/lists.tsx`, окремо не запускається:
 
 ```tsx
 const MemoRow = memo(LogRow)
@@ -339,30 +718,57 @@ export function MemoLog({ entries }: { entries: LogEntry[] }) {
 }
 ```
 
-Об'єкти записів не змінюються між літерами, тому `memo` бачить той самий проп `entry` і пропускає рядок. Ось підсумок
-п'яти прогонів, з якого показано чотири рядки з шести:
+Об'єкти записів не змінюються між літерами, тому `memo` бачить той самий проп `entry` і пропускає рядок. Підсумок
+п'яти прогонів друкує скрипт `batch7.mjs`:
 
-```text
-nodes      медіана 30014 | від 30014 до 30014
-inp        медіана 400 | від 360 до 432
-proc       медіана 182 | від 176.4 до 218.4
-pres       медіана 179.1 | від 174.7 до 217.8
+Файл `spa/src/lab/f2-d07/batch7.mjs`:
+
+```js
+// Кілька прогонів runOnce і медіани: елементи до набору, INP, частини найдовшої взаємодії, елементи після набору.
+// Виклик: node batch7.mjs АДРЕСА [ПРОГОНІВ] [СЛОВО] [ЗАПИСІВ_ПІСЛЯ]
+//   наприклад: node src/lab/f2-d07/batch7.mjs "http://localhost:5231/?v=virtual" 5
+import { runOnce } from './measure7.mjs'
+import { browserName } from './page7.mjs'
+
+const [url, runs = '5', word = 'склад', expect = '3750'] = process.argv.slice(2)
+const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
+const rows = []
+for (let i = 0; i < Number(runs); i++) {
+  const r = await runOnce(url, word, Number(expect))
+  const worst = r.ints.reduce((a, b) => (b.duration > a.duration ? b : a), { duration: 0, inputDelay: 0, processing: 0, presentation: 0 })
+  rows.push({ nodes: r.before.all, inp: worst.duration, delay: worst.inputDelay, proc: worst.processing, pres: worst.presentation, nodesAfter: r.after.all })
+}
+console.log(`${await browserName()} | ${url} | уповільнення 4× | слово «${word}» | прогонів ${runs}`)
+for (const k of ['nodes', 'inp', 'delay', 'proc', 'pres', 'nodesAfter']) {
+  const xs = rows.map((r) => r[k])
+  console.log(k.padEnd(10), 'медіана', +median(xs).toFixed(1), '| від', Math.min(...xs), 'до', Math.max(...xs))
+}
 ```
 
-Ці рядки друкує скрипт `batch7.mjs`, який п'ять разів викликає `runOnce`. Поле `inp` є найдовшою взаємодією прогону, а
-поля `proc` і `pres` є роботою обробників і затримкою до кадру в цій найдовшій взаємодії. Трасування того самого
-варіанта надрукувало:
+Команда `node src/lab/f2-d07/batch7.mjs "http://localhost:5231/?v=memo" 5` надрукувала такий підсумок, з якого тут показано заголовок і
+чотири рядки з шести:
 
 ```text
-HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=memo | уповільнення 4× | слово «склад»
+HeadlessChrome/158.0.8127.88 | http://localhost:5231/?v=memo | уповільнення 4× | слово «склад» | прогонів 5
+nodes      медіана 30010 | від 30010 до 30010
+inp        медіана 488 | від 440 до 704
+proc       медіана 215 | від 209.6 до 263.3
+pres       медіана 202 | від 157.7 до 236.7
+```
+
+Скрипт `batch7.mjs` п'ять разів викликає `runOnce`. Поле `inp` є найдовшою взаємодією прогону, а поля `proc` і `pres`
+є роботою обробників і затримкою до кадру в цій найдовшій взаємодії. Трасування того самого варіанта надрукувало:
+
+```text
+HeadlessChrome/158.0.8127.88 | http://localhost:5231/?v=memo | уповільнення 4× | слово «склад»
 ┌───────────────────────────────────────────┬───────┬───────┐
 │ (index)                                   │ мс    │ разів │
 ├───────────────────────────────────────────┼───────┼───────┤
-│ JavaScript: обробники подій і мікрозадачі │ 384.1 │       │
-│ перерахунок стилів (UpdateLayoutTree)     │ 3.3   │ 6     │
-│ компонування (Layout)                     │ 88.9  │ 9     │
-│ підготовка малювання (PrePaint)           │ 159   │       │
-│ малювання (Paint)                         │ 105.7 │       │
+│ JavaScript: обробники подій і мікрозадачі │ 444.5 │       │
+│ перерахунок стилів (UpdateLayoutTree)     │ 3.2   │ 5     │
+│ компонування (Layout)                     │ 102.2 │ 8     │
+│ підготовка малювання (PrePaint)           │ 176.2 │       │
+│ малювання (Paint)                         │ 117.5 │       │
 └───────────────────────────────────────────┴───────┴───────┘
 ```
 
@@ -370,13 +776,13 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=memo | упов
 
 | Що міряємо | Без `memo` | Рядки в `memo` |
 |------------|------------|----------------|
-| елементів сторінки до набору | 30 014 | 30 014 |
-| INP, медіана п'яти прогонів | 568 мс | 400 мс |
-| JavaScript за слово, трасування | 656 мс | 384 мс |
-| компонування, підготовка малювання й малювання за слово | близько 322 мс | близько 354 мс |
+| елементів сторінки до набору | 30 010 | 30 010 |
+| INP, медіана п'яти прогонів | 688 мс | 488 мс |
+| JavaScript за слово, трасування | 816 мс | 445 мс |
+| компонування, підготовка малювання й малювання за слово | близько 441 мс | близько 396 мс |
 
 `memo` зменшив роботу React: React перестав викликати рядки, які не змінилися. Проте INP лишився з оцінкою «потребує
-поліпшення», а робота браузера не зменшилася зовсім. Причина в тому, що `memo` керує лише викликами компонентів. Коли
+поліпшення», а робота браузера майже не зменшилася. Причина в тому, що `memo` керує лише викликами компонентів. Коли
 після літери «к» зникає п'ять тисяч рядків, React однаково мусить видалити з документа п'ять тисяч елементів `<li>`, а
 браузер однаково компонує й малює документ, у якому лишилося понад одинадцять тисяч елементів. Саме це має на увазі
 картка дня, коли каже, що десять тисяч рядків гальмують браузер, хоч скільки мемоізуйте.
@@ -386,7 +792,7 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=memo | упов
 ## Що винести з частини 1
 
 - Елементи сторінки рахують виразом `document.querySelectorAll('*').length`, а текстові вузли сюди не входять.
-- Десять тисяч дешевих рядків дають 30 тисяч елементів і INP із медіаною 568 мс, тобто «погано».
+- Десять тисяч дешевих рядків дають 30 тисяч елементів і INP із медіаною 688 мс, тобто «погано».
 - Навіть коли фільтр нічого не змінив, React викликає кожен рядок, а браузер довго готує кадр для великого документа.
 - Трасування ділить час на JavaScript і на компонування, підготовку малювання й малювання. Обидві частини ростуть із
   кількістю елементів.
@@ -395,12 +801,12 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=memo | упов
 
 ## Зупинка після частини 1: перевірте себе
 
-**1. Після літери «с» фільтр лишив усі записи, і React не змінив жодного рядка. Чому взаємодія все одно тривала
-понад**
+**1. Після літери «с» фільтр лишив усі записи, і React не змінив жодного рядка. Чому взаємодія все одно тривала понад
+пів секунди?**
 
 <details><summary>Відповідь</summary>
 
-500 мс? Фільтр перебрав десять тисяч записів, React викликав десять тисяч рядків, щоб переконатися, що нічого не
+Фільтр перебрав десять тисяч записів, React викликав десять тисяч рядків, щоб переконатися, що нічого не
 змінилося, а браузер готував кадр для документа з тридцятьма тисячами елементів.
 
 </details>
@@ -414,11 +820,11 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=memo | упов
 
 </details>
 
-**3. Скільки елементів дає список із 3750 рядків по три елементи, якщо решта сторінки має 14?**
+**3. Скільки елементів дає список із 3750 рядків по три елементи, якщо решта сторінки має 10?**
 
 <details><summary>Відповідь</summary>
 
-11 264: 3750 × 3 = 11 250 і ще 14.
+11 260: 3750 × 3 = 11 250 і ще 10.
 
 </details>
 
@@ -476,7 +882,9 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=memo | упов
 
 Тепер подивімося, як це рахує справжня бібліотека. Ядро TanStack Virtual, пакет `@tanstack/virtual-core`, не залежить
 від React і браузера. Йому можна передати власні функції замість спостерігачів за елементом, і тоді воно працює в
-`node`. Ось скрипт, який ми запустили в теці проєкту:
+`node`. Пакет ядра приходить разом із `@tanstack/react-virtual`, тому окремо його ставити не треба. Ось скрипт:
+
+Файл `spa/src/lab/f2-d07/range.mjs`, запуск з теки `spa`: `node src/lab/f2-d07/range.mjs`:
 
 ```js
 // range.mjs: ядро TanStack Virtual без браузера, які рядки воно покаже при заданому прокручуванні
@@ -567,9 +975,9 @@ TanStack Virtual сама нічого не малює. Сторінка `Introd
 бібліотекою без власної розмітки й стилів: вона лише рахує, які рядки показати й де, а теги пишете ви. Адаптер для
 React дає хук `useVirtualizer`. Ось віртуалізований журнал:
 
-```tsx
-import { useVirtualizer } from '@tanstack/react-virtual'
+Частина файла `spa/src/lab/f2-d07/log/lists.tsx`, окремо не запускається:
 
+```tsx
 // TanStack Virtual: у документі стоять лише видимі рядки й запас.
 export function VirtualLog({ entries, overscan = 5 }: { entries: LogEntry[]; overscan?: number }) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -631,7 +1039,10 @@ export function VirtualLog({ entries, overscan = 5 }: { entries: LogEntry[]; ove
   документації робить так само. Зсув через `transform` не змінює компонування сусідів, бо рядок стоїть поза потоком
   документа.
 
-Порівняйте з прикладом `Example: react/fixed` з документації. Ось його функція для рядків:
+Порівняйте з прикладом `Example: react/fixed` з документації. Ось його функція для рядків; розбір читання запускає
+цей приклад цілком:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // Приклад TanStack Virtual, examples/react/fixed/src/main.tsx, MIT
@@ -712,6 +1123,45 @@ function RowVirtualizerFixed() {
 Прокручування ми перевірили в безголовому Chrome, бо в jsdom немає компонування й прокручування. Скрипт `explore7.mjs`
 ставить `scrollTop` області, чекає два кадри й рахує рядки:
 
+Файл `spa/src/lab/f2-d07/explore7.mjs`:
+
+```js
+// Відкриває варіанти списку, прокручує область і друкує, скільки рядків у документі та чи є в ньому запис № 19000.
+// Виклик: node explore7.mjs АДРЕСА ВАРІАНТ [ВАРІАНТ ...], наприклад: node src/lab/f2-d07/explore7.mjs http://localhost:5231/ plain virtual
+import { evaluate, openPage } from './page7.mjs'
+
+const [base, ...variants] = process.argv.slice(2)
+
+// Прокручує область списку до y пікселів і чекає два кадри, щоб React устиг показати нові рядки.
+const scrollTo = (y) => `new Promise((done) => {
+  const box = document.querySelector('#root [data-count]')
+  ;(box.scrollHeight > box.clientHeight ? box : box.firstElementChild).scrollTop = ${y}
+  requestAnimationFrame(() => requestAnimationFrame(done))
+})`
+const STATE = `JSON.stringify({
+  rows: document.querySelectorAll('#root li, #root [role=listitem]').length,
+  first: document.querySelector('#root li, #root [role=listitem]').textContent.match(/№ (\\d+)/)[1],
+  found: document.body.textContent.includes('запис № 19000'),
+  total: document.querySelector('#root ul')?.dataset.total ?? null,
+  heights: [...new Set([...document.querySelectorAll('#root li')].map((li) => li.offsetHeight))].sort((a, b) => a - b).join(','),
+})`
+
+for (const v of variants) {
+  const page = await openPage(`${base}?v=${v}`)
+  console.log(v.padEnd(8), 'на початку', await evaluate(page, STATE))
+  for (const y of [2800, 251972]) {
+    await evaluate(page, scrollTo(y))
+    console.log(' '.repeat(8), `scrollTop=${y}`, await evaluate(page, STATE))
+  }
+  await page.close()
+}
+```
+
+Команда `node src/lab/f2-d07/explore7.mjs http://localhost:5231/ plain virtual window dynamic` проходить чотири варіанти. Ось дві
+сталі скрипту, які прокручують і читають стан:
+
+Частина файла `spa/src/lab/f2-d07/explore7.mjs`, окремо не запускається:
+
 ```js
 // Прокручує область списку до y пікселів і чекає два кадри, щоб React устиг показати нові рядки.
 const scrollTo = (y) => `new Promise((done) => {
@@ -747,52 +1197,52 @@ virtual  на початку {"rows":20,"first":"10001","found":false,"total":nu
 тобто варіант списку:
 
 ```bash
-node batch7.mjs "http://localhost:4711/lab7.html?v=virtual" 5
-node trace7.mjs "http://localhost:4711/lab7.html?v=virtual"
+node src/lab/f2-d07/batch7.mjs "http://localhost:5231/?v=virtual" 5
+node src/lab/f2-d07/trace7.mjs "http://localhost:5231/?v=virtual"
 ```
 
 Перша команда п'ять разів викликає `runOnce` і друкує медіани, друга записує трасування. Слово «склад» і очікувані
 3750 записів скрипти беруть за замовчуванням.
 
 ```text
-HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=virtual | уповільнення 4× | слово «склад» | прогонів 5
-nodes      медіана 74 | від 74 до 74
-inp        медіана 24 | від 24 до 32
-delay      медіана 0.7 | від 0.5 до 1.1
-proc       медіана 23.9 | від 23.1 до 27.1
-pres       медіана -0.1 | від -1 до 5.1
-nodesAfter медіана 74 | від 74 до 74
+HeadlessChrome/158.0.8127.88 | http://localhost:5231/?v=virtual | уповільнення 4× | слово «склад» | прогонів 5
+nodes      медіана 70 | від 70 до 70
+inp        медіана 32 | від 32 до 40
+delay      медіана 1.4 | від 0.7 до 2
+proc       медіана 30 | від 28.8 до 32.3
+pres       медіана 1.8 | від 0.8 до 7.7
+nodesAfter медіана 70 | від 70 до 70
 ```
 
 Від'ємна затримка до кадру не є помилкою скрипту. Браузер округлює `duration` до 8 мс, як пояснила лекція дня 5, а
 `processingStart` і `processingEnd` не округлює. Коли обробники закінчилися майже перед кадром, різниця виходить трохи
 меншою за нуль.
 
-Двадцять рядків по три елементи й ті самі 14 службових дають 74 елементи. Після набору їх стільки само: у документі
+Двадцять рядків по три елементи й ті самі 10 службових дають 70 елементів. Після набору їх стільки само: у документі
 знову двадцять рядків, бо видима область не змінилася. Трасування підтвердило, куди зник час:
 
 ```text
-HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=virtual | уповільнення 4× | слово «склад»
+HeadlessChrome/158.0.8127.88 | http://localhost:5231/?v=virtual | уповільнення 4× | слово «склад»
 ┌───────────────────────────────────────────┬───────┬───────┐
 │ (index)                                   │ мс    │ разів │
 ├───────────────────────────────────────────┼───────┼───────┤
-│ JavaScript: обробники подій і мікрозадачі │ 110.5 │       │
-│ перерахунок стилів (UpdateLayoutTree)     │ 1.7   │ 5     │
-│ компонування (Layout)                     │ 6.1   │ 8     │
-│ підготовка малювання (PrePaint)           │ 1.9   │       │
-│ малювання (Paint)                         │ 2.6   │       │
+│ JavaScript: обробники подій і мікрозадачі │ 129.8 │       │
+│ перерахунок стилів (UpdateLayoutTree)     │ 3.5   │ 5     │
+│ компонування (Layout)                     │ 7.9   │ 8     │
+│ підготовка малювання (PrePaint)           │ 3.2   │       │
+│ малювання (Paint)                         │ 4.1   │       │
 └───────────────────────────────────────────┴───────┴───────┘
 ```
 
 | Що міряємо | Повний список | Рядки в `memo` | TanStack Virtual |
 |------------|---------------|----------------|------------------|
-| елементів сторінки до набору | 30 014 | 30 014 | 74 |
-| елементів після слова «склад» | 11 264 | 11 264 | 74 |
-| INP, медіана п'яти прогонів | 568 мс, «погано» | 400 мс, «потребує поліпшення» | 24 мс, «добре» |
-| JavaScript за слово | 656 мс | 384 мс | 111 мс |
-| компонування, підготовка малювання й малювання за слово | близько 322 мс | близько 354 мс | близько 11 мс |
+| елементів сторінки до набору | 30 010 | 30 010 | 70 |
+| елементів після слова «склад» | 11 260 | 11 260 | 70 |
+| INP, медіана п'яти прогонів | 688 мс, «погано» | 488 мс, «потребує поліпшення» | 32 мс, «добре» |
+| JavaScript за слово | 816 мс | 445 мс | 130 мс |
+| компонування, підготовка малювання й малювання за слово | близько 441 мс | близько 396 мс | близько 15 мс |
 
-Робота браузера впала в тридцять разів, бо в документі тепер у чотириста разів менше елементів. JavaScript теж
+Робота браузера впала майже в тридцять разів, бо в документі тепер у понад чотириста разів менше елементів. JavaScript теж
 скоротився, але не до нуля. Фільтр однаково перебирає всі десять тисяч записів на кожну літеру, React однаково
 рендерить поле, а віртуалізатор однаково рахує діапазон. Віртуалізація зменшує документ, а не дані.
 
@@ -808,7 +1258,7 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=virtual | уп�
 - `useVirtualizer` отримує `count`, функцію `getScrollElement`, `estimateSize`, `overscan` і `getItemKey`, а повертає
   `getVirtualItems()` і `getTotalSize()`.
 - Для списку з фільтром ключем має бути `id` запису, а не індекс.
-- Після віртуалізації сторінка має 74 елементи, INP падає до 24 мс, а робота браузера в тридцять разів. Дані фільтр
+- Після віртуалізації сторінка має 70 елементів, INP падає до 32 мс, а робота браузера майже в тридцять разів. Дані фільтр
   однаково перебирає всі.
 
 ## Зупинка після частини 2: перевірте себе
@@ -851,11 +1301,11 @@ HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=virtual | уп�
 Друга поширена бібліотека, `react-window`, названа на старій сторінці документації React поруч із `react-virtualized`.
 Головна відмінність від TanStack Virtual така: `react-window` є готовим компонентом. Ви не пишете область
 прокручування й внутрішній елемент, компонент `List` робить їх сам і передає кожному рядку готовий `style`. Ось журнал
-на `react-window` 2.5.4:
+на `react-window` 2.5.6 з файла `lists.tsx`:
+
+Частина файла `spa/src/lab/f2-d07/log/lists.tsx`, окремо не запускається:
 
 ```tsx
-import { List, type RowComponentProps } from 'react-window'
-
 // react-window 2: компонент List сам рахує видимі рядки й сам ставить їм style.
 function WindowRow({ index, style, ariaAttributes, entries }: RowComponentProps<{ entries: LogEntry[] }>) {
   const entry = entries[index]
@@ -896,12 +1346,13 @@ export function WindowLog({ entries }: { entries: LogEntry[] }) {
 Ключем рядка `List` бере індекс. Для рядка без стану, як наш, цього досить. Якщо рядки мають стан, версія 2 дає проп
 `rowKey`, і типи пакета радять передавати в нього функцію через `useCallback`.
 
-Замір тим самим способом:
+Замір тим самим способом, командою `node src/lab/f2-d07/batch7.mjs "http://localhost:5231/?v=window" 5`. Тут показано заголовок і
+два рядки підсумку:
 
 ```text
-HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=window | уповільнення 4× | слово «склад» | прогонів 5
-nodes      медіана 69 | від 69 до 69
-inp        медіана 32 | від 24 до 48
+HeadlessChrome/158.0.8127.88 | http://localhost:5231/?v=window | уповільнення 4× | слово «склад» | прогонів 5
+nodes      медіана 65 | від 65 до 65
+inp        медіана 32 | від 32 до 40
 ```
 
 У документі вісімнадцять рядків: п'ятнадцять видимих і три запасу, бо `overscanCount` у версії 2 за замовчуванням
@@ -914,13 +1365,15 @@ window   на початку {"rows":18,"first":"10001","found":false,"total":nu
 ```
 
 На 2800 пікселях перший рядок має індекс 97, тобто 100 − 3. Поле `heights` порожнє, бо рядки тут є елементами `<div>`,
-а скрипт міряє лише `<li>`. Обидві бібліотеки дали INP з оцінкою «добре», а розкиди прогонів, від 24 до 32 мс і від 24
-до 48 мс, перекриваються, тому сказати, яка швидша, ці числа не дозволяють.
+а скрипт міряє лише `<li>`. Обидві бібліотеки дали INP 32 мс з розкидом від 32 до 40 мс, тому сказати, яка
+швидша, ці числа не дозволяють.
 
 ### Лінія 1.x: `FixedSizeList`
 
 У старих проєктах і статтях ви зустрінете версію 1.x, де той самий список називався `FixedSizeList`. Ось приклад з її
 документації:
+
+Уривок, окремо не запускається:
 
 ```jsx
 // Приклад react-window 1.8.11, website/src/routes/examples/FixedSizeList.js, MIT
@@ -964,6 +1417,8 @@ const Example = () => (
 TanStack Virtual розв'язує це так. Функція `estimateSize` дає оцінку для рядків, яких ще ніхто не бачив. Коли рядок
 з'являється в документі, бібліотека міряє його справжню висоту, запам'ятовує її й перераховує положення всіх рядків
 нижче. Щоб бібліотека могла міряти, рядок отримує два атрибути:
+
+Частина файла `spa/src/lab/f2-d07/log/lists.tsx`, окремо не запускається:
 
 ```tsx
 // Рядки різної висоти: справжню висоту кожного рядка бібліотека міряє після показу.
@@ -1032,25 +1487,25 @@ heights` `react-window` попереджає, що поміряні висоти
 Compiler. Ми запустили його на файлі з `useVirtualizer`:
 
 ```bash
-npx eslint src/lab7/lists.tsx
+npx eslint src/lab/f2-d07/log/lists.tsx
 ```
 
 Він надрукував таке:
 
 ```text
-src/lab7/lists.tsx
-   48:23  warning  Compilation Skipped: Use of incompatible library
+src/lab/f2-d07/log/lists.tsx
+   46:23  warning  Compilation Skipped: Use of incompatible library
 
 This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
 
-src/lab7/lists.tsx:48:23
-  46 | export function VirtualLog({ entries, overscan = 5 }: { entries: LogEntry[]; overscan?: number }) {
-  47 |   const scrollRef = useRef<HTMLDivElement>(null)
-> 48 |   const virtualizer = useVirtualizer({
+src/lab/f2-d07/log/lists.tsx:46:23
+  44 | export function VirtualLog({ entries, overscan = 5 }: { entries: LogEntry[]; overscan?: number }) {
+  45 |   const scrollRef = useRef<HTMLDivElement>(null)
+> 46 |   const virtualizer = useVirtualizer({
      |                       ^^^^^^^^^^^^^^ TanStack Virtual's `useVirtualizer()` API returns functions that cannot be memoized safely
-  49 |     count: entries.length,
-  50 |     getScrollElement: () => scrollRef.current,
-  51 |     estimateSize: () => ROW_HEIGHT,  react-hooks/incompatible-library
+  47 |     count: entries.length,
+  48 |     getScrollElement: () => scrollRef.current,
+  49 |     estimateSize: () => ROW_HEIGHT,  react-hooks/incompatible-library
 ```
 
 Тут показано попередження для `VirtualLog`. Таке саме лінтер надрукував для `DynamicLog`. Правило називається
@@ -1073,8 +1528,10 @@ Compiler сам загорне повільні частини цього ком
 немає. Перевірити вдалося інше: чи є текст невидимого рядка в документі. Поле `found` у скрипті прокручування шукало
 рядок «запис № 19000», тобто запис з індексом 8999. Ось цей рядок зі скрипту `explore7.mjs`, показаного вище:
 
+Частина файла `spa/src/lab/f2-d07/explore7.mjs`, окремо не запускається:
+
 ```js
-found: document.body.textContent.includes('запис № 19000'),
+  found: document.body.textContent.includes('запис № 19000'),
 ```
 
 Властивість `textContent` дає весь текст елемента разом з текстом нащадків, а метод `includes` каже, чи є в ньому
@@ -1120,24 +1577,21 @@ virtual  на початку {"rows":20,"first":"10001","found":false,"total":nu
 Слово «склад» лишає з них вісімнадцять, тому останнім аргументом скрипту стоїть очікувана кількість записів 18:
 
 ```bash
-node batch7.mjs "http://localhost:4711/lab7.html?v=plain&n=50" 5 склад 18
-node batch7.mjs "http://localhost:4711/lab7.html?v=virtual&n=50" 5 склад 18
+node src/lab/f2-d07/batch7.mjs "http://localhost:5231/?v=plain&n=50" 5 склад 18
+node src/lab/f2-d07/batch7.mjs "http://localhost:5231/?v=virtual&n=50" 5 склад 18
 ```
 
 ```text
-HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=plain&n=50 | уповільнення 4× | слово «склад» | прогонів 5
-nodes      медіана 164 | від 164 до 164
-inp        медіана 24 | від 24 до 144
-HeadlessChrome/157.0.8103.38 | http://localhost:4711/lab7.html?v=virtual&n=50 | уповільнення 4× | слово «склад» | прогонів 5
-nodes      медіана 74 | від 74 до 74
-inp        медіана 16 | від 16 до 24
+HeadlessChrome/158.0.8127.88 | http://localhost:5231/?v=plain&n=50 | уповільнення 4× | слово «склад» | прогонів 5
+nodes      медіана 160 | від 160 до 160
+inp        медіана 24 | від 24 до 32
+HeadlessChrome/158.0.8127.88 | http://localhost:5231/?v=virtual&n=50 | уповільнення 4× | слово «склад» | прогонів 5
+nodes      медіана 70 | від 70 до 70
+inp        медіана 24 | від 16 до 32
 ```
 
-Повний список на п'ятдесят записів має 164 елементи, віртуалізований 74. Медіани INP різняться на 8 мс, тобто на один
-крок округлення браузера, і обидва числа мають оцінку «добре». Верхня межа 144 мс у повного списку належить одному
-прогону з п'яти, де робота обробників однієї літери тривала 113 мс замість звичних 13–37 мс. Причини ми не шукали: у
-інших чотирьох прогонах повного списку INP був від 24 до 48 мс, тому медіана тут чесніша за межу. Виграшу людина не
-відчує, а ціну, описану вище, ви платите повністю: пошук браузера, доступність, обмеження верстки й компонент, який
+Повний список на п'ятдесят записів має 160 елементів, віртуалізований 70. Медіани INP однакові, 24 мс, а розкиди, від
+24 до 32 мс і від 16 до 32 мс, перекриваються, тож обидва числа мають оцінку «добре». Виграшу людина не відчує, а ціну, описану вище, ви платите повністю: пошук браузера, доступність, обмеження верстки й компонент, який
 React Compiler пропускає. Тому віртуалізують лише після заміру, коли список має сотні чи тисячі рядків і час справді
 йде на документ.
 
@@ -1161,8 +1615,8 @@ React Compiler пропускає. Тому віртуалізують лише 
 для нашого журналу складу:
 
 ```text
-| дата | Журнал складу, 10 000 записів, «склад», літера кожні 150 мс; 30 014 елементів; продакшн, 4×, onINP | — | 568 мс | — | — |
-| дата | Те саме, useVirtualizer, overscan 5; 74 елементи | — | 24 мс | — | — |
+| дата | Журнал складу, 10 000 записів, «склад», літера кожні 150 мс; 30 010 елементів; продакшн, 4×, onINP | — | 688 мс | — | — |
+| дата | Те саме, useVirtualizer, overscan 5; 70 елементів | — | 32 мс | — | — |
 ```
 
 Порядок дій той самий, що в днях 5 і 6: зібрати застосунок, відкрити зібрану сторінку через `vite preview`, увімкнути
@@ -1173,10 +1627,10 @@ React Compiler пропускає. Тому віртуалізують лише 
 ## Типові хибні уявлення
 
 **«Якщо рядок дешевий, довгий список не гальмує».** Рядок нашого журналу нічого не рахував, а INP повного списку був
-568 мс. Час ішов на виклик десяти тисяч компонентів і на компонування й малювання тридцяти тисяч елементів.
+688 мс. Час ішов на виклик десяти тисяч компонентів і на компонування й малювання тридцяти тисяч елементів.
 
-**«`memo` на рядку розв'язує проблему довгого списку».** `memo` зменшив JavaScript із 656 до 384 мс за слово, але INP
-лишився 400 мс, а робота браузера не змінилася. `memo` пропускає виклики компонентів, але не прибирає елементів із
+**«`memo` на рядку розв'язує проблему довгого списку».** `memo` зменшив JavaScript із 816 до 445 мс за слово, але INP
+лишився 488 мс, а робота браузера майже не змінилася. `memo` пропускає виклики компонентів, але не прибирає елементів із
 документа.
 
 **«Віртуалізація прискорює фільтр».** Фільтр однаково перебирає всі записи. Віртуалізація зменшує лише кількість
@@ -1216,15 +1670,15 @@ React Compiler пропускає. Тому віртуалізують лише 
 Кількість елементів через `document.querySelectorAll('*').length` і INP набору чи клацання на продакшн-збірці з
 уповільненням процесора. Час шукатиму у двох місцях: у роботі обробників, де React викликає тисячі компонентів, і в
 затримці до кадру, де браузер компонує й малює весь документ. У нашому журналі на десять тисяч записів затримка до
-кадру першої літери була 379 мс, хоча список не змінився.
+кадру першої літери була 374 мс, хоча список не змінився.
 
 </details>
 
-**2. Чому `memo` на рядку зменшив INP з 568 до 400 мс, але не до 24 мс, як віртуалізація?**
+**2. Чому `memo` на рядку зменшив INP з 688 до 488 мс, але не до 32 мс, як віртуалізація?**
 
 <details><summary>Відповідь</summary>
 
-`memo` дозволив React не викликати рядки, чиї пропси не змінилися, тому JavaScript за слово впав із 656 до 384 мс. Але
+`memo` дозволив React не викликати рядки, чиї пропси не змінилися, тому JavaScript за слово впав із 816 до 445 мс. Але
 коли фільтр прибирає тисячі записів, React однаково видаляє тисячі елементів із документа, а браузер однаково компонує
 й малює документ з одинадцятьма тисячами елементів. Цю роботу прибирає лише менший документ.
 
@@ -1277,8 +1731,8 @@ React Compiler пропускає. Тому віртуалізують лише 
 
 <details><summary>Відповідь</summary>
 
-На п'ятдесяти записах повний список мав 164 елементи й INP 24 мс, віртуалізований 74 елементи й INP 16 мс, обидва
-числа є медіанами. Різниця дорівнює одному кроку округлення браузера, і обидва числа мають оцінку «добре». А ціна
+На п'ятдесяти записах повний список мав 160 елементів, віртуалізований 70, а медіана INP в обох була 24 мс з
+оцінкою «добре». А ціна
 лишається: пошук браузера `Ctrl+F` не знаходить невидимих рядків, програмі читання з екрана потрібні `aria-setsize` і
 `aria-posinset`, верстка обмежена, а React Compiler пропускає компонент із `useVirtualizer`. Віртуалізувати варто
 після заміру, який показує, що час іде на документ.
@@ -1322,5 +1776,5 @@ React Compiler пропускає. Тому віртуалізують лише 
 Лекцію написано для цього плану. Вона спирається на документацію TanStack Virtual і `react-window` разом із кодом
 їхніх прикладів під ліцензією MIT, на стару документацію React, на документацію React про правила лінтера, на статтю
 web.dev про розмір документа, на сторінки MDN про `content-visibility` і `aria-setsize`, а також на власне читання
-вихідного коду пакетів `@tanstack/virtual-core` 3.19.11 і `@tanstack/react-virtual` 3.14.26, яке може не збігтися з
+вихідного коду пакетів `@tanstack/virtual-core` 3.20.0 і `@tanstack/react-virtual` 3.14.34, яке може не збігтися з
 іншими версіями. Прозу документації переказано своїми словами, а права на ці тексти належать їхнім авторам.

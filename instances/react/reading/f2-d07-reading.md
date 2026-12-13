@@ -16,14 +16,16 @@ TanStack Virtual і `react-window` поширюється під ліцензі�
 наостанок.
 
 Версії документації трохи відстають від пакетів. Документацію TanStack Virtual, яку ми читали, взято з тегу ядра
-3.17.11, а в реєстрі npm на день написання ядро має версію 3.19.11, а адаптер `@tanstack/react-virtual` версію
-3.14.26. Сайт `react-window` описує версію 2.3, а в реєстрі вже є 2.5.4. Усе, що розбір каже про опції, ми звірили з
+3.17.11, а в реєстрі npm на день запуску ядро має версію 3.20.0, а адаптер `@tanstack/react-virtual` версію
+3.14.34. Сайт `react-window` описує версію 2.3, а в реєстрі вже є 2.5.6. Усе, що розбір каже про опції, ми звірили з
 типами й кодом встановлених пакетів, і розбіжностей у названих тут опціях не знайшли.
 
 Твердження, біля яких стоять слова «наш запуск», перевірено на React 19.3.1 у браузері `chrome-headless-shell` версії
-157, тобто в Chromium без вікна, на продакшн-збірці з уповільненням процесора в чотири рази. Об'єкт наших запусків
+158, тобто в Chromium без вікна, на продакшн-збірці з уповільненням процесора в чотири рази. Об'єкт наших запусків
 описано в лекції: журнал подій складу на десять тисяч записів. Код, який дав кожне число, і справжній вивід стоять у
-лекції поруч із цими числами. Самі вікна з прикладами на сайтах ми не запускали.
+лекції поруч із цими числами. Самі вікна з прикладами на сайтах ми не запускали, а приклад `react/fixed` запустили на
+сторінці лабораторії, як показано нижче. Його файли лежать у теці `spa/src/lab/f2-d07/docs-fixed/`, яку разом з
+усією лабораторією після розбору видаліть.
 
 ## `Optimizing Performance`, розділ «Virtualize Long Lists»
 
@@ -42,7 +44,7 @@ TanStack Virtual і `react-window` поширюється під ліцензі�
 Перший абзац радить: якщо застосунок показує довгі списки, сотні чи тисячі рядків, варто взяти прийом, який сторінка
 називає windowing. Прийом показує в кожен момент лише невелику частину рядків. Сторінка каже, що так помітно
 скорочується і час повторного рендеру, і кількість створених вузлів документа. Наш запуск показав обидва ефекти: у
-журналі складу елементів стало 74 замість 30 014, а JavaScript за слово з п'яти літер забрав 111 мс замість 656.
+журналі складу елементів стало 70 замість 30 010, а JavaScript за слово з п'яти літер забрав 130 мс замість 816.
 
 **Слово windowing** походить від слова window, «вікно». Мається на увазі видима частина списку, яку людина бачить в
 області прокручування. Бібліотеки зараз частіше кажуть virtualization, і це те саме.
@@ -82,6 +84,8 @@ TanStack Virtual і `react-window` поширюється під ліцензі�
 потрібен.
 
 Далі сторінка показує приклад. Ось його середина:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // Приклад зі сторінки Introduction TanStack Virtual, MIT
@@ -154,6 +158,8 @@ TanStack Virtual і `react-window` поширюється під ліцензі�
 
 Розділ показує сигнатуру хука:
 
+Уривок, окремо не запускається:
+
 ```tsx
 function useVirtualizer<TScrollElement, TItemElement = unknown>(
   options: PartialKeys<
@@ -189,7 +195,7 @@ function useVirtualizer<TScrollElement, TItemElement = unknown>(
 Опція має значення `true` за замовчуванням. Сторінка пояснює: тоді віртуалізатор оновлює список під час прокручування
 через `flushSync` з `react-dom`, тобто синхронно. Що робить `flushSync`, пояснила лекція «Пакетування оновлень».
 Сторінка каже, що так прокручування найточніше, але в деяких випадках це може коштувати продуктивності. Приклад
-розділу вимикає опцію значенням `false`. Ми її не чіпали, і код адаптера 3.14.26 підтверджує, що за замовчуванням вона
+розділу вимикає опцію значенням `false`. Ми її не чіпали, і код адаптера 3.14.34 підтверджує, що за замовчуванням вона
 ввімкнена.
 
 ### `React-Specific Options` › `directDomUpdates` і `directDomUpdatesMode`
@@ -278,6 +284,8 @@ function useVirtualizer<TScrollElement, TItemElement = unknown>(
 Метод міряє елемент за опцією `measureElement`. Сторінка каже, що викликати його маєте ви, у розмітці рядка, і
 показує, як: передати метод у `ref` і додати атрибут `data-index`.
 
+Уривок, окремо не запускається:
+
 ```tsx
 // Приклад зі сторінки Virtualizer, MIT
  <div
@@ -321,9 +329,111 @@ function useVirtualizer<TScrollElement, TItemElement = unknown>(
 Ключем рядка тут є `virtualRow.index`, бо список не змінюється. Для фільтрованого довідника це не годиться, і лекція
 пояснила чому.
 
+Ми запустили функцію `RowVirtualizerFixed` у браузері й порахували рядки в документі:
+
+Файл `spa/src/lab/f2-d07/docs-fixed/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.jsx"></script>
+```
+
+Файл `spa/src/lab/f2-d07/docs-fixed/main.jsx`:
+
+```jsx
+// Приклад TanStack Virtual, examples/react/fixed/src/main.tsx, MIT.
+// Із прикладу взято лише функцію RowVirtualizerFixed. Змінено одне: після показу сторінка друкує,
+// скільки рядків стоїть у документі на початку й після прокручування на 3500 пікселів.
+import * as React from 'react'
+import { createRoot } from 'react-dom/client'
+import { useVirtualizer } from '@tanstack/react-virtual'
+
+function RowVirtualizerFixed() {
+  const parentRef = React.useRef(null)
+
+  const rowVirtualizer = useVirtualizer({
+    count: 10000,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 35,
+    overscan: 5,
+  })
+
+  return (
+    <>
+      <div
+        ref={parentRef}
+        className="List"
+        style={{
+          height: `200px`,
+          width: `400px`,
+          overflow: 'auto',
+        }}
+      >
+        <div
+          style={{
+            height: `${rowVirtualizer.getTotalSize()}px`,
+            width: '100%',
+            position: 'relative',
+          }}
+        >
+          {rowVirtualizer.getVirtualItems().map((virtualRow) => (
+            <div
+              key={virtualRow.index}
+              className={virtualRow.index % 2 ? 'ListItemOdd' : 'ListItemEven'}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: `${virtualRow.size}px`,
+                transform: `translateY(${virtualRow.start}px)`,
+              }}
+            >
+              Row {virtualRow.index}
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
+createRoot(document.getElementById('root')).render(<RowVirtualizerFixed />)
+
+const rows = () => [...document.querySelectorAll('.List [class^=ListItem]')].map((el) => el.textContent)
+setTimeout(() => {
+  const start = rows()
+  console.log(`на початку: рядків ${start.length}, ${start[0]} … ${start.at(-1)}`)
+  document.querySelector('.List').scrollTop = 3500
+  setTimeout(() => {
+    const after = rows()
+    console.log(`scrollTop=3500: рядків ${after.length}, ${after[0]} … ${after.at(-1)}`)
+  }, 200)
+}, 500)
+```
+
+Сторінку збирають і відкривають командами з теки `spa`, а рядки з'являються на вкладці Console:
+
+```bash
+npx vite build src/lab/f2-d07/docs-fixed --config src/lab/f2-d07/lab.config.ts
+npx vite preview src/lab/f2-d07/docs-fixed --config src/lab/f2-d07/lab.config.ts
+```
+
+```text
+на початку: рядків 11, Row 0 … Row 10
+scrollTop=3500: рядків 16, Row 95 … Row 110
+```
+
+Область має 200 пікселів, а рядок 35, тому видно шість рядків, і разом із запасом 5 знизу в документі стоїть
+одинадцять. Після прокручування на 3500 пікселів, тобто на сто рядків, у документі стоять рядки 95–110: запас 5 зверху,
+шість видимих, запас 5 знизу.
+
 ### `react/dynamic`
 
 Приклад показує рядки, висоти яких наперед невідомі. Ось головна частина функції `RowVirtualizerDynamic`:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // Приклад TanStack Virtual, examples/react/dynamic/src/main.tsx, MIT
@@ -434,6 +544,8 @@ README версії 2, повертає помилку 404, а стара адр
 Обов'язковий проп: компонент, який рендерить один рядок. Компонент отримує проп `index` і проп `style` з положенням
 рядка. Перший приклад передає функцію-компонент дитиною:
 
+Уривок, окремо не запускається:
+
 ```jsx
 // Приклад зі сторінки FixedSizeList, react-window 1.8.11, MIT
 <FixedSizeList {...props}>
@@ -485,6 +597,8 @@ React і каже, що він зручний для класових рядкі
 Сторінка каже, що для такого списку потрібні три речі: кількість рядків `rowCount`, компонент рядка `rowComponent` і
 висота рядка `rowHeight`. Ось перший фрагмент:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // Приклад зі сторінки Lists: Fixed row heights, react-window 2, MIT
 import { List } from "react-window";
@@ -509,7 +623,7 @@ function Example({ names }: { names: string[] }) {
 елементі. Якщо в пропі `style` задано висоту в пікселях, `ResizeObserver` не використовується. У лекції ми так і
 зробили: `style={{ height: VIEW_HEIGHT }}`.
 
-Чого на сторінці немає, але є в типах версії 2.5.4: проп `overscanCount` за замовчуванням дорівнює 3, проп `rowKey`
+Чого на сторінці немає, але є в типах версії 2.5.6: проп `overscanCount` за замовчуванням дорівнює 3, проп `rowKey`
 задає власний ключ, а `ariaAttributes` містить `role`, `aria-posinset` і `aria-setsize`, і типи радять розгортати їх
 на елемент рядка. Наш запуск показав вісімнадцять рядків у документі: п'ятнадцять видимих і три запасу.
 
@@ -524,6 +638,8 @@ function Example({ names }: { names: string[] }) {
 
 Сторінка показує список тексту різної довжини, де кожен рядок можна згорнути чи розгорнути кнопкою. Для цього
 `react-window` дає хук `useDynamicRowHeight`:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // Приклад зі сторінки Lists: Dynamic row heights, react-window 2, MIT
@@ -582,7 +698,7 @@ function Example({ lorem }: { lorem: string[] }) {
 **CSSOM**, CSS Object Model, є деревом правил CSS, яке браузер будує так само, як DOM будує з HTML.
 
 Наш запуск це підтвердив з одним уточненням. На повному журналі складу за слово з п'яти літер компонування, підготовка
-малювання й малювання разом забрали близько 322 мс, а перерахунок стилів лише 2,4 мс. Стилі в журналі прості, тому
+малювання й малювання разом забрали близько 441 мс, а перерахунок стилів лише 3,8 мс. Стилі в журналі прості, тому
 дорогими були не вони, а робота з кожним елементом після них.
 
 ### `When is a page's DOM too large?`
