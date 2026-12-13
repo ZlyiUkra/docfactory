@@ -39,10 +39,10 @@
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
 | 1 | Обробник | кав'ярня з двома помилками; що лежить у фігурних дужках `onClick`; що React робить із функцією, `undefined`, рядком і `false`; навіщо стрілка; об'єкт події; назви пропсів подій; спливання й кнопка, яка надсилає форму | 25 хвилин | передати обробник так, щоб він виконався при клацанні, а не під час рендеру, і пояснити повідомлення React про неправильний `onClick` |
-| 2 | Стан і кероване поле | чому змінна в компоненті чи в модулі не годиться для пам'яті; дві роботи `useState`; початкове значення читається один раз; хуки лише на верхньому рівні; `set` під час рендеру; кероване поле від клавіші до літери; три типові помилки поля; тип події | 25 хвилин | зберегти значення в стані, зробити поле керованим і знайти причину нескінченного рендеру |
-| 3 | Дитина, батько й екземпляр | як дитина повідомляє батькові через проп-функцію; стан належить екземпляру; кілька полів у кількох станах чи одному об'єкті; рецепт; хто яку помилку ловить; запитання за всю лекцію | 30 хвилин | передати дитині функцію для зміни стану батька і пояснити, чому стан двох однакових компонентів незалежний |
+| 2 | Стан і кероване поле | чому змінна в компоненті чи в модулі не годиться для пам'яті; дві роботи `useState`; початкове значення читається один раз; хуки лише на верхньому рівні; `set` під час рендеру; кероване поле від клавіші до літери; три типові помилки поля; тип події | 30 хвилин | зберегти значення в стані, зробити поле керованим і знайти причину нескінченного рендеру |
+| 3 | Дитина, батько й екземпляр | як дитина повідомляє батькові через проп-функцію; стан належить екземпляру; кілька полів у кількох станах чи одному об'єкті; рецепт; хто яку помилку ловить; запитання за всю лекцію | 35 хвилин | передати дитині функцію для зміни стану батька і пояснити, чому стан двох однакових компонентів незалежний |
 
-**Разом на всю лекцію:** 80 хвилин.
+**Разом на всю лекцію:** 90 хвилин.
 
 ## Частина 1 з 3. Обробник
 
@@ -53,6 +53,8 @@
 
 Ви робите екран замовлення для кав'ярні. На ньому є напис «Чашок: 0» і кнопка «Ще чашка». Людина клацає, а число має
 зрости. Із того, що ви вже знаєте про JavaScript, природно написати так:
+
+Уривок, окремо не запускається:
 
 ```tsx
 function Order() {
@@ -84,9 +86,19 @@ function Order() {
 
 Лекція «JSX» пояснила, що у фігурних дужках стоїть звичайний вираз JavaScript, а компілятор кладе його значення в
 об'єкт пропсів. Тому вираз обчислюється щоразу, коли виконується функція компонента, тобто під час рендеру. Запис
-`onClick={...}` не є винятком. Подивімося на дві кнопки. Функція `pour` друкує назву напою й повертає її. Компонент і
-тест лежать в одному файлі, ім'я якого закінчується на `.test.tsx`, наприклад `src/menu.test.tsx`. Команда
-`npx vitest run src/menu.test.tsx` запускає такий файл:
+`onClick={...}` не є винятком. Подивімося на дві кнопки. Функція `pour` друкує назву напою й повертає її.
+
+Кожен приклад цієї лекції є окремим файлом тестів у теці `spa/src/lab/f1-d07/`. У файлі лежать і компоненти, і тест,
+який їх показує й клацає. Над кожним прикладом стоїть команда, яка запускає його з теки `spa`. Прапорець
+`--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log` одразу, без службового
+заголовка над ним. Vitest друкує ще назву тесту й підсумок, а ми показуємо лише рядки, які надрукували сам код і
+React. Частина прикладів навмисно порушує правила, і `tsc` та лінтер знайдуть ці порушення, коли перевірятимуть увесь
+`spa/src`. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f1-d07/`. Практика
+дня лежить в іншій теці, `spa/src/lessons/f1-d07/`, і від цього не постраждає.
+
+Ось перший приклад:
+
+Файл `spa/src/lab/f1-d07/menu.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/menu.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -119,19 +131,18 @@ test('Menu', async () => {
 })
 ```
 
-Решта прикладів цієї лекції запускаються так само. Кожен дослід лежить у власному файлі, а рядки показу, клацання й
-друку стоять усередині `test`. Перші рядки файла, `test` і створення `user` ми далі не повторюємо. Коли приклад
-цього потребує, до імпортів додається `useState` з `react`, `within` з `@testing-library/react`, `vi` або `expect` з `vitest`. Vitest
-друкує ще назву тесту й підсумок, а ми показуємо лише рядки, які надрукував сам код:
+Запуск друкує:
 
 ```text
 рендер Menu
 наливаємо: Чай
+Expected `onClick` listener to be a function, instead got a value of `string` type.
 рендер завершено, клацань ще не було
 наливаємо: Лате
 ```
 
-Рядок «наливаємо: Чай» стоїть перед клацаннями. Запис `pour('Чай')` є звичайним викликом функції, тому JavaScript
+Рядок «наливаємо: Чай» стоїть перед клацаннями. Рядок, що починається словом `Expected`, надрукував React: він
+помітив, що в `onClick` кнопки «Чай» потрапив рядок, і про це докладно йдеться в наступному розділі. Запис `pour('Чай')` є звичайним викликом функції, тому JavaScript
 виконав його, коли будував розмітку, і лише результат цього виклику потрапив у проп. Запис `() => pour('Лате')` теж
 виконався під час рендеру, але результатом цього виразу є нова функція, а тіло цієї функції ще не виконувалося. React
 запам'ятав її і викликав при клацанні.
@@ -154,7 +165,14 @@ called». Ось три правильні й один неправильний 
 `console.error` функцією `printMessage`, яка друкує лише текст. Помилку, яка виникає під час клацання, ловить слухач
 події `error` на `window`:
 
+Файл `spa/src/lab/f1-d07/values.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/values.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
 // React передає шаблон із позначками %s і окремо значення для них, а ця функція складає їх у текст.
 function printMessage(template: string, ...values: unknown[]) {
   let next = 0
@@ -183,17 +201,20 @@ function Values() {
   )
 }
 
-vi.spyOn(console, 'error').mockImplementation(printMessage) // тепер повідомлення React потрапляють у printMessage
-window.addEventListener('error', (event) => {
-  event.preventDefault() // прибирає довгий друк цієї помилки, який jsdom робить сам
-  console.log('помилка при клацанні:', event.error.message)
-})
+test('значення в onClick', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  vi.spyOn(console, 'error').mockImplementation(printMessage) // тепер повідомлення React потрапляють у printMessage
+  window.addEventListener('error', (event) => {
+    event.preventDefault() // прибирає довгий друк цієї помилки, який jsdom робить сам
+    console.log('помилка при клацанні:', event.error.message)
+  })
 
-render(<Values />)
-for (const name of ['функція', 'undefined', 'рядок', 'false']) {
-  console.log('клацання:', name)
-  await user.click(screen.getByRole('button', { name }))
-}
+  render(<Values />)
+  for (const name of ['функція', 'undefined', 'рядок', 'false']) {
+    console.log('клацання:', name)
+    await user.click(screen.getByRole('button', { name }))
+  }
+})
 ```
 
 ```text
@@ -227,7 +248,9 @@ addCup виконано
 
 Рядок із `undefined` є найнеприємнішим, бо нічого не повідомляє. Функція спрацювала один раз під час рендеру, а кнопка
 мовчки не робить нічого. Помилку такого виду бачить лише `tsc`. У досліді вище рядок `@ts-expect-error` просив `tsc` не
-повідомляти про помилку в наступному рядку. Покладемо той самий запис без цього рядка у файл `src/dead.tsx`:
+повідомляти про помилку в наступному рядку. Покладемо той самий запис без цього рядка в окремий файл:
+
+Файл `spa/src/lab/f1-d07/Dead.tsx`:
 
 ```tsx
 function silent() {
@@ -241,7 +264,7 @@ export function Dead() {
 
 ```text
 $ npx tsc --noEmit -p tsconfig.app.json
-src/dead.tsx(6,18): error TS2322: Type 'void' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
+src/lab/f1-d07/Dead.tsx(6,18): error TS2322: Type 'void' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
 ```
 
 Числа в дужках означають рядок і колонку у файлі. Тип `void` означає, що функція нічого не повертає. Отже, компілятор
@@ -262,7 +285,13 @@ src/dead.tsx(6,18): error TS2322: Type 'void' is not assignable to type 'MouseEv
 
 React викликає обробник з одним аргументом, **об'єктом події**. Зазвичай його називають `e`:
 
+Файл `spa/src/lab/f1-d07/event-object.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/event-object.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
 import type { MouseEvent } from 'react' // тип події React, а не однойменний тип браузера
 
 function Latte() {
@@ -275,8 +304,11 @@ function Latte() {
   return <button onClick={show}><b>Лате</b></button>
 }
 
-render(<Latte />)
-await user.click(screen.getByText('Лате'))
+test('об\'єкт події', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Latte />)
+  await user.click(screen.getByText('Лате'))
+})
 ```
 
 ```text
@@ -295,26 +327,42 @@ nativeEvent PointerEvent
 
 ### Як можна назвати проп
 
-Вбудовані теги розуміють лише назви подій браузера. Перевіримо дві помилки в назві пропа. Функція `printMessage` тут
-та сама, що в досліді зі значеннями `onClick`:
+Вбудовані теги розуміють лише назви подій браузера. Перевіримо дві помилки в назві пропа. Функція `printMessage` у
+цьому файлі та сама, що в досліді зі значеннями `onClick`:
+
+Файл `spa/src/lab/f1-d07/names.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/names.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+// React передає шаблон із позначками %s і окремо значення для них, а ця функція складає їх у текст.
+function printMessage(template: string, ...values: unknown[]) {
+  let next = 0
+  console.log('React пише:', template.replace(/%s/g, () => String(values[next++])))
+}
+
 function f() {
   console.log('f викликано')
 }
 
-vi.spyOn(console, 'error').mockImplementation(printMessage)
-render(
-  <>
-    {/* @ts-expect-error навмисна помилка */}
-    <button onSmash={f}>Перша</button>
-    {/* @ts-expect-error навмисна помилка */}
-    <button onclick={f}>Друга</button>
-  </>,
-)
-await user.click(screen.getByRole('button', { name: 'Перша' }))
-await user.click(screen.getByRole('button', { name: 'Друга' }))
-console.log('клацання завершено')
+test('назви пропсів подій', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  vi.spyOn(console, 'error').mockImplementation(printMessage)
+  render(
+    <>
+      {/* @ts-expect-error навмисна помилка */}
+      <button onSmash={f}>Перша</button>
+      {/* @ts-expect-error навмисна помилка */}
+      <button onclick={f}>Друга</button>
+    </>,
+  )
+  await user.click(screen.getByRole('button', { name: 'Перша' }))
+  await user.click(screen.getByRole('button', { name: 'Друга' }))
+  console.log('клацання завершено')
+})
 ```
 
 ```text
@@ -324,13 +372,14 @@ React пише: Invalid event handler property `onclick`. Did you mean `onClick`
 ```
 
 Два повідомлення React надрукував під час рендеру. Рядка `f викликано` у виводі немає, отже, в обох випадках обробника
-на кнопці немає. Якщо прибрати рядки `@ts-expect-error`, `tsc` повідомляє про зайву властивість:
+на кнопці немає. Якщо прибрати з файла обидва рядки `@ts-expect-error`, `tsc` повідомляє про зайву властивість. Номери
+рядків у виводі стосуються файла вже без цих двох рядків:
 
 ```text
 $ npx tsc --noEmit -p tsconfig.app.json
-src/names.test.tsx(22,13): error TS2322: Type '{ children: string; onSmash: () => void; }' is not assignable to type 'DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>'.
+src/lab/f1-d07/names.test.tsx(21,15): error TS2322: Type '{ children: string; onSmash: () => void; }' is not assignable to type 'DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>'.
   Property 'onSmash' does not exist on type 'DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>'.
-src/names.test.tsx(23,13): error TS2322: Type '{ children: string; onclick: () => void; }' is not assignable to type 'DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>'.
+src/lab/f1-d07/names.test.tsx(22,15): error TS2322: Type '{ children: string; onclick: () => void; }' is not assignable to type 'DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>'.
   Property 'onclick' does not exist on type 'DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>'. Did you mean 'onClick'?
 ```
 
@@ -348,7 +397,14 @@ src/names.test.tsx(23,13): error TS2322: Type '{ children: string; onclick: () =
 Найчастіша дія за замовчуванням трапляється у формах. За описом MDN, кнопка `<button>` усередині `<form>` без атрибута
 `type` є кнопкою надсилання форми. Клацання по ній не лише запускає ваш `onClick`, а й надсилає форму:
 
+Файл `spa/src/lab/f1-d07/form-button.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/form-button.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Bar() {
   return (
     <form onSubmit={(e) => { e.preventDefault(); console.log('форму надіслано') }}>
@@ -358,9 +414,12 @@ function Bar() {
   )
 }
 
-render(<Bar />)
-await user.click(screen.getByRole('button', { name: 'Без type' }))
-await user.click(screen.getByRole('button', { name: 'З type' }))
+test('кнопка у формі', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Bar />)
+  await user.click(screen.getByRole('button', { name: 'Без type' }))
+  await user.click(screen.getByRole('button', { name: 'З type' }))
+})
 ```
 
 ```text
@@ -373,7 +432,14 @@ await user.click(screen.getByRole('button', { name: 'З type' }))
 перезавантажується разом з усім станом. Це твердження спирається на сторінку `Responding to Events`, бо jsdom переходу
 не робить, а лише друкує повідомлення. Ось форма без `onSubmit`:
 
+Файл `spa/src/lab/f1-d07/plain-form.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/plain-form.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Plain() {
   return (
     <form>
@@ -382,8 +448,11 @@ function Plain() {
   )
 }
 
-render(<Plain />)
-await user.click(screen.getByRole('button'))
+test('форма без onSubmit', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Plain />)
+  await user.click(screen.getByRole('button'))
+})
 ```
 
 ```text
@@ -444,7 +513,15 @@ Not implemented: HTMLFormElement's requestSubmit() method
 перемалюватися. Для цього нам знадобиться `useState`, який ми розберемо трохи нижче. Поки що зверніть увагу лише на
 змінну `cups`:
 
+Файл `spa/src/lab/f1-d07/plain-order.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/plain-order.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 let renders = 0
 
 function PlainOrder() {
@@ -460,13 +537,16 @@ function PlainOrder() {
   )
 }
 
-render(<PlainOrder />)
-await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
-await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
-console.log(screen.getByText(/Чашок/).textContent, '| рендерів:', renders)
-await user.click(screen.getByRole('button', { name: 'Перемалювати' }))
-console.log(screen.getByText(/Чашок/).textContent, '| рендерів:', renders)
-await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
+test('звичайна змінна', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<PlainOrder />)
+  await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
+  await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
+  console.log(screen.getByText(/Чашок/).textContent, '| рендерів:', renders)
+  await user.click(screen.getByRole('button', { name: 'Перемалювати' }))
+  console.log(screen.getByText(/Чашок/).textContent, '| рендерів:', renders)
+  await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
+})
 ```
 
 ```text
@@ -489,10 +569,11 @@ await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
 
 Лінтер помічає таку спробу. Звичайний вивід ESLint для кожного зауваження друкує ще цитату коду й абзац пояснень. Тому
 ми просимо ESLint видати результат у форматі JSON, а короткий скрипт Node друкує з нього назву правила, перший рядок
-повідомлення й рядок коду, якого воно стосується. Файлом досліду тут є `src/plain-order.test.tsx`:
+повідомлення й рядок коду, якого воно стосується. Команду запускають з теки `spa` на файлі досліду
+`plain-order.test.tsx`:
 
 ```bash
-npx eslint src/plain-order.test.tsx -f json | node -e "
+npx eslint src/lab/f1-d07/plain-order.test.tsx -f json | node -e "
   const [file] = JSON.parse(require('fs').readFileSync(0))
   const lines = file.source.split('\n')
   for (const m of file.messages) console.log(m.ruleId, '|', m.message.split('\n')[0], '|', lines[m.line - 1].trim())"
@@ -512,7 +593,14 @@ react-hooks/immutability | Error: Cannot reassign variable after render complete
 
 Змінна поза функцією не створюється заново, тому друга причина зникає. Перша лишається, і з'являється нова проблема:
 
+Файл `spa/src/lab/f1-d07/shared-order.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/shared-order.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 let cups = 0
 
 function SharedOrder({ table }: { table: string }) {
@@ -520,12 +608,15 @@ function SharedOrder({ table }: { table: string }) {
 }
 const page = <><SharedOrder table="Стіл 1" /><SharedOrder table="Стіл 2" /></>
 
-const { rerender } = render(page)
-await user.click(screen.getByRole('button', { name: /Стіл 1/ }))
-await user.click(screen.getByRole('button', { name: /Стіл 1/ }))
-console.log(screen.getAllByRole('button').map((b) => b.textContent))
-rerender(<><SharedOrder table="Стіл 1" /><SharedOrder table="Стіл 2" /></>)
-console.log(screen.getAllByRole('button').map((b) => b.textContent))
+test('змінна модуля', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  const { rerender } = render(page)
+  await user.click(screen.getByRole('button', { name: /Стіл 1/ }))
+  await user.click(screen.getByRole('button', { name: /Стіл 1/ }))
+  console.log(screen.getAllByRole('button').map((b) => b.textContent))
+  rerender(<><SharedOrder table="Стіл 1" /><SharedOrder table="Стіл 2" /></>)
+  console.log(screen.getAllByRole('button').map((b) => b.textContent))
+})
 ```
 
 ```text
@@ -547,6 +638,8 @@ console.log(screen.getAllByRole('button').map((b) => b.textContent))
 викликати лише під час рендеру. **Станом** називають дані, які React зберігає для компонента між рендерами. Хук
 `useState` створює одну таку комірку даних.
 
+Уривок, окремо не запускається:
+
 ```tsx
 const [cups, setCups] = useState(1)
 ```
@@ -561,7 +654,15 @@ const [cups, setCups] = useState(1)
 Компонент друкує пару на кожному рендері. Початкове значення приходить з пропа `start`, і ми навмисно змінимо цей проп
 після клацання:
 
+Файл `spa/src/lab/f1-d07/set-pairs.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/set-pairs.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 const setters: unknown[] = []
 
 function Order({ start }: { start: number }) {
@@ -572,11 +673,14 @@ function Order({ start }: { start: number }) {
   return <button onClick={() => setCups(cups + 1)}>Чашок: {cups}</button>
 }
 
-const { rerender } = render(<Order start={2} />)
-await user.click(screen.getByRole('button'))
-rerender(<Order start={10} />)
-console.log('на кнопці:', screen.getByRole('button').textContent)
-console.log('та сама функція set?', setters[0] === setters[1], setters[1] === setters[2])
+test('пара з useState', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  const { rerender } = render(<Order start={2} />)
+  await user.click(screen.getByRole('button'))
+  rerender(<Order start={10} />)
+  console.log('на кнопці:', screen.getByRole('button').textContent)
+  console.log('та сама функція set?', setters[0] === setters[1], setters[1] === setters[2])
+})
 ```
 
 ```text
@@ -615,7 +719,15 @@ console.log('та сама функція set?', setters[0] === setters[1], sett
 Обробник теж не годиться. Обробник виконується після рендеру, коли React уже не знає, який компонент зараз
 обчислюється. Перевіримо це:
 
+Файл `spa/src/lab/f1-d07/hook-in-handler.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/hook-in-handler.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function HookInHandler() {
   function handleClick() {
     const [cups] = useState(0) // навмисна помилка: хук в обробнику
@@ -624,20 +736,23 @@ function HookInHandler() {
   return <button onClick={handleClick}>Ще чашка</button>
 }
 
-window.addEventListener('error', (event) => {
-  event.preventDefault()
-  console.log('помилка при клацанні:', event.error.message.split('\n')[0]) // перший рядок повідомлення
+test('хук в обробнику', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  window.addEventListener('error', (event) => {
+    event.preventDefault()
+    console.log('помилка при клацанні:', event.error.message.split('\n')[0]) // перший рядок повідомлення
+  })
+  render(<HookInHandler />)
+  await user.click(screen.getByRole('button'))
 })
-render(<HookInHandler />)
-await user.click(screen.getByRole('button'))
 ```
 
 ```text
 помилка при клацанні: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
 ```
 
-Рядка `чашок:` немає, бо `useState` зупинив обробник помилкою. Скрипт ESLint із попереднього розділу помічає цю помилку
-ще до запуску:
+Рядка `чашок:` немає, бо `useState` зупинив обробник помилкою. Скрипт ESLint із попереднього розділу, запущений на
+файлі `hook-in-handler.test.tsx`, помічає цю помилку ще до запуску:
 
 ```text
 react-hooks/rules-of-hooks | React Hook "useState" is called in function "handleClick" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use". | const [cups] = useState(0) // навмисна помилка: хук в обробнику
@@ -651,7 +766,14 @@ react-hooks/rules-of-hooks | React Hook "useState" is called in function "handle
 просить новий рендер. Новий рендер знову виконує цей вираз, і так без кінця. Другий компонент нижче робить те саме, але
 під умовою:
 
+Файл `spa/src/lab/f1-d07/set-in-render.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/set-in-render.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Loop() {
   const [cups, setCups] = useState(0)
   // @ts-expect-error навмисна помилка
@@ -664,13 +786,15 @@ function Limited() {
   return <button onClick={cups < 3 ? setCups(cups + 1) : undefined}>Чашок: {cups}</button>
 }
 
-try {
-  render(<Loop />)
-} catch (error) {
-  console.log((error as Error).message) // без цього перехоплення помилка зупинила б тест
-}
-render(<Limited />)
-console.log(screen.getByRole('button').textContent)
+test('set під час рендеру', () => {
+  try {
+    render(<Loop />)
+  } catch (error) {
+    console.log((error as Error).message) // без цього перехоплення помилка зупинила б тест
+  }
+  render(<Limited />)
+  console.log(screen.getByRole('button').textContent)
+})
 ```
 
 ```text
@@ -679,8 +803,8 @@ Too many re-renders. React limits the number of renders to prevent an infinite l
 ```
 
 Перший рядок показує, що React помітив цикл і зупинив його. Другий рядок показує випадок із умовою: цикл зупинився сам,
-помилки немає, а лічильник показує 3 ще до першого клацання. Теорія дня розбирає саме такий випадок. Скрипт ESLint
-указує лише на компонент `Loop`, а запис під умовою пропускає:
+помилки немає, а лічильник показує 3 ще до першого клацання. Теорія дня розбирає саме такий випадок. Скрипт ESLint,
+запущений на файлі `set-in-render.test.tsx`, указує лише на компонент `Loop`, а запис під умовою пропускає:
 
 ```text
 react-hooks/set-state-in-render | Error: Cannot call setState during render | return <button onClick={setCups(cups + 1)}>Чашок: {cups}</button>
@@ -699,6 +823,8 @@ react-hooks/set-state-in-render | Error: Cannot call setState during render | re
 
 **Кероване поле** отримує `value` зі стану. Сторінка довідника `<input>` описує це так: React змушує поле завжди мати
 те значення, яке ви передали. Тому вам потрібен і другий проп, `onChange`, який оновлює стан:
+
+Уривок, окремо не запускається:
 
 ```tsx
 const [text, setText] = useState('')
@@ -721,7 +847,15 @@ return <input value={text} onChange={(e) => setText(e.target.value)} />
 Шостий крок вирішує все. Поле завжди приводиться до значення зі стану, тому `onChange` не лише зберігає текст, а й
 може його змінити. Цей дослід показує, що саме приходить у `e.target.value`, якщо стан відрізняється від набраного:
 
+Файл `spa/src/lab/f1-d07/controlled.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/controlled.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Shout() {
   const [text, setText] = useState('')
   return (
@@ -741,11 +875,14 @@ function Digits() {
 }
 const value = (label: string) => screen.getByLabelText<HTMLInputElement>(label).value
 
-render(<><Shout /><Digits /></>)
-await user.type(screen.getByLabelText('напис'), 'лате')
-await user.type(screen.getByLabelText('код'), 'a1b2')
-console.log('у полі напису:', value('напис'))
-console.log('у полі коду:', value('код'))
+test('кероване поле', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<><Shout /><Digits /></>)
+  await user.type(screen.getByLabelText('напис'), 'лате')
+  await user.type(screen.getByLabelText('код'), 'a1b2')
+  console.log('у полі напису:', value('напис'))
+  console.log('у полі коду:', value('код'))
+})
 ```
 
 ```text
@@ -771,7 +908,14 @@ console.log('у полі коду:', value('код'))
 React порівнює `onChange` саме з браузерною подією `input`. Ми це порівняння в браузері не перевіряли. Крім того,
 `e.target.value` завжди є рядком, навіть у полі `type="number"`:
 
+Файл `spa/src/lab/f1-d07/number-field.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/number-field.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function CupCount() {
   return (
     <input
@@ -785,8 +929,11 @@ function CupCount() {
   )
 }
 
-render(<CupCount />)
-await user.type(screen.getByLabelText('чашки'), '5')
+test('поле type number', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<CupCount />)
+  await user.type(screen.getByLabelText('чашки'), '5')
+})
 ```
 
 ```text
@@ -799,10 +946,24 @@ valueAsNumber: number 5
 
 ### Три типові помилки
 
-Цей дослід ставить поруч три неправильні поля й набирає в кожне літеру `х`. Функція `printMessage` тут та сама, що в
-досліді зі значеннями `onClick`:
+Цей дослід ставить поруч три неправильні поля й набирає в кожне літеру `х`. Функція `printMessage` у цьому файлі та
+сама, що в досліді зі значеннями `onClick`:
+
+Файл `spa/src/lab/f1-d07/field-mistakes.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/field-mistakes.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+// React передає шаблон із позначками %s і окремо значення для них, а ця функція складає їх у текст.
+function printMessage(template: string, ...values: unknown[]) {
+  let next = 0
+  console.log('React пише:', template.replace(/%s/g, () => String(values[next++])))
+}
+
 function NoHandler() {
   return <input aria-label="без onChange" value="Кава" />
 }
@@ -815,13 +976,16 @@ function NullValue() {
   return <input aria-label="з null" value={null} />
 }
 
-vi.spyOn(console, 'error').mockImplementation(printMessage)
-render(<><NoHandler /><NoStart /><NullValue /></>)
-for (const label of ['без onChange', 'без початку', 'з null']) {
-  const input = screen.getByLabelText<HTMLInputElement>(label)
-  await user.type(input, 'х')
-  console.log(label, '| у полі:', input.value)
-}
+test('три помилки поля', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  vi.spyOn(console, 'error').mockImplementation(printMessage)
+  render(<><NoHandler /><NoStart /><NullValue /></>)
+  for (const label of ['без onChange', 'без початку', 'з null']) {
+    const input = screen.getByLabelText<HTMLInputElement>(label)
+    await user.type(input, 'х')
+    console.log(label, '| у полі:', input.value)
+  }
+})
 ```
 
 ```text
@@ -850,8 +1014,9 @@ React пише: A component is changing an uncontrolled input to be controlled. 
 ### Тип події
 
 Коли стрілка стоїть просто в `onChange`, TypeScript сам знає тип `e`, бо бачить, куди її передано. Якщо винести
-обробник в окрему функцію, цей зв'язок зникає. Файл `src/name-field.tsx` має дві такі функції, одну без типу й одну з
-типом:
+обробник в окрему функцію, цей зв'язок зникає. Файл нижче має дві такі функції, одну без типу й одну з типом:
+
+Файл `spa/src/lab/f1-d07/NameField.tsx`:
 
 ```tsx
 import { useState, type ChangeEvent } from 'react'
@@ -875,7 +1040,7 @@ export function NameField() {
 
 ```text
 $ npx tsc --noEmit -p tsconfig.app.json
-src/name-field.tsx(5,25): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/lab/f1-d07/NameField.tsx(5,25): error TS7006: Parameter 'e' implicitly has an 'any' type.
 ```
 
 Помилка стоїть лише на першій функції, а друга функція проходить перевірку. Отже, в окремій функції-обробнику завжди
@@ -933,7 +1098,15 @@ src/name-field.tsx(5,25): error TS7006: Parameter 'e' implicitly has an 'any' ty
 униз. Дитина не може прочитати стан батька й не може його змінити. Проте батько може дати дитині функцію, бо функція
 теж є значенням, а отже, може бути пропом:
 
+Файл `spa/src/lab/f1-d07/order.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/order.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function DrinkPicker({ drinks, onPick }: { drinks: string[]; onPick: (drink: string) => void }) {
   return (
     <div>
@@ -956,12 +1129,15 @@ function Order({ table }: { table: string }) {
   )
 }
 
-render(<Order table="Стіл 1" />)
-console.log(screen.getByText(/Стіл 1/).textContent)
-await user.click(screen.getByRole('button', { name: 'Чай' }))
-console.log(screen.getByText(/Стіл 1/).textContent)
-await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
-console.log(screen.getByText(/Стіл 1/).textContent)
+test('дитина повідомляє батькові', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Order table="Стіл 1" />)
+  console.log(screen.getByText(/Стіл 1/).textContent)
+  await user.click(screen.getByRole('button', { name: 'Чай' }))
+  console.log(screen.getByText(/Стіл 1/).textContent)
+  await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
+  console.log(screen.getByText(/Стіл 1/).textContent)
+})
 ```
 
 ```text
@@ -994,7 +1170,14 @@ console.log(screen.getByText(/Стіл 1/).textContent)
 йдеться в розділі про приклади нижче. Vitest типів не перевіряє, тому запускає цей файл, хоча `tsc` має до нього
 зауваження:
 
+Файл `spa/src/lab/f1-d07/writes.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/writes.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
 type Props = { drink: string; onPick: (drink: string) => void }
 
 function Right({ drink, onPick }: Props) {
@@ -1010,16 +1193,19 @@ function NoCall({ drink, onPick }: Props) {
   return <button onClick={() => onPick}>{drink}</button>
 }
 
-for (const Button of [Right, CalledInRender, NameOnly, NoCall]) {
-  const onPick = vi.fn()
-  const { unmount } = render(<Button drink="Чай" onPick={onPick} />)
-  const inRender = onPick.mock.calls.length // скільки викликів було ще до клацання
-  await user.click(screen.getByRole('button'))
-  const arg = onPick.mock.lastCall?.[0] // що отримав останній виклик
-  const shown = typeof arg === 'string' ? arg : arg?.constructor.name
-  console.log(Button.name, '| під час рендеру:', inRender, '| усього:', onPick.mock.calls.length, '| аргумент:', shown)
-  unmount() // прибираємо кнопку, щоб наступний пошук знайшов лише одну
-}
+test('чотири записи в дитині', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  for (const Button of [Right, CalledInRender, NameOnly, NoCall]) {
+    const onPick = vi.fn()
+    const { unmount } = render(<Button drink="Чай" onPick={onPick} />)
+    const inRender = onPick.mock.calls.length // скільки викликів було ще до клацання
+    await user.click(screen.getByRole('button'))
+    const arg = onPick.mock.lastCall?.[0] // що отримав останній виклик
+    const shown = typeof arg === 'string' ? arg : arg?.constructor.name
+    console.log(Button.name, '| під час рендеру:', inRender, '| усього:', onPick.mock.calls.length, '| аргумент:', shown)
+    unmount() // прибираємо кнопку, щоб наступний пошук знайшов лише одну
+  }
+})
 ```
 
 ```text
@@ -1029,12 +1215,12 @@ NameOnly | під час рендеру: 0 | усього: 1 | аргумент:
 NoCall | під час рендеру: 0 | усього: 0 | аргумент: undefined
 ```
 
-Ось що каже `tsc` про той самий файл `src/writes.test.tsx`:
+Ось що каже `tsc` про той самий файл:
 
 ```text
 $ npx tsc --noEmit -p tsconfig.app.json
-src/writes.test.tsx(13,18): error TS2322: Type 'void' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
-src/writes.test.tsx(16,18): error TS2322: Type '(drink: string) => void' is not assignable to type 'MouseEventHandler<HTMLButtonElement>'.
+src/lab/f1-d07/writes.test.tsx(12,18): error TS2322: Type 'void' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
+src/lab/f1-d07/writes.test.tsx(15,18): error TS2322: Type '(drink: string) => void' is not assignable to type 'MouseEventHandler<HTMLButtonElement>'.
   Types of parameters 'drink' and 'event' are incompatible.
     Type 'MouseEvent<HTMLButtonElement, MouseEvent>' is not assignable to type 'string'.
 ```
@@ -1053,10 +1239,23 @@ src/writes.test.tsx(16,18): error TS2322: Type '(drink: string) => void' is not 
 Останній запис особливо підступний, бо типи правильні, а лінтер теж мовчить. Його ловить лише приклад у тесті.
 
 Другий рядок таблиці має ще один наслідок, якщо `onPick` змінює стан батька. Тоді дитина викликає функцію `set` батька
-під час власного рендеру. Якщо кнопок кілька, останній виклик перезапише попередні. Функція `printMessage` тут та сама,
-що в досліді зі значеннями `onClick`:
+під час власного рендеру. Якщо кнопок кілька, останній виклик перезапише попередні. Функція `printMessage` у цьому
+файлі та сама, що в досліді зі значеннями `onClick`:
+
+Файл `spa/src/lab/f1-d07/picker-in-render.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/picker-in-render.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+// React передає шаблон із позначками %s і окремо значення для них, а ця функція складає їх у текст.
+function printMessage(template: string, ...values: unknown[]) {
+  let next = 0
+  console.log('React пише:', template.replace(/%s/g, () => String(values[next++])))
+}
+
 function Picker({ drinks, onPick }: { drinks: string[]; onPick: (drink: string) => void }) {
   return (
     <div>
@@ -1078,9 +1277,11 @@ function Cafe() {
   )
 }
 
-vi.spyOn(console, 'error').mockImplementation(printMessage)
-render(<Cafe />)
-console.log(screen.getByText(/Обрано/).textContent)
+test('set батька під час рендеру дитини', () => {
+  vi.spyOn(console, 'error').mockImplementation(printMessage)
+  render(<Cafe />)
+  console.log(screen.getByText(/Обрано/).textContent)
+})
 ```
 
 ```text
@@ -1096,7 +1297,15 @@ React пише: Cannot update a component (`Cafe`) while rendering a different c
 
 Запишемо стрілки кнопок двох рендерів у масив і порівняємо їх:
 
+Файл `spa/src/lab/f1-d07/new-arrows.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/new-arrows.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 const saved: { latte: () => void; tea: () => void }[] = [] // стрілки кожного рендеру
 
 function Drinks() {
@@ -1113,11 +1322,14 @@ function Drinks() {
   )
 }
 
-render(<Drinks />)
-await user.click(screen.getByRole('button', { name: 'Лате' }))
-console.log('рендерів:', saved.length)
-console.log('Лате, перший і другий рендер:', saved[0].latte === saved[1].latte)
-console.log('Лате й Чай, перший рендер:', saved[0].latte === saved[0].tea)
+test('нові стрілки на кожен рендер', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Drinks />)
+  await user.click(screen.getByRole('button', { name: 'Лате' }))
+  console.log('рендерів:', saved.length)
+  console.log('Лате, перший і другий рендер:', saved[0].latte === saved[1].latte)
+  console.log('Лате й Чай, перший рендер:', saved[0].latte === saved[0].tea)
+})
 ```
 
 ```text
@@ -1134,15 +1346,49 @@ JavaScript, і зазвичай це нікому не шкодить. Фаза 
 
 Функція `Order` одна, а поставити її можна двічі. **Екземпляром** компонента називають одне конкретне місце на екрані,
 де він показаний. Сторінка `State: A Component's Memory` у розділі `State is isolated and private` каже, що стан є
-локальним для екземпляра:
+локальним для екземпляра. Файл досліду повторює компоненти `DrinkPicker` і `Order` з розділу «Дитина повідомляє
+батькові», а тест ставить `Order` двічі:
+
+Файл `spa/src/lab/f1-d07/two-tables.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/two-tables.test.tsx --disable-console-intercept`:
 
 ```tsx
-render(<><Order table="Стіл 1" /><Order table="Стіл 2" /></>)
-const first = within(screen.getByRole('region', { name: 'Стіл 1' }))
-await user.click(first.getByRole('button', { name: 'Лате' }))
-await user.click(first.getByRole('button', { name: 'Ще чашка' }))
-console.log(screen.getByText(/Стіл 1:/).textContent)
-console.log(screen.getByText(/Стіл 2:/).textContent)
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+function DrinkPicker({ drinks, onPick }: { drinks: string[]; onPick: (drink: string) => void }) {
+  return (
+    <div>
+      {drinks.map((drink) => (
+        <button key={drink} type="button" onClick={() => onPick(drink)}>{drink}</button>
+      ))}
+    </div>
+  )
+}
+
+function Order({ table }: { table: string }) {
+  const [drink, setDrink] = useState('')
+  const [cups, setCups] = useState(1)
+  return (
+    <section aria-label={table}>
+      <DrinkPicker drinks={['Лате', 'Чай']} onPick={setDrink} />
+      <button type="button" onClick={() => setCups(cups + 1)}>Ще чашка</button>
+      <p>{table}: {drink || 'нічого'} × {cups}</p>
+    </section>
+  )
+}
+
+test('стан належить екземпляру', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<><Order table="Стіл 1" /><Order table="Стіл 2" /></>)
+  const first = within(screen.getByRole('region', { name: 'Стіл 1' }))
+  await user.click(first.getByRole('button', { name: 'Лате' }))
+  await user.click(first.getByRole('button', { name: 'Ще чашка' }))
+  console.log(screen.getByText(/Стіл 1:/).textContent)
+  console.log(screen.getByText(/Стіл 2:/).textContent)
+})
 ```
 
 ```text
@@ -1154,9 +1400,40 @@ console.log(screen.getByText(/Стіл 2:/).textContent)
 столах. Запис `getByRole('region', { name: 'Стіл 1' })` знаходить `<section>` за його ім'ям, яке дав атрибут
 `aria-label`.
 
-Стан живе, поки екземпляр стоїть на екрані. Якщо батько прибере компонент і поставить знову, це вже новий екземпляр:
+Стан живе, поки екземпляр стоїть на екрані. Якщо батько прибере компонент і поставить знову, це вже новий екземпляр.
+Файл досліду знову повторює `DrinkPicker` і `Order`:
+
+Файл `spa/src/lab/f1-d07/hall.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/hall.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+function DrinkPicker({ drinks, onPick }: { drinks: string[]; onPick: (drink: string) => void }) {
+  return (
+    <div>
+      {drinks.map((drink) => (
+        <button key={drink} type="button" onClick={() => onPick(drink)}>{drink}</button>
+      ))}
+    </div>
+  )
+}
+
+function Order({ table }: { table: string }) {
+  const [drink, setDrink] = useState('')
+  const [cups, setCups] = useState(1)
+  return (
+    <section aria-label={table}>
+      <DrinkPicker drinks={['Лате', 'Чай']} onPick={setDrink} />
+      <button type="button" onClick={() => setCups(cups + 1)}>Ще чашка</button>
+      <p>{table}: {drink || 'нічого'} × {cups}</p>
+    </section>
+  )
+}
+
 function Hall() {
   const [open, setOpen] = useState(true)
   return (
@@ -1167,12 +1444,15 @@ function Hall() {
   )
 }
 
-render(<Hall />)
-await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
-console.log(screen.getByText(/Стіл 3:/).textContent)
-await user.click(screen.getByRole('button', { name: 'Сховати чи показати' }))
-await user.click(screen.getByRole('button', { name: 'Сховати чи показати' }))
-console.log(screen.getByText(/Стіл 3:/).textContent)
+test('новий екземпляр', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Hall />)
+  await user.click(screen.getByRole('button', { name: 'Ще чашка' }))
+  console.log(screen.getByText(/Стіл 3:/).textContent)
+  await user.click(screen.getByRole('button', { name: 'Сховати чи показати' }))
+  await user.click(screen.getByRole('button', { name: 'Сховати чи показати' }))
+  console.log(screen.getByText(/Стіл 3:/).textContent)
+})
 ```
 
 ```text
@@ -1192,7 +1472,15 @@ console.log(screen.getByText(/Стіл 3:/).textContent)
 Для форми з двома полями є два способи: два виклики `useState` або один стан-об'єкт. Обидва працюють, але другий має
 пастку. Функція `set` не зливає об'єкти, а замінює значення повністю:
 
+Файл `spa/src/lab/f1-d07/note.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/note.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
 function Note() {
   const [order, setOrder] = useState({ drink: 'Лате', note: '' })
   return (
@@ -1204,21 +1492,24 @@ function Note() {
   )
 }
 
-render(<Note />)
-await user.type(screen.getByLabelText('побажання'), 'х')
-console.log(screen.getByText(/note/).textContent)
+test('стан-об\'єкт', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Note />)
+  await user.type(screen.getByLabelText('побажання'), 'х')
+  console.log(screen.getByText(/note/).textContent)
+})
 ```
 
 ```text
 {"note":"х"}
 ```
 
-Поле `drink` зникло, бо новий об'єкт його не містить. `tsc` тут допомагає. Якщо прибрати з цього коду рядок
+Поле `drink` зникло, бо новий об'єкт його не містить. `tsc` тут допомагає. Якщо прибрати з цього файла рядок
 `@ts-expect-error`, команда друкує таке:
 
 ```text
 $ npx tsc --noEmit -p tsconfig.app.json
-src/note.test.tsx(12,82): error TS2345: Argument of type '{ note: string; }' is not assignable to parameter of type 'SetStateAction<{ drink: string; note: string; }>'.
+src/lab/f1-d07/note.test.tsx(11,82): error TS2345: Argument of type '{ note: string; }' is not assignable to parameter of type 'SetStateAction<{ drink: string; note: string; }>'.
   Property 'drink' is missing in type '{ note: string; }' but required in type '{ drink: string; note: string; }'.
 ```
 
@@ -1248,15 +1539,37 @@ src/note.test.tsx(12,82): error TS2345: Argument of type '{ note: string; }' is 
 кроками бібліотека дає виконатися іншому коду.
 
 Функцію-проп перевіряють **шпигуном**, тобто підставною функцією, яка запам'ятовує свої виклики. У Vitest її створює
-`vi.fn()`. Ось як виглядають приклади, якщо записати пастку дня наперед, ще до тіла компонента:
+`vi.fn()`. Ось як виглядають приклади, якщо записати пастку дня наперед, ще до тіла компонента. Файл повторює
+`DrinkPicker` з розділу «Дитина повідомляє батькові», а два рядки з `expect` є самими прикладами. Метод
+`toHaveBeenCalledExactlyOnceWith('Чай')` перевіряє, що шпигуна викликали рівно один раз і саме з аргументом `'Чай'`:
+
+Файл `spa/src/lab/f1-d07/drink-picker.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/drink-picker.test.tsx --disable-console-intercept`:
 
 ```tsx
-const onPick = vi.fn()
-render(<DrinkPicker drinks={['Лате', 'Чай']} onPick={onPick} />)
-expect(onPick).not.toHaveBeenCalled()
-await user.click(screen.getByRole('button', { name: 'Чай' }))
-expect(onPick).toHaveBeenCalledExactlyOnceWith('Чай')
-console.log('виклики:', JSON.stringify(onPick.mock.calls))
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, test, vi } from 'vitest'
+
+function DrinkPicker({ drinks, onPick }: { drinks: string[]; onPick: (drink: string) => void }) {
+  return (
+    <div>
+      {drinks.map((drink) => (
+        <button key={drink} type="button" onClick={() => onPick(drink)}>{drink}</button>
+      ))}
+    </div>
+  )
+}
+
+test('DrinkPicker: приклад про клацання', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  const onPick = vi.fn()
+  render(<DrinkPicker drinks={['Лате', 'Чай']} onPick={onPick} />)
+  expect(onPick).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: 'Чай' }))
+  expect(onPick).toHaveBeenCalledExactlyOnceWith('Чай')
+  console.log('виклики:', JSON.stringify(onPick.mock.calls))
+})
 ```
 
 ```text
@@ -1272,12 +1585,20 @@ console.log('виклики:', JSON.stringify(onPick.mock.calls))
 доступне ім'я, тому в заготовці стоїть `aria-label={title}`. Без цього атрибута `getByRole('form')` нічого не знайде.
 Метод `queryAllByRole` шукає так само, але повертає масив і не кидає помилки, тому кількість знайденого можна надрукувати:
 
+Файл `spa/src/lab/f1-d07/form-role.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/form-role.test.tsx --disable-console-intercept`:
+
 ```tsx
-const { unmount } = render(<form />)
-console.log('форма без імені:', screen.queryAllByRole('form').length)
-unmount()
-render(<form aria-label="Замовлення" />)
-console.log('форма з іменем:', screen.queryAllByRole('form').length)
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('роль form', () => {
+  const { unmount } = render(<form />)
+  console.log('форма без імені:', screen.queryAllByRole('form').length)
+  unmount()
+  render(<form aria-label="Замовлення" />)
+  console.log('форма з іменем:', screen.queryAllByRole('form').length)
+})
 ```
 
 ```text
@@ -1289,8 +1610,10 @@ console.log('форма з іменем:', screen.queryAllByRole('form').length)
 
 ## Хто яку помилку ловить
 
-Зберемо помилки цієї лекції в один файл `src/mistakes.tsx` і запустимо на ньому `tsc` та скрипт ESLint, який ви бачили в
-розділі про звичайну змінну:
+Зберемо помилки цієї лекції в один файл і запустимо на ньому `tsc` та скрипт ESLint, який ви бачили в розділі про
+звичайну змінну:
+
+Файл `spa/src/lab/f1-d07/mistakes.tsx`:
 
 ```tsx
 import { useState } from 'react'
@@ -1344,12 +1667,12 @@ export function NoType() {
 
 ```text
 $ npx tsc --noEmit -p tsconfig.app.json
-src/mistakes.tsx(8,18): error TS2322: Type 'void' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
-src/mistakes.tsx(16,18): error TS2322: Type 'void' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
-src/mistakes.tsx(20,18): error TS2322: Type '(drink: string) => void' is not assignable to type 'MouseEventHandler<HTMLButtonElement>'.
+src/lab/f1-d07/mistakes.tsx(8,18): error TS2322: Type 'void' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
+src/lab/f1-d07/mistakes.tsx(16,18): error TS2322: Type 'void' is not assignable to type 'MouseEventHandler<HTMLButtonElement> | undefined'.
+src/lab/f1-d07/mistakes.tsx(20,18): error TS2322: Type '(drink: string) => void' is not assignable to type 'MouseEventHandler<HTMLButtonElement>'.
   Types of parameters 'drink' and 'event' are incompatible.
     Type 'MouseEvent<HTMLButtonElement, MouseEvent>' is not assignable to type 'string'.
-src/mistakes.tsx(42,62): error TS2345: Argument of type '{ note: string; }' is not assignable to parameter of type 'SetStateAction<{ drink: string; note: string; }>'.
+src/lab/f1-d07/mistakes.tsx(42,62): error TS2345: Argument of type '{ note: string; }' is not assignable to parameter of type 'SetStateAction<{ drink: string; note: string; }>'.
   Property 'drink' is missing in type '{ note: string; }' but required in type '{ drink: string; note: string; }'.
 ```
 

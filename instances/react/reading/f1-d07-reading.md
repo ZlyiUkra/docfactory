@@ -13,6 +13,12 @@
 `.tsx`. Приклади цього розбору запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node, а
 не в самому браузері.
 
+Кожен приклад лежить у тій самій теці `spa/src/lab/f1-d07/`, що й приклади лекції, і запускається так само: над ним
+стоїть команда, яку виконують із теки `spa`. Приклад зі сторінки документації ми переносимо в файл тесту майже без
+змін, а що саме змінили, сказано в коментарі над кодом. Під кожним прикладом стоїть те, що надрукував запуск. Сторінки
+React часто викликають `alert`, а jsdom не вміє показувати таке вікно. Тому тести підміняють `alert` записом
+`vi.spyOn(window, 'alert')`, і замість вікна в консолі з'являється рядок `alert: …`.
+
 ## `Responding to Events`
 
 **Де читати:** [react.dev/learn/responding-to-events](https://react.dev/learn/responding-to-events).
@@ -40,7 +46,55 @@ as props` і `Preventing default behavior`.
 
 Обробник оголошено всередині компонента, тому він бачить пропси цього компонента. Приклад показує `AlertButton`, у
 якого проп `message` потрапляє в `alert`. Ви вже знаєте цей механізм з лекції «Функції та замикання»: обробник є
-замиканням.
+замиканням. Тест показує приклад сторінки й клацає обидві кнопки:
+
+Файл `spa/src/lab/f1-d07/docs-alert-button.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/docs-alert-button.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import type { ReactNode } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+// Код компонентів узято зі сторінки Responding to Events. Прибрано export default, а пропсам додано типи.
+function AlertButton({ message, children }: { message: string; children: ReactNode }) {
+  return (
+    <button onClick={() => alert(message)}>
+      {children}
+    </button>
+  );
+}
+
+function Toolbar() {
+  return (
+    <div>
+      <AlertButton message="Playing!">
+        Play Movie
+      </AlertButton>
+      <AlertButton message="Uploading!">
+        Upload Image
+      </AlertButton>
+    </div>
+  );
+}
+
+test('AlertButton читає свій проп', async () => {
+  const user = userEvent.setup()
+  // jsdom не вміє показувати alert, тому тест підміняє його друком у консоль.
+  vi.spyOn(window, 'alert').mockImplementation((message) => console.log('alert:', message))
+  render(<Toolbar />)
+  await user.click(screen.getByRole('button', { name: 'Play Movie' }))
+  await user.click(screen.getByRole('button', { name: 'Upload Image' }))
+})
+```
+
+```text
+alert: Playing!
+alert: Uploading!
+```
+
+Кожна кнопка показала свій текст, бо стрілка кожної кнопки замкнула власний проп `message`.
 
 ### `Passing event handlers as props`
 
@@ -58,7 +112,66 @@ as props` і `Preventing default behavior`.
 
 Наступний приклад важливий для вашого коду. Компонент `Toolbar` отримує `onPlayMovie` й `onUploadImage`, тобто назви
 описують подію в застосунку, а не клацання. Батько `App` не знає, що всередині це клацання: `Toolbar` міг би запускати
-ті самі функції клавішею. Саме тому в практиці дня проп називається `onSelect`, а не `onCityClick`.
+ті самі функції клавішею. Саме тому в практиці дня проп називається `onSelect`, а не `onCityClick`. Ось цей приклад
+сторінки в файлі тесту:
+
+Файл `spa/src/lab/f1-d07/docs-toolbar-events.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/docs-toolbar-events.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import type { ReactNode } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+// Код компонентів узято зі сторінки Responding to Events, розділ Naming event handler props.
+// Прибрано export default, а пропсам додано типи.
+function App() {
+  return (
+    <Toolbar
+      onPlayMovie={() => alert('Playing!')}
+      onUploadImage={() => alert('Uploading!')}
+    />
+  );
+}
+
+function Toolbar({ onPlayMovie, onUploadImage }: { onPlayMovie: () => void; onUploadImage: () => void }) {
+  return (
+    <div>
+      <Button onClick={onPlayMovie}>
+        Play Movie
+      </Button>
+      <Button onClick={onUploadImage}>
+        Upload Image
+      </Button>
+    </div>
+  );
+}
+
+function Button({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+test('Toolbar з onPlayMovie', async () => {
+  const user = userEvent.setup()
+  // jsdom не вміє показувати alert, тому тест підміняє його друком у консоль.
+  vi.spyOn(window, 'alert').mockImplementation((message) => console.log('alert:', message))
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Play Movie' }))
+  await user.click(screen.getByRole('button', { name: 'Upload Image' }))
+})
+```
+
+```text
+alert: Playing!
+alert: Uploading!
+```
+
+`Toolbar` нічого не знає про `alert`: він лише передав кнопкам функції, які отримав від `App`.
 
 Примітка `Note` наприкінці просить брати правильний тег: для клацання беруть `<button>`, а не `<div>`, бо справжня
 кнопка вже працює з клавіатури.
@@ -75,16 +188,26 @@ as props` і `Preventing default behavior`.
 `e.stopPropagation()` не дає події дійти до батьків. Ось обидва випадки разом із третьою фазою, про яку йдеться в
 наступному підрозділі:
 
+Файл `spa/src/lab/f1-d07/propagation.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/propagation.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(
-  <div onClickCapture={() => console.log('картка, шлях униз')} onClick={() => console.log('картка, шлях угору')}>
-    <button onClick={() => console.log('кнопка')}>Лате</button>
-    <button onClick={(e) => { e.stopPropagation(); console.log('кнопка зі stopPropagation') }}>Чай</button>
-  </div>,
-)
-await user.click(screen.getByRole('button', { name: 'Лате' }))
-console.log('--')
-await user.click(screen.getByRole('button', { name: 'Чай' }))
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+test('спливання й stopPropagation', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(
+    <div onClickCapture={() => console.log('картка, шлях униз')} onClick={() => console.log('картка, шлях угору')}>
+      <button onClick={() => console.log('кнопка')}>Лате</button>
+      <button onClick={(e) => { e.stopPropagation(); console.log('кнопка зі stopPropagation') }}>Чай</button>
+    </div>,
+  )
+  await user.click(screen.getByRole('button', { name: 'Лате' }))
+  console.log('--')
+  await user.click(screen.getByRole('button', { name: 'Чай' }))
+})
 ```
 
 ```text
@@ -111,6 +234,77 @@ await user.click(screen.getByRole('button', { name: 'Чай' }))
 ### `Preventing default behavior`
 
 Форма з кнопкою всередині при надсиланні перезавантажує всю сторінку. Метод `e.preventDefault()` це скасовує. Сторінка
+показує дві однакові форми, і лише друга викликає `preventDefault`. Ось обидві, кожна в своєму файлі тесту:
+
+Файл `spa/src/lab/f1-d07/docs-signup-reload.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/docs-signup-reload.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+// Код компонента узято зі сторінки Responding to Events, перший приклад розділу Preventing default behavior. Прибрано лише export default.
+function Signup() {
+  return (
+    <form onSubmit={() => alert('Submitting!')}>
+      <input />
+      <button>Send</button>
+    </form>
+  );
+}
+
+test('Signup: reload', async () => {
+  const user = userEvent.setup()
+  // jsdom не вміє показувати alert, тому тест підміняє його друком у консоль.
+  vi.spyOn(window, 'alert').mockImplementation((message) => console.log('alert:', message))
+  render(<Signup />)
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+})
+```
+
+```text
+alert: Submitting!
+Not implemented: HTMLFormElement's requestSubmit() method
+```
+
+Файл `spa/src/lab/f1-d07/docs-signup-prevent.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/docs-signup-prevent.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test, vi } from 'vitest'
+
+// Код компонента узято зі сторінки Responding to Events, другий приклад розділу Preventing default behavior. Прибрано лише export default.
+function Signup() {
+  return (
+    <form onSubmit={e => {
+      e.preventDefault();
+      alert('Submitting!');
+    }}>
+      <input />
+      <button>Send</button>
+    </form>
+  );
+}
+
+test('Signup: prevent', async () => {
+  const user = userEvent.setup()
+  // jsdom не вміє показувати alert, тому тест підміняє його друком у консоль.
+  vi.spyOn(window, 'alert').mockImplementation((message) => console.log('alert:', message))
+  render(<Signup />)
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+})
+```
+
+```text
+alert: Submitting!
+```
+
+Обидві форми показали `alert`, бо React викликав `onSubmit`. Після першої jsdom ще й надрукував, що не вміє виконати
+надсилання форми: у браузері на цьому місці сторінка перезавантажилася б. Друга форма скасувала дію браузера, і цього
+рядка немає. Сторінка
 окремо просить не плутати два методи: `stopPropagation` зупиняє обробники вище в дереві, а `preventDefault` скасовує
 дію браузера, і між собою вони не пов'язані.
 
@@ -151,12 +345,173 @@ private`.
 Компонент `Gallery` тримає номер скульптури в змінній `let index = 0`, а обробник збільшує її. Натискання нічого не
 змінює. Сторінка називає дві причини: локальні змінні не зберігаються між рендерами, а їхня зміна не запускає рендер.
 Звідси дві вимоги: зберегти дані й попросити новий рендер. Лекція показує обидві причини окремо запуском, зі змінною
-`cups`.
+`cups`. Ось сам приклад сторінки. Тест двічі клацає «Next» і друкує лічильник і назву скульптури:
+
+Файл `spa/src/lab/f1-d07/docs-gallery-variable.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/docs-gallery-variable.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Дані сторінки довгі, тому ми замінили їх двома власними записами з тими самими полями.
+const sculptureList = [{
+  name: 'Перша скульптура',
+  artist: 'Перший автор',
+  description: 'Опис першої скульптури.',
+  url: 'https://example.com/1.jpg',
+  alt: 'Перша скульптура'
+}, {
+  name: 'Друга скульптура',
+  artist: 'Другий автор',
+  description: 'Опис другої скульптури.',
+  url: 'https://example.com/2.jpg',
+  alt: 'Друга скульптура'
+}];
+
+// Компонент узято зі сторінки State: A Component's Memory, розділ When a regular variable isn't enough.
+// Прибрано лише export default та імпорт даних.
+function Gallery() {
+  let index = 0;
+
+  function handleClick() {
+    index = index + 1;
+  }
+
+  let sculpture = sculptureList[index];
+  return (
+    <>
+      <button onClick={handleClick}>
+        Next
+      </button>
+      <h2>
+        <i>{sculpture.name} </i>
+        by {sculpture.artist}
+      </h2>
+      <h3>
+        ({index + 1} of {sculptureList.length})
+      </h3>
+      <img
+        src={sculpture.url}
+        alt={sculpture.alt}
+      />
+      <p>
+        {sculpture.description}
+      </p>
+    </>
+  );
+}
+
+test('Gallery зі звичайною змінною', async () => {
+  const user = userEvent.setup()
+  render(<Gallery />)
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  console.log(screen.getByRole('heading', { level: 3 }).textContent, '|', screen.getByRole('heading', { level: 2 }).textContent)
+})
+```
+
+```text
+(1 of 2) | Перша скульптура by Перший автор
+```
+
+Після двох клацань галерея досі показує першу скульптуру, як і пише сторінка.
 
 ### `Adding a state variable`
 
 Тут три кроки: імпортувати `useState`, замінити `let index = 0` на `const [index, setIndex] = useState(0)` і в
-обробнику викликати `setIndex(index + 1)`. Примітка поруч пояснює квадратні дужки як деструктуризацію масиву.
+обробнику викликати `setIndex(index + 1)`. Примітка поруч пояснює квадратні дужки як деструктуризацію масиву. Файл
+нижче містить `Gallery` після цих трьох кроків, а також компонент `Page` із розділу `State is isolated and private`.
+Тест спершу клацає «Next» в одній галереї, а потім показує `Page` і клацає «Next» лише в першій із двох галерей:
+
+Файл `spa/src/lab/f1-d07/docs-gallery-state.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/docs-gallery-state.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Дані сторінки довгі, тому ми замінили їх двома власними записами з тими самими полями.
+const sculptureList = [{
+  name: 'Перша скульптура',
+  artist: 'Перший автор',
+  description: 'Опис першої скульптури.',
+  url: 'https://example.com/1.jpg',
+  alt: 'Перша скульптура'
+}, {
+  name: 'Друга скульптура',
+  artist: 'Другий автор',
+  description: 'Опис другої скульптури.',
+  url: 'https://example.com/2.jpg',
+  alt: 'Друга скульптура'
+}];
+
+// Той самий Gallery після трьох кроків розділу Adding a state variable: імпорт useState,
+// const [index, setIndex] = useState(0) замість let index = 0 і setIndex(index + 1) в обробнику.
+function Gallery() {
+  const [index, setIndex] = useState(0);
+
+  function handleClick() {
+    setIndex(index + 1);
+  }
+
+  let sculpture = sculptureList[index];
+  return (
+    <>
+      <button onClick={handleClick}>
+        Next
+      </button>
+      <h2>
+        <i>{sculpture.name} </i>
+        by {sculpture.artist}
+      </h2>
+      <h3>
+        ({index + 1} of {sculptureList.length})
+      </h3>
+      <img
+        src={sculpture.url}
+        alt={sculpture.alt}
+      />
+      <p>
+        {sculpture.description}
+      </p>
+    </>
+  );
+}
+
+// Компонент Page узято з розділу State is isolated and private.
+function Page() {
+  return (
+    <div className="Page">
+      <Gallery />
+      <Gallery />
+    </div>
+  );
+}
+
+test('Gallery зі станом і дві галереї', async () => {
+  const user = userEvent.setup()
+  const { unmount } = render(<Gallery />)
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  console.log('одна галерея:', screen.getByRole('heading', { level: 3 }).textContent)
+  unmount()
+  const { container } = render(<Page />)
+  await user.click(screen.getAllByRole('button', { name: 'Next' })[0])
+  const counters = within(container).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+  console.log('дві галереї:', counters.join(' і '))
+})
+```
+
+```text
+одна галерея: (2 of 2)
+дві галереї: (2 of 2) і (1 of 2)
+```
+
+Одна галерея перейшла до другої скульптури. На сторінці з двома галереями змінилася лише перша, бо кожна має власний
+стан.
 
 ### `Meet your first Hook`
 
@@ -228,7 +583,40 @@ Vite, лінт, TypeScript» уже показувала цей механізм
 ### `Controlling an input with a state variable`
 
 Сторінка називає `<input />` некерованим. Щоб зробити поле керованим, йому передають проп `value`, і React змушує поле
-завжди мати це значення. Сторінка показує типовий запис із `value` і `onChange`, а потім пояснює, коли кероване поле
+завжди мати це значення. Ось перший уривок розділу з коментарями сторінки. Тест друкує в поле слово й читає значення:
+
+Файл `spa/src/lab/f1-d07/docs-input-form.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/docs-input-form.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код компонента узято з довідника <input>, розділ Controlling an input with a state variable, перший уривок.
+function Form() {
+  const [firstName, setFirstName] = useState(''); // Declare a state variable...
+  // ...
+  return (
+    <input
+      value={firstName} // ...force the input's value to match the state variable...
+      onChange={e => setFirstName(e.target.value)} // ... and update the state variable on any edits!
+    />
+  );
+}
+
+test('кероване поле з довідника', async () => {
+  const user = userEvent.setup()
+  render(<Form />)
+  await user.type(screen.getByRole('textbox'), 'Ліна')
+  console.log('у полі:', screen.getByRole<HTMLInputElement>('textbox').value)
+})
+```
+
+```text
+у полі: Ліна
+``` Сторінка показує типовий запис із `value` і `onChange`, а потім пояснює, коли кероване поле
 потрібне: коли значення треба використати під час рендеру або коли змінити поле можна кількома способами.
 
 Два застереження поруч є головними. Значення не повинно бути `undefined` чи `null`, а початковим значенням має бути
@@ -269,19 +657,29 @@ Testing Library має власну функцію `fireEvent`, яка надс�
 надрукувати текст, вона переводить фокус на поле, натискає клавіші, а браузер змінює вміст поля. Бібліотека
 `user-event` описує саме дію людини, тому надсилає всі події, які надіслав би браузер. Ось різниця на одному клацанні:
 
+Файл `spa/src/lab/f1-d07/fire-event-click.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d07/fire-event-click.test.tsx --disable-console-intercept`:
+
 ```tsx
-const seen: string[] = []
-const log = (e: { type: string }) => { seen.push(e.type) }
-render(
-  <button onPointerDown={log} onMouseDown={log} onFocus={log} onPointerUp={log} onMouseUp={log} onClick={log}>
-    Лате
-  </button>,
-)
-fireEvent.click(screen.getByRole('button'))
-console.log('fireEvent.click:', seen.join(' '))
-seen.length = 0
-await user.click(screen.getByRole('button'))
-console.log('user.click:', seen.join(' '))
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+test('fireEvent.click і user.click', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  const seen: string[] = []
+  const log = (e: { type: string }) => { seen.push(e.type) }
+  render(
+    <button onPointerDown={log} onMouseDown={log} onFocus={log} onPointerUp={log} onMouseUp={log} onClick={log}>
+      Лате
+    </button>,
+  )
+  fireEvent.click(screen.getByRole('button'))
+  console.log('fireEvent.click:', seen.join(' '))
+  seen.length = 0
+  await user.click(screen.getByRole('button'))
+  console.log('user.click:', seen.join(' '))
+})
 ```
 
 ```text
