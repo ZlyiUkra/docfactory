@@ -20,6 +20,55 @@ Chromium без вікна, яким скрипт керував через пр
 Практика дня будує вкладені екрани прокату спорядження. Щоб не показувати розв'язку, лекція бере інший об'єкт:
 домашню бібліотеку з учорашньої лекції. Сьогодні в ній є сторінка автора, а всередині неї перелік його книжок.
 
+Приклади цієї лекції можна запустити самому. Вони лежать у теці `spa/src/lab/f3-d02/`. Сама тека є застосунком
+бібліотеки авторів: у ній лежать `index.html`, `main.tsx`, дерева маршрутів і сторінки. Файли з закінченням
+`.test.tsx` запускає Vitest, а файли з закінченням `.mjs` виконує Node. Скрипту `measure.mjs` потрібен Chrome,
+запущений із відкритим протоколом інструментів розробника, як пояснила лекція «`useTransition` і перший замір INP»,
+наприклад `google-chrome --headless=new --remote-debugging-port=9222`. Інший порт передайте змінною `CDP_PORT`. Над
+кожним прикладом стоїть команда, яка його запускає, і тека, з якої її виконують.
+
+Два файли в цій теці навмисно містять помилки. На файлі `types.tsx` лекція показує, що каже TypeScript, а на файлі
+`lint-mixed.tsx` показує, що каже лінт. Поки тека лабораторії лежить у `spa/src`, команди
+`npx tsc --noEmit -p tsconfig.app.json` і `npm run lint` друкуватимуть ці помилки, і перевірка практики через них не
+пройде. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f3-d02/` разом із теками
+збірок `dist-…` усередині неї. Практика дня лежить в іншій теці, `spa/src/lessons/f3-d02/`, і від цього не
+постраждає.
+
+Налаштування Vite для лабораторії лежать в окремому файлі, такому самому, як у лекції «Маршрути». Файл підключає
+плагін React і каже Vitest запускати тести в jsdom з файлом підготовки `src/setupTests.ts` вашого застосунку.
+
+Файл `spa/src/lab/f3-d02/lab.config.ts`:
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// Налаштування лабораторії: та сама конфігурація служить серверу розробки, збірці й тестам.
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.ts',
+  },
+})
+```
+
+Файл `spa/src/lab/f3-d02/index.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Домашня бібліотека</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
+```
+
 **Після лекції ви зможете пояснити:**
 
 - чому два вкладені екрани, які вантажать свої дані в ефектах, змушують людину чекати дві затримки замість однієї;
@@ -45,11 +94,11 @@ Chromium без вікна, яким скрипт керував через пр
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Водоспад з ефектів | сторінка автора з двома вкладеними екранами на ефектах; водоспад між компонентами в журналі jsdom; сервер із затримкою API; уповільнена мережа Slow 4G; що вимірює скрипт; перехід і перше відкриття в браузері | 25 хвилин | показати журналом і смужками запитів, чому вкладені ефекти ставлять запити в чергу |
-| 2 | Лоадери | лоадер і `useLoaderData`; чому лоадери в окремому файлі; лоадери батька й дитини працюють одночасно; замір у браузері; водоспад робить умова, а не ефект; що бачить людина, поки лоадери працюють; `useNavigation` і `HydrateFallback`; типи даних лоадера; скасування переходу; помилка з лоадера | 30 хвилин | перенести завантаження даних у лоадери, показати стан переходу й повідомити зі лоадера, що запису немає |
-| 3 | Дії, `useFetcher` і пастка | дія і `<Form>` маршрутизатора; оновлення даних після дії; дія без переходу через `useFetcher`; пастка, коли лоадер і ефект вантажать те саме; як виміряти самому; запитання за всю лекцію | 35 хвилин | обробити форму дією маршрутизатора, вибрати між `<Form>` і `useFetcher` і уникнути подвійного запиту |
+| 1 | Водоспад з ефектів | сторінка автора з двома вкладеними екранами на ефектах; водоспад між компонентами в журналі jsdom; сервер із затримкою API; уповільнена мережа Slow 4G; що вимірює скрипт; перехід і перше відкриття в браузері | 45 хвилин | показати журналом і смужками запитів, чому вкладені ефекти ставлять запити в чергу |
+| 2 | Лоадери | лоадер і `useLoaderData`; чому лоадери в окремому файлі; лоадери батька й дитини працюють одночасно; замір у браузері; водоспад робить умова, а не ефект; що бачить людина, поки лоадери працюють; `useNavigation` і `HydrateFallback`; типи даних лоадера; скасування переходу; помилка з лоадера | 35 хвилин | перенести завантаження даних у лоадери, показати стан переходу й повідомити зі лоадера, що запису немає |
+| 3 | Дії, `useFetcher` і пастка | дія і `<Form>` маршрутизатора; оновлення даних після дії; дія без переходу через `useFetcher`; пастка, коли лоадер і ефект вантажать те саме; як виміряти самому; запитання за всю лекцію | 40 хвилин | обробити форму дією маршрутизатора, вибрати між `<Form>` і `useFetcher` і уникнути подвійного запиту |
 
-**Разом на всю лекцію:** 90 хвилин.
+**Разом на всю лекцію:** 120 хвилин.
 
 ## Частина 1 з 3. Водоспад з ефектів
 
@@ -69,8 +118,9 @@ jsdom, а потім у справжньому Chrome з уповільнено�
 «Синхронізація ефектами», розділ «Запит у мережу», розбирала цей спосіб разом із прапорцем `ignore`, який не дає
 старій відповіді потрапити на екран. Ось обидва екрани, написані так:
 
+Частина файла `spa/src/lab/f3-d02/effect-pages.tsx`, окремо не запускається:
+
 ```tsx
-// src/authors/effect-pages.tsx, фрагмент
 import { useEffect, useState } from 'react'
 import { Outlet, useParams } from 'react-router'
 import { getJson, type Author, type Book } from './api'
@@ -126,8 +176,9 @@ export function BooksWithEffect() {
 Функція `getJson` лежить в окремому файлі. Вона робить запит через `fetch`, який ви знаєте з лекції «Мережа», і
 повертає розібраний JSON:
 
+Частина файла `spa/src/lab/f3-d02/api.ts`, окремо не запускається:
+
 ```ts
-// src/authors/api.ts, фрагмент
 export type Author = { id: number; name: string; years: string }
 export type Book = { id: number; title: string }
 
@@ -144,9 +195,33 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T>
 час повертає відповідь і записує момент відповіді. Автор у цьому досліді відповідає за 300 мс, а книжки за 500 мс:
 різні числа допоможуть нижче побачити, на яку відповідь чекає маршрутизатор.
 
+Файл `spa/src/lab/f3-d02/fake-api.ts`:
+
 ```ts
-// src/authors/lab/fake-api.ts, фрагмент
+// Підмінений fetch для досліду в jsdom: справжньої мережі там немає.
+// Кожна відповідь приходить через заданий час, а журнал записує старт і кінець.
+import { vi } from 'vitest'
+
+export const log: string[] = []
+let t0 = 0
+export const now = () => Math.round((performance.now() - t0) / 10) * 10
+export function resetClock() {
+  t0 = performance.now()
+  log.length = 0
+}
+
+const START: Record<string, { id: number; title: string }[]> = {
+  '1': [{ id: 11, title: 'Лісова пісня' }, { id: 12, title: 'Камінний господар' }],
+  '2': [{ id: 21, title: 'Захар Беркут' }],
+}
+let books = structuredClone(START)
+const authors: Record<string, { id: number; name: string; years: string }> = {
+  '1': { id: 1, name: 'Леся Українка', years: '1871–1913' },
+  '2': { id: 2, name: 'Іван Франко', years: '1856–1916' },
+}
+
 export function installFakeApi(delays: { author: number; books: number }) {
+  books = structuredClone(START) // кожен тест починає з тих самих книжок
   vi.stubGlobal('fetch', (path: string, init?: RequestInit) => {
     const method = init?.method ?? 'GET'
     log.push(`${now()} мс: старт ${method} ${path}`)
@@ -154,31 +229,42 @@ export function installFakeApi(delays: { author: number; books: number }) {
     const ms = isBooks ? delays.books : delays.author
     return new Promise<Response>((resolve, reject) => {
       const timer = setTimeout(() => {
-        // …тут ще обробка POST-запиту, про неї в розділі про дії
+        const id = path.split('/')[3]
+        if (method === 'POST') {
+          const { title } = JSON.parse(String(init?.body))
+          books[id].push({ id: Date.now(), title })
+        }
         log.push(`${now()} мс: відповідь ${method} ${path}`)
         resolve(Response.json(isBooks ? books[id] : authors[id]))
       }, ms)
-      // …тут ще обробка скасування, про неї в розділі «Людина передумала»
+      init?.signal?.addEventListener('abort', () => {
+        clearTimeout(timer)
+        log.push(`${now()} мс: скасовано ${method} ${path}`)
+        reject(init.signal!.reason)
+      })
     })
   })
 }
 ```
 
 `vi.stubGlobal` є функцією Vitest, яка на час тесту заміняє глобальну змінну, тут `fetch`. Функція `now` повертає
-мілісекунди від початку відліку, округлені до десятків. `Response.json` створює справжній об'єкт `Response` з тілом
-JSON, тому код застосунку не помічає підміни.
+мілісекунди від початку відліку, округлені до десятків, а `resetClock` починає відлік заново й очищає журнал.
+`Response.json` створює справжній об'єкт `Response` з тілом JSON, тому код застосунку не помічає підміни. Для запиту
+POST підмінений `fetch` дописує книжку до переліку автора: це знадобиться в розділі про дії. Обробник події `abort`
+розбирає розділ «Людина передумала». Таймери в jsdom спрацьовують не точно в задану мить, тому ваші числа можуть
+відрізнятися від наших на 10–20 мс.
 
 Сам тест відкриває головну сторінку, клацає посилання «Леся Українка» і чекає, поки на екрані з'явиться назва книжки.
 Невелика обгортка `watchRenders` записує в той самий журнал момент, коли React уперше рендерить компонент автора й
 компонент книжок:
 
+Файл `spa/src/lab/f3-d02/order.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/order.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/authors/lab/order.test.tsx
-// @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { test } from 'vitest'
-import { effectRoutes, loaderRoutes } from '../routes'
+import { effectRoutes, loaderRoutes } from './routes'
 import { installFakeApi, log, now, resetClock } from './fake-api'
 
 // Обгортка записує, коли React уперше рендерить сторінку автора й сторінку книжок.
@@ -217,17 +303,18 @@ function structuredClone2(routes: RouteObject[]): RouteObject[] {
 
 Тест проходить двома деревами маршрутів. Дерево `effectRoutes` бере компоненти з ефектами, а `loaderRoutes` бере
 лоадери, про які розповідає наступний розділ. `createMemoryRouter` є маршрутизатором, який тримає історію в масиві,
-як у вчорашніх тестах. Ось вивід для ефектів:
+як у вчорашніх тестах. Команда друкує журнали обох дерев. Ось вивід для ефектів, а журнал лоадерів розбирає
+частина 2:
 
 ```text
 ефекти:
-10 мс: перший рендер AuthorWithEffect
+20 мс: перший рендер AuthorWithEffect
 20 мс: старт GET /api/authors/1
 320 мс: відповідь GET /api/authors/1
-320 мс: перший рендер BooksWithEffect
+330 мс: перший рендер BooksWithEffect
 330 мс: старт GET /api/authors/1/books
 830 мс: відповідь GET /api/authors/1/books
-830 мс: книжки на екрані
+840 мс: книжки на екрані
 ```
 
 Прочитаймо його по кроках.
@@ -235,12 +322,12 @@ function structuredClone2(routes: RouteObject[]): RouteObject[] {
 | Час | Хто діє | Що відбувається |
 |-----|---------|-----------------|
 | 0 мс | людина | клацає посилання; маршрутизатор змінює адресу на `/authors/1` |
-| 10 мс | React | рендерить `AuthorWithEffect`; автора ще немає, тому компонент повертає «Завантаження автора…» без `<Outlet />` |
-| 20 мс | ефект батька | після того як React показав рендер на екрані, запускається ефект і починає запит автора |
+| 20 мс | React | рендерить `AuthorWithEffect`; автора ще немає, тому компонент повертає «Завантаження автора…» без `<Outlet />` |
+| 20 мс | ефект батька | після того як React показав рендер на екрані, запускається ефект і починає запит автора; обидва рядки мають 20 мс, бо журнал округлює час до десятків |
 | 320 мс | ефект батька | відповідь прийшла, `setAuthor` просить новий рендер |
-| 320 мс | React | рендерить батька з автором; тепер у ньому є `<Outlet />`, і React уперше рендерить `BooksWithEffect` |
+| 330 мс | React | рендерить батька з автором; тепер у ньому є `<Outlet />`, і React уперше рендерить `BooksWithEffect` |
 | 330 мс | ефект дитини | лише тепер починається запит книжок |
-| 830 мс | ефект дитини | книжки прийшли, перелік з'являється на екрані |
+| 830–840 мс | ефект дитини | книжки прийшли, перелік з'являється на екрані |
 
 Запит книжок не залежить від відповіді про автора: для нього потрібен лише номер автора з адреси, а номер відомий ще
 до першого рендеру. Проте книжки почали вантажитися на 330-й мілісекунді, тобто тоді, коли закінчився запит автора.
@@ -265,10 +352,38 @@ function structuredClone2(routes: RouteObject[]): RouteObject[] {
 
 Сервер віддає файли продакшн-збірки, тобто результату команди `vite build`. Запити до `/api/...` він обробляє сам:
 
+Файл `spa/src/lab/f3-d02/lab-server.mjs`:
+
 ```js
-// lab-server.mjs, фрагмент
 // Сервер досліду: віддає зібраний застосунок і відповідає на запити /api/... через 500 мс.
+// Запуск з теки spa: node src/lab/f3-d02/lab-server.mjs ПОРТ ТЕКА_ЗБІРКИ; тека збірки лежить поруч із цим файлом.
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { extname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
+
+const [port, distName] = process.argv.slice(2)
+const dist = fileURLToPath(new URL(`./${distName}/`, import.meta.url))
 const DELAY = 500
+const AUTHORS = {
+  1: { id: 1, name: 'Леся Українка', years: '1871–1913' },
+  2: { id: 2, name: 'Іван Франко', years: '1856–1916' },
+}
+const BOOKS = {
+  1: [{ id: 11, title: 'Лісова пісня' }, { id: 12, title: 'Камінний господар' }, { id: 13, title: 'Бояриня' }],
+  2: [{ id: 21, title: 'Захар Беркут' }, { id: 22, title: 'Украдене щастя' }],
+}
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+function api(path) {
+  let m = path.match(/^\/api\/authors\/(\d+)$/)
+  if (m && AUTHORS[m[1]]) return AUTHORS[m[1]]
+  m = path.match(/^\/api\/authors\/(\d+)\/books$/)
+  if (m && BOOKS[m[1]]) return BOOKS[m[1]]
+  return undefined
+}
 
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname
@@ -278,14 +393,136 @@ createServer(async (req, res) => {
     res.writeHead(body ? 200 : 404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
     return res.end(JSON.stringify(body ?? { error: 'not found' }))
   }
-  // …далі файл зі збірки або index.html для будь-якої іншої адреси, стиснутий gzip
+  // Файл зі збірки або, якщо файла немає, index.html: правило односторінкового застосунку.
+  let file = join(dist, path)
+  let body
+  try {
+    body = await readFile(file)
+  } catch {
+    file = join(dist, 'index.html')
+    body = await readFile(file)
+  }
+  if (path === '/') {
+    file = join(dist, 'index.html')
+    body = await readFile(file)
+  }
+  const headers = { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }
+  if (/gzip/.test(req.headers['accept-encoding'] ?? '')) {
+    body = gzipSync(body)
+    headers['Content-Encoding'] = 'gzip'
+  }
+  res.writeHead(200, headers)
+  res.end(body)
 }).listen(Number(port))
 ```
 
 Функція `api` шукає автора чи книжки за адресою запиту. Заголовок `Cache-Control: no-store` забороняє браузеру
 зберігати відповідь, тому кожен перехід робить справжній запит. Що означають заголовки кешу, пояснювала лекція
 «Проєкт: Vite, лінт, TypeScript». Решта сервера віддає файли так само, як `vite preview`: на будь-яку адресу без файла
-він повертає сторінку застосунку, а скрипти стискає gzip, як це робить хостинг.
+він повертає сторінку застосунку, а скрипти стискає gzip, як це робить хостинг. Теку збірки сервер шукає поруч
+із власним файлом: `import.meta.url` є адресою файла `lab-server.mjs`, а `fileURLToPath` перетворює адресу теки
+поруч із ним на звичайний шлях.
+
+Варіантів застосунку в досліді п'ять, і кожен ми зібрали в окрему теку. Варіант вибирає змінна оточення
+`VITE_VARIANT`. Vite передає в код застосунку змінні, назва яких починається з `VITE_`, і код читає їх як
+`import.meta.env.VITE_VARIANT`. Запис `VITE_VARIANT=effects` перед командою задає змінну лише для цієї команди. Ось
+команди з теки `spa`: п'ять збірок і п'ять серверів, кожен сервер у своєму терміналі.
+
+```bash
+VITE_VARIANT=effects npx vite build src/lab/f3-d02 --config src/lab/f3-d02/lab.config.ts --outDir dist-effects
+VITE_VARIANT=effects-open npx vite build src/lab/f3-d02 --config src/lab/f3-d02/lab.config.ts --outDir dist-effects-open
+VITE_VARIANT=loaders npx vite build src/lab/f3-d02 --config src/lab/f3-d02/lab.config.ts --outDir dist-loaders
+VITE_VARIANT=trap npx vite build src/lab/f3-d02 --config src/lab/f3-d02/lab.config.ts --outDir dist-trap
+VITE_VARIANT=loaders VITE_FALLBACK=1 npx vite build src/lab/f3-d02 --config src/lab/f3-d02/lab.config.ts --outDir dist-loaders-fb
+node src/lab/f3-d02/lab-server.mjs 4301 dist-effects
+node src/lab/f3-d02/lab-server.mjs 4302 dist-effects-open
+node src/lab/f3-d02/lab-server.mjs 4303 dist-loaders
+node src/lab/f3-d02/lab-server.mjs 4304 dist-trap
+node src/lab/f3-d02/lab-server.mjs 4305 dist-loaders-fb
+```
+
+Що змінна вибирає, видно у файлі, з якого запускається застосунок:
+
+Файл `spa/src/lab/f3-d02/main.tsx`:
+
+```tsx
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, type RouteObject } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { effectOpenRoutes, effectRoutes, loaderRoutes, trapRoutes } from './routes'
+
+// Варіант вибирає змінна збірки VITE_VARIANT, щоб кожен жив у власній теці dist.
+const variants: Record<string, RouteObject[]> = {
+  effects: effectRoutes,
+  'effects-open': effectOpenRoutes,
+  loaders: loaderRoutes,
+  trap: trapRoutes,
+}
+const routes = variants[import.meta.env.VITE_VARIANT ?? 'loaders']
+if (import.meta.env.VITE_FALLBACK === '1') {
+  routes[0].HydrateFallback = () => <p>Відкриваю бібліотеку…</p>
+}
+const router = createBrowserRouter(routes)
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>,
+)
+```
+
+Об'єкт `variants` зіставляє назву варіанта з деревом маршрутів, а без змінної застосунок бере лоадери. Рядки з
+`VITE_FALLBACK` розбирає частина 2, розділ «Перше відкриття сторінки». Самі дерева лежать у файлі `routes.tsx`:
+
+Файл `spa/src/lab/f3-d02/routes.tsx`:
+
+```tsx
+import type { RouteObject } from 'react-router'
+import { AuthorWithEffect, AuthorWithEffectOpen, BooksWithEffect } from './effect-pages'
+import { Home, Layout } from './layout'
+import { AuthorRoute, BooksRoute, BooksRouteTwice } from './loader-pages'
+import { addBookAction, authorLoader, booksLoader } from './loaders'
+
+// Ті самі адреси в чотирьох варіантах. Відрізняється лише маршрут /authors/:authorId.
+function tree(author: RouteObject): RouteObject[] {
+  return [{ path: '/', Component: Layout, children: [{ index: true, Component: Home }, author] }]
+}
+
+// Ефекти: дитина з'являється лише після даних батька.
+export const effectRoutes = tree({
+  path: 'authors/:authorId',
+  Component: AuthorWithEffect,
+  children: [{ index: true, Component: BooksWithEffect }],
+})
+
+// Ефекти, але батько показує <Outlet /> одразу.
+export const effectOpenRoutes = tree({
+  path: 'authors/:authorId',
+  Component: AuthorWithEffectOpen,
+  children: [{ index: true, Component: BooksWithEffect }],
+})
+
+// Лоадери.
+export const loaderRoutes = tree({
+  path: 'authors/:authorId',
+  loader: authorLoader,
+  Component: AuthorRoute,
+  children: [{ index: true, loader: booksLoader, action: addBookAction, Component: BooksRoute }],
+})
+
+// Пастка: лоадер плюс ефект з тим самим запитом.
+export const trapRoutes = tree({
+  path: 'authors/:authorId',
+  loader: authorLoader,
+  Component: AuthorRoute,
+  children: [{ index: true, loader: booksLoader, Component: BooksRouteTwice }],
+})
+```
+
+Функція `tree` будує те саме дерево для всіх варіантів: каркас `Layout`, головну сторінку `Home` і маршрут автора,
+який їй передали. Варіанти відрізняються лише маршрутом `/authors/:authorId`. Сьогодні в цій частині потрібен лише
+перший, `effectRoutes`. Лоадери розбирає частина 2, а пастку частина 3.
 
 Важлива деталь: затримка стоїть **на сервері**. Якби код застосунку чекав 500 мс через `setTimeout` перед тим, як
 повернути вигадані дані, запиту в мережу не було б зовсім, і вкладка «Мережа» нічого б не показала. Уповільнення
@@ -300,15 +537,21 @@ Throttling із готовими наборами, і лекція «Мереж�
 швидкість завантаження 1,6 мегабіта за секунду й швидкість надсилання 0,75 мегабіта за секунду, обидві помножені на
 0,9. Скрипт вмикає ті самі значення командою протоколу:
 
+Частина файла `spa/src/lab/f3-d02/measure.mjs`, окремо не запускається:
+
 ```js
-// measure.mjs, фрагмент
 // Пресет Slow 4G з коду DevTools: затримка 562,5 мс, 1,6 Мбіт/с униз, 0,75 Мбіт/с угору, з коефіцієнтом 0,9.
 const SLOW_4G = { offline: false, latency: 562.5, downloadThroughput: (1.6e6 / 8) * 0.9, uploadThroughput: (750e3 / 8) * 0.9 }
+const NONE = { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }
 
+const page = await openPage()
 await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+await page.send('Page.addScriptToEvaluateOnNewDocument', { source: OBSERVER })
 await page.send('Network.emulateNetworkConditions', net === 'slow' ? SLOW_4G : NONE)
 ```
 
+Об'єкт `NONE` вимикає уповільнення, і скрипт бере його, коли в команді стоїть `none`. Функція `openPage` з файла
+`cdp.mjs` відкриває нову вкладку, а команду `Page.addScriptToEvaluateOnNewDocument` розбирає наступний підрозділ.
 Команда `Network.setCacheDisabled` робить те саме, що прапорець `Disable cache` у вкладці Network: браузер не бере
 файлів зі збереженої копії. Команда `Network.emulateNetworkConditions` уповільнює мережу. Опис протоколу каже про
 параметр `latency` важливу річ: це **мінімальна** затримка від надсилання запиту до отримання заголовків відповіді.
@@ -324,8 +567,9 @@ await page.send('Network.emulateNetworkConditions', net === 'slow' ? SLOW_4G : N
 з лекції «Збірка, перший викот і журнал вимірів». Щоб записати цей момент, скрипт до завантаження сторінки вставляє в
 неї спостерігача за змінами документа:
 
+Частина файла `spa/src/lab/f3-d02/measure.mjs`, окремо не запускається:
+
 ```js
-// measure.mjs, фрагмент
 // Скрипт у сторінці: записує кожну зміну видимого тексту й момент, коли є і автор, і книжки.
 const OBSERVER = `
   window.__tl = []; let last = null;
@@ -337,7 +581,8 @@ const OBSERVER = `
   }).observe(document, { subtree: true, childList: true, characterData: true });`
 ```
 
-`MutationObserver` є API браузера, яке викликає функцію щоразу, коли змінюється дерево документа. Функція записує в
+Команда `Page.addScriptToEvaluateOnNewDocument` з попереднього шматка просить браузер виконувати цей рядок у кожній
+новій сторінці раніше за її власні скрипти. `MutationObserver` є API браузера, яке викликає функцію щоразу, коли змінюється дерево документа. Функція записує в
 масив `window.__tl` час і весь видимий текст сторінки, тобто те, що бачила людина, а коли в `<main>` вперше є і
 заголовок, і пункт переліку, записує цей час у `window.__ready`. `performance.now()` повертає мілісекунди від
 початку завантаження сторінки. Спостерігач бачить зміну документа, а не намальований кадр, тому справжня поява на
@@ -345,12 +590,13 @@ const OBSERVER = `
 
 Для переходу скрипт відкриває головну сторінку, чекає, поки вона завантажиться, і клацає посилання:
 
+Частина файла `spa/src/lab/f3-d02/measure.mjs`, окремо не запускається:
+
 ```js
-// measure.mjs, фрагмент
-t0 = await page.evaluate(`(() => { window.__tl.length = 0; window.__ready = undefined;
-  performance.clearResourceTimings(); const t = performance.now();
-  [...document.querySelectorAll('a')].find((a) => a.textContent === 'Леся Українка').click(); return t })()`)
-await waitReady()
+    t0 = await page.evaluate(`(() => { window.__tl.length = 0; window.__ready = undefined;
+      performance.clearResourceTimings(); const t = performance.now();
+      [...document.querySelectorAll('a')].find((a) => a.textContent === 'Леся Українка').click(); return t })()`)
+    await waitReady()
 ```
 
 Після появи вмісту скрипт читає з браузера `performance.getEntriesByType('resource')`. Це записи Resource Timing,
@@ -359,24 +605,168 @@ await waitReady()
 наводимо всі п'ять чисел і медіану, тобто середнє за порядком значення, як у лекції «Збірка, перший викот і журнал
 вимірів», розділ «Замір: три прогони й медіана».
 
+Повністю скрипт виглядає так:
+
+Файл `spa/src/lab/f3-d02/measure.mjs`, запуск з теки `spa`: `node src/lab/f3-d02/measure.mjs effects 4301 nav slow 5`:
+
+```js
+// Час до появи вмісту й водоспад запитів у Chrome без вікна.
+// Запуск з теки spa: node src/lab/f3-d02/measure.mjs ВАРІАНТ ПОРТ cold|nav slow|none [повторів]
+import { openPage } from './cdp.mjs'
+
+const [variant, port, kind, net, runsArg] = process.argv.slice(2)
+const runs = Number(runsArg ?? 5)
+const origin = `http://localhost:${port}`
+
+// Скрипт у сторінці: записує кожну зміну видимого тексту й момент, коли є і автор, і книжки.
+const OBSERVER = `
+  window.__tl = []; let last = null;
+  new MutationObserver(() => {
+    const t = (document.getElementById('root')?.innerText ?? '').replace(/\\s+/g, ' ').trim();
+    if (t !== last) { last = t; window.__tl.push([performance.now(), t]) }
+    if (window.__ready === undefined && document.querySelector('main h1') && document.querySelector('ul.books li'))
+      window.__ready = performance.now();
+  }).observe(document, { subtree: true, childList: true, characterData: true });`
+
+// Пресет Slow 4G з коду DevTools: затримка 562,5 мс, 1,6 Мбіт/с униз, 0,75 Мбіт/с угору, з коефіцієнтом 0,9.
+const SLOW_4G = { offline: false, latency: 562.5, downloadThroughput: (1.6e6 / 8) * 0.9, uploadThroughput: (750e3 / 8) * 0.9 }
+const NONE = { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }
+
+const page = await openPage()
+await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+await page.send('Page.addScriptToEvaluateOnNewDocument', { source: OBSERVER })
+await page.send('Network.emulateNetworkConditions', net === 'slow' ? SLOW_4G : NONE)
+
+async function waitReady() {
+  for (let i = 0; i < 200; i++) {
+    const r = await page.evaluate('window.__ready')
+    if (typeof r === 'number') return
+    await page.sleep(50)
+  }
+  throw new Error('вміст не з’явився')
+}
+
+const results = []
+let detail
+for (let run = 0; run < runs; run++) {
+  let t0 = 0
+  if (kind === 'cold') {
+    await page.send('Page.navigate', { url: `${origin}/authors/1` })
+    await waitReady()
+  } else {
+    await page.send('Page.navigate', { url: `${origin}/` })
+    await page.sleep(net === 'slow' ? 4000 : 800)
+    t0 = await page.evaluate(`(() => { window.__tl.length = 0; window.__ready = undefined;
+      performance.clearResourceTimings(); const t = performance.now();
+      [...document.querySelectorAll('a')].find((a) => a.textContent === 'Леся Українка').click(); return t })()`)
+    await waitReady()
+  }
+  await page.sleep(Number(process.env.AFTER ?? 300)) // пастці треба дочекатися другого запиту
+  const info = JSON.parse(await page.evaluate(`JSON.stringify({ ready: window.__ready, tl: window.__tl,
+    res: performance.getEntriesByType('resource').map((e) => [new URL(e.name).pathname, e.startTime, e.responseEnd]),
+    nav: performance.getEntriesByType('navigation').map((e) => ['документ ' + location.pathname, 0, e.responseEnd]) })`))
+  results.push(Math.round(info.ready - t0))
+  detail = { ...info, t0 }
+}
+
+const sorted = [...results].sort((a, b) => a - b)
+console.log(`${variant} ${kind} ${net}: час до вмісту, мс: ${results.join(', ')}; медіана ${sorted[Math.floor(runs / 2)]}`)
+// Водоспад останнього повтору: один знак означає 100 мс від початку відліку.
+const rows = (kind === 'cold' ? detail.nav : []).concat(detail.res).filter(([p]) => !p.endsWith('.svg'))
+for (const [path, start, end] of rows) {
+  const s = Math.max(0, start - detail.t0)
+  const e = end - detail.t0
+  const bar = ' '.repeat(Math.round(s / 100)) + '█'.repeat(Math.max(1, Math.round((e - s) / 100)))
+  console.log(`  ${path.padEnd(22)} ${String(Math.round(s)).padStart(5)}–${String(Math.round(e)).padEnd(5)} ${bar}`)
+}
+console.log('  що бачила людина:')
+for (const [t, text] of detail.tl) console.log(`  ${String(Math.round(t - detail.t0)).padStart(5)} мс: ${text || '(порожньо)'}`)
+await page.close()
+```
+
+- Перші аргументи команди називають варіант, порт сервера, вид заміру (`nav` для переходу, `cold` для першого
+  відкриття) і мережу (`slow` для Slow 4G, `none` без уповільнення). Останній аргумент задає кількість повторів.
+- Функція `waitReady` кожні 50 мс питає сторінку, чи записано вже `window.__ready`, і здається через 10 секунд.
+- Для першого відкриття скрипт одразу відкриває `/authors/1` і рахує час від початку завантаження сторінки, тобто
+  `t0` лишається нулем.
+- Після кожного повтору скрипт чекає ще 300 мс, а змінна `AFTER` подовжує це очікування. Пастці в частині 3 це
+  знадобиться.
+- Наприкінці скрипт друкує всі числа й медіану, смужки запитів останнього повтору й те, що бачила людина.
+
+Клієнт протоколу `cdp.mjs` такий самий, як у лекції «Маршрути»: він відкриває вкладку, надсилає команди й підписує
+функції на події браузера.
+
+Файл `spa/src/lab/f3-d02/cdp.mjs`:
+
+```js
+// Мінімальний клієнт протоколу інструментів розробника Chrome для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+const port = process.env.CDP_PORT ?? '9222'
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openPage() {
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const target = await res.json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  // Відповідь на нашу команду має номер id, а подія браузера має назву method.
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg)
+      pending.delete(msg.id)
+    } else if (msg.method) listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const n = ++id
+      pending.set(n, resolve)
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // evaluate виконує рядок коду на сторінці й повертає результат.
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  // goto відкриває адресу й дає сторінці 800 мс, щоб завантажитися й відрендеритися.
+  const goto = async (url) => {
+    await send('Page.navigate', { url })
+    await sleep(800)
+  }
+  const close = async () => {
+    ws.close()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+  }
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Network.enable')
+  return { send, evaluate, goto, sleep, close, on: (f) => listeners.push(f) }
+}
+```
+
 ### Перехід зі сторінки на сторінку
 
 Ось що надрукував скрипт `measure.mjs` для переходу з головної на сторінку автора у версії з ефектами, на
 продакшн-збірці, з уповільненням Slow 4G:
 
 ```text
-$ node measure.mjs effects 4301 nav slow 5
-effects nav slow: час до вмісту, мс: 1157, 1146, 1145, 1153, 1154; медіана 1153
-  /api/authors/1             4–578   ██████
-  /api/authors/1/books     581–1152        ██████
+$ node src/lab/f3-d02/measure.mjs effects 4301 nav slow 5
+effects nav slow: час до вмісту, мс: 1155, 1149, 1146, 1150, 1144; медіана 1149
+  /api/authors/1             3–576   ██████
+  /api/authors/1/books     577–1142        ██████
   що бачила людина:
       3 мс: Головна Леся Українка Іван Франко Завантаження автора…
-    580 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Завантаження книжок…
-   1154 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня
+    577 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Завантаження книжок…
+   1144 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня
 ```
 
-Смужки стоять сходинкою: запит книжок почався на 581-й мілісекунді, через 3 мс після кінця запиту автора. Людина
-бачила три стани. Спершу шапку й «Завантаження автора…», потім автора й «Завантаження книжок…», і лише через 1,15
+Смужки стоять сходинкою: запит книжок почався на 577-й мілісекунді, через 1 мс після кінця запиту автора. Людина
+бачила три стани. Спершу шапку й «Завантаження автора…», потім автора й «Завантаження книжок…», і лише через 1,14
 секунди всю сторінку.
 
 Те саме у вкладці Network побачите й ви, коли відкриєте сторінку в Chrome, виберете Slow 4G у списку Throttling і
@@ -393,21 +783,21 @@ effects nav slow: час до вмісту, мс: 1157, 1146, 1145, 1153, 1154; 
 
 | Що міряли | Без уповільнення | Slow 4G |
 |-----------|------------------|---------|
-| перехід посиланням | 1012 мс | 1153 мс |
-| перше відкриття `/authors/1` | 1043 мс | 2852 мс |
+| перехід посиланням | 1013 мс | 1149 мс |
+| перше відкриття `/authors/1` | 1040 мс | 2853 мс |
 
 Перше відкриття з уповільненням варто показати цілком:
 
 ```text
-$ node measure.mjs effects 4301 cold slow 5
-effects cold slow: час до вмісту, мс: 2885, 2854, 2850, 2852, 2847; медіана 2852
+$ node src/lab/f3-d02/measure.mjs effects 4301 cold slow 5
+effects cold slow: час до вмісту, мс: 2876, 2858, 2845, 2853, 2847; медіана 2853
   документ /authors/1        0–571   ██████
-  /assets/authors-DgQPCMsH.js   578–1696        ███████████
+  /assets/index-DgQPCMsH.js   576–1696        ███████████
   /api/authors/1          1705–2271                   ██████
   /api/authors/1/books    2273–2846                         ██████
   що бачила людина:
-    580 мс: (порожньо)
-   1705 мс: Головна Леся Українка Іван Франко Завантаження автора…
+    577 мс: (порожньо)
+   1704 мс: Головна Леся Українка Іван Франко Завантаження автора…
    2272 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Завантаження книжок…
    2847 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня
 ```
@@ -472,10 +862,11 @@ React відрендерив батька. Батько потрібен, щоб
 
 Ось ті самі два екрани з лоадерами. Функції лоадерів лежать в окремому файлі:
 
+Файл `spa/src/lab/f3-d02/loaders.ts`:
+
 ```ts
-// src/authors/loaders.ts, фрагмент
-import { type LoaderFunctionArgs } from 'react-router'
-import { getJson, type Author, type Book } from './api'
+import { data, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
+import { getJson, postJson, type Author, type Book } from './api'
 
 // Лоадер батька: маршрутизатор викликає його до рендеру сторінки автора.
 export async function authorLoader({ params, request }: LoaderFunctionArgs) {
@@ -485,6 +876,17 @@ export async function authorLoader({ params, request }: LoaderFunctionArgs) {
 // Лоадер дитини: маршрутизатор запускає його одночасно з лоадером батька.
 export async function booksLoader({ params, request }: LoaderFunctionArgs) {
   return getJson<Book[]>(`/api/authors/${params.authorId}/books`, request.signal)
+}
+
+// Дія дитини: обробляє надіслану форму «Додати книжку».
+export async function addBookAction({ params, request }: ActionFunctionArgs) {
+  const form = await request.formData()
+  const title = String(form.get('title') ?? '').trim()
+  if (title === '') {
+    return data({ error: 'Впишіть назву книжки' }, { status: 400 })
+  }
+  await postJson(`/api/authors/${params.authorId}/books`, { title }, request.signal)
+  return null
 }
 ```
 
@@ -499,11 +901,15 @@ export async function booksLoader({ params, request }: LoaderFunctionArgs) {
   «Мережа», розділ «`AbortController` і `AbortSignal`: як зупинити роботу». Маршрутизатор подає цей сигнал, коли
   перехід скасовано, а лоадер передає його у `fetch`. Що це дає, покаже розділ «Людина передумала».
 - Лоадер повертає проміс із даними. Маршрутизатор чекає на нього сам, тому `async` і `return` достатньо.
+- Функцію `addBookAction` наприкінці файла розбирає частина 3, розділ «Дія: форма маршрутизатора».
 
-Компоненти тепер не мають ні стану, ні ефектів:
+Компоненти тепер не мають ні стану, ні ефектів. Ось вони в спрощеному вигляді: у файлі лабораторії
+`loader-pages.tsx` компонент `BooksRoute` ще має форму додавання книжки, яку розбирає частина 3, а наприкінці файла
+лежить ще один компонент для пастки:
+
+Уривок, окремо не запускається:
 
 ```tsx
-// src/authors/loader-pages.tsx, фрагмент
 import { Outlet, useLoaderData } from 'react-router'
 import type { authorLoader, booksLoader } from './loaders'
 
@@ -534,10 +940,12 @@ export function BooksRoute() {
 хоча обидва компоненти рендеряться на одній сторінці. Перевірки `if (!author)` більше немає: коли React рендерить
 компонент, дані вже є. Запис `<typeof authorLoader>` розбирає розділ «Типи даних лоадера» нижче.
 
-Лишилося пов'язати лоадери з маршрутами в дереві:
+Лишилося пов'язати лоадери з маршрутами в дереві. У файлі `routes.tsx` з частини 1 це дерево будує функція `tree`, а
+тут його розгорнуто й показано без дії, про яку частина 3:
+
+Уривок, окремо не запускається:
 
 ```tsx
-// src/authors/routes.tsx, фрагмент
 import type { RouteObject } from 'react-router'
 import { Home, Layout } from './layout'
 import { AuthorRoute, BooksRoute } from './loader-pages'
@@ -566,15 +974,44 @@ export const loaderRoutes: RouteObject[] = [
 ### Чому лоадери в окремому файлі
 
 Спершу ми написали лоадери в тому самому файлі, що й компоненти. Лінт проєкту, який ви налаштували у фазі 0, на це
-поскаржився:
+поскаржився. Ми відтворили це в окремому файлі:
+
+Файл `spa/src/lab/f3-d02/lint-mixed.tsx`, запуск з теки `spa`: `npx eslint src/lab/f3-d02/lint-mixed.tsx`:
+
+```tsx
+// Перевірка лінту: лоадери лежать у тому самому файлі, що й компонент.
+import { Outlet, useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { getJson, type Author, type Book } from './api'
+
+export async function authorLoader({ params, request }: LoaderFunctionArgs) {
+  return getJson<Author>(`/api/authors/${params.authorId}`, request.signal)
+}
+
+export async function booksLoader({ params, request }: LoaderFunctionArgs) {
+  return getJson<Book[]>(`/api/authors/${params.authorId}/books`, request.signal)
+}
+
+export function AuthorRoute() {
+  const author = useLoaderData<typeof authorLoader>()
+  return (
+    <article>
+      <h1>{author.name}</h1>
+      <Outlet />
+    </article>
+  )
+}
+```
 
 ```text
-$ npx eslint src/authors
-src/authors/loader-pages.tsx
-  16:23  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
-  21:23  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
-  26:23  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+…/spa/src/lab/f3-d02/lint-mixed.tsx
+  5:23  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  9:23  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+✖ 2 problems (2 errors, 0 warnings)
 ```
+
+ESLint друкує повний шлях до файла, і його початок ми замінили на `…/spa`. Числа `5:23` і `9:23` означають рядок і
+символ: там стоять назви двох лоадерів.
 
 Правило `react-refresh/only-export-components` стежить за швидким оновленням у режимі розробки, тобто за тим, як Vite
 підміняє змінений компонент без перезавантаження сторінки. Підміна працює лише для файлів, які експортують тільки
@@ -583,7 +1020,7 @@ src/authors/loader-pages.tsx
 
 ### Той самий журнал із лоадерами
 
-Тест із розділу про ефекти ми вже запускали з другим деревом, `loaderRoutes`. Ось його вивід:
+Тест `order.test.tsx` із частини 1 уже надрукував журнал і для другого дерева, `loaderRoutes`:
 
 ```text
 лоадери:
@@ -593,7 +1030,7 @@ src/authors/loader-pages.tsx
 500 мс: відповідь GET /api/authors/1/books
 510 мс: перший рендер AuthorRoute
 510 мс: перший рендер BooksRoute
-520 мс: книжки на екрані
+530 мс: книжки на екрані
 ```
 
 | Час | Хто діє | Що відбувається |
@@ -602,12 +1039,13 @@ src/authors/loader-pages.tsx
 | 0 мс | маршрутизатор | зіставляє `/authors/1` з деревом, отримує ланцюжок «каркас, автор, книжки» і викликає обидва лоадери; каркас лоадера не має |
 | 300 мс | лоадер автора | дані автора готові, але маршрутизатор ще чекає |
 | 500 мс | лоадер книжок | готові всі лоадери ланцюжка |
-| 510 мс | React | рендерить автора й книжки одним разом, уже з даними |
+| 510–530 мс | React | рендерить автора й книжки одним разом, уже з даними |
 
 Обидва запити почалися на нульовій мілісекунді, у момент клацання, і жоден компонент ще не рендерився. Маршрутизатор
 дочекався найповільнішого лоадера й лише тоді показав сторінку. Так поводиться `Promise.all` з лекції «Асинхронність»:
-він чекає на всі проміси, тож загальний час дорівнює найдовшому з них. Тому сторінка з'явилася на 520-й мілісекунді,
-а не на 830-й, і різниця дорівнює якраз затримці автора, яку ефекти ставили в чергу перед книжками.
+він чекає на всі проміси, тож загальний час дорівнює найдовшому з них. Тому сторінка з'явилася на 530-й мілісекунді,
+а не на 840-й, і різниця майже дорівнює затримці автора, тобто тим 300 мс, які ефекти ставили в чергу перед
+книжками.
 
 Учора ви бачили той самий одночасний запуск із неприємного боку: лоадер нотаток почав роботу раніше, ніж охоронець
 вирішив перенаправити людину. Сьогодні та сама поведінка прибирає водоспад.
@@ -617,16 +1055,16 @@ src/authors/loader-pages.tsx
 Той самий скрипт `measure.mjs` для версії з лоадерами, на продакшн-збірці, з уповільненням Slow 4G:
 
 ```text
-$ node measure.mjs loaders 4303 nav slow 5
-loaders nav slow: час до вмісту, мс: 586, 581, 581, 583, 584; медіана 583
-  /api/authors/1             1–570   ██████
-  /api/authors/1/books       1–579   ██████
+$ node src/lab/f3-d02/measure.mjs loaders 4303 nav slow 5
+loaders nav slow: час до вмісту, мс: 591, 581, 581, 581, 580; медіана 581
+  /api/authors/1             2–569   ██████
+  /api/authors/1/books       2–577   ██████
   що бачила людина:
-      2 мс: Головна Леся Українка Іван Франко Завантаження… Автори бібліотеки
-    584 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня Додати
+      5 мс: Головна Леся Українка Іван Франко Завантаження… Автори бібліотеки
+    580 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня Додати
 ```
 
-Тепер смужки стоять одна під одною й починаються на першій мілісекунді. У вкладці Network ви побачите те саме: два
+Тепер смужки стоять одна під одною й починаються на другій мілісекунді. У вкладці Network ви побачите те саме: два
 запити до API починаються одночасно, а не сходинкою. Цього ми теж не бачили у вікні, а вивели з тих самих часів
 запитів. Слово «Додати» в кінці тексту належить формі, яку розбирає розділ про дії. Рядок «Завантаження…» в шапці
 показує хук `useNavigation`, про нього окремий розділ.
@@ -635,28 +1073,28 @@ loaders nav slow: час до вмісту, мс: 586, 581, 581, 583, 584; ме�
 
 | Що міряли | Ефекти | Лоадери |
 |-----------|--------|---------|
-| перехід посиланням, без уповільнення | 1012 мс | 508 мс |
-| перехід посиланням, Slow 4G | 1153 мс | 583 мс |
-| перше відкриття `/authors/1`, без уповільнення | 1043 мс | 541 мс |
-| перше відкриття `/authors/1`, Slow 4G | 2852 мс | 2286 мс |
+| перехід посиланням, без уповільнення | 1013 мс | 506 мс |
+| перехід посиланням, Slow 4G | 1149 мс | 581 мс |
+| перше відкриття `/authors/1`, без уповільнення | 1040 мс | 533 мс |
+| перше відкриття `/authors/1`, Slow 4G | 2853 мс | 2286 мс |
 
 У кожному рядку лоадери виграли приблизно одну затримку API, тобто ті 500–570 мс, на які ефекти ставили книжки в
 чергу за автором. На першому відкритті з уповільненням виграш той самий у мілісекундах, але менший у частках, бо
 більшу частину часу забирають документ і бандл:
 
 ```text
-$ node measure.mjs loaders 4303 cold slow 5
-loaders cold slow: час до вмісту, мс: 2323, 2286, 2280, 2281, 2286; медіана 2286
-  документ /authors/1        0–572   ██████
-  /assets/authors-DtRksP3p.js   576–1697        ███████████
-  /api/authors/1          1702–2273                   ██████
+$ node src/lab/f3-d02/measure.mjs loaders 4303 cold slow 5
+loaders cold slow: час до вмісту, мс: 2302, 2288, 2286, 2280, 2284; медіана 2286
+  документ /authors/1        0–573   ██████
+  /assets/index-DtRksP3p.js   578–1697        ███████████
+  /api/authors/1          1703–2272                   ██████
   /api/authors/1/books    1703–2281                   ██████
   що бачила людина:
-    578 мс: (порожньо)
-   2286 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня Додати
+    580 мс: (порожньо)
+   2284 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня Додати
 ```
 
-Запити до API почалися лише на 1702-й мілісекунді, після бандла. Лоадери живуть у бандлі, тому маршрутизатор не може
+Запити до API почалися лише на 1703-й мілісекунді, після бандла. Лоадери живуть у бандлі, тому маршрутизатор не може
 викликати їх раніше, ніж браузер завантажив і виконав скрипт. Допис у блозі React про завершення Create React App,
 розділ `Data Fetching`, описує кращий випадок, коли дані вантажаться паралельно із завантаженням коду. Для цього код
 сторінки виносять в окремий файл, а маршрутизатор отримує його лише під час переходу. Тоді запит даних і
@@ -671,18 +1109,18 @@ loaders cold slow: час до вмісту, мс: 2323, 2286, 2280, 2281, 2286;
 Дитина з'являється в першому ж рендері й починає свій запит одночасно з батьком:
 
 ```text
-$ node measure.mjs effects-open 4302 nav slow 5
-effects-open nav slow: час до вмісту, мс: 589, 586, 585, 588, 581; медіана 586
-  /api/authors/1/books       3–571   ██████
-  /api/authors/1             4–580   ██████
+$ node src/lab/f3-d02/measure.mjs effects-open 4302 nav slow 5
+effects-open nav slow: час до вмісту, мс: 590, 580, 583, 586, 579; медіана 583
+  /api/authors/1/books       3–569   ██████
+  /api/authors/1             3–578   ██████
   що бачила людина:
-      3 мс: Головна Леся Українка Іван Франко Завантаження автора… Завантаження книжок…
-    573 мс: Головна Леся Українка Іван Франко Завантаження автора… Лісова пісня Камінний господар Бояриня
-    581 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня
+      2 мс: Головна Леся Українка Іван Франко Завантаження автора… Завантаження книжок…
+    570 мс: Головна Леся Українка Іван Франко Завантаження автора… Лісова пісня Камінний господар Бояриня
+    579 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня
 ```
 
-За часом цей варіант не гірший за лоадери: 586 мс проти 583 мс, а на першому відкритті з уповільненням 2287 мс проти
-2286 мс. Чому ж план радить лоадери? Подивіться на те, що бачила людина. Протягом 8 мс на екрані були книжки без
+За часом цей варіант не гірший за лоадери: 583 мс проти 581 мс, а на першому відкритті з уповільненням 2287 мс проти
+2286 мс. Чому ж план радить лоадери? Подивіться на те, що бачила людина. Протягом 9 мс на екрані були книжки без
 автора, а до того два різні повідомлення про завантаження. Чим більше вкладених екранів, тим більше таких проміжних
 станів, і кожен компонент сам відповідає за свої гонки й скасування. Крім того, щоб уникнути водоспаду з ефектами,
 треба пам'ятати, що жоден батько не може ховати `<Outlet />`, поки чекає. Перша ж така умова, дописана через місяць,
@@ -698,20 +1136,34 @@ effects-open nav slow: час до вмісту, мс: 589, 586, 585, 588, 581; 
 Ми перевірили це в jsdom тим самим деревом `loaderRoutes`. Тест клацає посилання й кожні 200 мс друкує стан переходу,
 адресу, рядок у шапці, клас посилання й текст у `<main>`:
 
+Файл `spa/src/lab/f3-d02/pending.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/pending.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/authors/lab/pending.test.tsx, фрагмент
-fireEvent.click(screen.getByRole('link', { name: 'Леся Українка' }))
-// Кожні 200 мс дивимося на стан переходу, адресу, шапку й вміст <main>.
-for (let i = 0; i < 4; i++) {
-  await new Promise((r) => setTimeout(r, i === 0 ? 100 : 200))
-  const nav = router.state.navigation
-  const link = screen.getByRole('link', { name: 'Леся Українка' })
-  console.log(
-    `${now()} мс: ${nav.state.padEnd(7)} | navigation.location ${nav.location?.pathname ?? '—'} | адреса ${router.state.location.pathname}`,
-    `| шапка: ${screen.queryByRole('status')?.textContent ?? '—'} | клас посилання: "${link.className}"`,
-    `| main: ${document.querySelector('main')?.textContent}`,
-  )
-}
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { test } from 'vitest'
+import { loaderRoutes } from './routes'
+import { installFakeApi, now, resetClock } from './fake-api'
+
+test('що на екрані, поки лоадери працюють', async () => {
+  installFakeApi({ author: 300, books: 500 })
+  const router = createMemoryRouter(loaderRoutes, { initialEntries: ['/'] })
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('heading', { name: 'Автори бібліотеки' })
+  resetClock()
+  fireEvent.click(screen.getByRole('link', { name: 'Леся Українка' }))
+  // Кожні 200 мс дивимося на стан переходу, адресу, шапку й вміст <main>.
+  for (let i = 0; i < 4; i++) {
+    await new Promise((r) => setTimeout(r, i === 0 ? 100 : 200))
+    const nav = router.state.navigation
+    const link = screen.getByRole('link', { name: 'Леся Українка' })
+    console.log(
+      `${now()} мс: ${nav.state.padEnd(7)} | navigation.location ${nav.location?.pathname ?? '—'} | адреса ${router.state.location.pathname}`,
+      `| шапка: ${screen.queryByRole('status')?.textContent ?? '—'} | клас посилання: "${link.className}"`,
+      `| main: ${document.querySelector('main')?.textContent}`,
+    )
+  }
+})
 ```
 
 ```text
@@ -733,10 +1185,12 @@ for (let i = 0; i < 4; i++) {
 трьох значень: `idle`, коли нічого не відбувається, `loading`, коли маршрутизатор чекає лоадерів, і `submitting`,
 коли працює дія. Наш каркас показує рядок у шапці:
 
+Частина файла `spa/src/lab/f3-d02/layout.tsx`, окремо не запускається:
+
 ```tsx
-// src/authors/layout.tsx, фрагмент
 import { NavLink, Outlet, useNavigation } from 'react-router'
 
+// Каркас: шапка з авторами, індикатор переходу й місце для сторінки.
 export function Layout() {
   const navigation = useNavigation()
   return (
@@ -767,31 +1221,32 @@ export function Layout() {
 
 Під час переходу на екрані лишається стара сторінка. А коли людина відкриває `/authors/1` з нуля, старої сторінки
 немає. Маршрутизатор однаково чекає лоадерів, а React до того нічого не рендерить. Браузерний замір вище показав це
-рядком `578 мс: (порожньо)`: до 2286-ї мілісекунди сторінка була білою, хоча бандл завантажився вже до 1697-ї.
+рядком `580 мс: (порожньо)`: до 2284-ї мілісекунди сторінка була білою, хоча бандл завантажився вже до 1697-ї.
 Порожньо було навіть у шапці, бо маршрутизатор чекає всіх лоадерів ланцюжка, а каркас входить у цей ланцюжок.
 
 Учора тест повідомляв `No HydrateFallback element provided to render during initial hydration`. Тепер видно, про що
 це попередження. Поле `HydrateFallback` об'єкта маршруту задає компонент, який маршрутизатор показує на першому
 відкритті, поки працюють лоадери. Ми додали його кореневому маршруту і зібрали ще один варіант:
 
+Частина файла `spa/src/lab/f3-d02/main.tsx`, окремо не запускається:
+
 ```tsx
-// src/authors/main.tsx, фрагмент
 if (import.meta.env.VITE_FALLBACK === '1') {
   routes[0].HydrateFallback = () => <p>Відкриваю бібліотеку…</p>
 }
 ```
 
 ```text
-$ node measure.mjs loaders-fb 4305 cold slow 5
-loaders-fb cold slow: час до вмісту, мс: 2309, 2282, 2283, 2288, 2279; медіана 2283
-  документ /authors/1        0–568   ██████
-  /assets/authors-llxfzVWb.js   572–1693        ███████████
-  /api/authors/1          1701–2268                   ██████
-  /api/authors/1/books    1701–2277                   ██████
+$ node src/lab/f3-d02/measure.mjs loaders-fb 4305 cold slow 5
+loaders-fb cold slow: час до вмісту, мс: 2325, 2288, 2278, 2282, 2284; медіана 2284
+  документ /authors/1        0–571   ██████
+  /assets/index-llxfzVWb.js   577–1696        ███████████
+  /api/authors/1          1701–2271                   ██████
+  /api/authors/1/books    1702–2280                   ██████
   що бачила людина:
-    573 мс: (порожньо)
+    579 мс: (порожньо)
    1703 мс: Відкриваю бібліотеку…
-   2279 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня Додати
+   2284 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня Додати
 ```
 
 Час до вмісту не змінився, але з 1703-ї мілісекунди людина вже бачила, що сторінка живе. До того сторінка була
@@ -805,11 +1260,12 @@ loaders-fb cold slow: час до вмісту, мс: 2309, 2282, 2283, 2288, 22
 запис `ReturnType<typeof setTimeout>` брав тип результату функції `setTimeout`. Хук сам дістає з типу функції те, що
 вона повертає, і знімає з нього проміс. Ми навмисно звернулися до поля, якого немає, двічі: з типом і без нього.
 
+Файл `spa/src/lab/f3-d02/types.tsx`, запуск з теки `spa`: `npx tsc --noEmit -p tsconfig.app.json`:
+
 ```tsx
-// src/authors/tscheck/types.tsx
 // Перевірка типів: що TypeScript знає про дані лоадера.
 import { useLoaderData } from 'react-router'
-import type { authorLoader } from '../loaders'
+import type { authorLoader } from './loaders'
 
 export function Typed() {
   const author = useLoaderData<typeof authorLoader>()
@@ -822,9 +1278,10 @@ export function Untyped() {
 }
 ```
 
+Команда перевіряє типи в усій теці `spa/src`. Ми запустили її, коли інших помилок там не було, і вона надрукувала:
+
 ```text
-$ npx tsc --noEmit -p tsconfig.app.json
-src/authors/tscheck/types.tsx(7,34): error TS2339: Property 'title' does not exist on type 'Author'.
+src/lab/f3-d02/types.tsx(7,34): error TS2339: Property 'title' does not exist on type 'Author'.
 ```
 
 Помилка одна, у компоненті `Typed`: TypeScript знає, що лоадер повертає `Author`, а в цього типу поля `title` немає.
@@ -841,54 +1298,109 @@ TypeScript дозволяє все. Тому параметр `typeof` варт�
 `AbortController`. Що робить маршрутизатор, якщо людина клацнула одного автора, а через 100 мс іншого? Підмінений
 `fetch` у досліді слухає сигнал і записує, коли запит скасовано:
 
+Частина файла `spa/src/lab/f3-d02/fake-api.ts`, окремо не запускається:
+
 ```ts
-// src/authors/lab/fake-api.ts, фрагмент
-init?.signal?.addEventListener('abort', () => {
-  clearTimeout(timer)
-  log.push(`${now()} мс: скасовано ${method} ${path}`)
-  reject(init.signal!.reason)
-})
+      init?.signal?.addEventListener('abort', () => {
+        clearTimeout(timer)
+        log.push(`${now()} мс: скасовано ${method} ${path}`)
+        reject(init.signal!.reason)
+      })
 ```
 
+Тест клацає одного автора, через 100 мс іншого, а після появи Франка чекає ще 600 мс:
+
+Файл `spa/src/lab/f3-d02/abort.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/abort.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/authors/lab/abort.test.tsx, фрагмент
-installFakeApi({ author: 300, books: 500 })
-// …маршрутизатор із деревом loaderRoutes на головній сторінці
-resetClock()
-fireEvent.click(screen.getByRole('link', { name: 'Леся Українка' }))
-await new Promise((r) => setTimeout(r, 100))
-fireEvent.click(screen.getByRole('link', { name: 'Іван Франко' }))
-await screen.findByText('Захар Беркут', {}, { timeout: 2000 })
-await new Promise((r) => setTimeout(r, 600))
-log.push(`${now()} мс: на екрані ${screen.getByRole('heading').textContent}, адреса ${router.state.location.pathname}`)
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { test } from 'vitest'
+import { loaderRoutes } from './routes'
+import { installFakeApi, log, now, resetClock } from './fake-api'
+
+test('людина передумала посеред переходу', async () => {
+  installFakeApi({ author: 300, books: 500 })
+  const router = createMemoryRouter(loaderRoutes, { initialEntries: ['/'] })
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('heading', { name: 'Автори бібліотеки' })
+  resetClock()
+  fireEvent.click(screen.getByRole('link', { name: 'Леся Українка' }))
+  await new Promise((r) => setTimeout(r, 100))
+  fireEvent.click(screen.getByRole('link', { name: 'Іван Франко' }))
+  await screen.findByText('Захар Беркут', {}, { timeout: 2000 })
+  await new Promise((r) => setTimeout(r, 600))
+  log.push(`${now()} мс: на екрані ${screen.getByRole('heading').textContent}, адреса ${router.state.location.pathname}`)
+  console.log(log.join('\n'))
+})
 ```
 
 ```text
 10 мс: старт GET /api/authors/1
 10 мс: старт GET /api/authors/1/books
-130 мс: скасовано GET /api/authors/1
-130 мс: скасовано GET /api/authors/1/books
-130 мс: старт GET /api/authors/2
-130 мс: старт GET /api/authors/2/books
-430 мс: відповідь GET /api/authors/2
-630 мс: відповідь GET /api/authors/2/books
-1250 мс: на екрані Іван Франко, адреса /authors/2
+120 мс: скасовано GET /api/authors/1
+120 мс: скасовано GET /api/authors/1/books
+120 мс: старт GET /api/authors/2
+120 мс: старт GET /api/authors/2/books
+420 мс: відповідь GET /api/authors/2
+620 мс: відповідь GET /api/authors/2/books
+1240 мс: на екрані Іван Франко, адреса /authors/2
 ```
 
 Другий клацок скасував перший перехід. Маршрутизатор подав сигнал `request.signal` обом старим лоадерам, лоадери
-передали цей сигнал у `fetch`, і обидва старі запити зупинилися на 130-й мілісекунді. Після появи Франка тест чекав
+передали цей сигнал у `fetch`, і обидва старі запити зупинилися на 120-й мілісекунді. Після появи Франка тест чекав
 ще 600 мс, щоб переконатися, що жодна стара відповідь не з'явилася. Прапорця `ignore` в коді немає: про гонку подбав
 маршрутизатор.
 
-А якщо лоадер не передає сигнал у `fetch`? Ми написали такий лоадер у тест-файлі `nosignal.test.tsx`. Перший автор
-там відповідає за 600 мс, а другий за 200 мс, тобто стара відповідь приходить пізніше за нову:
+А якщо лоадер не передає сигнал у `fetch`? Ми написали такий лоадер у тест-файлі `nosignal.test.tsx`. Тест двічі
+викликає `installFakeApi`: перед першим клацанням автор відповідає за 600 мс, а перед другим за 200 мс. Тому стара
+відповідь приходить пізніше за нову. Маленький каркас `Shell` малює лише два посилання й `<Outlet />`:
+
+Файл `spa/src/lab/f3-d02/nosignal.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/nosignal.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
 
 ```tsx
-// src/authors/lab/nosignal.test.tsx, фрагмент
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider, useLoaderData, type LoaderFunctionArgs, Link, Outlet } from 'react-router'
+import { test } from 'vitest'
+import { getJson, type Author } from './api'
+import { installFakeApi, log, now, resetClock } from './fake-api'
+
 // Лоадер без request.signal: запит не скасовується.
 async function authorLoader({ params }: LoaderFunctionArgs) {
   return getJson<Author>(`/api/authors/${params.authorId}`)
 }
+function AuthorName() {
+  return <h1>{useLoaderData<typeof authorLoader>().name}</h1>
+}
+function Shell() {
+  return (
+    <>
+      <Link to="/authors/1">Леся Українка</Link> <Link to="/authors/2">Іван Франко</Link>
+      <Outlet />
+    </>
+  )
+}
+
+test('без сигналу', async () => {
+  // Перший автор відповідає повільніше за другого: 600 мс проти 200 мс.
+  installFakeApi({ author: 600, books: 0 })
+  const router = createMemoryRouter(
+    [{ path: '/', Component: Shell, children: [{ path: 'authors/:authorId', loader: authorLoader, Component: AuthorName }] }],
+    { initialEntries: ['/'] },
+  )
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('link', { name: 'Леся Українка' })
+  resetClock()
+  fireEvent.click(screen.getByRole('link', { name: 'Леся Українка' }))
+  await new Promise((r) => setTimeout(r, 100))
+  installFakeApi({ author: 200, books: 0 })
+  fireEvent.click(screen.getByRole('link', { name: 'Іван Франко' }))
+  await screen.findByRole('heading')
+  log.push(`${now()} мс: на екрані ${screen.getByRole('heading').textContent}`)
+  await new Promise((r) => setTimeout(r, 700))
+  log.push(`${now()} мс: на екрані ${screen.getByRole('heading').textContent}`)
+  console.log(log.join('\n'))
+})
 ```
 
 ```text
@@ -897,7 +1409,7 @@ async function authorLoader({ params }: LoaderFunctionArgs) {
 320 мс: відповідь GET /api/authors/2
 330 мс: на екрані Іван Франко
 610 мс: відповідь GET /api/authors/1
-1040 мс: на екрані Іван Франко
+1030 мс: на екрані Іван Франко
 ```
 
 Запит про першого автора дійшов до кінця, бо його ніхто не скасував, але його відповідь не потрапила на екран.
@@ -910,9 +1422,20 @@ async function authorLoader({ params }: LoaderFunctionArgs) {
 зі статусом, і тоді маршрутизатор не рендерить компонент, а показує межу помилок маршруту, тобто поле
 `ErrorBoundary`, з учорашнього розділу «Сторінка 404». Відповідь зручно створити функцією `data` з React Router:
 
+Файл `spa/src/lab/f3-d02/error.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/error.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/authors/lab/error.test.tsx, фрагмент
-import { data, isRouteErrorResponse, useLoaderData, useRouteError, type LoaderFunctionArgs } from 'react-router'
+import { render, screen } from '@testing-library/react'
+import {
+  createMemoryRouter,
+  data,
+  isRouteErrorResponse,
+  RouterProvider,
+  useLoaderData,
+  useRouteError,
+  type LoaderFunctionArgs,
+} from 'react-router'
+import { test } from 'vitest'
 
 const AUTHORS: Record<string, string> = { '1': 'Леся Українка' }
 
@@ -948,9 +1471,14 @@ test('лоадер кидає 404', async () => {
 ```
 
 ```text
+No `HydrateFallback` element provided to render during initial hydration
 /authors/1 → Леся Українка
 /authors/9 → 404: Автора 9 немає
 ```
+
+Перший рядок є вчорашнім попередженням React Router про поле `HydrateFallback`: маршрут із лоадером відкрито з
+самого початку, а показувати на час роботи лоадера нічого. Що це поле робить, показав розділ «Перше відкриття
+сторінки» вище. Далі воно з'являтиметься в кожному тесті, який відкриває адресу з лоадером одразу.
 
 `data(значення, { status: 404 })` створює об'єкт із даними й статусом. Коли лоадер його кидає, маршрутизатор
 записує помилку в стан і рендерить `ErrorBoundary`. Функція `isRouteErrorResponse` перевіряє, що помилка є саме
@@ -971,7 +1499,7 @@ test('лоадер кидає 404', async () => {
 
 ## Зупинка після частини 2: перевірте себе
 
-**1. Чому з лоадерами сторінка автора з'явилася на 520-й мілісекунді, а не на 830-й?**
+**1. Чому з лоадерами сторінка автора з'явилася на 530-й мілісекунді, а не на 840-й?**
 
 <details><summary>Відповідь</summary>
 
@@ -1016,11 +1544,11 @@ test('лоадер кидає 404', async () => {
 
 Дія для книжок лежить у тому самому файлі, що й лоадери:
 
-```ts
-// src/authors/loaders.ts, фрагмент
-import { data, type ActionFunctionArgs } from 'react-router'
-import { postJson } from './api'
+Імпорти `data`, `ActionFunctionArgs` і `postJson` уже стоять на початку файла, який ви бачили в частині 2:
 
+Частина файла `spa/src/lab/f3-d02/loaders.ts`, окремо не запускається:
+
+```ts
 // Дія дитини: обробляє надіслану форму «Додати книжку».
 export async function addBookAction({ params, request }: ActionFunctionArgs) {
   const form = await request.formData()
@@ -1044,8 +1572,9 @@ export async function addBookAction({ params, request }: ActionFunctionArgs) {
 
 Компонент книжок отримує форму:
 
+Частина файла `spa/src/lab/f3-d02/loader-pages.tsx`, окремо не запускається:
+
 ```tsx
-// src/authors/loader-pages.tsx, фрагмент
 export function BooksRoute() {
   const books = useLoaderData<typeof booksLoader>()
   const result = useActionData<typeof addBookAction>()
@@ -1069,8 +1598,9 @@ export function BooksRoute() {
 
 А маршрут книжок отримує поле `action`:
 
+Частина файла `spa/src/lab/f3-d02/routes.tsx`, окремо не запускається:
+
 ```tsx
-// src/authors/routes.tsx, фрагмент
 children: [{ index: true, loader: booksLoader, action: addBookAction, Component: BooksRoute }],
 ```
 
@@ -1083,24 +1613,54 @@ children: [{ index: true, loader: booksLoader, action: addBookAction, Component:
 ### Що відбувається після надсилання
 
 Тест вписує назву, натискає кнопку й записує кожну зміну стану маршрутизатора. Автор і книжки тут відповідають за
-100 мс:
+100 мс. У файлі два тести, і команда нижче запускає перший:
+
+Файл `spa/src/lab/f3-d02/action.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/action.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept -t "дія, а потім"`:
 
 ```tsx
-// src/authors/lab/action.test.tsx, фрагмент
-router.subscribe((s) =>
-  log.push(`${now()} мс: стан ${s.navigation.state}` +
-    (s.navigation.formAction ? `, formAction ${s.navigation.formAction}, formMethod ${s.navigation.formMethod}` : '')),
-)
-resetClock()
-fireEvent.change(screen.getByLabelText('Назва'), { target: { value: 'Бояриня' } })
-fireEvent.click(screen.getByRole('button'))
-await new Promise((r) => setTimeout(r, 30))
-log.push(`${now()} мс: кнопка каже «${screen.getByRole('button').textContent}»`)
-await screen.findByText('Бояриня', {}, { timeout: 2000 })
-log.push(`${now()} мс: «Бояриня» в списку; книжок: ${screen.getAllByRole('listitem').length}; historyAction ${router.state.historyAction}`)
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { test } from 'vitest'
+import { loaderRoutes } from './routes'
+import { installFakeApi, log, now, resetClock } from './fake-api'
+
+test('дія, а потім перезапуск лоадерів', async () => {
+  installFakeApi({ author: 100, books: 100 })
+  const router = createMemoryRouter(loaderRoutes, { initialEntries: ['/authors/1'] })
+  render(<RouterProvider router={router} />)
+  await screen.findByText('Камінний господар')
+  router.subscribe((s) =>
+    log.push(`${now()} мс: стан ${s.navigation.state}` +
+      (s.navigation.formAction ? `, formAction ${s.navigation.formAction}, formMethod ${s.navigation.formMethod}` : '')),
+  )
+  resetClock()
+  fireEvent.change(screen.getByLabelText('Назва'), { target: { value: 'Бояриня' } })
+  fireEvent.click(screen.getByRole('button'))
+  await new Promise((r) => setTimeout(r, 30))
+  log.push(`${now()} мс: кнопка каже «${screen.getByRole('button').textContent}»`)
+  await screen.findByText('Бояриня', {}, { timeout: 2000 })
+  log.push(`${now()} мс: «Бояриня» в списку; книжок: ${screen.getAllByRole('listitem').length}; historyAction ${router.state.historyAction}`)
+  console.log(log.join('\n'))
+})
+
+test('порожня назва: дія повертає помилку зі статусом 400', async () => {
+  installFakeApi({ author: 100, books: 100 })
+  const router = createMemoryRouter(loaderRoutes, { initialEntries: ['/authors/2'] })
+  render(<RouterProvider router={router} />)
+  await screen.findByText('Захар Беркут')
+  resetClock()
+  fireEvent.click(screen.getByRole('button'))
+  log.push(`${now()} мс: повідомлення: ${(await screen.findByRole('alert')).textContent}`)
+  await new Promise((r) => setTimeout(r, 300))
+  const reloads = log.filter((l) => l.includes('старт GET')).length
+  log.push(`${now()} мс: стан ${router.state.navigation.state}; GET-запитів після дії: ${reloads}`)
+  log.push(`actionData: ${JSON.stringify(router.state.actionData)}`)
+  console.log(log.join('\n'))
+})
 ```
 
 ```text
+No `HydrateFallback` element provided to render during initial hydration
 50 мс: стан submitting, formAction /authors/1?index, formMethod POST
 60 мс: старт POST /api/authors/1/books
 90 мс: кнопка каже «Додаю…»
@@ -1140,21 +1700,12 @@ log.push(`${now()} мс: «Бояриня» в списку; книжок: ${scr
 
 ### Помилка перевірки: статус 400
 
-Тепер тест натискає кнопку з порожнім полем:
-
-```tsx
-// src/authors/lab/action.test.tsx, фрагмент
-fireEvent.click(screen.getByRole('button'))
-log.push(`${now()} мс: повідомлення: ${(await screen.findByRole('alert')).textContent}`)
-await new Promise((r) => setTimeout(r, 300))
-const reloads = log.filter((l) => l.includes('старт GET')).length
-log.push(`${now()} мс: стан ${router.state.navigation.state}; GET-запитів після дії: ${reloads}`)
-log.push(`actionData: ${JSON.stringify(router.state.actionData)}`)
-```
+Другий тест того самого файла натискає кнопку з порожнім полем. Його запускає та сама команда з `-t "порожня назва"`:
 
 ```text
+No `HydrateFallback` element provided to render during initial hydration
 10 мс: повідомлення: Впишіть назву книжки
-310 мс: стан idle; GET-запитів після дії: 0
+320 мс: стан idle; GET-запитів після дії: 0
 actionData: {"0-1-0":{"error":"Впишіть назву книжки"}}
 ```
 
@@ -1172,8 +1723,13 @@ Optimization` пояснює чому: у режимі даних надсила
 Учора сторінка входу вживала `useNavigate` лише тому, що форми маршрутизатора ви ще не знали. Ось та сама сторінка з
 дією. Тест перевіряє дві функції React Router для перенаправлення з дії, `redirect` і `replace`:
 
+Файл `spa/src/lab/f3-d02/login.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/login.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/authors/lab/login.test.tsx, фрагмент
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, Form, redirect, replace, RouterProvider, type ActionFunctionArgs } from 'react-router'
+import { test } from 'vitest'
+
 // Сторінка входу з першого дня, але з формою маршрутизатора замість onSubmit і useNavigate.
 const makeLogin = (go: typeof redirect) => async ({ request }: ActionFunctionArgs) => {
   const form = await request.formData()
@@ -1193,7 +1749,18 @@ function Login() {
 }
 
 for (const [name, go] of [['redirect', redirect], ['replace', replace]] as const) test(name, async () => {
-  // …маршрути /books, /login з дією makeLogin(go) і /shelf; історія [/books, /login?from=%2Fshelf]
+  sessionStorage.clear()
+  const router = createMemoryRouter(
+    [
+      { path: '/books', Component: () => <h1>Книжки</h1> },
+      { path: '/login', action: makeLogin(go), Component: Login },
+      { path: '/shelf', Component: () => <h1>Полиця, {sessionStorage.getItem('reader')}</h1> },
+    ],
+    { initialEntries: ['/books', '/login?from=%2Fshelf'], initialIndex: 1 },
+  )
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('heading', { name: 'Вхід' })
+  if (name === 'redirect') console.log('атрибути форми:', document.querySelector('form')?.getAttribute('method'), document.querySelector('form')?.getAttribute('action'))
   fireEvent.change(screen.getByLabelText("Ім'я"), { target: { value: 'Оксана' } })
   fireEvent.click(screen.getByRole('button'))
   console.log(`${name}: після входу`, (await screen.findByRole('heading', { name: /Полиця/ })).textContent, '| адреса', router.state.location.pathname, '| historyAction', router.state.historyAction)
@@ -1222,8 +1789,18 @@ replace: «Назад» після входу веде на /books
 виконавця запитів із власним станом. Його форма `<fetcher.Form>` викликає ту саму дію маршруту, але не змінює
 `navigation` і не додає запису в історію. Сторінка `Actions` описує це одним реченням, і ми перевірили його:
 
+Файл `spa/src/lab/f3-d02/fetcher.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/fetcher.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/authors/lab/fetcher.test.tsx, фрагмент
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider, useFetcher, useLoaderData } from 'react-router'
+import { test } from 'vitest'
+
+// Позначка «прочитано» для однієї книжки. Дані лежать у пам'яті, сервер «думає» 100 мс.
+let read = false
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+let loaderCalls = 0
+
 function Book() {
   const book = useLoaderData<{ title: string; read: boolean }>()
   const fetcher = useFetcher()
@@ -1237,12 +1814,53 @@ function Book() {
     </fetcher.Form>
   )
 }
+
+test('fetcher: дія без переходу', async () => {
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/books/:id',
+        loader: async () => {
+          loaderCalls++
+          await wait(100)
+          return { title: 'Лісова пісня', read }
+        },
+        action: async ({ request }) => {
+          const form = await request.formData()
+          await wait(100)
+          read = form.get('read') === 'yes'
+          return null
+        },
+        Component: Book,
+      },
+    ],
+    { initialEntries: ['/books/11'] },
+  )
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('heading')
+  const show = (label: string) =>
+    console.log(
+      label.padEnd(16),
+      `кнопка «${screen.getByRole('button').textContent}» | ${document.querySelector('span')?.textContent}`,
+      `| navigation.state=${router.state.navigation.state} | лоадер викликано ${loaderCalls} р. | адреса ${router.state.location.pathname} | historyAction ${router.state.historyAction}`,
+    )
+  show('до клацання:')
+  fireEvent.click(screen.getByRole('button'))
+  await wait(10)
+  show('через 10 мс:')
+  await wait(140)
+  show('через 150 мс:')
+  await wait(150)
+  show('через 300 мс:')
+})
 ```
 
-Лоадер маршруту `/books/:id` повертає книжку через 100 мс і рахує свої виклики, а дія через 100 мс записує позначку.
-Тест друкує стан до клацання і в три моменти після нього:
+Компонент `Book` бере книжку з лоадера, а форма фетчера надсилає поле `read` зі значенням `yes` чи `no`. Лоадер маршруту
+`/books/:id` повертає книжку через 100 мс і рахує свої виклики, а дія через 100 мс записує позначку. Тест друкує стан
+до клацання і в три моменти після нього:
 
 ```text
+No `HydrateFallback` element provided to render during initial hydration
 до клацання:     кнопка «Не прочитано» | fetcher.state=idle | navigation.state=idle | лоадер викликано 1 р. | адреса /books/11 | historyAction POP
 через 10 мс:     кнопка «Прочитано» | fetcher.state=submitting | navigation.state=idle | лоадер викликано 1 р. | адреса /books/11 | historyAction POP
 через 150 мс:    кнопка «Прочитано» | fetcher.state=loading | navigation.state=idle | лоадер викликано 2 р. | адреса /books/11 | historyAction POP
@@ -1260,18 +1878,49 @@ function Book() {
 А якщо сервер відповів помилкою? Ми змінили дію так, щоб вона через 100 мс повертала статус 500, тобто «помилка
 сервера», а лоадер завжди казав, що книжку не прочитано:
 
+Файл `spa/src/lab/f3-d02/optimistic-fail.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/optimistic-fail.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/authors/lab/optimistic-fail.test.tsx, фрагмент
-action: async () => { await wait(100); return data({ error: 'сервер недоступний' }, { status: 500 }) },
-// …той самий компонент Book без рядка зі станом фетчера
-fireEvent.click(screen.getByRole('button'))
-await wait(10)
-console.log('через 10 мс:', screen.getByRole('button').textContent)
-await wait(200)
-console.log('через 210 мс:', screen.getByRole('button').textContent, '| лоадер викликано', loaderCalls, 'р.')
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, data, RouterProvider, useFetcher, useLoaderData } from 'react-router'
+import { test } from 'vitest'
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+let loaderCalls = 0
+
+function Book() {
+  const book = useLoaderData<{ read: boolean }>()
+  const fetcher = useFetcher()
+  const shown = fetcher.formData ? fetcher.formData.get('read') === 'yes' : book.read
+  return (
+    <fetcher.Form method="post">
+      <button name="read" value={shown ? 'no' : 'yes'}>{shown ? 'Прочитано' : 'Не прочитано'}</button>
+    </fetcher.Form>
+  )
+}
+
+test('сервер відповів помилкою', async () => {
+  const router = createMemoryRouter(
+    [{
+      path: '/books/:id',
+      loader: () => { loaderCalls++; return { read: false } },
+      action: async () => { await wait(100); return data({ error: 'сервер недоступний' }, { status: 500 }) },
+      Component: Book,
+    }],
+    { initialEntries: ['/books/11'] },
+  )
+  render(<RouterProvider router={router} />)
+  await screen.findByRole('button')
+  fireEvent.click(screen.getByRole('button'))
+  await wait(10)
+  console.log('через 10 мс:', screen.getByRole('button').textContent)
+  await wait(200)
+  console.log('через 210 мс:', screen.getByRole('button').textContent, '| лоадер викликано', loaderCalls, 'р.')
+})
 ```
 
 ```text
+No `HydrateFallback` element provided to render during initial hydration
 через 10 мс: Прочитано
 через 210 мс: Не прочитано | лоадер викликано 1 р.
 ```
@@ -1286,8 +1935,9 @@ console.log('через 210 мс:', screen.getByRole('button').textContent, '| �
 Коли код переписують з ефектів на лоадери, легко лишити старий ефект на місці. Ось компонент книжок після такого
 недбалого переписування:
 
+Частина файла `spa/src/lab/f3-d02/loader-pages.tsx`, окремо не запускається:
+
 ```tsx
-// src/authors/loader-pages.tsx, фрагмент
 // Пастка: лоадер уже приніс книжки, а компонент вантажить їх ще раз в ефекті.
 export function BooksRouteTwice() {
   const fromLoader = useLoaderData<typeof booksLoader>()
@@ -1315,8 +1965,16 @@ export function BooksRouteTwice() {
 Екран виглядає правильно, тести на вміст проходять. Порахуймо запити. Тест відкриває `/authors/1` двічі, без
 `<StrictMode>` і з ним, і рахує старти запиту книжок:
 
+Файл `spa/src/lab/f3-d02/trap.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/trap.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/authors/lab/trap.test.tsx, фрагмент
+import { render, screen } from '@testing-library/react'
+import { StrictMode } from 'react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { test } from 'vitest'
+import { trapRoutes } from './routes'
+import { installFakeApi, log, resetClock } from './fake-api'
+
 for (const strict of [false, true]) {
   test(strict ? 'зі StrictMode' : 'без StrictMode', async () => {
     installFakeApi({ author: 100, books: 100 })
@@ -1334,13 +1992,14 @@ for (const strict of [false, true]) {
 ```
 
 ```text
+No `HydrateFallback` element provided to render during initial hydration
 без StrictMode: запитів книжок 2
 10 мс: старт GET /api/authors/1
 10 мс: старт GET /api/authors/1/books
 110 мс: відповідь GET /api/authors/1
 110 мс: відповідь GET /api/authors/1/books
-140 мс: старт GET /api/authors/1/books
-240 мс: відповідь GET /api/authors/1/books
+130 мс: старт GET /api/authors/1/books
+230 мс: відповідь GET /api/authors/1/books
 зі StrictMode: запитів книжок 3
 0 мс: старт GET /api/authors/1
 0 мс: старт GET /api/authors/1/books
@@ -1359,14 +2018,14 @@ for (const strict of [false, true]) {
 У браузері на продакшн-збірці з уповільненням Slow 4G той самий компонент дав таку картину:
 
 ```text
-$ AFTER=1500 node measure.mjs trap 4304 nav slow 3
-trap nav slow: час до вмісту, мс: 584, 583, 581; медіана 583
+$ AFTER=1500 node src/lab/f3-d02/measure.mjs trap 4304 nav slow 3
+trap nav slow: час до вмісту, мс: 592, 581, 583; медіана 583
   /api/authors/1             1–569   ██████
-  /api/authors/1/books       1–578   ██████
-  /api/authors/1/books     581–1161        ██████
+  /api/authors/1/books       1–577   ██████
+  /api/authors/1/books     584–1152        ██████
   що бачила людина:
-      3 мс: Головна Леся Українка Іван Франко Завантаження… Автори бібліотеки
-    581 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня
+      2 мс: Головна Леся Українка Іван Франко Завантаження… Автори бібліотеки
+    583 мс: Головна Леся Українка Іван Франко Леся Українка 1871–1913 Лісова пісня Камінний господар Бояриня
 ```
 
 Змінна `AFTER` просить скрипт почекати після появи вмісту 1,5 секунди, бо другий запит закінчується вже після неї.
@@ -1378,19 +2037,48 @@ Network ви побачите ще один рядок `books`, який поч�
 ще й тримає власну копію в стані. Тест викликає `router.navigate` з методом POST, і маршрутизатор поводиться так, ніби
 людина надіслала `<Form>` на індексному маршруті:
 
+Файл `spa/src/lab/f3-d02/trap-action.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/trap-action.test.tsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// src/authors/lab/trap-action.test.tsx, фрагмент
-const fd = new FormData()
-fd.set('title', name === 'лише лоадер' ? 'Мойсей' : 'Перехресні стежки')
-// Те саме, що надіслати <Form method="post"> на індексному маршруті.
-await router.navigate('/authors/2?index', { formMethod: 'post', formData: fd })
-await new Promise((r) => setTimeout(r, 300))
-const loaderBooks = (router.state.loaderData['0-0'] as { title: string }[]).map((b) => b.title)
-const onScreen = screen.getAllByRole('listitem').map((li) => li.textContent)
-console.log(`${name}:\n  у даних лоадера: ${loaderBooks.join(', ')}\n  на екрані:       ${onScreen.join(', ')}`)
+import { render, screen } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
+import { test } from 'vitest'
+import { AuthorRoute, BooksRoute, BooksRouteTwice } from './loader-pages'
+import { addBookAction, authorLoader, booksLoader } from './loaders'
+import { installFakeApi } from './fake-api'
+
+// Те саме дерево двічі: дитина читає лише лоадер або ще й копіює книжки у свій стан.
+function tree(Books: () => React.ReactNode): RouteObject[] {
+  return [
+    {
+      path: '/authors/:authorId',
+      loader: authorLoader,
+      Component: AuthorRoute,
+      children: [{ index: true, loader: booksLoader, action: addBookAction, Component: Books }],
+    },
+  ]
+}
+
+for (const [name, Books] of [['лише лоадер', BooksRoute], ['лоадер і власний стан', BooksRouteTwice]] as const) {
+  test(name, async () => {
+    installFakeApi({ author: 50, books: 50 })
+    const router = createMemoryRouter(tree(Books), { initialEntries: ['/authors/2'] })
+    render(<RouterProvider router={router} />)
+    await screen.findByText('Захар Беркут')
+    const fd = new FormData()
+    fd.set('title', name === 'лише лоадер' ? 'Мойсей' : 'Перехресні стежки')
+    // Те саме, що надіслати <Form method="post"> на індексному маршруті.
+    await router.navigate('/authors/2?index', { formMethod: 'post', formData: fd })
+    await new Promise((r) => setTimeout(r, 300))
+    const loaderBooks = (router.state.loaderData['0-0'] as { title: string }[]).map((b) => b.title)
+    const onScreen = screen.getAllByRole('listitem').map((li) => li.textContent)
+    console.log(`${name}:\n  у даних лоадера: ${loaderBooks.join(', ')}\n  на екрані:       ${onScreen.join(', ')}`)
+  })
+}
 ```
 
 ```text
+No `HydrateFallback` element provided to render during initial hydration
 лише лоадер:
   у даних лоадера: Захар Беркут, Мойсей
   на екрані:       Захар Беркут, Мойсей
@@ -1431,7 +2119,7 @@ console.log(`${name}:\n  у даних лоадера: ${loaderBooks.join(', ')}
 ## Типові хибні уявлення
 
 **«Водоспад з'являється через `useEffect`».** Водоспад з'являється тоді, коли дочірній компонент починає свій запит
-лише після даних батька. Варіант, у якому батько показує `<Outlet />` одразу, дав 586 мс, так само як лоадери. Але
+лише після даних батька. Варіант, у якому батько показує `<Outlet />` одразу, дав 583 мс, майже так само як лоадери. Але
 одна умова `if (!data) return …` у батька повертає сходинку, а лоадер від цього не залежить.
 
 **«Лоадер батька завантажується першим, потім лоадер дитини».** Обидва лоадери почали роботу на нульовій мілісекунді,
@@ -1477,7 +2165,7 @@ console.log(`${name}:\n  у даних лоадера: ${loaderBooks.join(', ')}
 <details><summary>Відповідь</summary>
 
 Близько 1000 мс. Дитина з'являється лише після даних батька, тому її ефект і запит починаються тоді, коли запит
-батька закінчився. Наш замір без уповільнення дав 1012 мс, а з уповільненням Slow 4G 1153 мс.
+батька закінчився. Наш замір без уповільнення дав 1013 мс, а з уповільненням Slow 4G 1149 мс.
 
 </details>
 

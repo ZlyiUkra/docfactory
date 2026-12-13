@@ -19,8 +19,12 @@
 fetcher» і «Global Pending Navigation» сервер знаходить саме ці сторінки.
 
 Приклади на сторінках написано на TypeScript без типів, тобто так, ніби це JavaScript, а ваш проєкт написано на
-TypeScript зі строгою перевіркою. Вікна з кодом на сторінках ми не запускали. Твердження, біля яких стоять слова «наш
-запуск», перевірено на React Router 8.5.3: частину у Vitest 5.1.0 із середовищем jsdom, тобто без справжнього
+TypeScript зі строгою перевіркою. П'ять прикладів зі сторінок ми запустили у Vitest і показуємо поруч із ними, що вони
+надрукували. Ці файли лежать у теці лабораторії лекції, `spa/src/lab/f3-d02/`, і їхні назви починаються з `docs-`.
+Типів у прикладах немає, тому файли мають закінчення `.jsx`, і TypeScript їх не перевіряє. Над кожним файлом стоїть
+команда, яка його запускає, а в коментарі на початку файла сказано, що ми змінили порівняно зі сторінкою. Решта
+прикладів має позначку «Уривок»: вони спираються на вигадані функції чи компоненти, яких сторінка не показує.
+Твердження, біля яких стоять слова «наш запуск», перевірено на React Router 8.5.3: частину у Vitest 5.1.0 із середовищем jsdom, тобто без справжнього
 браузера, частину в `chrome-headless-shell` версії 158 на продакшн-збірці. Об'єкт наших запусків описано в лекції:
 домашня бібліотека зі сторінкою автора й переліком його книжок. Код, який дав кожен результат, і справжній вивід
 стоять у лекції поруч із ним.
@@ -37,6 +41,8 @@ TypeScript зі строгою перевіркою. Вікна з кодом н
 ### `Providing Data`
 
 Розділ каже одним реченням, що дані потрапляють у компоненти маршрутів з лоадерів, і показує маршрут:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Data Loading
@@ -67,6 +73,8 @@ createBrowserRouter([
 
 Компонент отримує дані хуком `useLoaderData`:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Data Loading
 import { useLoaderData } from "react-router";
@@ -80,6 +88,61 @@ function MyRoute() {
 Під кодом стоїть головне речення сторінки: коли людина переходить між маршрутами, лоадери викликаються раніше, ніж
 рендериться компонент маршруту. Наш запуск показав це журналом: обидва запити почалися в момент клацання, а компоненти
 вперше рендерилися лише тоді, коли закінчився найповільніший лоадер.
+
+Обидва приклади сторінки ми запустили разом. Функція `getSomeRecords` у тесті вигадана: через 50 мс вона повертає три
+записи.
+
+Файл `spa/src/lab/f3-d02/docs-data-loading.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/docs-data-loading.test.jsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Два приклади зі сторінки Data Loading: маршрут із лоадером і компонент MyRoute, обидва без змін.
+// Замість createBrowserRouter стоїть createMemoryRouter, щоб тест сам відкрив адресу /.
+// Додано вигадану функцію getSomeRecords, якої сторінка не показує, і тест.
+import { render, screen } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { test } from 'vitest';
+import { useLoaderData } from "react-router";
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+// Вигаданий запит: через 50 мс повертає три записи.
+async function getSomeRecords() {
+  await new Promise((r) => setTimeout(r, 50));
+  return ['перший', 'другий', 'третій'];
+}
+
+function MyRoute() {
+  const { records } = useLoaderData();
+  return <div>{records.length}</div>;
+}
+
+test('лоадер і useLoaderData', async () => {
+  const router = createMemoryRouter([
+    {
+      path: "/",
+      loader: async () => {
+        // return data from here
+        return { records: await getSomeRecords() };
+      },
+      Component: MyRoute,
+    },
+  ]);
+  const { container } = render(<RouterProvider router={router} />);
+  console.log('одразу після render:', JSON.stringify(container.innerHTML));
+  await screen.findByText('3');
+  console.log('коли лоадер закінчив:', JSON.stringify(container.innerHTML));
+});
+```
+
+```text
+No `HydrateFallback` element provided to render during initial hydration
+одразу після render: ""
+коли лоадер закінчив: "<div>3</div>"
+```
+
+Одразу після `render` документ порожній: маршрутизатор ще чекає лоадера й нічого не рендерить. Попередження про
+`HydrateFallback` каже саме про це, як пояснила лекція в розділі «Перше відкриття сторінки». Коли лоадер закінчив,
+`MyRoute` показав кількість записів.
 
 Що сторінка лишає поза увагою:
 
@@ -124,6 +187,8 @@ function MyRoute() {
 Розділ пояснює, що під час переходу маршрутизатор чекає лоадерів наступної сторінки й лише потім її рендерить. Стан
 очікування дає хук `useNavigation`:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Pending UI
 import { useNavigation } from "react-router";
@@ -155,10 +220,15 @@ export default function Root() {
 перевіряє стан не через `location`, а через `navigation.state !== 'idle'`. Обидва записи для переходу посиланням
 дають однаковий результат.
 
+Цей приклад ми не запускали: компонент малює `<html>` і `<body>`, а в режимі даних React рендерить застосунок
+усередині елемента `#root`, і тег `<html>` там був би зайвим.
+
 ### `Local Pending Navigation`
 
 Індикатор можна показати не на всій сторінці, а біля посилання. Учорашнє читання `Navigating` показувало, що пропи
 `children`, `className` і `style` компонента `NavLink` можуть бути функціями. Тут вони отримують поле `isPending`:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Pending UI
@@ -181,10 +251,94 @@ export default function Root() {
 ще простіший спосіб, про який сторінка тут не пише, але згадує сторінка `Navigating`: `NavLink` сам додає клас
 `pending` посиланню, на яке клацнули, а після переходу заміняє його на `active`.
 
+Обидва посилання сторінки ми запустили. Компонент `Spinner` у тесті вигаданий і малює слово «(крутилка)», а сторінки
+`/home` і `/about` мають лоадери, які чекають 50 мс:
+
+Файл `spa/src/lab/f3-d02/docs-local-pending.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/docs-local-pending.test.jsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки Pending UI, розділ Local Pending Navigation: два посилання NavLink без змін.
+// Додано компонент Spinner, якого сторінка не показує, дерево маршрутів і тест.
+// Сторінки /home і /about мають лоадери, які чекають 50 мс, щоб посилання встигло побути в очікуванні.
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createMemoryRouter, NavLink, Outlet, RouterProvider } from 'react-router';
+import { test } from 'vitest';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function Spinner() {
+  return <i>(крутилка)</i>;
+}
+
+function Menu() {
+  return (
+    <>
+      <NavLink to="/home">
+        {({ isPending }) => (
+          <span>Home {isPending && <Spinner />}</span>
+        )}
+      </NavLink>
+      <NavLink
+        to="/about"
+        style={({ isPending }) => ({
+          color: isPending ? "gray" : "black",
+        })}
+      >
+        About
+      </NavLink>
+    </>
+  );
+}
+
+// Друкує текст і колір обох посилань.
+function show(moment) {
+  const [home, about] = screen.getAllByRole('link');
+  console.log(`${moment.padEnd(22)} Home: "${home.textContent}" | About: колір ${about.style.color}`);
+}
+
+test('посилання в очікуванні', async () => {
+  const router = createMemoryRouter([
+    {
+      path: '/',
+      element: <><Menu /><Outlet /></>,
+      children: [
+        { index: true, element: <p>старт</p> },
+        { path: 'home', loader: () => wait(50).then(() => null), element: <p>сторінка home</p> },
+        { path: 'about', loader: () => wait(50).then(() => null), element: <p>сторінка about</p> },
+      ],
+    },
+  ]);
+  render(<RouterProvider router={router} />);
+  show('на старті:');
+  for (const name of ['Home', 'About']) {
+    fireEvent.click(screen.getByRole('link', { name }));
+    await act(() => wait(10));
+    show(`через 10 мс після ${name}:`);
+    await screen.findByText(`сторінка ${name.toLowerCase()}`);
+    show(`після переходу:`);
+  }
+});
+```
+
+```text
+на старті:             Home: "Home " | About: колір black
+через 10 мс після Home: Home: "Home (крутилка)" | About: колір black
+після переходу:        Home: "Home " | About: колір black
+через 10 мс після About: Home: "Home " | About: колір gray
+після переходу:        Home: "Home " | About: колір black
+```
+
+Поки перехід на `/home` тривав, перше посилання показувало крутилку. Поки тривав перехід на `/about`, друге посилання
+було сірим. Після переходу обидва повернулися до звичайного вигляду.
+
 ### `Pending Form Submission`
 
 Тепер про форми. Сторінка радить для форми, яка має показати стан очікування, насамперед фетчер, бо він має власний
 незалежний стан, тоді як звичайна форма запускає загальний перехід:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Pending UI
@@ -205,6 +359,8 @@ function NewProjectForm() {
 ```
 
 Для звичайної `<Form>` стан бере `useNavigation`:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Pending UI
@@ -235,6 +391,90 @@ function NewProjectForm() {
 Порівняння з адресою без `?index` у такій формі ніколи не спрацювало б. У лекції кнопка перевіряє
 `navigation.state === 'submitting'`, і цього досить, коли форма на сторінці одна.
 
+Обидві форми сторінки ми поставили на одну сторінку й натиснули їхні кнопки по черзі. Обидві дії чекають 50 мс:
+
+Файл `spa/src/lab/f3-d02/docs-pending-form.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/docs-pending-form.test.jsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Два приклади зі сторінки Pending UI, розділ Pending Form Submission. На сторінці обидва компоненти
+// звуться NewProjectForm, тому тут перший названо FetcherForm, а другий NavigationForm; тіла без змін.
+// Додано дерево маршрутів, де обидві дії чекають 50 мс, і тест, який натискає кнопки по черзі.
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createMemoryRouter, Form, Outlet, RouterProvider, useFetcher, useNavigation } from 'react-router';
+import { test } from 'vitest';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function FetcherForm() {
+  const fetcher = useFetcher();
+
+  return (
+    <fetcher.Form method="post">
+      <input type="text" name="title" />
+      <button type="submit">
+        {fetcher.state !== "idle"
+          ? "Submitting..."
+          : "Submit"}
+      </button>
+    </fetcher.Form>
+  );
+}
+
+function NavigationForm() {
+  const navigation = useNavigation();
+
+  return (
+    <Form method="post" action="/projects/new">
+      <input type="text" name="title" />
+      <button type="submit">
+        {navigation.formAction === "/projects/new"
+          ? "Submitting..."
+          : "Submit"}
+      </button>
+    </Form>
+  );
+}
+
+// Друкує написи обох кнопок, стан переходу й адресу.
+function show(moment, router) {
+  const [first, second] = screen.getAllByRole('button').map((b) => b.textContent);
+  console.log(`${moment.padEnd(26)} фетчер: ${first} | Form: ${second} | navigation.state=${router.state.navigation.state} | адреса ${router.state.location.pathname}`);
+}
+
+test('кнопки під час надсилання', async () => {
+  const slow = () => wait(50).then(() => null);
+  const router = createMemoryRouter([
+    {
+      path: '/',
+      action: slow,
+      element: <><FetcherForm /><NavigationForm /><Outlet /></>,
+      children: [{ index: true, element: <p>головна</p> }, { path: 'projects/new', action: slow, element: <p>новий проєкт</p> }],
+    },
+  ]);
+  render(<RouterProvider router={router} />);
+  for (const [i, name] of [[0, 'фетчера'], [1, '<Form>']]) {
+    fireEvent.click(screen.getAllByRole('button')[i]);
+    await act(() => wait(10));
+    show(`через 10 мс після кнопки ${name}:`, router);
+    await act(() => wait(100));
+    show(`через 110 мс:`, router);
+  }
+});
+```
+
+```text
+через 10 мс після кнопки фетчера: фетчер: Submitting... | Form: Submit | navigation.state=idle | адреса /
+через 110 мс:              фетчер: Submit | Form: Submit | navigation.state=idle | адреса /
+через 10 мс після кнопки <Form>: фетчер: Submit | Form: Submitting... | navigation.state=submitting | адреса /
+через 110 мс:              фетчер: Submit | Form: Submit | navigation.state=idle | адреса /projects/new
+```
+
+Кожна кнопка показала «Submitting...» лише тоді, коли надсилали її власну форму. Фетчер не змінив ні
+`navigation.state`, ні адреси, а `<Form>` перевів маршрутизатор у стан `submitting` і після дії привів на адресу
+`/projects/new`.
+
 Ще одна відмінність, яку видно з нашого запуску. Під час роботи фетчера `navigation.state` весь час лишався `idle`,
 тож загальний індикатор у шапці не з'являвся. Під час роботи `<Form>` стан ішов шляхом `submitting`, `loading`,
 `idle`, і шапка показувала «Завантаження…».
@@ -243,6 +483,8 @@ function NewProjectForm() {
 
 Останній розділ показує оптимістичний стан. Коли з надісланої форми вже відомо, яким стане результат, його можна
 показати одразу:
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Pending UI
@@ -286,6 +528,88 @@ function Task({ task }) {
 перезапустився, і кнопка повернулася до старого значення з лоадера. Повідомлення про помилку й роботу з кешем
 розбирає день «Мутації й оптимістичні оновлення» цієї фази.
 
+Сам приклад сторінки ми теж запустили. Лоадер у тесті віддає завдання «Полити квіти», а дія через 100 мс записує
+новий статус у змінну `status`, яка стоїть замість сервера:
+
+Файл `spa/src/lab/f3-d02/docs-optimistic.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/docs-optimistic.test.jsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки Pending UI, розділ Optimistic UI: компонент Task без змін.
+// Додано маршрут, лоадер якого віддає завдання, і дію, яка через 100 мс записує новий статус.
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider, useFetcher, useLoaderData } from 'react-router';
+import { test } from 'vitest';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function Task({ task }) {
+  const fetcher = useFetcher();
+
+  let isComplete = task.status === "complete";
+  if (fetcher.formData) {
+    isComplete =
+      fetcher.formData.get("status") === "complete";
+  }
+
+  return (
+    <div>
+      <div>{task.title}</div>
+      <fetcher.Form method="post">
+        <button
+          name="status"
+          value={isComplete ? "incomplete" : "complete"}
+        >
+          {isComplete ? "Mark Incomplete" : "Mark Complete"}
+        </button>
+      </fetcher.Form>
+    </div>
+  );
+}
+
+// «Сервер» у пам'яті: статус завдання, який бачить лоадер.
+let status = 'incomplete';
+
+function TaskRoute() {
+  return <Task task={useLoaderData()} />;
+}
+
+test('оптимістичний напис на кнопці', async () => {
+  const router = createMemoryRouter([
+    {
+      path: '/',
+      loader: () => ({ title: 'Полити квіти', status }),
+      action: async ({ request }) => {
+        const form = await request.formData();
+        await wait(100);
+        status = form.get('status');
+        return null;
+      },
+      Component: TaskRoute,
+    },
+  ]);
+  render(<RouterProvider router={router} />);
+  const button = await screen.findByRole('button');
+  console.log('до клацання:   ', button.textContent, '| статус на «сервері»:', status);
+  fireEvent.click(button);
+  await act(() => wait(10));
+  console.log('через 10 мс:   ', screen.getByRole('button').textContent, '| статус на «сервері»:', status);
+  await act(() => wait(200));
+  console.log('через 210 мс:  ', screen.getByRole('button').textContent, '| статус на «сервері»:', status);
+});
+```
+
+```text
+No `HydrateFallback` element provided to render during initial hydration
+до клацання:    Mark Complete | статус на «сервері»: incomplete
+через 10 мс:    Mark Incomplete | статус на «сервері»: incomplete
+через 210 мс:   Mark Incomplete | статус на «сервері»: complete
+```
+
+Через 10 мс кнопка вже казала «Mark Incomplete», хоча «сервер» ще мав старий статус: це і є оптимістичний стан. Через
+210 мс дія закінчилася, лоадер повернув новий статус, і напис лишився тим самим, бо тепер його дає вже `task.status`.
+
 ## `Actions`
 
 **Де читати:** [reactrouter.com/start/data/actions](https://reactrouter.com/start/data/actions).
@@ -301,6 +625,8 @@ function Task({ task }) {
 містить головну думку сторінки: коли дія закінчилася, усі дані лоадерів на сторінці перевіряються знову, щоб
 інтерфейс збігався з даними без жодного вашого коду. Слово revalidated тут означає повторний запуск лоадерів. Третє
 речення посилається на посібник `Revalidation Optimization` для випадків, коли частину перезапусків треба пропустити.
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Actions
@@ -339,6 +665,8 @@ let router = createBrowserRouter([
 
 #### `Calling actions with a Form`
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Actions
 import { Form } from "react-router";
@@ -360,6 +688,8 @@ function SomeComponent() {
 «Назад» повела на сторінку входу, а `replace` замість `redirect` цього уникає.
 
 #### `Calling actions with useSubmit`
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Actions
@@ -387,11 +717,38 @@ function useQuizTimer() {
 це вигадка, яка стоїть замість будь-якого таймера. `useCallback` з порожнім масивом залежностей тримає ту саму
 функцію між рендерами. Лінт вашого проєкту на такому коді попереджає: наш запуск ESLint надрукував для правила
 `react-hooks/exhaustive-deps` попередження `React Hook useCallback has a missing dependency: 'submit'`, тобто
-просить додати `submit` до масиву.
+просить додати `submit` до масиву. Ми перевірили це на прикладі без вигаданого таймера:
+
+Файл `spa/src/lab/f3-d02/submit-lint.tsx`, запуск з теки `spa`: `npx eslint src/lab/f3-d02/submit-lint.tsx`:
+
+```tsx
+import { useCallback } from 'react'
+import { useSubmit } from 'react-router'
+
+// Перевірка лінту: приклад зі сторінки Actions без вигаданого таймера.
+export function useQuizEnd() {
+  const submit = useSubmit()
+  return useCallback(() => {
+    submit({ quizTimedOut: true }, { action: '/end-quiz', method: 'post' })
+  }, [])
+}
+```
+
+```text
+…/spa/src/lab/f3-d02/submit-lint.tsx
+  9:6  warning  React Hook useCallback has a missing dependency: 'submit'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+✖ 1 problem (0 errors, 1 warning)
+```
+
+Це попередження, а не помилка, тому `npm run lint` з таким файлом не падає. Початок шляху до файла ми замінили на
+`…/spa`.
 Сторінка знову додає, що це перехід із новим записом в історії. Сьогодні `useSubmit` вам не потрібен: для форми, яку
 надсилає людина, є `<Form>`.
 
 #### `Calling actions with a fetcher`
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Actions
@@ -415,6 +772,8 @@ function Task() {
 Розділ каже, що фетчери надсилають дані діям і лоадерам без переходу, тобто без нових записів в історії. Імперативний
 варіант пишеться так:
 
+Уривок, окремо не запускається:
+
 ```tsx
 // приклад зі сторінки Actions
 fetcher.submit(
@@ -428,6 +787,8 @@ fetcher.submit(
 розділу веде на посібник `Using Fetchers` з усіма подробицями.
 
 ### `Accessing Action Data`
+
+Уривок, окремо не запускається:
 
 ```tsx
 // приклад зі сторінки Actions
@@ -457,6 +818,77 @@ function Project() {
 **Навіщо це у вашому проєкті.** Практика дня дій не вимагає: вона про лоадери й водоспад. Але після переходу на
 лоадери перша ж форма у вашому застосунку, як-от учорашня сторінка входу, природно стає `<Form>` з дією. День «Мутації
 й оптимістичні оновлення» цієї фази зробить те саме вже з кешем TanStack Query.
+
+Дію з розділу `Defining Actions` і компонент `Project` з цього розділу ми запустили разом. Клієнт `someApi` у тесті
+вигаданий: через 50 мс він повертає проєкт із новою назвою.
+
+Файл `spa/src/lab/f3-d02/docs-actions.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d02/docs-actions.test.jsx --config src/lab/f3-d02/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Два приклади зі сторінки Actions: дія з розділу Defining Actions і компонент Project з розділу
+// Accessing Action Data, обидва без змін. Замість createBrowserRouter стоїть createMemoryRouter,
+// щоб тест сам відкрив адресу. Додано вигаданий клієнт someApi, якого сторінка не показує, і тест.
+import { fireEvent, render, screen } from '@testing-library/react';
+import { createMemoryRouter, Form, RouterProvider, useActionData } from 'react-router';
+import { test } from 'vitest';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+// Вигаданий клієнт API: через 50 мс повертає оновлений проєкт.
+const someApi = {
+  async updateProject({ title }) {
+    await new Promise((r) => setTimeout(r, 50));
+    return { id: 123, title };
+  },
+};
+
+function Project() {
+  let actionData = useActionData();
+  return (
+    <div>
+      <h1>Project</h1>
+      <Form method="post">
+        <input type="text" name="title" />
+        <button type="submit">Submit</button>
+      </Form>
+      {actionData ? (
+        <p>{actionData.title} updated</p>
+      ) : null}
+    </div>
+  );
+}
+
+test('дія і useActionData', async () => {
+  let router = createMemoryRouter([
+    {
+      path: "/projects/:projectId",
+      Component: Project,
+      action: async ({ request }) => {
+        let formData = await request.formData();
+        let title = formData.get("title");
+        let project = await someApi.updateProject({ title });
+        return project;
+      },
+    },
+  ], { initialEntries: ['/projects/123'] });
+  render(<RouterProvider router={router} />);
+  console.log('до надсилання:', JSON.stringify(screen.queryByText(/updated/)?.textContent ?? null));
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Нова назва' } });
+  fireEvent.click(screen.getByRole('button'));
+  console.log('після дії:', (await screen.findByText(/updated/)).textContent, '| адреса', router.state.location.pathname, '| historyAction', router.state.historyAction);
+});
+```
+
+```text
+до надсилання: null
+після дії: Нова назва updated | адреса /projects/123 | historyAction REPLACE
+```
+
+Поки дія не працювала, абзацу з назвою не було, бо `actionData` дорівнював `undefined`. Після дії компонент показав
+те, що вона повернула. Зверніть увагу на `historyAction REPLACE`. Сторінка `Actions` каже, що надсилання форми додає
+запис в історію, а лекція в розділі «Що відбувається після надсилання» показала `PUSH`. Різниця між запусками в тому,
+що тут форма надіслала дані на ту саму адресу, на якій стояла, `/projects/123`, а в лекції на іншу,
+`/authors/1?index`. Де документація описує це правило, ми не шукали.
 
 ## Що змінилося у 8.5
 
