@@ -13,10 +13,14 @@ Sentry сьогодні лише читають: збирач помилок п�
 сторінки `createRoot`. Сторінки Sentry залиште наостанок: вони показують, куди пізніше стане збирач помилок.
 Специфікацій у сьогоднішньому читанні немає.
 
-Приклади в документації React написано на JavaScript, а ваш проєкт написано на TypeScript. Вікна з кодом на сторінках
-ми не запускали. Твердження, біля яких стоять слова «наш запуск», перевірено на React 19.3.1: частину у Vitest 5.1.0
-із середовищем jsdom, тобто без справжнього браузера, частину в `chrome-headless-shell` версії 157, тобто в Chromium
-без вікна, у режимі розробки й у продакшн-збірці. Об'єкт наших запусків описано в лекції: сторінка велосипедного
+Приклади в документації React написано на JavaScript, а ваш проєкт написано на TypeScript. Чотири приклади зі
+сторінок ми запустили у Vitest і показуємо поруч із ними, що вони надрукували: два приклади зі сторінки `<Suspense>`,
+межу помилок зі сторінки `Component` і обробники помилок зі сторінки `createRoot`. Ці файли лежать у теці лабораторії
+лекції, `spa/src/lab/f2-d08/`, і їхні назви починаються з `docs-`. Над кожним стоїть команда, яка його запускає, а в
+коментарі на початку файла сказано, що ми змінили порівняно зі сторінкою. Твердження, біля яких стоять слова «наш
+запуск», перевірено на React 19.3.1: частину у Vitest 5.1.0 із середовищем jsdom, тобто без справжнього браузера,
+частину в `chrome-headless-shell` версії 158.0.8127.88, тобто в Chromium без вікна, у режимі розробки й у
+продакшн-збірці. Об'єкт наших запусків описано в лекції: сторінка велосипедного
 маршруту зі списком зупинок, лінивим графіком висот і кнопкою експорту. Код, який дав кожен результат, і справжній
 вивід стоять у лекції поруч із ним.
 
@@ -56,7 +60,9 @@ Sentry сьогодні лише читають: збирач помилок п�
 
 ### `Usage` › `Lazy-loading components with Suspense`
 
-Розділ показує заміну звичайного імпорту:
+Розділ показує заміну звичайного імпорту.
+
+Уривок, окремо не запускається:
 
 ```js
 // приклад зі сторінки lazy
@@ -67,7 +73,9 @@ const MarkdownPreview = lazy(() => import('./MarkdownPreview.js'));
 
 Сторінка нагадує, що вираз `import()` є динамічним імпортом і може потребувати підтримки збирача. Vite його підтримує:
 лекція показала, що збірка поклала лінивий модуль в окремий файл. Далі сторінка ставить лінивий компонент усередину
-`<Suspense>`:
+`<Suspense>`.
+
+Уривок, окремо не запускається:
 
 ```js
 <Suspense fallback={<Loading />}>
@@ -80,7 +88,7 @@ const MarkdownPreview = lazy(() => import('./MarkdownPreview.js'));
 запасний вміст заміщує і його. Повний приклад сторінки має прапорець «Show preview» і функцію `delayForDemo`, яка
 штучно затримує завантаження на дві секунди, щоб запасний вміст було видно. У вашому застосунку такої затримки немає,
 тому на швидкій мережі запасний вміст може промайнути непомітно. Наш запуск у продакшн-збірці з уповільненою мережею
-показав запасний вміст через 5 мс після клацання, а графік через 545 мс.
+показав запасний вміст через 11 мс після клацання, а графік через 538 мс.
 
 ### `Troubleshooting` › `My lazy component's state gets reset unexpectedly`
 
@@ -118,7 +126,7 @@ content is loading`, `Revealing content together at once` і `Preventing already
 
 | Застереження | Що воно означає | Що ми бачили |
 |--------------|-----------------|--------------|
-| межа не помічає запитів з ефекту чи обробника події | дані з `useEffect` не вмикають запасного вмісту | не перевіряли запуском; приклад сторінки `EffectAlbums` показує те саме |
+| межа не помічає запитів з ефекту чи обробника події | дані з `useEffect` не вмикають запасного вмісту | наш запуск прикладу `EffectAlbums` нижче: одразу після клацання на сторінці стоїть лише заголовок, без «Loading...» |
 | стан частини, яка почала чекати до першого показу, не зберігається | коли все готове, React рендерить її з нуля | не перевіряли |
 | якщо показаний вміст знову почав чекати, межа покаже `fallback`, якщо оновлення не позначено `startTransition` чи `useDeferredValue` | термінове оновлення ховає показаний вміст | наш запуск: у переході стара вкладка лишилася, термінове оновлення й `flushSync` сховали її |
 | React показує готовий вміст не частіше ніж раз на 300 мс | межі, які стали готовими майже одночасно, з'являються разом | не перевіряли |
@@ -151,9 +159,288 @@ content is loading`, `Revealing content together at once` і `Preventing already
 справжній спосіб завантаження залежить від бібліотеки чи фреймворку. Приклад показує механізм, а не те, як писати
 запити у вашому застосунку.
 
+Ми запустили цей приклад у Vitest. Файл `data.js` зі сторінки лежить у лабораторії без змін під назвою
+`docs-data.js`. Функція `getAlbums` у ньому чекає три секунди через `setTimeout`, щоб очікування було помітним:
+
+Файл `spa/src/lab/f2-d08/docs-data.js`:
+
+```js
+// Note: the way you would do data fetching depends on
+// the framework that you use together with Suspense.
+// Normally, the caching logic would be inside a framework.
+
+let cache = new Map();
+
+export function fetchData(url) {
+  if (!cache.has(url)) {
+    cache.set(url, getData(url));
+  }
+  return cache.get(url);
+}
+
+async function getData(url) {
+  if (url === '/the-beatles/albums') {
+    return await getAlbums();
+  } else {
+    throw Error('Not implemented');
+  }
+}
+
+async function getAlbums() {
+  // Add a fake delay to make waiting noticeable.
+  await new Promise(resolve => {
+    setTimeout(resolve, 3000);
+  });
+
+  return [{
+    id: 13,
+    title: 'Let It Be',
+    year: 1970
+  }, {
+    id: 12,
+    title: 'Abbey Road',
+    year: 1969
+  }, {
+    id: 11,
+    title: 'Yellow Submarine',
+    year: 1969
+  }, {
+    id: 10,
+    title: 'The Beatles',
+    year: 1968
+  }, {
+    id: 9,
+    title: 'Magical Mystery Tour',
+    year: 1967
+  }, {
+    id: 8,
+    title: 'Sgt. Pepper\'s Lonely Hearts Club Band',
+    year: 1967
+  }, {
+    id: 7,
+    title: 'Revolver',
+    year: 1966
+  }, {
+    id: 6,
+    title: 'Rubber Soul',
+    year: 1965
+  }, {
+    id: 5,
+    title: 'Help!',
+    year: 1965
+  }, {
+    id: 4,
+    title: 'Beatles For Sale',
+    year: 1964
+  }, {
+    id: 3,
+    title: 'A Hard Day\'s Night',
+    year: 1964
+  }, {
+    id: 2,
+    title: 'With The Beatles',
+    year: 1963
+  }, {
+    id: 1,
+    title: 'Please Please Me',
+    year: 1963
+  }];
+}
+```
+
+Компоненти `App`, `ArtistPage` і `Albums` ми зібрали в один файл тесту. Тест клацає кнопку й друкує текст документа
+і кількість пунктів списку в різні моменти:
+
+Файл `spa/src/lab/f2-d08/docs-albums.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d08/docs-albums.test.jsx --config src/lab/f2-d08/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки <Suspense>, розділ «Displaying a fallback while content is loading»:
+// App, ArtistPage й Albums зібрано в один файл, data.js лежить поруч як docs-data.js без змін.
+// Додано лише тест: він клацає кнопку й друкує текст документа в різні моменти.
+import { act, Suspense, use, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { test } from 'vitest';
+import { fetchData } from './docs-data.js';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+function App() {
+  const [show, setShow] = useState(false);
+  if (show) {
+    return (
+      <ArtistPage
+        artist={{
+          id: 'the-beatles',
+          name: 'The Beatles',
+        }}
+      />
+    );
+  } else {
+    return (
+      <button onClick={() => setShow(true)}>
+        Open The Beatles artist page
+      </button>
+    );
+  }
+}
+
+function ArtistPage({ artist }) {
+  return (
+    <>
+      <h1>{artist.name}</h1>
+      <Suspense fallback={<Loading />}>
+        <Albums artistId={artist.id} />
+      </Suspense>
+    </>
+  );
+}
+
+function Loading() {
+  return <h2>🌀 Loading...</h2>;
+}
+
+function Albums({ artistId }) {
+  const albums = use(fetchData(`/${artistId}/albums`));
+  return (
+    <ul>
+      {albums.map(album => (
+        <li key={album.id}>
+          {album.title} ({album.year})
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+test('Albums через use', async () => {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const show = (when) =>
+    console.log(`${when}: ${container.textContent.slice(0, 60)} | пунктів списку: ${container.querySelectorAll('li').length}`);
+  await act(async () => root.render(<App />));
+  show('до клацання');
+  await act(async () => container.querySelector('button').click());
+  show('одразу після клацання');
+  await act(async () => new Promise((r) => setTimeout(r, 3100)));
+  show('через 3,1 с');
+});
+```
+
+Тест надрукував:
+
+```text
+до клацання: Open The Beatles artist page | пунктів списку: 0
+одразу після клацання: The Beatles🌀 Loading... | пунктів списку: 0
+через 3,1 с: The BeatlesLet It Be (1970)Abbey Road (1969)Yellow Submarine | пунктів списку: 13
+```
+
+Одразу після клацання межа показала запасний вміст «🌀 Loading...» поруч із заголовком, бо `Albums` чекав на обіцянку
+з `fetchData`. Через три секунди обіцянка завершилася, і на місці запасного вмісту з'явилися 13 альбомів.
+
 Далі в тому самому розділі стоїть протилежний приклад, `EffectAlbums`. Той самий список вантажиться в `useEffect`, і
 коментар у коді каже, що межа цього запиту не бачить і запасного вмісту не покаже. Список просто порожній, поки дані
-не прийдуть. Це відповідає першому застереженню сторінки.
+не прийдуть. Це відповідає першому застереженню сторінки. Ми запустили й цей приклад тим самим способом:
+
+Файл `spa/src/lab/f2-d08/docs-effect-albums.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d08/docs-effect-albums.test.jsx --config src/lab/f2-d08/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки <Suspense>, той самий розділ, варіант EffectAlbums: дані вантажаться в ефекті.
+// App, ArtistPage й EffectAlbums зібрано в один файл, data.js лежить поруч як docs-data.js без змін.
+// Додано лише тест: він клацає кнопку й друкує текст документа в різні моменти.
+import { act, Suspense, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { test } from 'vitest';
+import { fetchData } from './docs-data.js';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+function App() {
+  const [show, setShow] = useState(false);
+  if (show) {
+    return (
+      <ArtistPage
+        artist={{
+          id: 'the-beatles',
+          name: 'The Beatles',
+        }}
+      />
+    );
+  } else {
+    return (
+      <button onClick={() => setShow(true)}>
+        Open The Beatles artist page
+      </button>
+    );
+  }
+}
+
+function ArtistPage({ artist }) {
+  return (
+    <>
+      <h1>{artist.name}</h1>
+      <Suspense fallback={<Loading />}>
+        <EffectAlbums artistId={artist.id} />
+      </Suspense>
+    </>
+  );
+}
+
+function Loading() {
+  return <h2>🌀 Loading...</h2>;
+}
+
+function EffectAlbums({ artistId }) {
+  const [albums, setAlbums] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchData(`/${artistId}/albums`).then(result => {
+      if (active) {
+        setAlbums(result);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [artistId]);
+
+  // Suspense can't see this fetch, so its fallback never
+  // shows. The list stays empty until the data arrives.
+  return (
+    <ul>
+      {albums.map(album => (
+        <li key={album.id}>
+          {album.title} ({album.year})
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+test('EffectAlbums через ефект', async () => {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const show = (when) =>
+    console.log(`${when}: ${container.textContent.slice(0, 60)} | пунктів списку: ${container.querySelectorAll('li').length}`);
+  await act(async () => root.render(<App />));
+  show('до клацання');
+  await act(async () => container.querySelector('button').click());
+  show('одразу після клацання');
+  await act(async () => new Promise((r) => setTimeout(r, 3100)));
+  show('через 3,1 с');
+});
+```
+
+Тест надрукував:
+
+```text
+до клацання: Open The Beatles artist page | пунктів списку: 0
+одразу після клацання: The Beatles | пунктів списку: 0
+через 3,1 с: The BeatlesLet It Be (1970)Abbey Road (1969)Yellow Submarine | пунктів списку: 13
+```
+
+Одразу після клацання на сторінці стоїть лише заголовок: напису «Loading...» немає, а список має нуль пунктів. Список
+заповнився лише тоді, коли ефект отримав дані.
 
 Кінець розділу показує те саме під час серверного рендеру частинами. Цей приклад потрібен у фазі 4.
 
@@ -254,11 +541,121 @@ JavaScript у потрібному обсязі».
 
 - Коментар у `componentDidCatch` показує, як виглядає стек компонентів: рядки на кшталт «in ComponentThatThrows
   (created by App)». У React 19.3.1 наш запуск показав інший запис: рядки починаються словом `at`, а замість «created
-  by» стоїть файл із номером рядка, наприклад `at StopRow (…/StopList.tsx:7:20)`.
+  by» стоїть файл із номером рядка, якщо він відомий, наприклад `at Avatar (…/docs-error-boundary.test.jsx:53:8)`.
 - Виклик `React.captureOwnerStack()` позначено коментарем-попередженням: у продакшн-збірці цієї функції немає. Якщо
-  скопіювати приклад як є, продакшн-збірка кине `TypeError` уже під час обробки помилки.
+  скопіювати приклад як є, продакшн-збірка кине `TypeError` уже під час обробки помилки. Лекція в розділі «Стек
+  компонентів і стек власників» перевіряє це скриптом: у продакшн-збірці пакета `react` 19.3.1 тип `captureOwnerStack`
+  дорівнює `undefined`.
 - `render` повертає `this.props.fallback`, тому запасний екран передають пропсом, як показує наступний фрагмент
   сторінки з `<ErrorBoundary fallback={<p>Something went wrong</p>}>`.
+
+Ми запустили цей приклад у Vitest. Клас `ErrorBoundary` скопійовано без змін. Функції `logErrorToMyService` на
+сторінці немає, тому ми написали власну, яка друкує свої три аргументи. Компонент `Profile` рендерить `Avatar`, а
+`Avatar` кидає помилку:
+
+Файл `spa/src/lab/f2-d08/docs-error-boundary.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d08/docs-error-boundary.test.jsx --config src/lab/f2-d08/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки Component, розділ «Catching rendering errors with an Error Boundary».
+// Клас ErrorBoundary скопійовано без змін. Додано функцію logErrorToMyService, якої в прикладі немає:
+// вона друкує свої три аргументи. Додано компонент Profile, який кидає помилку, і сам тест.
+import * as React from 'react';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { test } from 'vitest';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+function logErrorToMyService(error, componentStack, ownerStack) {
+  const cut = (s) => s.replaceAll(process.cwd(), '…/spa');
+  console.log(`error: ${String(error)}`);
+  console.log(`componentStack:${cut(componentStack)}`);
+  console.log(`ownerStack:${cut(ownerStack)}`);
+}
+
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error) {
+    // Update state so the next render will show the fallback UI.
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, info) {
+    logErrorToMyService(
+      error,
+      // Example "componentStack":
+      //   in ComponentThatThrows (created by App)
+      //   in ErrorBoundary (created by App)
+      //   in div (created by App)
+      //   in App
+      info.componentStack,
+      // Warning: `captureOwnerStack` is not available in production.
+      React.captureOwnerStack(),
+    );
+  }
+
+  render() {
+    if (this.state.hasError) {
+      // You can render any custom fallback UI
+      return this.props.fallback;
+    }
+
+    return this.props.children;
+  }
+}
+
+function Avatar() {
+  throw new Error('аватар не завантажився');
+}
+
+function Profile() {
+  return (
+    <div>
+      <Avatar />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <ErrorBoundary fallback={<p>Something went wrong</p>}>
+      <Profile />
+    </ErrorBoundary>
+  );
+}
+
+test('межа з прикладу Component', async () => {
+  const container = document.createElement('div');
+  const root = createRoot(container, { onCaughtError: () => {} }); // типовий console.error React тут не потрібен
+  await act(async () => root.render(<App />));
+  console.log(`документ: ${container.textContent}`);
+});
+```
+
+Тест надрукував:
+
+```text
+error: Error: аватар не завантажився
+componentStack:
+    at Avatar (…/spa/src/lab/f2-d08/docs-error-boundary.test.jsx:53:8)
+    at div (<anonymous>)
+    at Profile (<anonymous>)
+    at ErrorBoundary (…/spa/src/lab/f2-d08/docs-error-boundary.test.jsx:24:3)
+    at App (<anonymous>)
+ownerStack:
+    at App (…/spa/src/lab/f2-d08/docs-error-boundary.test.jsx:67:57)
+документ: Something went wrong
+```
+
+Тут видно обидва стеки. Стек компонентів іде від `Avatar`, що впав, через `div` і `Profile` до межі й `App`, тобто
+показує, де `Avatar` стоїть у дереві. Стек власників має один рядок `at App`, бо JSX з `ErrorBoundary` і `Profile`
+написано в компоненті `App`. Біля `Profile` і `App` у стеку компонентів стоїть `<anonymous>` замість файла. Чому React
+знайшов місце в коді лише для частини компонентів, сторінка не пояснює, і ми цього не розбирали. Документ показав
+запасний екран з пропса `fallback`.
 
 Розділ закінчується порадою, де ставити межі. Огортати кожен компонент не треба. Межу ставлять там, де людині має сенс
 побачити повідомлення про помилку: у програмі повідомлень навколо списку розмов і навколо кожного повідомлення, але не
@@ -289,7 +686,7 @@ React викликає цей метод, коли дочірній компон
 - **`Parameters`.** Перший параметр той самий, що в `getDerivedStateFromError`. Другий, `info`, має поле
   `componentStack`, тобто стек компонентів: компонент, що кинув помилку, і всі його батьки з назвами та місцями у
   вихідному коді. Сторінка попереджає, що в продакшн-збірці назви стиснуті, і радить розшифровувати стек картами коду
-  так само, як звичайні стеки помилок. Наш запуск у продакшн-збірці показав рядки `at y`, `at b`, `at h` замість
+  так само, як звичайні стеки помилок. Наш запуск у продакшн-збірці показав рядки `at ie`, `at S`, `at x` замість
   `StopRow`, `StopList` і межі.
 - **`Returns`.** Метод нічого не повертає.
 - **`Caveats`.** Тут два пункти. Перший каже, що раніше запасний екран показували, викликаючи `setState` усередині
@@ -319,7 +716,7 @@ React викликає цей метод, коли дочірній компон
 | Параметр | Коли React його викликає | Наш запуск |
 |----------|--------------------------|------------|
 | `onCaughtError` | межа помилок зловила помилку | викликано один раз, перед `componentDidCatch` межі |
-| `onUncaughtError` | помилку не зловила жодна межа | у браузері викликано, документ порожній; у Vitest під `act` не викликано, бо `act` кидає помилку сам |
+| `onUncaughtError` | помилку не зловила жодна межа | у браузері викликано, документ порожній; у Vitest під `act` не викликано, бо `act` кидає помилку сам; у Vitest без `act` викликано, як показує запуск прикладу нижче |
 | `onRecoverableError` | React сам оговтався від помилки | компонент упав лише на першій спробі; React показав справжній вміст і передав власну помилку з початковою в полі `cause` |
 
 Четвертий параметр, `identifierPrefix`, стосується хука `useId` і сьогодні не потрібен. Окремий розділ
@@ -346,6 +743,136 @@ React викликає цей метод, коли дочірній компон
 Третій файл прикладу, `App.js`, має компонент `Boom`, який падає, бо звертається до неіснуючої змінної, і дві кнопки:
 одна показує `Boom` без межі, друга показує його всередині `ErrorBoundary`. Перша кнопка дає помилку без межі, друга
 дає помилку, яку зловила межа. Практика дня робить те саме з помилкою, кинутою в рендері.
+
+Ми запустили всі три файли прикладу одним тестом. Функції з `reportError.js` і компоненти з `App.js` скопійовано без
+змін. Змінилися дві речі. Тест підміняє `console.error`, щоб той друкував кожен аргумент рядком і скорочував шлях до
+теки проєкту, бо інакше кожна помилка друкувала б десятки рядків стека з `node_modules`. І тест працює без `act`,
+тобто прапорець `IS_REACT_ACT_ENVIRONMENT` дорівнює `false`, а між кроками тест просто чекає 50 мс. Лекція в розділі
+«Чому в тестах `onUncaughtError` мовчить» пояснює, чому під `act` цей обробник не викликався б:
+
+Файл `spa/src/lab/f2-d08/docs-error-logging.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d08/docs-error-logging.test.jsx --config src/lab/f2-d08/lab.config.ts --disable-console-intercept`:
+
+```jsx
+// Приклад зі сторінки createRoot, розділ «Error logging in production»: три файли зібрано в один.
+// Функції з reportError.js і компоненти з App.js скопійовано без змін. Змінено лише те, як друкується:
+// console.error підмінено так, що він друкує кожен аргумент рядком і скорочує шлях до теки проєкту.
+// Тест працює без act: інакше act сам кинув би помилку без межі, і onUncaughtError не викликався б.
+import { Component, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { test } from "vitest";
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+console.error = (...args) =>
+  console.log("console.error:", args.map((a) => String(a).replaceAll(process.cwd(), "…/spa")).join(" | "));
+
+function reportError({ type, error, errorInfo }) {
+  // The specific implementation is up to you.
+  // `console.error()` is only used for demonstration purposes.
+  console.error(type, error, "Component Stack: ");
+  console.error("Component Stack: ", errorInfo.componentStack);
+}
+
+export function onCaughtErrorProd(error, errorInfo) {
+  if (error.message !== "Known error") {
+    reportError({ type: "Caught", error, errorInfo });
+  }
+}
+
+export function onUncaughtErrorProd(error, errorInfo) {
+  reportError({ type: "Uncaught", error, errorInfo });
+}
+
+export function onRecoverableErrorProd(error, errorInfo) {
+  reportError({ type: "Recoverable", error, errorInfo });
+}
+
+function Boom() {
+  foo.bar = "baz";
+}
+
+class ErrorBoundary extends Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <h1>Something went wrong.</h1>;
+    }
+    return this.props.children;
+  }
+}
+
+function App() {
+  const [triggerUncaughtError, settriggerUncaughtError] = useState(false);
+  const [triggerCaughtError, setTriggerCaughtError] = useState(false);
+
+  return (
+    <>
+      <button onClick={() => settriggerUncaughtError(true)}>
+        Trigger uncaught error
+      </button>
+      {triggerUncaughtError && <Boom />}
+      <button onClick={() => setTriggerCaughtError(true)}>
+        Trigger caught error
+      </button>
+      {triggerCaughtError && (
+        <ErrorBoundary>
+          <Boom />
+        </ErrorBoundary>
+      )}
+    </>
+  );
+}
+
+test("обробники з прикладу createRoot", async () => {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const container = document.createElement("div");
+  const root = createRoot(container, {
+    // Keep in mind to remove these options in development to leverage
+    // React's default handlers or implement your own overlay for development.
+    // The handlers are only specified unconditionally here for demonstration purposes.
+    onCaughtError: onCaughtErrorProd,
+    onRecoverableError: onRecoverableErrorProd,
+    onUncaughtError: onUncaughtErrorProd,
+  });
+  root.render(<App />);
+  await pause(50);
+  console.log(`документ: ${container.textContent}`);
+  const button = (text) => [...container.querySelectorAll("button")].find((b) => b.textContent === text);
+  button("Trigger caught error").click();
+  await pause(50);
+  console.log(`після «Trigger caught error»: ${container.textContent}`);
+  button("Trigger uncaught error").click();
+  await pause(50);
+  console.log(`після «Trigger uncaught error»: "${container.textContent}"`);
+});
+```
+
+Тест надрукував:
+
+```text
+документ: Trigger uncaught errorTrigger caught error
+console.error: Caught | ReferenceError: foo is not defined | Component Stack: 
+console.error: Component Stack:  | 
+    at Boom (…/spa/src/lab/f2-d08/docs-error-logging.test.jsx:49:2)
+    at ErrorBoundary (…/spa/src/lab/f2-d08/docs-error-logging.test.jsx:52:1)
+    at App (…/spa/src/lab/f2-d08/docs-error-logging.test.jsx:69:92)
+після «Trigger caught error»: Trigger uncaught errorTrigger caught errorSomething went wrong.
+console.error: Uncaught | ReferenceError: foo is not defined | Component Stack: 
+console.error: Component Stack:  | 
+    at Boom (…/spa/src/lab/f2-d08/docs-error-logging.test.jsx:49:2)
+    at App (…/spa/src/lab/f2-d08/docs-error-logging.test.jsx:69:92)
+після «Trigger uncaught error»: ""
+```
+
+Спершу тест натиснув «Trigger caught error». Межа зловила `ReferenceError`, React викликав `onCaughtErrorProd`, і той
+двічі надрукував через `console.error`: тип помилки з самою помилкою і стек компонентів. На місці `Boom` з'явився
+заголовок «Something went wrong.». Потім тест натиснув «Trigger uncaught error». Цю помилку не зловила жодна межа,
+тому React викликав `onUncaughtErrorProd` і прибрав з екрана весь інтерфейс кореня: документ став порожнім, зникли
+навіть обидві кнопки.
 
 ## `Sentry for React`, розділ `Capture React Errors (React 19+)`
 

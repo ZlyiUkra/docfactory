@@ -8,13 +8,58 @@
 Числа й вивід у лекції отримано на React 19.3.1, Vite 8.3.6 і TypeScript 6.0.3. Досліди без браузера запускалися у
 Vitest 5.1.0 із середовищем jsdom 31.0.0. **jsdom** є бібліотекою, яка імітує документ браузера всередині Node: вона
 вміє будувати DOM і надсилати події, але нічого не малює й не завантажує з мережі. Досліди в браузері запускалися в
-`chrome-headless-shell` версії 157, тобто в Chromium без вікна, яким скрипт керував через протокол інструментів
+`chrome-headless-shell` версії 158.0.8127.88, тобто в Chromium без вікна, яким скрипт керував через протокол інструментів
 розробника. Ми відкривали дві версії тієї самої сторінки: сервер розробки `npx vite` і продакшн-збірку, відкриту через
 `npx vite preview`. Біля кожного числа сказано, де його отримано. Вікна Chrome DevTools ми не відкривали, а консоль
 читали як дані.
 
 Практика дня робить те саме у вашому застосунку. Щоб не показувати розв'язку, лекція бере інший об'єкт: сторінку
 велосипедного маршруту.
+
+Приклади цієї лекції можна запустити самому. Вони лежать у теці `spa/src/lab/f2-d08/`. Сама тека є сторінкою для
+браузера: у ній лежать `index.html` і `main.tsx`, а параметр адреси `?case=` обирає, який випадок покаже сторінка.
+Підтека `static/` є другою сторінкою, такою самою, але з графіком, імпортованим звичайним `import`. Файли з
+закінченням `.test.tsx` і `.test.jsx` запускає Vitest, а файли з закінченням `.mjs` виконує Node. Скриптам із
+браузером потрібен Chrome, запущений із відкритим протоколом інструментів розробника, як пояснила лекція
+«`useTransition` і перший замір INP». Над кожним прикладом стоїть команда, яка його запускає, і тека, з якої її
+виконують. Коли ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f2-d08/` разом із теками
+збірок усередині неї. Практика дня лежить в іншій теці, `spa/src/lessons/f2-d08/`, і від цього не постраждає.
+
+Сторінки для браузера дають такі команди, з теки `spa`. Перша запускає сервер розробки. Дві наступні збирають обидві
+сторінки, а дві останні відкривають ці збірки через `vite preview`. Кожен сервер займає свій термінал, тому сервер
+розробки й два сервери `vite preview` запускають у трьох окремих терміналах:
+
+```bash
+npx vite src/lab/f2-d08 --config src/lab/f2-d08/lab.config.ts --port 5281
+npx vite build src/lab/f2-d08 --config src/lab/f2-d08/lab.config.ts --outDir dist-lazy
+npx vite build src/lab/f2-d08/static --config src/lab/f2-d08/lab.config.ts --outDir dist-static
+npx vite preview src/lab/f2-d08 --config src/lab/f2-d08/lab.config.ts --outDir dist-lazy --port 5282
+npx vite preview src/lab/f2-d08/static --config src/lab/f2-d08/lab.config.ts --outDir dist-static --port 5283
+```
+
+Файл `spa/src/lab/f2-d08/lab.config.ts`:
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// Налаштування лабораторії: та сама конфігурація служить серверу розробки, збірці й тестам.
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.ts',
+  },
+})
+```
+
+Файл `spa/src/lab/f2-d08/index.html`, у підтеці `static/` лежить такий самий:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
 
 **Після лекції ви зможете пояснити:**
 
@@ -29,24 +74,25 @@ Vitest 5.1.0 із середовищем jsdom 31.0.0. **jsdom** є бібліо
 
 ## Як читати цю лекцію
 
-Лекція довга, тому її поділено на три частини. Кожна частина розрахована на один підхід. Між частинами можна
+Лекція довга, тому її поділено на чотири частини. Кожна частина розрахована на один підхід. Між частинами можна
 зупинитися на годину чи на день: кожна наступна починає з кількох речень про те, що з попередніх для неї потрібне.
-Перші дві частини закінчуються розділом «Що винести з частини» з кількома твердженнями, які варто забрати з собою, і
-короткою зупинкою із запитаннями лише за цією частиною. Третя частина закінчується запитаннями за всю лекцію.
+Перші три частини закінчуються розділом «Що винести з частини» з кількома твердженнями, які варто забрати з собою, і
+короткою зупинкою із запитаннями лише за цією частиною. Четверта частина закінчується запитаннями за всю лекцію.
 
 Час у таблиці пораховано за обсягом тексту, по тисячі символів за хвилину, з округленням до п'яти хвилин угору. У час
-першої частини входить вступ лекції і цей розділ, у час третьої розділи від «Перевірте себе» до кінця. Запуск коду з
+першої частини входить вступ лекції і цей розділ, у час четвертої розділи від «Перевірте себе» до кінця. Запуск коду з
 лекції іде понад цей час.
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Код, що приходить пізніше | дві неприємності на сторінці маршруту; динамічний імпорт і `lazy`; що означає «чекати» і що робить `<Suspense>`; одне завантаження крок за кроком; замір у браузері; що ще змушує межу чекати; де ставити межі; коли вміст уже показано; три застереження | 35 хвилин | винести важкий компонент у `lazy` під межу `<Suspense>`, поміряти виграш на збірці і не сховати вже показаний вміст |
-| 2 | Межа помилок | клас у JavaScript у потрібному обсязі; компонент-клас у React; що робить межа помилок і її два методи; одна помилка крок за кроком; що межа ловить, а що ні; `try/catch` у рендері й в обробнику; скільки меж і де | 30 хвилин | написати власну межу помилок класом, поставити її навколо частини сторінки і передбачити, яку помилку вона зловить |
-| 3 | Куди React повідомляє про помилки | три параметри `createRoot`; що друкує React без ваших обробників; ваші обробники замість типових; відновлювані помилки; стек компонентів і стек власників; куди підключають збирач помилок; що записати в журнал; запитання за всю лекцію | 25 хвилин | підключити `onCaughtError` і `onUncaughtError` і прочитати стек компонентів у розробці й у збірці |
+| 1 | Код, що приходить пізніше | дві неприємності на сторінці маршруту; динамічний імпорт і `lazy`; що означає «чекати» і що робить `<Suspense>`; одне завантаження крок за кроком; замір у браузері й на збірці | 45 хвилин | винести важкий компонент у `lazy` під межу `<Suspense>` і поміряти виграш на збірці |
+| 2 | Межі `<Suspense>` на сторінці | що ще змушує межу чекати; де ставити межі; коли вміст уже показано; три застереження | 15 хвилин | розставити межі за порядком появи частин і не сховати вже показаний вміст |
+| 3 | Межа помилок | клас у JavaScript у потрібному обсязі; компонент-клас у React; що робить межа помилок і її два методи; одна помилка крок за кроком; що межа ловить, а що ні; `try/catch` у рендері й в обробнику; скільки меж і де | 40 хвилин | написати власну межу помилок класом, поставити її навколо частини сторінки і передбачити, яку помилку вона зловить |
+| 4 | Куди React повідомляє про помилки | три параметри `createRoot`; що друкує React без ваших обробників; ваші обробники замість типових; відновлювані помилки; стек компонентів і стек власників; куди підключають збирач помилок; що записати в журнал; запитання за всю лекцію | 30 хвилин | підключити `onCaughtError` і `onUncaughtError` і прочитати стек компонентів у розробці й у збірці |
 
-**Разом на всю лекцію:** 90 хвилин.
+**Разом на всю лекцію:** 130 хвилин.
 
-## Частина 1 з 3. Код, що приходить пізніше
+## Частина 1 з 4. Код, що приходить пізніше
 
 Ця частина починає зі сторінки велосипедного маршруту, яка має дві неприємності: важкий графік завжди вантажиться
 одразу, а одна зупинка без координат прибирає з екрана всю сторінку. Тут ви розв'яжете першу: код графіка приходитиме
@@ -61,8 +107,9 @@ Vitest 5.1.0 із середовищем jsdom 31.0.0. **jsdom** є бібліо
 
 Дані маршруту приходять із сервера. Ось як вони виглядають у коді досліду:
 
+Файл `spa/src/lab/f2-d08/route.ts`:
+
 ```ts
-// route.ts
 export type Stop = {
   name: string
   km: number
@@ -82,8 +129,12 @@ export const BROKEN_STOPS: Stop[] = STOPS.map((s, i) => (i === 2 ? { ...s, coord
 
 Список зупинок написав колега, який вважав, що координати є завжди:
 
+Файл `spa/src/lab/f2-d08/StopList.tsx`:
+
 ```tsx
-// StopList.tsx
+import type { Stop } from './route'
+import { note } from './log'
+
 function StopRow({ stop }: { stop: Stop }) {
   note(`рендер StopRow ${stop.name}`) // рядок заміру: записує кожен виклик у журнал досліду
   // Якщо coords дорівнює null, рядок нижче кидає TypeError під час рендеру.
@@ -109,41 +160,156 @@ export function StopList({ stops }: { stops: Stop[] }) {
 Знак оклику після `stop.coords` є записом TypeScript, який каже компілятору: «повір, тут не `null`». Компілятор
 вірить і мовчить, але під час виконання значення лишається `null`. Функція `note` дописує рядок у звичайний масив поза
 React, а тест наприкінці друкує цей масив. Як і в попередніх днях, такий рядок заміру порушує чистоту компонента, і
-ми робимо це свідомо, щоб бачити кожен виклик.
+ми робимо це свідомо, щоб бачити кожен виклик. Функція `note` і масив `journal` лежать у файлі `log.ts`. Там же лежить
+функція `pause`, яка чекає задану кількість мілісекунд через `setTimeout`:
+
+Файл `spa/src/lab/f2-d08/log.ts`:
+
+```ts
+// Журнал досліду: звичайний масив поза React. Тести друкують його наприкінці.
+export const journal: string[] = []
+
+export function note(line: string) {
+  journal.push(line)
+}
+
+// Чекає задану кількість мілісекунд.
+export const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+```
 
 На цій сторінці є дві неприємності.
 
 **Перша неприємність стосується коду.** Збирач кладе весь код, імпортований звичайним `import`, у той файл, який
-браузер завантажує першим. Ми зібрали сторінку зі звичайним імпортом графіка командою `vite build`:
+браузер завантажує першим. Сторінка зі звичайним імпортом графіка лежить у підтеці `static/`. Її компонент показує
+графік після клацання на кнопку:
+
+Файл `spa/src/lab/f2-d08/static/StaticCase.tsx`:
+
+```tsx
+import { useState } from 'react'
+import ElevationChart from '../ElevationChart' // звичайний імпорт: код графіка йде в головний файл
+
+export function StaticCase() {
+  const [shown, setShown] = useState(false)
+  return (
+    <main>
+      <h1>Київ — Вишгород</h1>
+      <button id="show" onClick={() => setShown(true)}>
+        Показати графік висот
+      </button>
+      {shown && <ElevationChart />}
+    </main>
+  )
+}
+```
+
+Файл `static/main.tsx` лише передає цей компонент функції `startLab`, яка створює корінь React. Повний текст
+`startLab` покаже розділ «Що показав браузер»:
+
+Файл `spa/src/lab/f2-d08/static/main.tsx`:
+
+```tsx
+import { startLab } from '../start'
+import { StaticCase } from './StaticCase'
+
+startLab(<StaticCase />)
+```
+
+Ми зібрали цю сторінку командою `vite build`, з теки `spa`:
+
+```bash
+npx vite build src/lab/f2-d08/static --config src/lab/f2-d08/lab.config.ts --outDir dist-static
+```
+
+Ось рядки звіту збірки з файлами:
 
 ```text
-dist-lab-static/lab-static.html                  0.26 kB │ gzip:  0.21 kB
-dist-lab-static/assets/lab-static-ChzZFTtw.js  304.07 kB │ gzip: 96.84 kB
+src/lab/f2-d08/static/dist-static/index.html                  0.11 kB │ gzip:  0.12 kB
+src/lab/f2-d08/static/dist-static/assets/index-vhbH8-Dv.js  304.03 kB │ gzip: 93.31 kB
 ```
 
 Головний файл важить 304 кілобайти. З них близько 80 кілобайтів займає модуль графіка, який людина, можливо, ніколи
 не відкриє. Як читати такий звіт, пояснила лекція «Збірка, перший викот і журнал вимірів».
 
 **Друга неприємність стосується помилки.** Що стається, коли сервер надсилає зупинку без координат? Ми спершу показали
-сторінку з правильними даними, а потім з `BROKEN_STOPS`. Тест створив корінь React у jsdom і записав, що лишилося в
-документі:
+сторінку з правильними даними, а потім з `BROKEN_STOPS`. Досліди без браузера лежать у файлі `errors.test.tsx`. Ось
+його початок:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
 
 ```tsx
-const container = document.createElement('div')
-const root = createRoot(container)
-await act(async () => root.render(<Page stops={STOPS} guarded={false} />))
-// ...
-try {
-  await act(async () => root.render(<Page stops={BROKEN_STOPS} guarded={false} />))
-} catch (e) {
-  note(`act кинув: ${String(e)}`)
+/// <reference types="node" />
+import { act, lazy, Suspense, useEffect, useState, useTransition, type ErrorInfo, type ReactNode } from 'react'
+import { createRoot, type RootOptions } from 'react-dom/client'
+import { beforeEach, test } from 'vitest'
+import { journal, note } from './log'
+import { BROKEN_STOPS, STOPS, type Stop } from './route'
+import { RouteErrorBoundary } from './RouteErrorBoundary'
+import { StopList } from './StopList'
+import { TryCatchPage } from './TryCatchPage'
+
+// Прапорець каже React, що тест виконує роботу всередині act; без нього React друкує попередження.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+// Склеює рядки стека компонентів через косу риску, щоб вони вмістилися в один рядок журналу.
+const stack = (info: ErrorInfo) =>
+  (info.componentStack ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(' / ')
+
+// Обробники помилок кореня. Що вони роблять, пояснює частина 4 лекції.
+const rootOptions: RootOptions = {
+  onCaughtError: (error, info) => note(`onCaughtError: ${String(error)} | стек: ${stack(info)}`),
+  onUncaughtError: (error, info) => note(`onUncaughtError: ${String(error)} | стек: ${stack(info)}`),
 }
-note(`документ після: "${container.textContent}", innerHTML="${container.innerHTML}"`)
+
+// Друкує журнал, замінивши шлях до теки проєкту на «…/spa», щоб рядки не залежали від комп'ютера.
+const printJournal = () => console.log(journal.join('\n').replaceAll(process.cwd(), '…/spa'))
+
+beforeEach(() => {
+  journal.length = 0
+})
+```
+
+Перший рядок підключає типи Node, бо файл звертається до `process.cwd()`, тобто до теки, з якої запущено Vitest.
+Прапорець `IS_REACT_ACT_ENVIRONMENT` каже React, що тест виконує свою роботу всередині функції `act`, про яку нижче.
+Без нього React друкує попередження в кожному тесті. Функція `stack` і об'єкт `rootOptions` знадобляться в частинах 3
+і 4. Функція `printJournal` друкує журнал і замінює шлях до теки проєкту на `…/spa`, щоб вивід не залежав від
+комп'ютера. Функція `beforeEach` з Vitest очищає журнал перед кожним тестом.
+
+Тест створив корінь React у jsdom і записав, що лишилося в документі:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
+
+```tsx
+test('помилка без межі', async () => {
+  const container = document.createElement('div')
+  const root = createRoot(container, rootOptions)
+  await act(async () => root.render(<Page stops={STOPS} guarded={false} />))
+  journal.length = 0 // журнал першого, справного рендеру нам не потрібен
+  try {
+    await act(async () => root.render(<Page stops={BROKEN_STOPS} guarded={false} />))
+  } catch (e) {
+    note(`act кинув: ${String(e)}`)
+  }
+  note(`документ після: "${container.textContent}", innerHTML="${container.innerHTML}"`)
+  printJournal()
+})
 ```
 
 Функція `act` з пакета `react` чекає, поки React виконає всю роботу, заплановану всередині неї. Тести
 користуються нею, щоб перевіряти документ уже після рендеру. Компонент `Page` малює заголовок і список зупинок, а
-пропс `guarded` поки що дорівнює `false`. Тест надрукував:
+пропс `guarded` поки що дорівнює `false`. Рядок `journal.length = 0` після першого рендеру очищає журнал, бо справний
+рендер нам не цікавий. Лише цей тест запускає команда з теки `spa`:
+
+```bash
+npx vitest run src/lab/f2-d08/errors.test.tsx --config src/lab/f2-d08/lab.config.ts --disable-console-intercept -t "помилка без межі"
+```
+
+Параметр `-t` обирає тест за назвою, а `--disable-console-intercept` друкує вивід `console.log` без рамок Vitest.
+Тест надрукував:
 
 ```text
 рендер StopRow Поштова площа
@@ -174,7 +340,9 @@ React описує це правило на сторінці `Component`: якщ
 
 Компонент, проте, не можна просто покласти в обіцянку: React має знати, що малювати, ще до того, як модуль прийшов.
 Для цього існує функція `lazy`. Вона приймає функцію завантаження й повертає компонент, який можна рендерити як
-звичайний:
+звичайний. Ось як це виглядає в найпростішому вигляді.
+
+Уривок, окремо не запускається:
 
 ```tsx
 import { lazy } from 'react'
@@ -193,8 +361,9 @@ const ElevationChart = lazy(() => import('./ElevationChart'))
 
 Сам модуль графіка є звичайним компонентом з експортом за замовчуванням:
 
+Файл `spa/src/lab/f2-d08/ElevationChart.tsx`:
+
 ```tsx
-// ElevationChart.tsx
 import { PROFILE } from './profile' // 6000 точок профілю висот: саме вони роблять модуль важким
 import { note } from './log'
 
@@ -215,6 +384,39 @@ export default function ElevationChart() {
   )
 }
 ```
+
+Масив `PROFILE` лежить у файлі `profile.ts`, у якому шість тисяч рядків чисел, тому ми його не друкуємо. Цей файл
+створює скрипт:
+
+Файл `spa/src/lab/f2-d08/make-profile.mjs`, запуск з теки `spa`: `node src/lab/f2-d08/make-profile.mjs`:
+
+```js
+// Створює файл profile.ts: профіль висот маршруту з 6000 точок [кілометр, висота в метрах].
+// Числа вигадані, але однакові при кожному запуску, бо в них немає випадковості.
+import { writeFileSync } from 'node:fs'
+
+const points = []
+for (let i = 0; i < 6000; i++) {
+  const km = i / 100 // від 0 до 59.99 км з кроком 10 метрів
+  const ele = 181 + 36 * Math.sin(km / 6) + 19 * Math.sin(km / 1.7)
+  points.push(`[${km.toFixed(2)}, ${ele.toFixed(1)}]`)
+}
+const text = `// Створено скриптом make-profile.mjs. Профіль висот: [кілометр, висота в метрах].
+export const PROFILE: [number, number][] = [
+${points.join(',\n')},
+]
+`
+writeFileSync(new URL('./profile.ts', import.meta.url), text)
+console.log(`profile.ts: ${points.length} точок, ${text.length} символів`)
+```
+
+Скрипт надрукував:
+
+```text
+profile.ts: 6000 точок, 95130 символів
+```
+
+Ці дев'яносто п'ять тисяч символів чисел і роблять модуль графіка важким.
 
 ### Що означає «чекати»
 
@@ -238,8 +440,17 @@ export default function ElevationChart() {
 Щоб побачити кожен крок, ми поставили між React і модулем «ворота»: функція завантаження чекає, поки тест не відчинить
 їх викликом `open()`. Так тест сам вирішує, коли модуль «прийде з мережі».
 
+Файл `spa/src/lab/f2-d08/lazy.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d08/lazy.test.tsx --config src/lab/f2-d08/lab.config.ts --disable-console-intercept`:
+
 ```tsx
-// lazy.test.tsx
+import { act, lazy, Suspense } from 'react'
+import { createRoot } from 'react-dom/client'
+import { test } from 'vitest'
+import { journal, note, pause } from './log'
+
+// Прапорець каже React, що тест виконує роботу всередині act; без нього React друкує попередження.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
 // Ворота: модуль графіка «прийде з мережі» лише тоді, коли тест викличе open().
 let open!: () => void
 const gate = new Promise<void>((resolve) => (open = resolve))
@@ -283,7 +494,7 @@ test('lazy під Suspense', async () => {
 })
 ```
 
-Функція `pause` чекає задану кількість мілісекунд через `setTimeout`. Тест надрукував:
+Тест надрукував:
 
 ```text
 рендер RoutePage
@@ -314,10 +525,14 @@ React викликав load
 
 Тепер та сама ідея на справжній сторінці. Тут графік з'являється після клацання на кнопку «Показати графік висот»:
 
+Файл `spa/src/lab/f2-d08/LazyCase.tsx`:
+
 ```tsx
+import { lazy, Suspense, useState } from 'react'
+
 const ElevationChart = lazy(() => import('./ElevationChart'))
 
-function LazyCase() {
+export function LazyCase() {
   const [shown, setShown] = useState(false)
   return (
     <main>
@@ -335,91 +550,359 @@ function LazyCase() {
 }
 ```
 
-Збірка цієї сторінки дала вже два JS-файли замість одного:
+Файл `main.tsx` передає цей компонент функції `startLab`:
+
+Файл `spa/src/lab/f2-d08/main.tsx`:
+
+```tsx
+import { LazyCase } from './LazyCase'
+import { startLab } from './start'
+
+startLab(<LazyCase />)
+```
+
+Функцію `startLab` записано у файлі `start.tsx`. Вона створює корінь React, огортає сторінку в `<StrictMode>` і слухає
+подію `error` вікна. Що роблять ця подія і параметр адреси `h=custom`, пояснять частини 3 і 4. Компонент `Page` з
+файла `cases.tsx` обирає випадок за параметром `case`, а коли параметр дорівнює `chart` чи його немає, показує
+сторінку з графіком:
+
+Файл `spa/src/lab/f2-d08/start.tsx`:
+
+```tsx
+import { StrictMode, type ReactNode } from 'react'
+import { createRoot, type RootOptions } from 'react-dom/client'
+import { Page } from './cases'
+
+// Параметр адреси h=custom вмикає власні обробники помилок кореня.
+const params = new URLSearchParams(location.search)
+
+// Подія error вікна: браузер надсилає її, коли помилку ніхто не перехопив.
+window.addEventListener('error', (e) => console.log('[window error]', String(e.error)))
+
+export function startLab(chart: ReactNode) {
+  const options: RootOptions =
+    params.get('h') === 'custom'
+      ? {
+          onCaughtError: (error, info) => {
+            console.log('[onCaughtError]', String(error), '\n[componentStack]', info.componentStack)
+          },
+          onUncaughtError: (error, info) => {
+            console.log('[onUncaughtError]', String(error), '\n[componentStack]', info.componentStack)
+          },
+        }
+      : {}
+
+  createRoot(document.getElementById('root')!, options).render(
+    <StrictMode>
+      <Page chart={chart} />
+    </StrictMode>,
+  )
+}
+```
+
+Збірка цієї сторінки командою з теки `spa`
+
+```bash
+npx vite build src/lab/f2-d08 --config src/lab/f2-d08/lab.config.ts --outDir dist-lazy
+```
+
+дала вже два JS-файли замість одного:
 
 ```text
-dist-lab/lab.html                             0.25 kB │ gzip:  0.20 kB
-dist-lab/assets/ElevationChart-CF8fdrLW.js   81.55 kB │ gzip: 26.46 kB
-dist-lab/assets/lab-Cj0gU-rJ.js             224.29 kB │ gzip: 70.51 kB
+src/lab/f2-d08/dist-lazy/index.html                           0.11 kB │ gzip:  0.12 kB
+src/lab/f2-d08/dist-lazy/assets/ElevationChart-B5Z8sk4V.js   81.60 kB │ gzip: 23.01 kB
+src/lab/f2-d08/dist-lazy/assets/index-D_Xjr-p1.js           224.33 kB │ gzip: 70.66 kB
 ```
 
 Головний файл став легшим на 80 кілобайтів, а модуль графіка разом із профілем висот пішов в окремий чанк.
 
 Скрипт досліду відкривав сторінку в безголовому Chrome, уповільнював мережу командою протоколу
 `Network.emulateNetworkConditions` із затримкою 400 мс на кожен запит і пропускною здатністю 200 000 байтів на
-секунду, а потім клацав на кнопку. Він записував кожен запит до файла графіка і кожну зміну тексту сторінки:
+секунду, а потім клацав на кнопку. Він записував кожен запит до файла графіка і кожну зміну тексту сторінки. Скрипт
+складається з двох файлів. Перший, `cdp.mjs`, є маленьким клієнтом протоколу: він відкриває вкладку, виконує код на
+сторінці й клацає мишею:
+
+Файл `spa/src/lab/f2-d08/cdp.mjs`:
 
 ```js
-// Кожен запит, у шляху якого є ElevationChart чи profile, потрапляє в журнал з часом від відкриття скрипта.
-if (m.method === 'Network.requestWillBeSent') {
-  const u = new URL(m.params.request.url)
-  if (/ElevationChart|profile/.test(u.pathname)) out.push(`мережа +${Date.now() - t0} мс: ${u.pathname}`)
+// Мінімальний клієнт протоколу інструментів розробника для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+export const port = process.env.CDP_PORT ?? '9222'
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openTab() {
+  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id) pending.get(msg.id)?.(msg.result)
+    else listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) => new Promise((r) => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params })) })
+  const close = async () => { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`) }
+  return { send, close, on: (f) => listeners.push(f) }
 }
-// ...
-// Спостерігач змін DOM записує текст сторінки щоразу, коли він змінився, з часом від клацання.
-await evaluate(page, `window.__seen = []; new MutationObserver(() => {
-  const t = document.getElementById('root').textContent
-  if (window.__seen.at(-1)?.t !== t) window.__seen.push({ t, at: Math.round(performance.now()) })
-}).observe(document.getElementById('root'), { subtree: true, childList: true, characterData: true })`)
+
+// Виконує рядок коду на сторінці й повертає результат.
+export const evaluate = async (page, expression) =>
+  (await page.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value
+
+// Відкриває адресу й чекає події load сторінки.
+export async function navigate(page, url) {
+  const loaded = new Promise((r) => page.on((m) => m.method === 'Page.loadEventFired' && r()))
+  await page.send('Page.navigate', { url })
+  await loaded
+}
+
+// Справжнє клацання миші по центру елемента.
+export async function click(page, selector) {
+  const box = await evaluate(page, `(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+  await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y, button: 'left', clickCount: 1 })
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: box.x, y: box.y, button: 'left', clickCount: 1 })
+}
+
+export const browserName = async () => (await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).Browser
 ```
 
-Продакшн-збірка, відкрита через `vite preview`, надрукувала:
+Другий, `run.mjs`, відкриває сторінку з потрібним випадком і друкує все, що побачив:
+
+Файл `spa/src/lab/f2-d08/run.mjs`:
+
+```js
+// Відкриває сторінку лабораторії й друкує все, що потрапило в консоль, і текст сторінки наприкінці.
+// Виклик: node run.mjs АДРЕСА ВИПАДОК [custom], наприклад: node src/lab/f2-d08/run.mjs http://localhost:5281 click custom
+// Випадки: chart, boundary, noboundary, click, timer. Слово custom вмикає власні обробники кореня (h=custom).
+import { click, evaluate, navigate, openTab, sleep } from './cdp.mjs'
+
+const [base, kind, handlers] = process.argv.slice(2)
+const url = `${base}/?case=${kind}${handlers === 'custom' ? '&h=custom' : ''}`
+const page = await openTab()
+const out = []
+const t0 = Date.now()
+
+// Підставляє аргументи в шаблони %o і %s так, як це робить консоль Chrome.
+const text = (a) => (a.type === 'string' ? a.value : (a.description ?? String(a.value)))
+// Прибирає зі стека рядки, що ведуть у node_modules, тобто у вихідний код React.
+const short = (s) => s.split('\n').filter((l) => !l.includes('node_modules')).join('\n')
+function format(args) {
+  if (args[0]?.type !== 'string' || !/%[os]/.test(args[0].value)) return args.map((a) => short(text(a))).join(' ')
+  let i = 1
+  const head = args[0].value.replace(/%[os]/g, () => short(text(args[i++] ?? { type: 'string', value: '' })))
+  return [head, ...args.slice(i).map((a) => short(text(a)))].join(' ')
+}
+
+// Службові рядки Vite і пораду встановити React DevTools пропускаємо: вони є на кожній сторінці розробки.
+const service = (line) => line.startsWith('console.debug: [vite]') || line.includes('Download the React DevTools')
+
+page.on((m) => {
+  if (m.method === 'Runtime.consoleAPICalled') {
+    const line = `console.${m.params.type}: ${format(m.params.args)}`
+    if (!service(line)) out.push(line)
+  }
+  if (m.method === 'Runtime.exceptionThrown') {
+    const d = m.params.exceptionDetails
+    out.push(`exception: ${d.text} ${(d.exception?.description ?? '').split('\n')[0]}`)
+  }
+  // Кожен запит, у шляху якого є ElevationChart чи profile, потрапляє в журнал з часом від початку скрипта.
+  if (m.method === 'Network.requestWillBeSent') {
+    const u = new URL(m.params.request.url)
+    if (/ElevationChart|profile/.test(u.pathname)) out.push(`мережа +${Date.now() - t0} мс: ${u.pathname}`)
+  }
+})
+await page.send('Runtime.enable')
+await page.send('Page.enable')
+await page.send('Network.enable')
+
+if (kind === 'chart') {
+  // Повільна мережа: 400 мс затримки на кожен запит і 200 000 байтів на секунду.
+  await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+  await page.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 200000, uploadThroughput: 200000 })
+}
+await navigate(page, url)
+await sleep(300)
+const root = () => evaluate(page, `document.getElementById('root').textContent`)
+
+if (kind === 'chart') {
+  out.push(`до клацання: ${await root()}`)
+  // Спостерігач змін DOM записує текст сторінки щоразу, коли він змінився, з часом від клацання.
+  await evaluate(page, `window.__seen = []; new MutationObserver(() => {
+    const t = document.getElementById('root').textContent
+    if (window.__seen.at(-1)?.t !== t) window.__seen.push({ t, at: performance.now() })
+  }).observe(document.getElementById('root'), { subtree: true, childList: true, characterData: true })`)
+  out.push(`клацання +${Date.now() - t0} мс`)
+  const clickedAt = await evaluate(page, 'performance.now()')
+  await click(page, '#show')
+  await sleep(5000)
+  for (const s of await evaluate(page, 'window.__seen')) {
+    out.push(`документ через ${Math.round(s.at - clickedAt)} мс після клацання: ${s.t}`)
+  }
+} else {
+  if (kind === 'click') await click(page, '#export')
+  await sleep(500)
+  out.push(`документ наприкінці: "${await root()}"`)
+}
+console.log(out.join('\n'))
+await page.close()
+```
+
+Продакшн-збірка, відкрита через `vite preview`, на команду `node src/lab/f2-d08/run.mjs http://localhost:5282 chart` з теки
+`spa` надрукувала:
 
 ```text
 до клацання: Київ — ВишгородПоказати графік висот
-клацання +894 мс
-мережа +899 мс: /assets/ElevationChart-CF8fdrLW.js
-документ через 5 мс після клацання: Київ — ВишгородПоказати графік висотЗавантажую графік…
-документ через 545 мс після клацання: Київ — ВишгородПоказати графік висотНайвища точка: 235 м
+клацання +1520 мс
+мережа +1533 мс: /assets/ElevationChart-B5Z8sk4V.js
+документ через 11 мс після клацання: Київ — ВишгородПоказати графік висотЗавантажую графік…
+документ через 538 мс після клацання: Київ — ВишгородПоказати графік висотНайвища точка: 235 м
 ```
 
-Сервер розробки з тими самими налаштуваннями мережі надрукував:
+Сервер розробки з тими самими налаштуваннями мережі на команду `node src/lab/f2-d08/run.mjs http://localhost:5281 chart`
+надрукував:
 
 ```text
 до клацання: Київ — ВишгородПоказати графік висот
-клацання +979 мс
-мережа +986 мс: /src/lab/ElevationChart.tsx
-мережа +1426 мс: /src/lab/profile.ts
-документ через 7 мс після клацання: Київ — ВишгородПоказати графік висотЗавантажую графік…
-документ через 2785 мс після клацання: Київ — ВишгородПоказати графік висотНайвища точка: 235 м
+клацання +20369 мс
+мережа +20388 мс: /ElevationChart.tsx
+мережа +20821 мс: /profile.ts
+документ через 16 мс після клацання: Київ — ВишгородПоказати графік висотЗавантажую графік…
+документ через 2832 мс після клацання: Київ — ВишгородПоказати графік висотНайвища точка: 235 м
+```
+
+Сторінка зі звичайним імпортом на команду `node src/lab/f2-d08/run.mjs http://localhost:5283 chart` надрукувала:
+
+```text
+до клацання: Київ — ВишгородПоказати графік висот
+клацання +1620 мс
+документ через 16 мс після клацання: Київ — ВишгородПоказати графік висотНайвища точка: 235 м
 ```
 
 Розберімо, що це означає.
 
-- **Код графіка не завантажувався, поки людина не клацнула.** Перший запит до файла графіка пішов через 5 мс після
+- **Код графіка не завантажувався, поки людина не клацнула.** Перший запит до файла графіка пішов через 13 мс після
   клацання, а до клацання запитів не було.
-- **Запасний вміст з'явився одразу.** Через 5–7 мс після клацання сторінка вже показувала «Завантажую графік…».
+- **Запасний вміст з'явився одразу.** Через 11 мс у збірці й через 16 мс на сервері розробки сторінка вже показувала
+  «Завантажую графік…».
 - **Продакшн-збірка і сервер розробки поводяться по-різному.** Збірка віддала графік одним файлом, і він з'явився
-  через 545 мс. Сервер розробки віддає кожен модуль окремим запитом: браузер спершу отримав `ElevationChart.tsx`,
-  побачив у ньому імпорт `profile.ts` і лише тоді попросив другий файл. Тому графік з'явився через 2785 мс. Цей час
-  нічого не каже про вашу збірку, і поміряти виграш від `lazy` у режимі розробки не можна.
+  через 538 мс. Сервер розробки віддає кожен модуль окремим запитом: браузер спершу отримав `ElevationChart.tsx`,
+  побачив у ньому імпорт `profile.ts` і лише тоді попросив другий файл. Тому графік з'явився через 2832 мс. Навіть сама
+  сторінка розробки відкривалася на такій мережі понад 20 секунд: скрипт клацнув лише на 20 369-й мілісекунді, бо
+  сервер розробки віддає нестиснутий React багатьма окремими запитами. Ці часи нічого не кажуть про вашу збірку, і
+  поміряти виграш від `lazy` у режимі розробки не можна.
+- **Без `lazy` чекати після клацання не треба.** Сторінка зі звичайним імпортом показала графік через 16 мс після
+  клацання й без запасного вмісту, бо код графіка прийшов разом із головним файлом.
 
 Головне правило фази каже, що оптимізацію спершу міряють. Ми поміряли **FCP**, тобто момент, коли браузер уперше
-намалював текст сторінки, для обох збірок. Скрипт відкривав сторінку п'ять разів у новому браузері з вимкненим кешем і
-тим самим уповільненням мережі, а потім читав запис `first-contentful-paint`:
+намалював текст сторінки, для обох збірок. Скрипт `fcp.mjs` відкривав сторінку п'ять разів, щоразу в новій вкладці з
+вимкненим кешем і тим самим уповільненням мережі, а потім читав запис `first-contentful-paint`. Другий аргумент скрипта
+задає уповільнення процесора:
+
+Файл `spa/src/lab/f2-d08/fcp.mjs`:
 
 ```js
-await page.send('Network.setCacheDisabled', { cacheDisabled: true })
-await page.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 200000, uploadThroughput: 200000 })
-await navigate(browser, page, url)
-await sleep(500)
-const fcp = await evaluate(page, `performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null`)
+// Міряє FCP сторінки п'ять разів, щоразу в новій вкладці з вимкненим кешем і повільною мережею.
+// Виклик: node fcp.mjs АДРЕСА [УПОВІЛЬНЕННЯ_ПРОЦЕСОРА], наприклад:
+//   node src/lab/f2-d08/fcp.mjs "http://localhost:5282/?case=chart" 4
+import { evaluate, navigate, openTab, sleep } from './cdp.mjs'
+
+const [url, cpu = '1'] = process.argv.slice(2)
+const runs = []
+for (let i = 0; i < 5; i++) {
+  const page = await openTab()
+  await page.send('Page.enable')
+  await page.send('Network.enable')
+  await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+  await page.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 200000, uploadThroughput: 200000 })
+  // Уповільнення процесора: 1 означає звичайну швидкість, 4 означає «учетверо повільніше».
+  await page.send('Emulation.setCPUThrottlingRate', { rate: Number(cpu) })
+  await navigate(page, url)
+  await sleep(500)
+  const fcp = await evaluate(page, `performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null`)
+  runs.push(Math.round(fcp))
+  await page.close()
+}
+const sorted = [...runs].sort((a, b) => a - b)
+console.log(`${url} | процесор ×${cpu} | FCP, мс: ${sorted.join(' ')} | медіана ${sorted[2]}`)
 ```
+
+Чотири команди з теки `spa` поміряли обидві збірки, спершу зі звичайною швидкістю процесора, потім з учетверо
+повільнішим:
+
+```bash
+node src/lab/f2-d08/fcp.mjs "http://localhost:5283/?case=chart" 1
+node src/lab/f2-d08/fcp.mjs "http://localhost:5282/?case=chart" 1
+node src/lab/f2-d08/fcp.mjs "http://localhost:5283/?case=chart" 4
+node src/lab/f2-d08/fcp.mjs "http://localhost:5282/?case=chart" 4
+```
+
+Вони надрукували:
 
 ```text
-http://localhost:5283/lab-static.html?case=lazy | FCP, мс: 1344 1348 1352 1352 1360 | медіана 1352
-http://localhost:5282/lab.html?case=lazy | FCP, мс: 1216 1224 1224 1240 1296 | медіана 1224
+http://localhost:5283/?case=chart | процесор ×1 | FCP, мс: 1300 1304 1304 1304 1308 | медіана 1304
+http://localhost:5282/?case=chart | процесор ×1 | FCP, мс: 1180 1180 1180 1192 1196 | медіана 1180
+http://localhost:5283/?case=chart | процесор ×4 | FCP, мс: 1348 1348 1348 1356 1376 | медіана 1348
+http://localhost:5282/?case=chart | процесор ×4 | FCP, мс: 1232 1232 1236 1240 1244 | медіана 1236
 ```
 
-З уповільненням процесора в чотири рази медіани були 1444 мс для звичайного імпорту і 1304 мс для `lazy`. Отже, на
-повільній мережі сторінка з лінивим графіком малюється приблизно на 130 мс раніше, а платою за це є пів секунди
-очікування графіка після клацання. Сервер `vite preview` стискає файли JavaScript методом gzip, перш ніж віддати їх
-браузеру, тому мережею йшли байти з другої колонки звіту збірки, тієї, що позначена `gzip`. Ця різниця сходиться з
-FCP: головний файл з лінивим графіком легший на 26 кБ після стиснення, а за швидкості 200 000 байтів на секунду 26 кБ
-передаються приблизно за 130 мс.
+Порт 5283 належить сторінці зі звичайним імпортом, порт 5282 сторінці з `lazy`. Отже, на повільній мережі сторінка з
+лінивим графіком малюється приблизно на 120 мс раніше: на 124 мс зі звичайним процесором і на 112 мс з повільним.
+Платою за це є пів секунди очікування графіка після клацання. Сервер `vite preview` стискає файли JavaScript методом
+gzip, перш ніж віддати їх браузеру, тому мережею йшли байти з другої колонки звіту збірки, тієї, що позначена `gzip`.
+Ця різниця сходиться з FCP: головний файл з лінивим графіком легший майже на 23 кБ після стиснення, 70.66 проти 93.31,
+а за швидкості 200 000 байтів на секунду 23 кБ передаються приблизно за 113 мс.
 
 Такий виграш вартий зусиль, лише якщо важкий модуль потрібен не всім і не одразу. Компонент, який видно на кожному
 відкритті сторінки, ледачим робити немає сенсу: людина однаково чекатиме його, тільки тепер ще й через окремий запит.
+
+## Що винести з частини 1
+
+- `lazy` приймає функцію з динамічним імпортом і повертає компонент. React викликає її при першому рендері й
+  запам'ятовує результат.
+- Компонент, модуль якого ще не прийшов, чекає, а найближча межа `<Suspense>` показує свій `fallback`.
+- Коли модуль прийшов, React повторює рендер лише вмісту межі.
+- `lazy` зменшує головний файл, але виграш міряють на збірці: сервер розробки віддає модулі окремими запитами.
+
+## Зупинка після частини 1: перевірте себе
+
+**1. Коли React уперше викликає функцію завантаження, передану в `lazy`?**
+
+<details><summary>Відповідь</summary>
+
+Коли вперше рендерить ледачий компонент. Після цього він запам'ятовує обіцянку й результат і вдруге не викликає.
+
+</details>
+
+**2. Людина клацнула на кнопку, яка вперше показує ледачий графік. Що вона бачить, поки модуль графіка йде мережею?**
+
+<details><summary>Відповідь</summary>
+
+Вона бачить запасний вміст найближчої межі `<Suspense>`. У нашому замірі на продакшн-збірці напис «Завантажую графік…»
+з'явився через 11 мс після клацання, а графік через 538 мс.
+
+</details>
+
+**3. Чому виграш від `lazy` не міряють на сервері розробки?**
+
+<details><summary>Відповідь</summary>
+
+Сервер розробки віддає кожен модуль окремим нестиснутим запитом. У нашому замірі графік на ньому з'явився через 2832 мс
+проти 538 мс у збірці, а сама сторінка відкривалася понад 20 секунд. Ці часи нічого не кажуть про збірку, яку
+отримають люди, тому міряють продакшн-збірку.
+
+</details>
+
+## Частина 2 з 4. Межі `<Suspense>` на сторінці
+
+Перша частина показала, як `lazy` і `<Suspense>` відкладають код графіка і що людина бачить, поки він іде мережею. Ця
+частина пояснює, що ще змушує межу чекати, де ставити межі і що стається з уже показаним вмістом, коли він знову
+починає чекати.
+
+## Як поводиться межа `<Suspense>`
 
 ### Що ще змушує межу чекати
 
@@ -432,7 +915,9 @@ FCP: головний файл з лінивим графіком легший �
   тобто «вміють чекати разом із Suspense», роблять саме це: тримають кеш обіцянок і викликають `use`.
 
 Ось приклад з довідника, де компонент альбомів читає дані через `use`. Він ілюструє, як виглядає таке читання, а не
-те, як завантажувати дані у вашому застосунку:
+те, як завантажувати дані у вашому застосунку. Розбір читання запускає цей приклад повністю й показує, що він друкує.
+
+Уривок, окремо не запускається:
 
 ```js
 // Albums.js, приклад зі сторінки <Suspense>
@@ -461,7 +946,10 @@ export default function Albums({ artistId }) {
 час анімацій. Їх ви зустрінете у фазі 4.
 
 Важливо й те, чого в переліку немає. Перше застереження сторінки каже, що `<Suspense>` не помічає запитів, зроблених в
-ефекті чи в обробнику події. На сторінці є приклад, де альбоми завантажуються в `useEffect`:
+ефекті чи в обробнику події. На сторінці є приклад, де альбоми завантажуються в `useEffect`. Ось його частина з
+ефектом.
+
+Уривок, окремо не запускається:
 
 ```js
 // EffectAlbums.js, приклад зі сторінки <Suspense>
@@ -482,7 +970,8 @@ useEffect(() => {
 ```
 
 Коментар наприкінці каже, що межа не бачить цього запиту, тому запасний вміст не з'являється, а список лишається
-порожнім, поки дані не прийдуть. Компонент тут нічого не чекає: він рендериться одразу з порожнім масивом. Отже,
+порожнім, поки дані не прийдуть. Компонент тут нічого не чекає: він рендериться одразу з порожнім масивом. Розбір
+читання запускає й цей приклад: одразу після клацання на сторінці стоїть лише заголовок, без напису «Loading...». Отже,
 `<Suspense>` не замінює станів «завантаження» з лекції «Стан як набір станів екрана», якщо дані приходять через ефект.
 
 ### Де ставити межі
@@ -490,7 +979,9 @@ useEffect(() => {
 Межа `<Suspense>` діє на все, що стоїть усередині неї, як на одне ціле. Розділ `Revealing content together at once`
 пояснює це так: якщо всередині межі чекає хоч один компонент, запасний вміст заміщує всіх, а коли все готове, усе
 з'являється разом. Якщо частина має з'являтися окремо, їй дають власну межу. Розділ `Revealing nested content as it
-loads` показує вкладені межі:
+loads` показує вкладені межі.
+
+Уривок, окремо не запускається:
 
 ```js
 // приклад зі сторінки <Suspense>
@@ -518,9 +1009,38 @@ loads` показує вкладені межі:
 це зробити. Уявіть вкладки «Карта» та «Фото», кожна в окремому лінивому модулі, під однією межею. Карта вже показана.
 Людина перемикається на фото, а модуль фото ще не прийшов. Що має бачити людина: стару карту чи запасний вміст?
 
-Ми зробили три кнопки, які перемикають вкладку по-різному:
+Ми зробили кнопку «Карта» і три кнопки, які перемикають вкладку на фото по-різному. Модуль фото знову стоїть за
+воротами, а тест натискає кнопки по черзі й друкує кожен абзац документа. Абзац, схований стилем, тест позначає словом
+«[сховано]». Функцію `flushSync` дає пакет `react-dom`, як показала лекція «Пакетування оновлень»:
+
+Файл `spa/src/lab/f2-d08/tabs.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f2-d08/tabs.test.tsx --config src/lab/f2-d08/lab.config.ts --disable-console-intercept`:
 
 ```tsx
+import { act, lazy, startTransition, Suspense, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+import { test } from 'vitest'
+import { journal, note, pause } from './log'
+
+// Прапорець каже React, що тест виконує роботу всередині act; без нього React друкує попередження.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+type Tab = 'map' | 'photos'
+
+function MapTab() {
+  return <p>Вкладка: карта</p>
+}
+
+// Ворота: модуль вкладки фото «прийде з мережі» лише тоді, коли тест викличе open().
+let open!: () => void
+const gate = new Promise<void>((resolve) => (open = resolve))
+
+const PhotosTab = lazy(async () => {
+  note('React викликав load вкладки фото')
+  await gate
+  return { default: () => <p>Вкладка: фото</p> }
+})
+
 function Tabs() {
   const [tab, setTab] = useState<Tab>('map')
   return (
@@ -537,27 +1057,36 @@ function Tabs() {
     </>
   )
 }
-```
 
-Модуль фото знову стоїть за воротами, а тест натискає кнопки по черзі й друкує кожен абзац документа. Абзац, схований
-стилем, тест позначає словом «[сховано]»:
+test('показаний вміст і запасний', async () => {
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  // Абзац, схований стилем, позначаємо словом «[сховано]».
+  const shown = () =>
+    [...container.querySelectorAll('p')]
+      .map((p) => (p.style.display ? `[сховано] ${p.textContent}` : p.textContent))
+      .join(' + ')
+  const click = (id: string) => act(async () => container.querySelector<HTMLButtonElement>(`#${id}`)!.click())
 
-```tsx
-const shown = () =>
-  [...container.querySelectorAll('p')]
-    .map((p) => (p.style.display ? `[сховано] ${p.textContent}` : p.textContent))
-    .join(' + ')
-// ...
-await click('photos-transition')
-note(`фото в переході: ${shown()}`)
-await click('map')
-await click('photos-urgent')
-note(`фото терміново: ${shown()}`)
-note(`розмітка: ${container.innerHTML.replace(/<button.*<\/button>/, '')}`)
-await click('map')
-note(`назад до карти: ${shown()}`)
-await click('photos-sync')
-note(`фото через flushSync: ${shown()}`)
+  await act(async () => root.render(<Tabs />))
+  note(`перший показ: ${shown()}`)
+  await click('photos-transition')
+  note(`фото в переході: ${shown()}`)
+  await click('map')
+  await click('photos-urgent')
+  note(`фото терміново: ${shown()}`)
+  note(`розмітка: ${container.innerHTML.replace(/<button.*<\/button>/, '')}`)
+  await click('map')
+  note(`назад до карти: ${shown()}`)
+  await click('photos-sync')
+  note(`фото через flushSync: ${shown()}`)
+  await act(async () => {
+    open()
+    await pause(50)
+  })
+  note(`модуль прийшов: ${shown()}`)
+  console.log(journal.join('\n'))
+})
 ```
 
 Vitest у jsdom надрукував:
@@ -604,23 +1133,21 @@ React викликав load вкладки фото
   виконує функції прибирання цих ефектів, а коли показує вміст знову, запускає ефекти заново. Так код, який міряє
   розміри, не міряє схованого елемента.
 
-## Що винести з частини 1
+## Що винести з частини 2
 
-- `lazy` приймає функцію з динамічним імпортом і повертає компонент. React викликає її при першому рендері й
-  запам'ятовує результат.
-- Компонент, модуль якого ще не прийшов, чекає, а найближча межа `<Suspense>` показує свій `fallback`.
-- Коли модуль прийшов, React повторює рендер лише вмісту межі.
-- `lazy` зменшує головний файл, але виграш міряють на збірці: сервер розробки віддає модулі окремими запитами.
 - Межу активують ледачий код і обіцянка, прочитана функцією `use`. Запит в ефекті межа не помічає.
+- Усе всередині однієї межі з'являється разом. Частині, яка має з'являтися окремо, дають власну вкладену межу.
 - Термінове оновлення чи `flushSync` ховає вже показаний вміст за запасним, а перехід лишає старий вміст на екрані.
 
-## Зупинка після частини 1: перевірте себе
+## Зупинка після частини 2: перевірте себе
 
-**1. Коли React уперше викликає функцію завантаження, передану в `lazy`?**
+**1. Біографія й альбоми стоять в одній межі `<Suspense>`. Біографія вже готова, а альбоми ще вантажаться. Що бачить
+людина і як показати біографію раніше?**
 
 <details><summary>Відповідь</summary>
 
-Коли вперше рендерить ледачий компонент. Після цього він запам'ятовує обіцянку й результат і вдруге не викликає.
+Людина бачить запасний вміст межі замість обох частин, бо межа діє на все всередині неї як на одне ціле. Щоб біографія
+з'явилася раніше, альбоми ставлять у власну вкладену межу з окремим запасним вмістом.
 
 </details>
 
@@ -641,9 +1168,9 @@ React викликав load вкладки фото
 
 </details>
 
-## Частина 2 з 3. Межа помилок
+## Частина 3 з 4. Межа помилок
 
-Перша частина розв'язала неприємність із кодом графіка. Тепер друга: помилка в одному рядку списку прибирає з екрана
+Перші дві частини розв'язали неприємність із кодом графіка. Тепер друга: помилка в одному рядку списку прибирає з екрана
 всю сторінку. Компонент, який її ловить, React досі дає записати лише класом, тому частина починає з класів JavaScript
 у тому обсязі, який для цього потрібен.
 
@@ -658,8 +1185,9 @@ React ще не писали, а лекція «Значення й посила
 **Клас** є шаблоном, за яким оператор `new` створює об'єкти з однаковими полями й методами. Ось лічильник кілометрів
 велосипеда:
 
+Частина файла `spa/src/lab/f2-d08/classes.mjs`, окремо не запускається:
+
 ```js
-// classes.mjs
 class Odometer {
   km = 0 // поле класу: у кожного об'єкта своє
 
@@ -689,8 +1217,9 @@ console.log('ride у прототипі:', typeof Odometer.prototype.ride, '| fr
 console.log('fromTrip в об’єкта:', typeof mine.fromTrip)
 ```
 
+Весь файл запускає команда `node src/lab/f2-d08/classes.mjs` з теки `spa`. Ця частина надрукувала перші три рядки:
+
 ```text
-$ node classes.mjs
 Оля 21.9 | Петро 24.1
 ride у прототипі: function | fromTrip у класі: function
 fromTrip в об’єкта: undefined
@@ -707,7 +1236,9 @@ fromTrip в об’єкта: undefined
 - `static fromTrip(...)` є **статичним методом**. Він належить самому класу: його викликають як `Odometer.fromTrip`, а
   в об'єкта `mine` такого методу немає, і тому `typeof mine.fromTrip` дає `undefined`.
 
-Друга частина того самого файла показує, як один клас продовжує інший:
+Друга частина того самого файла показує, як один клас продовжує інший. Вона надрукувала останні два рядки виводу:
+
+Частина файла `spa/src/lab/f2-d08/classes.mjs`, окремо не запускається:
 
 ```js
 // extends: новий клас бере все від старого й додає своє. super(...) викликає конструктор батька.
@@ -756,7 +1287,9 @@ try {
 ### Компонент-клас у React
 
 React має вбудований клас `Component`. Ваш клас компонента продовжує його через `extends` і має метод `render`, який
-повертає JSX. Сторінка `Component` показує найпростіший приклад:
+повертає JSX. Сторінка `Component` показує найпростіший приклад.
+
+Уривок, окремо не запускається:
 
 ```js
 // приклад зі сторінки Component
@@ -799,7 +1332,10 @@ State>` каже компілятору, які поля мають `this.props`
 `error` не завжди є об'єктом `Error`. Через це в TypeScript його тип `unknown`, і перш ніж читати `error.message`,
 його звужують перевіркою `error instanceof Error`.
 
-Ось приклад межі зі сторінки `Component`, розділ `Catching rendering errors with an Error Boundary`:
+Ось приклад межі зі сторінки `Component`, розділ `Catching rendering errors with an Error Boundary`. Розбір читання
+запускає його й показує, що він друкує.
+
+Уривок, окремо не запускається:
 
 ```js
 // приклад зі сторінки Component
@@ -854,7 +1390,9 @@ class ErrorBoundary extends React.Component {
 - `render` повертає `this.props.fallback`, тобто запасний екран, переданий пропсом, або `this.props.children`, тобто
   звичайний вміст.
 
-Межу ставлять навколо частини дерева так само, як `<Suspense>`:
+Межу ставлять навколо частини дерева так само, як `<Suspense>`.
+
+Уривок, окремо не запускається:
 
 ```js
 <ErrorBoundary fallback={<p>Something went wrong</p>}>
@@ -864,8 +1402,9 @@ class ErrorBoundary extends React.Component {
 
 Для досліду ми написали власну межу на TypeScript. Вона робить те саме, але ще записує кожен виклик у журнал досліду:
 
+Файл `spa/src/lab/f2-d08/RouteErrorBoundary.tsx`:
+
 ```tsx
-// RouteErrorBoundary.tsx
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { note } from './log'
 
@@ -899,7 +1438,9 @@ export class RouteErrorBoundary extends Component<Props, State> {
 
 ### Простежимо одну помилку
 
-Тепер компонент `Page` отримує `guarded={true}` і огортає список зупинок межею:
+Компонент `Page` з файла `errors.test.tsx` огортає список зупинок межею, коли отримує `guarded={true}`:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
 
 ```tsx
 function Page({ stops, guarded }: { stops: Stop[]; guarded: boolean }) {
@@ -917,20 +1458,42 @@ function Page({ stops, guarded }: { stops: Stop[]; guarded: boolean }) {
 }
 ```
 
-Корінь цього разу отримав два параметри, про які докладно розповідає розділ «Куди React повідомляє про помилки».
-Зараз досить знати, що `onCaughtError` записує в журнал кожну помилку, яку зловила межа, разом зі стеком компонентів:
+Корінь отримує обробники з об'єкта `rootOptions` з початку файла. Про них докладно розповідає розділ «Куди React
+повідомляє про помилки». Зараз досить знати, що `onCaughtError` записує в журнал кожну помилку, яку зловила межа, разом
+зі стеком компонентів:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
 
 ```tsx
-const root = createRoot(container, {
+// Обробники помилок кореня. Що вони роблять, пояснює частина 4 лекції.
+const rootOptions: RootOptions = {
   onCaughtError: (error, info) => note(`onCaughtError: ${String(error)} | стек: ${stack(info)}`),
   onUncaughtError: (error, info) => note(`onUncaughtError: ${String(error)} | стек: ${stack(info)}`),
-})
-await act(async () => root.render(<Page stops={BROKEN_STOPS} guarded={true} />))
-note(`документ: ${container.textContent}`)
+}
 ```
 
-Функція `stack` склеює рядки стека через косу риску, щоб вони вмістилися в один рядок журналу. Тест надрукував таке.
-Довгий шлях до теки проєкту ми замінили на `…/spa`, решту лишили як є:
+Тест цього разу рендерить зламані зупинки з межею:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
+
+```tsx
+test('межа ловить помилку рендеру', async () => {
+  const container = document.createElement('div')
+  const root = createRoot(container, rootOptions)
+  await act(async () => root.render(<Page stops={BROKEN_STOPS} guarded={true} />))
+  note(`документ: ${container.textContent}`)
+  printJournal()
+})
+```
+
+Функція `stack` склеює рядки стека через косу риску, щоб вони вмістилися в один рядок журналу. Цей тест запускає
+команда з теки `spa`:
+
+```bash
+npx vitest run src/lab/f2-d08/errors.test.tsx --config src/lab/f2-d08/lab.config.ts --disable-console-intercept -t "межа ловить помилку рендеру"
+```
+
+Вона надрукувала таке:
 
 ```text
 рендер RouteErrorBoundary, hasError=false
@@ -945,15 +1508,15 @@ getDerivedStateFromError: TypeError: Cannot read properties of null (reading 'la
 рендер StopRow Гідропарк Вишгород
 getDerivedStateFromError: TypeError: Cannot read properties of null (reading 'lat')
 рендер RouteErrorBoundary, hasError=true
-onCaughtError: TypeError: Cannot read properties of null (reading 'lat') | стек: at StopRow (…/spa/src/lab/StopList.tsx:7:20) / at ol (<anonymous>) / at StopList (…/spa/src/lab/StopList.tsx:24:21) / at RouteErrorBoundary (…/spa/src/lab/RouteErrorBoundary.tsx:7:1) / at main (<anonymous>) / at Page (…/spa/src/lab/errors.test.tsx:44:17)
+onCaughtError: TypeError: Cannot read properties of null (reading 'lat') | стек: at StopRow (…/spa/src/lab/f2-d08/StopList.tsx:7:20) / at ol (<anonymous>) / at StopList (…/spa/src/lab/f2-d08/StopList.tsx:24:21) / at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1) / at main (<anonymous>) / at Page (…/spa/src/lab/f2-d08/errors.test.tsx:35:17)
 componentDidCatch: TypeError: Cannot read properties of null (reading 'lat')
 componentStack:
-    at StopRow (…/spa/src/lab/StopList.tsx:7:20)
+    at StopRow (…/spa/src/lab/f2-d08/StopList.tsx:7:20)
     at ol (<anonymous>)
-    at StopList (…/spa/src/lab/StopList.tsx:24:21)
-    at RouteErrorBoundary (…/spa/src/lab/RouteErrorBoundary.tsx:7:1)
+    at StopList (…/spa/src/lab/f2-d08/StopList.tsx:24:21)
+    at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
     at main (<anonymous>)
-    at Page (…/spa/src/lab/errors.test.tsx:44:17)
+    at Page (…/spa/src/lab/f2-d08/errors.test.tsx:35:17)
 документ: Київ — ВишгородЗупинки не вдалося показати.
 ```
 
@@ -990,9 +1553,22 @@ JavaScript, які викликали одна одну, зокрема внут
 Для асинхронного коду там же названо виняток: помилку у функції, переданій у `startTransition` з хука `useTransition`,
 межа ловить. Ми перевірили кожен пункт, крім серверного рендеру.
 
-**Помилка в обробнику клацання.** Кнопка експорту кидає помилку просто в `onClick`:
+**Помилка в обробнику клацання.** Кнопка експорту кидає помилку просто в `onClick`. Цей дослід іде в браузері, тому
+кнопка лежить у файлі `cases.tsx`, де зібрано всі випадки сторінки досліду. Компонент `Page` обирає випадок за
+параметром адреси `case`. Коли параметр дорівнює `click`, `Page` ставить кнопку всередину межі разом зі справним
+списком зупинок:
+
+Файл `spa/src/lab/f2-d08/cases.tsx`:
 
 ```tsx
+import { useEffect, type ReactNode } from 'react'
+import { BROKEN_STOPS, STOPS } from './route'
+import { RouteErrorBoundary } from './RouteErrorBoundary'
+import { StopList } from './StopList'
+
+// Параметр адреси case обирає випадок, який покаже сторінка.
+const params = new URLSearchParams(location.search)
+
 function ExportButton() {
   return (
     <button
@@ -1005,22 +1581,76 @@ function ExportButton() {
     </button>
   )
 }
+
+function Forecast() {
+  useEffect(() => {
+    const id = setTimeout(() => {
+      throw new Error('таймер: прогноз не прийшов')
+    }, 100)
+    return () => clearTimeout(id)
+  }, [])
+  return <p>Прогноз погоди</p>
+}
+
+export function Page({ chart }: { chart: ReactNode }) {
+  switch (params.get('case')) {
+    case 'boundary': // зламаний список усередині межі
+      return (
+        <main>
+          <h1>Київ — Вишгород</h1>
+          <RouteErrorBoundary fallback={<p>Зупинки не вдалося показати.</p>}>
+            <StopList stops={BROKEN_STOPS} />
+          </RouteErrorBoundary>
+        </main>
+      )
+    case 'noboundary': // зламаний список без межі
+      return (
+        <main>
+          <h1>Київ — Вишгород</h1>
+          <StopList stops={BROKEN_STOPS} />
+        </main>
+      )
+    case 'click': // справний список і кнопка, що кидає помилку в onClick
+      return (
+        <main>
+          <h1>Київ — Вишгород</h1>
+          <RouteErrorBoundary fallback={<p id="fallback">Експорт зламався.</p>}>
+            <StopList stops={STOPS} />
+            <ExportButton />
+          </RouteErrorBoundary>
+        </main>
+      )
+    case 'timer': // помилка у функції setTimeout
+      return (
+        <RouteErrorBoundary fallback={<p>Прогноз зламався.</p>}>
+          <Forecast />
+        </RouteErrorBoundary>
+      )
+    default: // case=chart: сторінка з графіком висот
+      return chart
+  }
+}
 ```
 
-Сторінка досліду в браузері ставить кнопку всередину межі разом зі справним списком зупинок і слухає подію `error`
-вікна. Це подія, яку браузер надсилає, коли помилку ніхто не перехопив:
+Функція `startLab` з файла `start.tsx`, який ви бачили в частині 1, слухає подію `error` вікна. Це подія, яку браузер
+надсилає, коли помилку ніхто не перехопив:
+
+Частина файла `spa/src/lab/f2-d08/start.tsx`, окремо не запускається:
 
 ```tsx
+// Подія error вікна: браузер надсилає її, коли помилку ніхто не перехопив.
 window.addEventListener('error', (e) => console.log('[window error]', String(e.error)))
-// ...
-<RouteErrorBoundary fallback={<p id="fallback">Експорт зламався.</p>}>
-  <StopList stops={STOPS} />
-  <ExportButton />
-</RouteErrorBoundary>
 ```
 
-Скрипт клацнув на кнопку справжніми подіями миші, тобто командою протоколу `Input.dispatchMouseEvent`. І в режимі
-розробки, і в продакшн-збірці він надрукував те саме:
+Скрипт `run.mjs` клацнув на кнопку справжніми подіями миші, тобто командою протоколу `Input.dispatchMouseEvent`.
+Команди з теки `spa` для режиму розробки й для продакшн-збірки
+
+```bash
+node src/lab/f2-d08/run.mjs http://localhost:5281 click
+node src/lab/f2-d08/run.mjs http://localhost:5282 click
+```
+
+надрукували те саме:
 
 ```text
 console.log: [window error] Error: GPX: немає координат
@@ -1037,6 +1667,8 @@ React викликає ваш обробник у `try/catch`, а в `catch` п�
 **Помилка в `setTimeout`.** Компонент прогнозу погоди запускає таймер в ефекті, і функція таймера кидає помилку через
 100 мс:
 
+Частина файла `spa/src/lab/f2-d08/cases.tsx`, окремо не запускається:
+
 ```tsx
 function Forecast() {
   useEffect(() => {
@@ -1049,8 +1681,8 @@ function Forecast() {
 }
 ```
 
-Сторінка ставить `Forecast` усередину межі із запасним екраном «Прогноз зламався.». У браузері, в обох збірках,
-скрипт надрукував:
+Випадок `case=timer` ставить `Forecast` усередину межі із запасним екраном «Прогноз зламався.». Скрипт `run.mjs` зі
+словом `timer` в обох збірках надрукував те саме, наприклад `node src/lab/f2-d08/run.mjs http://localhost:5282 timer`:
 
 ```text
 console.log: [window error] Error: таймер: прогноз не прийшов
@@ -1064,6 +1696,8 @@ exception: Uncaught Error: таймер: прогноз не прийшов
 
 **Помилка в ефекті.** Тепер ефект кидає помилку сам, без таймера:
 
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
+
 ```tsx
 function EffectThrows() {
   useEffect(() => {
@@ -1074,13 +1708,20 @@ function EffectThrows() {
 }
 ```
 
+Тест ставить `EffectThrows` усередину межі із запасним екраном «Карта зламалася.». Команда з `-t "помилка в ефекті"`
+надрукувала:
+
 ```text
 рендер RouteErrorBoundary, hasError=false
 ефект почався
 getDerivedStateFromError: Error: ефект: карта не підключилася
 рендер RouteErrorBoundary, hasError=true
-onCaughtError: Error: ефект: карта не підключилася | стек: at EffectThrows (…/spa/src/lab/errors.test.tsx:175:37) / at RouteErrorBoundary (…/spa/src/lab/RouteErrorBoundary.tsx:7:1)
+onCaughtError: Error: ефект: карта не підключилася | стек: at EffectThrows (…/spa/src/lab/f2-d08/errors.test.tsx:104:37) / at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
 componentDidCatch: Error: ефект: карта не підключилася
+componentStack:
+    at EffectThrows (…/spa/src/lab/f2-d08/errors.test.tsx:104:37)
+    at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
+документ: Карта зламалася.
 ```
 
 Цю помилку межа зловила, хоча ефект не є рендером. Ефект виконує React, коли закінчує коміт, і помилку з нього React
@@ -1090,6 +1731,8 @@ componentDidCatch: Error: ефект: карта не підключилася
 
 **Помилка в функції переходу.** Кнопка збереження викликає `startTransition` з хука `useTransition`, а функція
 переходу кидає помилку:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
 
 ```tsx
 function SaveButton() {
@@ -1110,6 +1753,9 @@ function SaveButton() {
 }
 ```
 
+Тест ставить кнопку всередину межі із запасним екраном «Збереження зламалося.» і клацає на неї. Команда з
+`-t "помилка у функції переходу"` надрукувала:
+
 ```text
 рендер RouteErrorBoundary, hasError=false
 функція переходу почалася
@@ -1117,7 +1763,11 @@ getDerivedStateFromError: Error: перехід: маршрут не збере�
 рендер RouteErrorBoundary, hasError=true
 getDerivedStateFromError: Error: перехід: маршрут не збережено
 рендер RouteErrorBoundary, hasError=true
-onCaughtError: Error: перехід: маршрут не збережено | стек: at SaveButton (…/spa/src/lab/errors.test.tsx:206:78) / at RouteErrorBoundary (…/spa/src/lab/RouteErrorBoundary.tsx:7:1)
+onCaughtError: Error: перехід: маршрут не збережено | стек: at SaveButton (…/spa/src/lab/f2-d08/errors.test.tsx:137:78) / at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
+componentDidCatch: Error: перехід: маршрут не збережено
+componentStack:
+    at SaveButton (…/spa/src/lab/f2-d08/errors.test.tsx:137:78)
+    at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
 документ: Збереження зламалося.
 ```
 
@@ -1131,28 +1781,53 @@ to users with an error boundary` сторінки `useTransition` описує �
 **Відхилене завантаження `lazy`.** Модуль може не прийти. Після нового викоту на сервері вже немає старих файлів, а
 вкладка, відкрита вчора, просить саме їх. Ми імітували це функцією завантаження, яка кидає помилку:
 
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
+
 ```tsx
 const BrokenChart = lazy(async () => {
   note('React викликав load')
   throw new TypeError('Failed to fetch dynamically imported module: /assets/ElevationChart-old.js')
 })
-// ...
-<RouteErrorBoundary fallback={<p>Графік не завантажився.</p>}>
-  <Suspense fallback={<p>Завантажую графік…</p>}>
-    <BrokenChart />
-  </Suspense>
-</RouteErrorBoundary>
+```
+
+Тест ставить ледачий компонент у межу `<Suspense>`, а її саму в межу помилок:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
+
+```tsx
+test('відхилене завантаження lazy', async () => {
+  const container = document.createElement('div')
+  const root = createRoot(container, rootOptions)
+  await act(async () =>
+    root.render(
+      <RouteErrorBoundary fallback={<p>Графік не завантажився.</p>}>
+        <Suspense fallback={<p>Завантажую графік…</p>}>
+          <BrokenChart />
+        </Suspense>
+      </RouteErrorBoundary>,
+    ),
+  )
+  note(`документ: ${container.textContent}`)
+  printJournal()
+})
 ```
 
 Текст помилки ми взяли такий, який зазвичай дає Chrome, коли не може завантажити динамічний модуль. Справжнього
-збою мережі в цьому досліді не було. Тест надрукував, зокрема:
+збою мережі в цьому досліді не було. Команда з `-t "відхилене завантаження lazy"` надрукувала:
 
 ```text
-onCaughtError: TypeError: Failed to fetch dynamically imported module: /assets/ElevationChart-old.js
+рендер RouteErrorBoundary, hasError=false
+React викликав load
+getDerivedStateFromError: TypeError: Failed to fetch dynamically imported module: /assets/ElevationChart-old.js
+рендер RouteErrorBoundary, hasError=true
+getDerivedStateFromError: TypeError: Failed to fetch dynamically imported module: /assets/ElevationChart-old.js
+рендер RouteErrorBoundary, hasError=true
+onCaughtError: TypeError: Failed to fetch dynamically imported module: /assets/ElevationChart-old.js | стек: at Lazy (<anonymous>) / at Suspense (<anonymous>) / at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
+componentDidCatch: TypeError: Failed to fetch dynamically imported module: /assets/ElevationChart-old.js
 componentStack:
     at Lazy (<anonymous>)
     at Suspense (<anonymous>)
-    at RouteErrorBoundary (…/spa/src/lab/RouteErrorBoundary.tsx:7:1)
+    at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
 документ: Графік не завантажився.
 ```
 
@@ -1163,35 +1838,73 @@ componentStack:
 **Помилка в самій межі.** Межа не ловить власних помилок, зокрема помилок свого запасного екрана. Ми поставили одну
 межу всередину іншої, а запасний екран внутрішньої межі сам кидає помилку:
 
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
+
 ```tsx
 function Fallback(): ReactNode {
   throw new Error('запасний екран теж зламався')
 }
-// ...
-<RouteErrorBoundary fallback={<p>Зовнішня межа: щось пішло не так.</p>}>
-  <section>
-    <h2>Зупинки</h2>
-    <RouteErrorBoundary fallback={<Fallback />}>
-      <StopList stops={BROKEN_STOPS} />
-    </RouteErrorBoundary>
-  </section>
-</RouteErrorBoundary>
 ```
 
-Ось кінець журналу:
+Тест ставить одну межу всередину іншої:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
+
+```tsx
+test('запасний екран межі впав', async () => {
+  const container = document.createElement('div')
+  const root = createRoot(container, rootOptions)
+  await act(async () =>
+    root.render(
+      <RouteErrorBoundary fallback={<p>Зовнішня межа: щось пішло не так.</p>}>
+        <section>
+          <h2>Зупинки</h2>
+          <RouteErrorBoundary fallback={<Fallback />}>
+            <StopList stops={BROKEN_STOPS} />
+          </RouteErrorBoundary>
+        </section>
+      </RouteErrorBoundary>,
+    ),
+  )
+  note(`документ: ${container.textContent}`)
+  printJournal()
+})
+```
+
+Команда з `-t "запасний екран межі впав"` надрукувала:
 
 ```text
+рендер RouteErrorBoundary, hasError=false
+рендер RouteErrorBoundary, hasError=false
+рендер StopRow Поштова площа
+рендер StopRow Оболонська набережна
+рендер StopRow Гідропарк Вишгород
 getDerivedStateFromError: TypeError: Cannot read properties of null (reading 'lat')
 рендер RouteErrorBoundary, hasError=true
 getDerivedStateFromError: Error: запасний екран теж зламався
 рендер RouteErrorBoundary, hasError=true
-onCaughtError: Error: запасний екран теж зламався | стек: at Fallback (…/spa/src/lab/errors.test.tsx:242:8) / at RouteErrorBoundary (…/spa/src/lab/RouteErrorBoundary.tsx:7:1) / at section (<anonymous>) / at RouteErrorBoundary (…/spa/src/lab/RouteErrorBoundary.tsx:7:1)
+рендер RouteErrorBoundary, hasError=false
+рендер RouteErrorBoundary, hasError=false
+рендер StopRow Поштова площа
+рендер StopRow Оболонська набережна
+рендер StopRow Гідропарк Вишгород
+getDerivedStateFromError: TypeError: Cannot read properties of null (reading 'lat')
+рендер RouteErrorBoundary, hasError=true
+getDerivedStateFromError: Error: запасний екран теж зламався
+рендер RouteErrorBoundary, hasError=true
+onCaughtError: Error: запасний екран теж зламався | стек: at Fallback (…/spa/src/lab/f2-d08/errors.test.tsx:212:8) / at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1) / at section (<anonymous>) / at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
 componentDidCatch: Error: запасний екран теж зламався
+componentStack:
+    at Fallback (…/spa/src/lab/f2-d08/errors.test.tsx:212:8)
+    at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
+    at section (<anonymous>)
+    at RouteErrorBoundary (…/spa/src/lab/f2-d08/RouteErrorBoundary.tsx:7:1)
 документ: Зовнішня межа: щось пішло не так.
 ```
 
 Внутрішня межа отримала `TypeError` і спробувала показати свій запасний екран. Запасний екран упав, і помилку зловила
-зовнішня межа, тож зник увесь розділ із заголовком «Зупинки». Важливіше інше: у журналі є лише одне повідомлення
+зовнішня межа, тож зник увесь розділ із заголовком «Зупинки». Як і раніше, React пройшов цей шлях двічі. Важливіше
+інше: у журналі є лише одне повідомлення
 `onCaughtError` і один `componentDidCatch`, і обидва про помилку запасного екрана. Про справжню причину, зупинку без
 координат, жодного повідомлення немає, бо внутрішня межа так і не показала свого запасного екрана. Висновок для
 практики простий: запасний екран має бути найпростішим кодом на сторінці, без звертань до тих самих даних, що
@@ -1214,8 +1927,12 @@ componentDidCatch: Error: запасний екран теж зламався
 
 Перша думка, яка спадає на думку, звучить так: огорнути JSX у `try/catch`. Ми спробували:
 
+Файл `spa/src/lab/f2-d08/TryCatchPage.tsx`:
+
 ```tsx
-// TryCatchPage.tsx
+import type { Stop } from './route'
+import { StopList } from './StopList'
+
 export function TryCatchPage({ stops }: { stops: Stop[] }) {
   try {
     return <StopList stops={stops} />
@@ -1225,7 +1942,7 @@ export function TryCatchPage({ stops }: { stops: Stop[] }) {
 }
 ```
 
-Тест відрендерив цей компонент із `BROKEN_STOPS`:
+Тест з назвою «try/catch навколо JSX» відрендерив цей компонент із `BROKEN_STOPS`:
 
 ```text
 рендер StopRow Поштова площа
@@ -1241,16 +1958,30 @@ act кинув: TypeError: Cannot read properties of null (reading 'lat')
 `catch` не спрацював, і сторінка знову порожня. Причину пояснила лекція «JSX»: вираз `<StopList stops={stops} />`
 лише створює об'єкт-опис елемента. Сам `StopList` React викликає пізніше, коли `TryCatchPage` уже повернув цей опис і
 вийшов із `try`. Лінтер шаблону знає цю пастку. Правило `react-hooks/error-boundaries` з пакета
-`eslint-plugin-react-hooks` 7.1.1 надрукувало для цього файла:
+`eslint-plugin-react-hooks` 7.1.1 спрацювало на команду `npx eslint src/lab/f2-d08/TryCatchPage.tsx` з теки `spa`. Шлях до теки
+проєкту ми скоротили до `…/spa`:
 
 ```text
-$ npx eslint src/lab/TryCatchPage.tsx
-  7:12  error  Error: Avoid constructing JSX within try/catch
+…/spa/src/lab/f2-d08/TryCatchPage.tsx
+  6:12  error  Error: Avoid constructing JSX within try/catch
 
 React does not immediately render components when JSX is rendered, so any errors from this component will not be caught by the try/catch. To catch errors in rendering a given component, wrap that component in an error boundary. (https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary).
+
+…/spa/src/lab/f2-d08/TryCatchPage.tsx:6:12
+  4 | export function TryCatchPage({ stops }: { stops: Stop[] }) {
+  5 |   try {
+> 6 |     return <StopList stops={stops} />
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^ Avoid constructing JSX within try/catch
+  7 |   } catch {
+  8 |     return <p>Зупинки не вдалося показати.</p>
+  9 |   }  react-hooks/error-boundaries
+
+✖ 1 problem (1 error, 0 warnings)
 ```
 
 Зате в обробнику події `try/catch` працює звичайно, бо обробник викликає ваш код одразу й повністю:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
 
 ```tsx
 function SafeExport() {
@@ -1275,6 +2006,8 @@ function SafeExport() {
 }
 ```
 
+Тест з назвою «try/catch в обробнику» клацнув на кнопку й надрукував:
+
 ```text
 catch в обробнику: Error: GPX: немає координат
 документ: Експортувати GPXНе вдалося експортувати: у маршруті є зупинка без координат.
@@ -1298,7 +2031,7 @@ catch в обробнику: Error: GPX: немає координат
 один і користуватися ним усюди або взяти готовий пакет `react-error-boundary`. Практика дня просить власний клас, щоб
 ви побачили, як він влаштований.
 
-## Що винести з частини 2
+## Що винести з частини 3
 
 - Клас є шаблоном для `new`. Поле класу дає кожному об'єкту власне значення, `this` у методі означає об'єкт, а
   статичний метод належить самому класу.
@@ -1311,7 +2044,7 @@ catch в обробнику: Error: GPX: немає координат
   таймерах і власному запасному екрані.
 - `try/catch` навколо JSX не працює, бо компонент викликається пізніше. В обробнику він працює звичайно.
 
-## Зупинка після частини 2: перевірте себе
+## Зупинка після частини 3: перевірте себе
 
 **1. Чому без межі помилка в одному рядку зупинок прибрала з екрана і заголовок?**
 
@@ -1339,9 +2072,9 @@ catch в обробнику: Error: GPX: немає координат
 
 </details>
 
-## Частина 3 з 3. Куди React повідомляє про помилки
+## Частина 4 з 4. Куди React повідомляє про помилки
 
-Друга частина показала, як межа ловить помилки й показує запасний екран. Остання частина пояснює, куди React
+Третя частина показала, як межа ловить помилки й показує запасний екран. Остання частина пояснює, куди React
 повідомляє про помилки: що він друкує сам у розробці й у збірці, як замінити це власними обробниками кореня і як
 прочитати стек компонентів.
 
@@ -1367,25 +2100,32 @@ re-thrown`: раніше React ловив помилку рендеру й ки�
 
 Ми відкрили в браузері дві сторінки досліду: межа навколо зламаного списку і зламаний список без межі. Кожну відкрили
 в режимі розробки і в продакшн-збірці. Як і шаблон проєкту, сторінка досліду огортає застосунок у `<StrictMode>`.
-Скрипт збирав усе, що потрапило в консоль, і підставляв аргументи у шаблони `%o` та `%s` так, як це робить консоль
-Chrome:
+Скрипт `run.mjs` з частини 1 збирав усе, що потрапило в консоль, і підставляв аргументи у шаблони `%o` та `%s` так, як
+це робить консоль Chrome. Ось ця частина скрипта:
+
+Частина файла `spa/src/lab/f2-d08/run.mjs`, окремо не запускається:
 
 ```js
-browser.on((m) => {
-  if (m.method === 'Runtime.consoleAPICalled') out.push(`console.${m.params.type}: ${format(m.params.args)}`)
-  if (m.method === 'Runtime.exceptionThrown') {
-    const d = m.params.exceptionDetails
-    out.push(`exception: ${d.text} ${(d.exception?.description ?? '').split('\n')[0]}`)
-  }
-})
+// Підставляє аргументи в шаблони %o і %s так, як це робить консоль Chrome.
+const text = (a) => (a.type === 'string' ? a.value : (a.description ?? String(a.value)))
+// Прибирає зі стека рядки, що ведуть у node_modules, тобто у вихідний код React.
+const short = (s) => s.split('\n').filter((l) => !l.includes('node_modules')).join('\n')
+function format(args) {
+  if (args[0]?.type !== 'string' || !/%[os]/.test(args[0].value)) return args.map((a) => short(text(a))).join(' ')
+  let i = 1
+  const head = args[0].value.replace(/%[os]/g, () => short(text(args[i++] ?? { type: 'string', value: '' })))
+  return [head, ...args.slice(i).map((a) => short(text(a)))].join(' ')
+}
 ```
 
-Функція `short` всередині `format` прибирає з кожного стека рядки, що ведуть у `node_modules`, тобто у вихідний код
-React. **Помилка, яку зловила межа, у режимі розробки:**
+Функція `short` прибирає з кожного стека рядки, що ведуть у `node_modules`, тобто у вихідний код React. Службові рядки
+Vite і пораду встановити React DevTools скрипт пропускає. Випадок `boundary` ставить зламаний список у межу, а випадок
+`noboundary` лишає його без межі. **Помилка, яку зловила межа, у режимі розробки**, команда
+`node src/lab/f2-d08/run.mjs http://localhost:5281 boundary`:
 
 ```text
 console.error: TypeError: Cannot read properties of null (reading 'lat')
-    at StopRow (http://localhost:5281/src/lab/StopList.tsx:7:31)
+    at StopRow (http://localhost:5281/StopList.tsx:7:31)
 
 The above error occurred in the <StopRow> component.
 
@@ -1394,24 +2134,24 @@ React will try to recreate this component tree from scratch using the error boun
 документ наприкінці: "Київ — ВишгородЗупинки не вдалося показати."
 ```
 
-**Та сама помилка в продакшн-збірці:**
+**Та сама помилка в продакшн-збірці**, та сама команда з адресою `http://localhost:5282`:
 
 ```text
 console.error: TypeError: Cannot read properties of null (reading 'lat')
-    at y (http://localhost:5282/assets/lab-Cj0gU-rJ.js:9:51780)
-    at os (http://localhost:5282/assets/lab-Cj0gU-rJ.js:8:49198)
-    at Xc (http://localhost:5282/assets/lab-Cj0gU-rJ.js:8:71835)
-    at _l (http://localhost:5282/assets/lab-Cj0gU-rJ.js:8:82728)
-    at Zd (http://localhost:5282/assets/lab-Cj0gU-rJ.js:8:127828)
-    at Jd (http://localhost:5282/assets/lab-Cj0gU-rJ.js:8:126911)
-    at qd (http://localhost:5282/assets/lab-Cj0gU-rJ.js:8:126750)
-    at Fd (http://localhost:5282/assets/lab-Cj0gU-rJ.js:8:123486)
-    at jf (http://localhost:5282/assets/lab-Cj0gU-rJ.js:8:135761)
-    at MessagePort.S (http://localhost:5282/assets/lab-Cj0gU-rJ.js:1:10160)
+    at ie (http://localhost:5282/assets/index-D_Xjr-p1.js:9:51455)
+    at os (http://localhost:5282/assets/index-D_Xjr-p1.js:8:49198)
+    at Xc (http://localhost:5282/assets/index-D_Xjr-p1.js:8:71835)
+    at _l (http://localhost:5282/assets/index-D_Xjr-p1.js:8:82728)
+    at Zd (http://localhost:5282/assets/index-D_Xjr-p1.js:8:127828)
+    at Jd (http://localhost:5282/assets/index-D_Xjr-p1.js:8:126911)
+    at qd (http://localhost:5282/assets/index-D_Xjr-p1.js:8:126750)
+    at Fd (http://localhost:5282/assets/index-D_Xjr-p1.js:8:123486)
+    at jf (http://localhost:5282/assets/index-D_Xjr-p1.js:8:135761)
+    at MessagePort.S (http://localhost:5282/assets/index-D_Xjr-p1.js:1:12492)
 документ наприкінці: "Київ — ВишгородЗупинки не вдалося показати."
 ```
 
-**Помилка без межі в режимі розробки:**
+**Помилка без межі в режимі розробки**, команда `node src/lab/f2-d08/run.mjs http://localhost:5281 noboundary`:
 
 ```text
 console.log: [window error] TypeError: Cannot read properties of null (reading 'lat')
@@ -1424,7 +2164,7 @@ Visit https://react.dev/link/error-boundaries to learn more about error boundari
 документ наприкінці: ""
 ```
 
-**Та сама помилка без межі в продакшн-збірці:**
+**Та сама помилка без межі в продакшн-збірці**, та сама команда з адресою `http://localhost:5282`:
 
 ```text
 console.log: [window error] TypeError: Cannot read properties of null (reading 'lat')
@@ -1443,7 +2183,7 @@ exception: Uncaught TypeError: Cannot read properties of null (reading 'lat')
 Тут є кілька речей, які варто помітити.
 
 - **Режим розробки підказує.** Лише він називає компонент, що впав, `<StopRow>`, і межу, яка його зловила. У
-  продакшн-збірці функції перейменовано збирачем, щоб файл був меншим, тому `StopRow` став `y`.
+  продакшн-збірці функції перейменовано збирачем, щоб файл був меншим, тому `StopRow` став `ie`.
 - **`<StrictMode>` не подвоїв повідомлень.** У режимі розробки кожна помилка дала один запис, хоча `<StrictMode>`
   викликає компоненти двічі.
 - **Помилку, яку зловила межа, вікно не бачить.** На сторінці межі рядка `[window error]` немає ні в режимі розробки,
@@ -1454,54 +2194,60 @@ exception: Uncaught TypeError: Cannot read properties of null (reading 'lat')
 
 ### Ваші обробники замість типових
 
-Тепер та сама сторінка, але корінь отримує власні обробники. Сторінка досліду вмикає їх параметром адреси `h=custom`:
+Тепер та сама сторінка, але корінь отримує власні обробники. Функція `startLab` з файла `start.tsx` вмикає їх, коли
+адреса має параметр `h=custom`:
+
+Частина файла `spa/src/lab/f2-d08/start.tsx`, окремо не запускається:
 
 ```tsx
-const options: RootOptions =
-  params.get('h') === 'custom'
-    ? {
-        onCaughtError: (error, info) => {
-          console.log('[onCaughtError]', String(error), '\n[componentStack]', info.componentStack)
-        },
-        onUncaughtError: (error, info) => {
-          console.log('[onUncaughtError]', String(error), '\n[componentStack]', info.componentStack)
-        },
-      }
-    : {}
+export function startLab(chart: ReactNode) {
+  const options: RootOptions =
+    params.get('h') === 'custom'
+      ? {
+          onCaughtError: (error, info) => {
+            console.log('[onCaughtError]', String(error), '\n[componentStack]', info.componentStack)
+          },
+          onUncaughtError: (error, info) => {
+            console.log('[onUncaughtError]', String(error), '\n[componentStack]', info.componentStack)
+          },
+        }
+      : {}
 
-createRoot(document.getElementById('root')!, options).render(
-  <StrictMode>
-    <Page />
-  </StrictMode>,
-)
+  createRoot(document.getElementById('root')!, options).render(
+    <StrictMode>
+      <Page chart={chart} />
+    </StrictMode>,
+  )
+}
 ```
 
-Тип `RootOptions` з `react-dom/client` описує об'єкт параметрів. Ось що надрукувала сторінка з межею **в режимі
-розробки**:
+Тип `RootOptions` з `react-dom/client` описує об'єкт параметрів. Скрипт `run.mjs` додає до адреси `h=custom`, коли
+третім аргументом стоїть слово `custom`. Ось що надрукувала сторінка з межею **в режимі розробки**, команда
+`node src/lab/f2-d08/run.mjs http://localhost:5281 boundary custom`:
 
 ```text
 console.log: [onCaughtError] TypeError: Cannot read properties of null (reading 'lat') 
 [componentStack] 
-    at StopRow (http://localhost:5281/src/lab/StopList.tsx:4:20)
+    at StopRow (http://localhost:5281/StopList.tsx:4:20)
     at ol (<anonymous>)
-    at StopList (http://localhost:5281/src/lab/StopList.tsx:22:28)
-    at RouteErrorBoundary (http://localhost:5281/src/lab/RouteErrorBoundary.tsx:3:8)
+    at StopList (http://localhost:5281/StopList.tsx:22:28)
+    at RouteErrorBoundary (http://localhost:5281/RouteErrorBoundary.tsx:3:8)
     at main (<anonymous>)
-    at Page (<anonymous>)
+    at Page (http://localhost:5281/cases.tsx?t=1797168297003:40:24)
 документ наприкінці: "Київ — ВишгородЗупинки не вдалося показати."
 ```
 
-**У продакшн-збірці:**
+**У продакшн-збірці**, та сама команда з адресою `http://localhost:5282`:
 
 ```text
 console.log: [onCaughtError] TypeError: Cannot read properties of null (reading 'lat') 
 [componentStack] 
-    at y (http://localhost:5282/assets/lab-Cj0gU-rJ.js:9:51728)
+    at ie (http://localhost:5282/assets/index-D_Xjr-p1.js:9:51402)
     at ol (<anonymous>)
-    at b (http://localhost:5282/assets/lab-Cj0gU-rJ.js:9:51910)
-    at h (http://localhost:5282/assets/lab-Cj0gU-rJ.js:9:50996)
+    at S (http://localhost:5282/assets/index-D_Xjr-p1.js:9:51585)
+    at x (http://localhost:5282/assets/index-D_Xjr-p1.js:9:50992)
     at main (<anonymous>)
-    at ue (<anonymous>)
+    at ce (http://localhost:5282/assets/index-D_Xjr-p1.js:9:52042)
 документ наприкінці: "Київ — ВишгородЗупинки не вдалося показати."
 ```
 
@@ -1513,8 +2259,9 @@ console.log: [onCaughtError] TypeError: Cannot read properties of null (reading 
   які слухають подію `error` вікна, такої помилки вже не побачать, і передати її далі тепер ваша робота. Приклад на
   сторінці `createRoot` має коментар, який радить у режимі розробки лишати типові обробники React або зробити власне
   вікно для помилок.
-- **Стек компонентів є і в продакшн-збірці, але імена в ньому стиснуті.** Рядок `at y` у продакшн-збірці відповідає
-  рядку `at StopRow` у режимі розробки, а `at h` відповідає межі. Довідник `componentDidCatch` пояснює, що такий стек
+- **Стек компонентів є і в продакшн-збірці, але імена в ньому стиснуті.** Рядок `at ie` у продакшн-збірці відповідає
+  рядку `at StopRow` у режимі розробки, `at S` відповідає `StopList`, `at x` відповідає межі, а `at ce` компоненту
+  `Page`. Довідник `componentDidCatch` пояснює, що такий стек
   розшифровують картами коду, тобто файлами, які зберігають відповідність між стиснутим кодом і вихідним. Так само
   розшифровують і звичайні стеки викликів.
 - **Теги HTML мають справжні імена в обох збірках.** Рядки `at ol` і `at main` збирач не чіпає, бо це назви тегів, а
@@ -1527,15 +2274,16 @@ console.log: [onCaughtError] TypeError: Cannot read properties of null (reading 
 команди є адресою сервера розробки, а для продакшн-збірки скрипт отримував адресу `vite preview`:
 
 ```bash
-node run.mjs http://localhost:5281 click custom
-node run.mjs http://localhost:5282 click custom
+node src/lab/f2-d08/run.mjs http://localhost:5281 click custom
+node src/lab/f2-d08/run.mjs http://localhost:5282 click custom
 ```
 
-В обох збірках скрипт надрукував те саме, що й без обробників:
+Команди запускають з теки `spa`. В обох збірках скрипт надрукував те саме, що й без обробників:
 
 ```text
 console.log: [window error] Error: GPX: немає координат
 exception: Uncaught Error: GPX: немає координат
+документ наприкінці: "Київ — Вишгород0 км, Поштова площа (50.459, 30.525)9.4 км, Оболонська набережна (50.500, 30.516)17.8 км, Гідропарк Вишгород (50.575, 30.489)24.1 км, Межигір’я (50.620, 30.462)Експортувати GPX"
 ```
 
 Рядка `[onUncaughtError]` тут немає. Помилки обробників подій React передає просто в `reportError`, і параметри
@@ -1549,6 +2297,8 @@ exception: Uncaught Error: GPX: немає координат
 Повторна спроба рендеру, яку ви бачили в розділі «Простежимо одну помилку», іноді вдається. Ми зробили значок, який
 падає лише на першому виклику:
 
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
+
 ```tsx
 let flaky = 0
 function FlakyBadge() {
@@ -1559,12 +2309,31 @@ function FlakyBadge() {
 }
 ```
 
-Корінь цього досліду мав обробник `onRecoverableError`, який друкує помилку і її поле `cause`:
+Корінь цього досліду має ще обробник `onRecoverableError`, який друкує помилку і її поле `cause`:
+
+Частина файла `spa/src/lab/f2-d08/errors.test.tsx`, окремо не запускається:
 
 ```tsx
-onRecoverableError: (error) =>
-  note(`onRecoverableError: ${String(error)} | cause: ${String((error as Error).cause)}`),
+test('помилка, від якої React оговтався', async () => {
+  const container = document.createElement('div')
+  const root = createRoot(container, {
+    ...rootOptions,
+    onRecoverableError: (error) =>
+      note(`onRecoverableError: ${String(error)} | cause: ${String((error as Error).cause)}`),
+  })
+  await act(async () =>
+    root.render(
+      <RouteErrorBoundary fallback={<p>Значок зламався.</p>}>
+        <FlakyBadge />
+      </RouteErrorBoundary>,
+    ),
+  )
+  note(`документ: ${container.textContent}`)
+  printJournal()
+})
 ```
+
+Команда з `-t "помилка, від якої React оговтався"` надрукувала:
 
 ```text
 рендер RouteErrorBoundary, hasError=false
@@ -1591,14 +2360,42 @@ onRecoverableError: Error: There was an error during concurrent rendering but Re
 рядка від нього. Натомість `act` кинув помилку. Причина є у вихідному коді `react-dom` 19.3.1: функція, яка
 повідомляє про помилку без межі, перевіряє, чи код виконується всередині `act`. Якщо так, React складає помилку в
 окремий список, а `act` кидає її наприкінці, щоб тест упав. Обробник кореня в цьому разі не викликається. Отже,
-перевіряти `onUncaughtError` треба в браузері, а в тесті під `act` ви побачите лише кинуту помилку.
+перевіряти `onUncaughtError` треба в браузері, а в тесті під `act` ви побачите лише кинуту помилку. Розбір читання
+показує ще один шлях: приклад зі сторінки `createRoot`, запущений у тесті без `act`, викликав `onUncaughtError`
+звичайно.
 
 ### Стек компонентів і стек власників
 
 Приклад межі на сторінці `Component` викликає ще `React.captureOwnerStack()`. **Стек власників** показує не те, де
 компонент стоїть у дереві, а те, хто його створив, тобто в якому компоненті написано JSX, що його рендерить. Сторінка
 `captureOwnerStack` каже, що ця функція існує лише в режимі розробки, а в продакшн-збірці її немає. У пакеті `react`
-19.3.1 її справді немає у файлі продакшн-збірки. Тому код, який іде в обидві збірки, має викликати її лише за умови
+19.3.1 її справді немає в продакшн-збірці. Це перевіряє маленький скрипт:
+
+Файл `spa/src/lab/f2-d08/owner-stack.mjs`:
+
+```js
+// Перевіряє, чи є функція captureOwnerStack у тій збірці React, яку обирає змінна NODE_ENV.
+// Виклик з теки spa: NODE_ENV=production node src/lab/f2-d08/owner-stack.mjs
+import * as React from 'react'
+
+console.log(`NODE_ENV=${process.env.NODE_ENV}: typeof captureOwnerStack = ${typeof React.captureOwnerStack}`)
+```
+
+Пакет `react` обирає збірку за змінною середовища `NODE_ENV`. Дві команди з теки `spa` запускають скрипт з кожною:
+
+```bash
+NODE_ENV=production node src/lab/f2-d08/owner-stack.mjs
+NODE_ENV=development node src/lab/f2-d08/owner-stack.mjs
+```
+
+Вони надрукували:
+
+```text
+NODE_ENV=production: typeof captureOwnerStack = undefined
+NODE_ENV=development: typeof captureOwnerStack = function
+```
+
+Тому код, який іде в обидві збірки, має викликати її лише за умови
 режиму розробки, як показує розділ `Troubleshooting` тієї сторінки. Якщо скопіювати приклад межі як є, виклик
 `React.captureOwnerStack()` у продакшн-збірці кине `TypeError`, бо `undefined` не можна викликати.
 
@@ -1618,7 +2415,7 @@ onRecoverableError: Error: There was an error during concurrent rendering but Re
 перший викот і журнал вимірів». Для нашої сторінки маршруту рядок міг би бути таким:
 
 ```text
-| дата | Графік висот через lazy під <Suspense>; vite build | головний JS 96.84 → 70.51 kB gzip, окремий чанк 26.46 kB | — | — | — |
+| дата | Графік висот через lazy під <Suspense>; vite build | головний JS 93.31 → 70.66 kB gzip, окремий чанк 23.01 kB | — | — | — |
 ```
 
 Колонки журналу у вас можуть бути іншими. Головне, щоб у рядку стояли обидва числа й те, як їх отримано.
@@ -1641,13 +2438,13 @@ onRecoverableError: Error: There was an error during concurrent rendering but Re
 лише на ледачий код і на обіцянки, які читає `use`.
 
 **«Ледачий компонент завжди пришвидшує сторінку».** Виграш є лише тоді, коли важкий модуль потрібен не одразу. У
-нашому замірі перше малювання настало приблизно на 130 мс раніше, але графік після клацання чекав ще 545 мс. Для
+нашому замірі перше малювання настало приблизно на 120 мс раніше, але графік після клацання чекав ще 538 мс. Для
 компонента, який видно на кожному відкритті, це лише зайвий запит.
 
 **«Якщо я передав `onCaughtError`, React далі друкує свою помилку».** Ваш обробник заміняє типовий. З власним
 `onUncaughtError` зникли і запис у консолі, і подія `error` вікна.
 
-**«Стек компонентів у продакшн-збірці марний».** Він є, тільки імена стиснуті: `y` замість `StopRow`, `h` замість
+**«Стек компонентів у продакшн-збірці марний».** Він є, тільки імена стиснуті: `ie` замість `StopRow`, `x` замість
 межі. Карти коду повертають справжні імена.
 
 **«Запасний екран можна зробити будь-яким».** Якщо він сам упаде, помилку зловить зовнішня межа, а початкова причина
@@ -1686,7 +2483,7 @@ onRecoverableError: Error: There was an error during concurrent rendering but Re
 <details><summary>Відповідь</summary>
 
 Браузер просить файл, щойно React уперше рендерить ледачий компонент, тобто одразу після клацання: у нашому замірі
-через 5 мс. Поки файл іде, найближча межа `<Suspense>` показує свій `fallback`. Наступні рендери файла вже не просять,
+через 13 мс. Поки файл іде, найближча межа `<Suspense>` показує свій `fallback`. Наступні рендери файла вже не просять,
 бо React запам'ятовує результат `load`.
 
 </details>
@@ -1735,12 +2532,12 @@ TypeError`. Зникла й порада React поставити межу. Ва
 
 </details>
 
-**7. У продакшн-збірці стек компонентів починається рядками `at y`, `at ol`, `at b`. Чому імена такі і як дізнатися
+**7. У продакшн-збірці стек компонентів починається рядками `at ie`, `at ol`, `at S`. Чому імена такі і як дізнатися
 справжні?**
 
 <details><summary>Відповідь</summary>
 
-Збирач стиснув імена функцій, щоб файл був меншим, тому `StopRow` став `y`. Рядок `at ol` має справжнє ім'я, бо це тег
+Збирач стиснув імена функцій, щоб файл був меншим, тому `StopRow` став `ie`. Рядок `at ol` має справжнє ім'я, бо це тег
 HTML, а не функція. Справжні імена компонентів повертають карти коду, які зберігають відповідність між стиснутим кодом
 і вихідним.
 
