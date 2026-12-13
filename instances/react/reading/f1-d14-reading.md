@@ -13,6 +13,11 @@ Developer Tools` потрібна, якщо ви ще не поставили р
 не в самому браузері. Сторінки React показують вікна з кодом, які можна правити просто в браузері, і згорнуті блоки з
 додатковими думками.
 
+Кожен приклад лежить у тій самій теці `spa/src/lab/f1-d14/`, що й приклади лекції. Над файлом стоїть команда, яку
+виконують із теки `spa`, а під ним те, що надрукував запуск. Приклади зі сторінок документації лежать у файлах
+`.test.jsx`, тобто лишаються на JavaScript, як на сторінці, і `tsc` їх не перевіряє. Що саме в них змінено, сказано в
+коментарі над кодом.
+
 ## `Passing Data Deeply with Context`
 
 **Де читати:**
@@ -68,7 +73,99 @@ React».
 
 Секція читає рівень згори й дає дітям `level + 1`, тому рівні рахуються самі. Лекція показала той самий прийом на
 нитці коментарів, і вивід там починається з `рівень 0` і доходить до `рівень 2`. У цьому прийомі важливо, що секція
-читає значення над собою, а провайдер, який вона повертає, діє лише на компоненти всередині нього.
+читає значення над собою, а провайдер, який вона повертає, діє лише на компоненти всередині нього. Ось кінцевий приклад розділу у файлі тесту.
+Тест друкує тег і текст кожного заголовка:
+
+Файл `spa/src/lab/f1-d14/docs-level.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/docs-level.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { createContext, useContext } from 'react';
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Passing Data Deeply with Context, розділ Using and providing context from the same component.
+// Файли LevelContext.js, Section.js, Heading.js і App.js зібрано в один, тому рядки import між ними й export прибрано.
+const LevelContext = createContext(0);
+
+function Section({ children }) {
+  const level = useContext(LevelContext);
+  return (
+    <section className="section">
+      <LevelContext value={level + 1}>
+        {children}
+      </LevelContext>
+    </section>
+  );
+}
+
+function Heading({ children }) {
+  const level = useContext(LevelContext);
+  switch (level) {
+    case 0:
+      throw Error('Heading must be inside a Section!');
+    case 1:
+      return <h1>{children}</h1>;
+    case 2:
+      return <h2>{children}</h2>;
+    case 3:
+      return <h3>{children}</h3>;
+    case 4:
+      return <h4>{children}</h4>;
+    case 5:
+      return <h5>{children}</h5>;
+    case 6:
+      return <h6>{children}</h6>;
+    default:
+      throw Error('Unknown level: ' + level);
+  }
+}
+
+function Page() {
+  return (
+    <Section>
+      <Heading>Title</Heading>
+      <Section>
+        <Heading>Heading</Heading>
+        <Heading>Heading</Heading>
+        <Heading>Heading</Heading>
+        <Section>
+          <Heading>Sub-heading</Heading>
+          <Heading>Sub-heading</Heading>
+          <Heading>Sub-heading</Heading>
+          <Section>
+            <Heading>Sub-sub-heading</Heading>
+            <Heading>Sub-sub-heading</Heading>
+            <Heading>Sub-sub-heading</Heading>
+          </Section>
+        </Section>
+      </Section>
+    </Section>
+  );
+}
+
+test('рівень заголовка з контексту', () => {
+  const { container } = render(<Page />)
+  // Для кожного заголовка друкуємо тег і текст, щоб побачити, який рівень дав контекст.
+  for (const h of container.querySelectorAll('h1, h2, h3, h4')) console.log(h.tagName, h.textContent)
+})
+```
+
+```text
+H1 Title
+H2 Heading
+H2 Heading
+H2 Heading
+H3 Sub-heading
+H3 Sub-heading
+H3 Sub-heading
+H4 Sub-sub-heading
+H4 Sub-sub-heading
+H4 Sub-sub-heading
+```
+
+Компонент `Heading` ніде не отримує рівня пропсом, а теги вийшли від `h1` до `h4`, бо кожна `Section` дала своїм дітям
+на одиницю більше.
 
 ### `Context passes through intermediate components`
 
@@ -118,12 +215,14 @@ file`, але зверніть увагу на примітку про лінт 
 функції. Значення за замовчуванням обох дорівнює `null`, бо справжні значення дасть компонент угорі. У TypeScript типи
 треба вказати самому:
 
+Частина файла `spa/src/lab/f1-d14/cart.test.tsx`, окремо не запускається:
+
 ```tsx
 const CartContext = createContext<Item[] | null>(null)
 const CartDispatchContext = createContext<Dispatch<CartAction> | null>(null)
 ```
 
-Тут показано кошик із лекції, бо це той самий запис. Тип `Dispatch<CartAction>` походить з пакета типів React і описує
+Тут показано рядки з файла кошика з лекції, бо це той самий запис. Тип `Dispatch<CartAction>` походить з пакета типів React і описує
 функцію, яка приймає дію типу `CartAction`.
 
 **`Step 2: Put state and dispatch into context`.** Компонент викликає `useReducer` і кладе обидва результати у двох
@@ -146,7 +245,8 @@ const CartDispatchContext = createContext<Dispatch<CartAction> | null>(null)
 починається з `use` і які можуть викликати інші хуки.
 
 **Застереження для вашого проєкту.** Якщо один файл `.tsx` експортує і компонент, і контекст чи хук, лінт вашого
-проєкту повідомить про помилку правила `react-refresh/only-export-components`. Ось що ми отримали:
+проєкту повідомить про помилку правила `react-refresh/only-export-components`. Ось що команда
+`npx eslint src/lab/f1-d14/unit-all.tsx` надрукувала про файл `unit-all.tsx` з лекції:
 
 ```text
 4:14  error  Fast refresh only works when a file only exports components. Move your React context(s) to a separate file
@@ -198,7 +298,87 @@ const CartDispatchContext = createContext<Dispatch<CartAction> | null>(null)
 кнопкою не має значення. Цей приклад близький до вашої практики, тому прочитайте його після того, як спробуєте самі.
 
 **`Updating data passed via context`.** Розділ пояснює, що для змін контекст поєднують зі станом, і дає п'ять
-прикладів. Приклад `Updating an object via context` кладе в контекст об'єкт зі значенням і функцією. `Multiple
+прикладів. Ось перший із них, `Updating a value via context`, у файлі тесту. Тест друкує класи панелі й двох кнопок,
+ставить галочку й друкує їх знову:
+
+Файл `spa/src/lab/f1-d14/docs-theme.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/docs-theme.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { createContext, useContext, useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код узято з довідника useContext, розділ Updating a value via context. Прибрано лише export default.
+const ThemeContext = createContext(null);
+
+function MyApp() {
+  const [theme, setTheme] = useState('light');
+  return (
+    <ThemeContext value={theme}>
+      <Form />
+      <label>
+        <input
+          type="checkbox"
+          checked={theme === 'dark'}
+          onChange={(e) => {
+            setTheme(e.target.checked ? 'dark' : 'light')
+          }}
+        />
+        Use dark mode
+      </label>
+    </ThemeContext>
+  )
+}
+
+function Form({ children }) {
+  return (
+    <Panel title="Welcome">
+      <Button>Sign up</Button>
+      <Button>Log in</Button>
+    </Panel>
+  );
+}
+
+function Panel({ title, children }) {
+  const theme = useContext(ThemeContext);
+  const className = 'panel-' + theme;
+  return (
+    <section className={className}>
+      <h1>{title}</h1>
+      {children}
+    </section>
+  )
+}
+
+function Button({ children }) {
+  const theme = useContext(ThemeContext);
+  const className = 'button-' + theme;
+  return (
+    <button className={className}>
+      {children}
+    </button>
+  );
+}
+
+test('тема змінюється через стан', async () => {
+  const user = userEvent.setup() // цей об'єкт натискає кнопки замість людини
+  render(<MyApp />)
+  const classes = () => [screen.getByRole('heading').closest('section').className, ...screen.getAllByRole('button').map((b) => b.className)].join(' ')
+  console.log('спочатку:      ', classes())
+  await user.click(screen.getByLabelText('Use dark mode'))
+  console.log('після галочки: ', classes())
+})
+```
+
+```text
+спочатку:       panel-light button-light button-light
+після галочки:  panel-dark button-dark button-dark
+```
+
+Галочка змінила стан у `MyApp`, а панель і кнопки отримали нове значення з контексту, хоча `Form` між ними нічого про
+тему не знає. Приклад `Updating an object via context` кладе в контекст об'єкт зі значенням і функцією. `Multiple
 contexts` показує два незалежні контексти. `Extracting providers to a component` виносить провайдери в окремий
 компонент, який приймає `children`, а це той самий варіант Б із лекції. Сторінка подає його як питання охайності коду.
 Лекція показала, що він також зменшує кількість рендерів.

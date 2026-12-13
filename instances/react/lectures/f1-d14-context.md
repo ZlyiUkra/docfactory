@@ -15,6 +15,16 @@
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
 
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d14/`. Файл, ім'я
+якого закінчується на `.test.tsx`, Vitest запускає як тест, а над ним стоїть команда, яка запускає його з теки `spa`.
+Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log` одразу, без
+службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок Vitest ми не
+показуємо. Кілька файлів теки не є тестами: у них лежать тип і функція форматування, об'єкти контексту, лічильник
+викликів і компоненти, які беруть кілька дослідів рядком `import`. Частина прикладів навмисно порушує правила, і лінтер
+знайде ці порушення, коли перевірятиме увесь `spa/src`. Тому, коли ви закінчите з лекцією й розбором читання дня,
+видаліть теку `spa/src/lab/f1-d14/`. Практика дня лежить в іншій теці, `spa/src/lessons/f1-d14/`, і від цього не
+постраждає.
+
 Практика дня просить зробити тему оформлення. Щоб не показувати готового розв'язку, лекція бере інший об'єкт: прогноз
 погоди, у якому користувач вибирає одиницю температури.
 
@@ -42,11 +52,11 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Як працює контекст | прокидання пропсів у прогнозі погоди; три кроки контексту; як React знаходить найближчий провайдер; коли спрацьовує значення за замовчуванням; читати контекст і давати його далі; контекст доставляє, а стан зберігає | 20 хвилин | створити контекст, дати значення провайдером і прочитати його глибоко в дереві |
-| 2 | Хто перемальовується | дві причини повторного виклику компонента; стан у самому застосунку проти стану в обгортці з `children`; `memo` і контекст; новий об'єкт у `value`; один контекст «для всього»; що показує підсвічування в React Developer Tools | 20 хвилин | передбачити, які компоненти React викличе після зміни значення контексту, і прибрати зайві виклики |
-| 3 | Редюсер, контекст і пропси | редюсер і контекст разом зі станом і `dispatch` в окремих контекстах; спершу пропси; контекст і рецепт; типові хибні уявлення; запитання за всю лекцію | 20 хвилин | винести стан і `dispatch` у два контексти і вирішити, коли контекст не потрібен |
+| 1 | Як працює контекст | прокидання пропсів у прогнозі погоди; три кроки контексту; як React знаходить найближчий провайдер; коли спрацьовує значення за замовчуванням; читати контекст і давати його далі; контекст доставляє, а стан зберігає | 25 хвилин | створити контекст, дати значення провайдером і прочитати його глибоко в дереві |
+| 2 | Хто перемальовується | дві причини повторного виклику компонента; стан у самому застосунку проти стану в обгортці з `children`; `memo` і контекст; новий об'єкт у `value`; один контекст «для всього»; що показує підсвічування в React Developer Tools | 25 хвилин | передбачити, які компоненти React викличе після зміни значення контексту, і прибрати зайві виклики |
+| 3 | Редюсер, контекст і пропси | редюсер і контекст разом зі станом і `dispatch` в окремих контекстах; спершу пропси; контекст і рецепт; типові хибні уявлення; запитання за всю лекцію | 25 хвилин | винести стан і `dispatch` у два контексти і вирішити, коли контекст не потрібен |
 
-**Разом на всю лекцію:** 60 хвилин.
+**Разом на всю лекцію:** 75 хвилин.
 
 ## Частина 1 з 3. Як працює контекст
 
@@ -60,6 +70,8 @@
 температуру показує компонент `Temperature` на самому дні дерева. Між ними лежать компоненти, яким одиниця не
 потрібна, але вони мусять її прийняти й передати:
 
+Уривок, окремо не запускається:
+
 ```tsx
 function Temperature({ celsius, unit }: { celsius: number; unit: Unit }) {
   return <b>{formatTemperature(celsius, unit)}</b>
@@ -72,12 +84,15 @@ function Forecast({ unit }: { unit: Unit }) {
 }
 ```
 
-Тут `Unit` є типом `'C' | 'F'`, а `formatTemperature` є звичайною функцією, яка перетворює число на рядок:
+Тут `Unit` є типом `'C' | 'F'`, а `formatTemperature` є звичайною функцією, яка перетворює число на рядок. Обидва
+лежать в окремому файлі, бо їх беруть майже всі досліди лекції:
+
+Файл `spa/src/lab/f1-d14/format.ts`:
 
 ```ts
-type Unit = 'C' | 'F'
+export type Unit = 'C' | 'F'
 
-function formatTemperature(celsius: number, unit: Unit): string {
+export function formatTemperature(celsius: number, unit: Unit): string {
   return unit === 'C' ? `${celsius}°C` : `${Math.round((celsius * 9) / 5 + 32)}°F`
 }
 ```
@@ -97,6 +112,8 @@ function formatTemperature(celsius: number, unit: Unit): string {
 Робота складається з трьох кроків: створити контекст, прочитати його там, де значення потрібне, і дати значення там,
 де воно відоме.
 
+Частина файла `spa/src/lab/f1-d14/forecast-context.test.tsx`, окремо не запускається:
+
 ```tsx
 const UnitContext = createContext<Unit>('C')
 
@@ -114,9 +131,10 @@ function Forecast() {
 }
 ```
 
-Щоб побачити результат, покладіть цей код у файл, ім'я якого закінчується на `.test.tsx`, наприклад
-`src/unit.test.tsx`. Туди ж скопіюйте тип `Unit` і функцію `formatTemperature`, а нижче допишіть тест. Тест показує
-дерево компонентів і друкує весь текст, який це дерево поставило в документ:
+Ось увесь файл досліду. Тип `Unit` і функцію `formatTemperature` він бере з файла `format.ts`, а під компонентами
+стоїть тест. Тест показує дерево компонентів і друкує весь текст, який це дерево поставило в документ:
+
+Файл `spa/src/lab/f1-d14/forecast-context.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/forecast-context.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
@@ -124,6 +142,22 @@ function Forecast() {
 import { createContext, useContext } from 'react'
 import { render } from '@testing-library/react'
 import { test } from 'vitest'
+import { formatTemperature, type Unit } from './format.ts'
+
+const UnitContext = createContext<Unit>('C')
+
+function Temperature({ celsius }: { celsius: number }) {
+  const unit = useContext(UnitContext)
+  return <b>{formatTemperature(celsius, unit)}</b>
+}
+
+function DayCard({ day, celsius }: { day: string; celsius: number }) {
+  return <li>{day}: <Temperature celsius={celsius} /></li>
+}
+
+function Forecast() {
+  return <ul><DayCard day="Пн" celsius={20} /><DayCard day="Вт" celsius={10} /></ul>
+}
 
 test('прогноз у Фаренгейтах', () => {
   const { container } = render(
@@ -135,8 +169,7 @@ test('прогноз у Фаренгейтах', () => {
 })
 ```
 
-Команда `npx vitest run src/unit.test.tsx --disable-console-intercept` запускає цей файл, а прапорець у кінці просить
-Vitest одразу друкувати те, що передано в `console.log`. Вона надрукувала:
+Ось що надрукував цей тест:
 
 ```text
 Пн: 68°FВт: 50°F
@@ -144,10 +177,6 @@ Vitest одразу друкувати те, що передано в `console.l
 
 Два дні надруковано разом, бо тест читає весь текст контейнера, а елементи `li` не додають проміжків. Перетворення на
 Фаренгейти спрацювало на обох.
-
-Кожен наступний приклад лекції запускайте так само: в окремому файлі, з тими самими першими рядками й із визначеннями,
-показаними вище в лекції. Потрібні функції React додавайте до імпорту, а рядки з `render` і `console.log` пишіть
-усередині функції `test`.
 
 Прочитаємо це рядок за рядком.
 
@@ -173,6 +202,8 @@ Vitest одразу друкувати те, що передано в `console.l
 
 Компонент отримує значення **найближчого провайдера над собою**. Ось цей пошук на чотирьох місцях дерева:
 
+Частина файла `spa/src/lab/f1-d14/nearest.test.tsx`, окремо не запускається:
+
 ```tsx
 function Label({ name }: { name: string }) {
   const unit = useContext(UnitContext)
@@ -180,21 +211,38 @@ function Label({ name }: { name: string }) {
 }
 ```
 
+Файл `spa/src/lab/f1-d14/nearest.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/nearest.test.tsx --disable-console-intercept`:
+
 ```tsx
-const { container } = render(
-  <>
-    <Label name="без провайдера" />
-    <UnitContext value="F">
-      <Label name="у провайдері F" />
-      <UnitContext value="C">
-        <Label name="у вкладеному C" />
+// @vitest-environment jsdom
+import { createContext, useContext } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+import type { Unit } from './format.ts'
+
+const UnitContext = createContext<Unit>('C')
+
+function Label({ name }: { name: string }) {
+  const unit = useContext(UnitContext)
+  return <p>{name}: {unit}</p>
+}
+
+test('найближчий провайдер', () => {
+  const { container } = render(
+    <>
+      <Label name="без провайдера" />
+      <UnitContext value="F">
+        <Label name="у провайдері F" />
+        <UnitContext value="C">
+          <Label name="у вкладеному C" />
+        </UnitContext>
+        <Label name="знову в F" />
       </UnitContext>
-      <Label name="знову в F" />
-    </UnitContext>
-  </>,
-)
-// Кожен Label поставив один абзац, а цей рядок друкує текст кожного абзацу окремо.
-container.querySelectorAll('p').forEach((p) => console.log(p.textContent))
+    </>,
+  )
+  // Кожен Label поставив один абзац, а цей рядок друкує текст кожного абзацу окремо.
+  container.querySelectorAll('p').forEach((p) => console.log(p.textContent))
+})
 ```
 
 ```text
@@ -214,7 +262,22 @@ container.querySelectorAll('p').forEach((p) => console.log(p.textContent))
 
 Пошук іде лише вгору, а компонент стоїть над тим провайдером, якого сам повертає:
 
+Файл `spa/src/lab/f1-d14/station.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/station.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { createContext, useContext } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+import type { Unit } from './format.ts'
+
+const UnitContext = createContext<Unit>('C')
+
+function Label({ name }: { name: string }) {
+  const unit = useContext(UnitContext)
+  return <p>{name}: {unit}</p>
+}
+
 function Station() {
   const unit = useContext(UnitContext)
   return (
@@ -225,9 +288,11 @@ function Station() {
   )
 }
 
-// Над Station немає жодного провайдера, тому сам Station отримує значення за замовчуванням.
-const { container } = render(<Station />)
-container.querySelectorAll('p').forEach((p) => console.log(p.textContent))
+test('власний провайдер', () => {
+  // Над Station немає жодного провайдера, тому сам Station отримує значення за замовчуванням.
+  const { container } = render(<Station />)
+  container.querySelectorAll('p').forEach((p) => console.log(p.textContent))
+})
 ```
 
 ```text
@@ -242,24 +307,41 @@ Station сам прочитав: C
 
 Значення з `createContext` React бере лише тоді, коли над компонентом немає жодного провайдера цього контексту.
 Провайдер без значення вже є провайдером. Запуск нижче ставить компонент `Label` у три провайдери без правильного
-значення. Рядок `@ts-expect-error` каже компілятору, що помилка в наступному рядку навмисна. Функцію `vi` імпортуйте
-з пакета `vitest`, а `vi.spyOn` тут перехоплює `console.error`, куди React пише свої попередження:
+значення. Рядок `@ts-expect-error` каже компілятору, що помилка в наступному рядку навмисна. Функція `vi.spyOn`
+тут перехоплює `console.error`, куди React пише свої попередження:
+
+Файл `spa/src/lab/f1-d14/default-value.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/default-value.test.tsx --disable-console-intercept`:
 
 ```tsx
-const spy = vi.spyOn(console, 'error').mockImplementation(() => {}) // запам'ятовує кожне попередження
+// @vitest-environment jsdom
+import { createContext, useContext } from 'react'
+import { render } from '@testing-library/react'
+import { test, vi } from 'vitest'
+import type { Unit } from './format.ts'
 
-const { container } = render(
-  <>
-    {/* @ts-expect-error навмисно передаємо undefined */}
-    <UnitContext value={undefined}><Label name="value={undefined}" /></UnitContext>
-    {/* @ts-expect-error навмисно не передаємо value */}
-    <UnitContext><Label name="без value" /></UnitContext>
-    {/* @ts-expect-error навмисно називаємо проп неправильно */}
-    <UnitContext theme="F"><Label name="проп названо theme" /></UnitContext>
-  </>,
-)
-container.querySelectorAll('p').forEach((p) => console.log(p.textContent?.trim()))
-console.log('попереджень React:', spy.mock.calls.length, spy.mock.calls.map((call) => call[0]))
+const UnitContext = createContext<Unit>('C')
+
+function Label({ name }: { name: string }) {
+  const unit = useContext(UnitContext)
+  return <p>{name}: {unit}</p>
+}
+
+test('значення за замовчуванням', () => {
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {}) // запам'ятовує кожне попередження
+
+  const { container } = render(
+    <>
+      {/* @ts-expect-error навмисно передаємо undefined */}
+      <UnitContext value={undefined}><Label name="value={undefined}" /></UnitContext>
+      {/* @ts-expect-error навмисно не передаємо value */}
+      <UnitContext><Label name="без value" /></UnitContext>
+      {/* @ts-expect-error навмисно називаємо проп неправильно */}
+      <UnitContext theme="F"><Label name="проп названо theme" /></UnitContext>
+    </>,
+  )
+  container.querySelectorAll('p').forEach((p) => console.log(p.textContent?.trim()))
+  console.log('попереджень React:', spy.mock.calls.length, spy.mock.calls.map((call) => call[0]))
+})
 ```
 
 ```text
@@ -284,7 +366,14 @@ value={undefined}:
 Компонент може прочитати значення згори й дати своїм дітям інше. Так нитка коментарів дізнається про свій рівень
 вкладеності без жодного пропса:
 
+Файл `spa/src/lab/f1-d14/depth.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/depth.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { createContext, useContext } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 type Note = { text: string; replies: Note[] }
 const DepthContext = createContext(0)
 
@@ -300,15 +389,17 @@ function Thread({ note }: { note: Note }) {
   )
 }
 
-const question: Note = {
-  text: 'Дощ буде?',
-  replies: [
-    { text: 'Вранці так', replies: [{ text: 'Звідки дані?', replies: [] }] },
-    { text: 'Парасолю візьму', replies: [] },
-  ],
-}
-const { container } = render(<Thread note={question} />)
-container.querySelectorAll('p').forEach((p) => console.log(p.textContent))
+test('рівень вкладеності', () => {
+  const question: Note = {
+    text: 'Дощ буде?',
+    replies: [
+      { text: 'Вранці так', replies: [{ text: 'Звідки дані?', replies: [] }] },
+      { text: 'Парасолю візьму', replies: [] },
+    ],
+  }
+  const { container } = render(<Thread note={question} />)
+  container.querySelectorAll('p').forEach((p) => console.log(p.textContent))
+})
 ```
 
 ```text
@@ -327,6 +418,8 @@ container.querySelectorAll('p').forEach((p) => console.log(p.textContent))
 У прикладах вище значення було написано прямо в розмітці, тому воно ніколи не змінювалося. Сам контекст не вміє ні
 зберігати значення, ні змінювати його. Щоб значення змінювалося, його кладуть у звичайний стан, а провайдеру передають
 поточне значення цього стану:
+
+Частина файла `spa/src/lab/f1-d14/inline.test.tsx`, окремо не запускається:
 
 ```tsx
 function AppInline() {
@@ -418,38 +511,27 @@ AppInline (стан unit)
    └─ Footer
 ```
 
-Лише `Temperature` читає контекст. Ось лічильник, компоненти цього дерева й помічна функція `clickOnce`. Вона показує
-застосунок, друкує лічильники, очищає їх, клацає кнопку й друкує лічильники знову:
+Лише `Temperature` читає контекст. Лічильник викликів і помічна функція `clickOnce` лежать у файлі
+`count.ts`, бо ними користуються й наступні досліди. Функція `clickOnce` показує застосунок, друкує лічильники, очищає
+їх, клацає кнопку й друкує лічильники знову:
 
-```tsx
-const calls = new Map<string, number>() // ім'я компонента й кількість його викликів
+Файл `spa/src/lab/f1-d14/count.ts`:
 
-function hit(name: string) {
+```ts
+import type { ReactElement } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+
+export const calls = new Map<string, number>() // ім'я компонента й кількість його викликів
+
+export function hit(name: string) {
   calls.set(name, (calls.get(name) ?? 0) + 1)
 }
-function report() {
+export function report() {
   return [...calls].map(([name, count]) => `${name} ${count}`).join(' | ')
 }
 
-function Temperature() {
-  hit('Temperature')
-  const unit = useContext(UnitContext)
-  return <b>{formatTemperature(20, unit)}</b>
-}
-function Day() {
-  hit('Day')
-  return <li>Пн: <Temperature /></li>
-}
-function Forecast() {
-  hit('Forecast')
-  return <ul><Day /></ul>
-}
-function Footer() {
-  hit('Footer')
-  return <footer>Дані на сьогодні</footer>
-}
-
-function clickOnce(label: string, tree: ReactElement) {
+// Показує застосунок, друкує лічильники, клацає кнопку «одиниця» й друкує лічильники знову.
+export function clickOnce(label: string, tree: ReactElement) {
   calls.clear()
   render(tree)
   console.log(`${label} до клацання:`, report())
@@ -458,8 +540,76 @@ function clickOnce(label: string, tree: ReactElement) {
   console.log(`${label} після клацання:`, report(), '| на екрані:', screen.getByText(/°/).textContent)
   cleanup() // прибирає застосунок із документа, щоб наступний показ почався з порожньої сторінки
 }
+```
 
-clickOnce('A', <AppInline />)
+Компоненти дерева лежать у файлі `forecast.tsx`. Об'єкт контексту вони беруть із файла `unit-context.ts`, щоб усі
+наступні досліди користувалися тим самим об'єктом:
+
+Файл `spa/src/lab/f1-d14/unit-context.ts`:
+
+```ts
+import { createContext } from 'react'
+import type { Unit } from './format.ts'
+
+// Об'єкт контексту лежить в окремому файлі, щоб усі досліди брали той самий об'єкт.
+export const UnitContext = createContext<Unit>('C')
+```
+
+Файл `spa/src/lab/f1-d14/forecast.tsx`:
+
+```tsx
+import { useContext } from 'react'
+import { formatTemperature } from './format.ts'
+import { UnitContext } from './unit-context.ts'
+import { hit } from './count.ts'
+
+export function Temperature() {
+  hit('Temperature')
+  const unit = useContext(UnitContext)
+  return <b>{formatTemperature(20, unit)}</b>
+}
+export function Day() {
+  hit('Day')
+  return <li>Пн: <Temperature /></li>
+}
+export function Forecast() {
+  hit('Forecast')
+  return <ul><Day /></ul>
+}
+export function Footer() {
+  hit('Footer')
+  return <footer>Дані на сьогодні</footer>
+}
+```
+
+Сам дослід із компонентом `AppInline` лежить в окремому файлі тесту:
+
+Файл `spa/src/lab/f1-d14/inline.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/inline.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { test } from 'vitest'
+import type { Unit } from './format.ts'
+import { UnitContext } from './unit-context.ts'
+import { clickOnce, hit } from './count.ts'
+import { Footer, Forecast } from './forecast.tsx'
+
+function AppInline() {
+  hit('App')
+  const [unit, setUnit] = useState<Unit>('C')
+  return (
+    <UnitContext value={unit}>
+      <button onClick={() => setUnit(unit === 'C' ? 'F' : 'C')}>одиниця</button>
+      <Forecast />
+      <Footer />
+    </UnitContext>
+  )
+}
+
+test('стан у самому застосунку', () => {
+  clickOnce('A', <AppInline />)
+})
 ```
 
 ```text
@@ -475,9 +625,26 @@ A після клацання: App 1 | Forecast 1 | Day 1 | Temperature 1 | Foot
 Тепер винесемо стан і провайдер в окремий компонент, який приймає дітей через `children`. Заодно передамо функцію
 зміни в окремому контексті, щоб кнопка могла лежати будь-де. У виводі цей варіант позначено літерою Б:
 
+Файл `spa/src/lab/f1-d14/set-unit-context.ts`:
+
+```ts
+import { createContext, type Dispatch, type SetStateAction } from 'react'
+import type { Unit } from './format.ts'
+
+export const SetUnitContext = createContext<Dispatch<SetStateAction<Unit>>>(() => {})
+```
+
+Файл `spa/src/lab/f1-d14/wrapped.tsx`:
+
 ```tsx
-const SetUnitContext = createContext<Dispatch<SetStateAction<Unit>>>(() => {})
-function UnitProvider({ children }: { children: ReactNode }) {
+import { useContext, useState, type ReactNode } from 'react'
+import type { Unit } from './format.ts'
+import { UnitContext } from './unit-context.ts'
+import { SetUnitContext } from './set-unit-context.ts'
+import { hit } from './count.ts'
+import { Footer, Forecast } from './forecast.tsx'
+
+export function UnitProvider({ children }: { children: ReactNode }) {
   hit('UnitProvider')
   const [unit, setUnit] = useState<Unit>('C')
   return (
@@ -489,13 +656,13 @@ function UnitProvider({ children }: { children: ReactNode }) {
   )
 }
 
-function UnitSwitch() {
+export function UnitSwitch() {
   hit('UnitSwitch')
   const setUnit = useContext(SetUnitContext)
   return <button onClick={() => setUnit((u) => (u === 'C' ? 'F' : 'C'))}>одиниця</button>
 }
 
-function AppWrapped() {
+export function AppWrapped() {
   hit('App')
   return (
     <UnitProvider>
@@ -505,8 +672,21 @@ function AppWrapped() {
     </UnitProvider>
   )
 }
+```
 
-clickOnce('Б', <AppWrapped />)
+Дослід бере `AppWrapped` із цього файла:
+
+Файл `spa/src/lab/f1-d14/wrapped.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/wrapped.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { test } from 'vitest'
+import { clickOnce } from './count.ts'
+import { AppWrapped } from './wrapped.tsx'
+
+test('стан в обгортці', () => {
+  clickOnce('Б', <AppWrapped />)
+})
 ```
 
 ```text
@@ -534,7 +714,17 @@ clickOnce('Б', <AppWrapped />)
 зупиняючись на тих, кого React пропустив. Ось ще один замір, де `Forecast` обгорнуто в `memo`, тобто в функцію React,
 яка пропускає виклик компонента, коли пропси не змінилися. Докладно її вивчає тема «Мемоізація і React Compiler»:
 
+Файл `spa/src/lab/f1-d14/memo.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/memo.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { memo, useState } from 'react'
+import { test } from 'vitest'
+import type { Unit } from './format.ts'
+import { UnitContext } from './unit-context.ts'
+import { clickOnce, hit } from './count.ts'
+import { Forecast } from './forecast.tsx'
+
 const MemoForecast = memo(Forecast) // MemoForecast не має пропсів, тому вони ніколи не змінюються
 
 function AppMemo() {
@@ -548,7 +738,9 @@ function AppMemo() {
   )
 }
 
-clickOnce('memo', <AppMemo />)
+test('memo і контекст', () => {
+  clickOnce('memo', <AppMemo />)
+})
 ```
 
 ```text
@@ -565,8 +757,18 @@ memo після клацання: App 1 | Temperature 1 | на екрані: 68�
 
 Під `<StrictMode>`, який стоїть у файлі `spa/src/main.tsx` вашого проєкту, усі числа в режимі розробки подвоюються:
 
+Файл `spa/src/lab/f1-d14/strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/strict.test.tsx --disable-console-intercept`:
+
 ```tsx
-clickOnce('Б у StrictMode,', <StrictMode><AppWrapped /></StrictMode>)
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { test } from 'vitest'
+import { clickOnce } from './count.ts'
+import { AppWrapped } from './wrapped.tsx'
+
+test('обгортка в StrictMode', () => {
+  clickOnce('Б у StrictMode,', <StrictMode><AppWrapped /></StrictMode>)
+})
 ```
 
 ```text
@@ -580,6 +782,8 @@ clickOnce('Б у StrictMode,', <StrictMode><AppWrapped /></StrictMode>)
 ### Новий об'єкт у `value`
 
 Часто в контекст хочеться покласти одразу і значення, і функцію зміни. Тоді з'являється така пастка:
+
+Частина файла `spa/src/lab/f1-d14/value-object.test.tsx`, окремо не запускається:
 
 ```tsx
 type UnitValue = { unit: Unit; setUnit: (u: Unit) => void }
@@ -606,7 +810,37 @@ function NewObjectProvider({ children }: { children: ReactNode }) {
 Стан `checks` не має жодного стосунку до одиниці. Тест двічі клацає кнопку «перевірок», а потім те саме робить для
 варіанта, у якому об'єкт загорнуто в хук `useMemo`:
 
+Файл `spa/src/lab/f1-d14/value-object.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/value-object.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { createContext, useContext, useMemo, useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+import type { Unit } from './format.ts'
+import { calls, hit } from './count.ts'
+
+type UnitValue = { unit: Unit; setUnit: (u: Unit) => void }
+const UnitValueContext = createContext<UnitValue | null>(null)
+
+function Reader() {
+  hit('Reader')
+  const value = useContext(UnitValueContext)
+  return <b>{value?.unit}</b>
+}
+
+function NewObjectProvider({ children }: { children: ReactNode }) {
+  const [unit, setUnit] = useState<Unit>('C')
+  const [checks, setChecks] = useState(0)
+  return (
+    <UnitValueContext value={{ unit, setUnit }}>
+      <button onClick={() => setChecks(checks + 1)}>перевірок: {checks}</button>
+      {children}
+    </UnitValueContext>
+  )
+}
+
 function MemoProvider({ children }: { children: ReactNode }) {
   const [unit, setUnit] = useState<Unit>('C')
   const [checks, setChecks] = useState(0)
@@ -629,8 +863,10 @@ function clickTwice(label: string, tree: ReactElement) {
   cleanup()
 }
 
-clickTwice('новий об’єкт', <NewObjectProvider><Reader /></NewObjectProvider>)
-clickTwice('useMemo', <MemoProvider><Reader /></MemoProvider>)
+test('новий об\'єкт у value', () => {
+  clickTwice('новий об’єкт', <NewObjectProvider><Reader /></NewObjectProvider>)
+  clickTwice('useMemo', <MemoProvider><Reader /></MemoProvider>)
+})
 ```
 
 ```text
@@ -648,6 +884,8 @@ Compiler», а сьогодні досить знати, навіщо він т�
 ### Один контекст «для всього»
 
 Тепер про пастку дня. Покладемо в один контекст одиницю й мову інтерфейсу:
+
+Частина файла `spa/src/lab/f1-d14/settings.test.tsx`, окремо не запускається:
 
 ```tsx
 type Lang = 'uk' | 'en'
@@ -671,7 +909,34 @@ function Greeting() {
 кнопка міняє одиницю, а не мову, і заміри кажуть інше. Другий рядок виводу отримано з двома окремими контекстами,
 `UnitContext` і `LangContext`:
 
+Файл `spa/src/lab/f1-d14/settings.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/settings.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { createContext, useContext, useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+import { formatTemperature, type Unit } from './format.ts'
+import { UnitContext } from './unit-context.ts'
+import { calls, hit, report } from './count.ts'
+
+type Lang = 'uk' | 'en'
+type Settings = { unit: Unit; lang: Lang }
+const SettingsContext = createContext<Settings>({ unit: 'C', lang: 'uk' })
+
+function Temperature() {
+  hit('Temperature')
+  const { unit } = useContext(SettingsContext)
+  return <b>{formatTemperature(20, unit)}</b>
+}
+
+function Greeting() {
+  hit('Greeting')
+  const { lang } = useContext(SettingsContext)
+  return <p>{lang === 'uk' ? 'Вітаємо' : 'Hello'}</p>
+}
+
 function SettingsProvider({ children }: { children: ReactNode }) {
   const [unit, setUnit] = useState<Unit>('C')
   return (
@@ -714,8 +979,10 @@ function changeUnit(label: string, tree: ReactElement) {
   cleanup()
 }
 
-changeUnit('один контекст', <SettingsProvider><Temperature /><Greeting /></SettingsProvider>)
-changeUnit('два контексти', <SplitProvider><SplitTemperature /><SplitGreeting /></SplitProvider>)
+test('один контекст проти двох', () => {
+  changeUnit('один контекст', <SettingsProvider><Temperature /><Greeting /></SettingsProvider>)
+  changeUnit('два контексти', <SplitProvider><SplitTemperature /><SplitGreeting /></SplitProvider>)
+})
 ```
 
 ```text
@@ -817,6 +1084,8 @@ changeUnit('два контексти', <SplitProvider><SplitTemperature /><Spli
 зберігає стан і повертає функцію `dispatch`, яка надсилає дію. Коли кошик замовлення показують і шапка, і список, і
 кнопки, стан і `dispatch` потрібні багатьом компонентам, і зручно поєднати обидва інструменти:
 
+Частина файла `spa/src/lab/f1-d14/cart.test.tsx`, окремо не запускається:
+
 ```tsx
 type Item = { id: number; title: string; qty: number }
 type CartAction =
@@ -866,6 +1135,8 @@ function useCartDispatch(): Dispatch<CartAction> {
 
 Ось компоненти, які цим користуються. Лише `Header` не читає кошика:
 
+Частина файла `spa/src/lab/f1-d14/cart.test.tsx`, окремо не запускається:
+
 ```tsx
 function AddButton() {
   hit('AddButton')
@@ -900,20 +1171,103 @@ function Header() {
 }
 ```
 
+Файл `spa/src/lab/f1-d14/cart.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/cart.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(
-  <CartProvider>
-    <Header />
-    <AddButton />
-    <CartList />
-  </CartProvider>,
-)
-console.log('показ:', report())
-fireEvent.click(screen.getByText('додати'))
-console.log('після «додати»:', report(), '|', screen.getByRole('list').textContent)
-fireEvent.click(screen.getByText('ще'))
-const badge = screen.getByText(/Позицій/).textContent
-console.log('після «ще»:', report(), '|', screen.getByRole('list').textContent, '|', badge)
+// @vitest-environment jsdom
+import { createContext, useContext, useReducer } from 'react'
+import type { Dispatch, ReactNode } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+import { hit, report } from './count.ts'
+
+type Item = { id: number; title: string; qty: number }
+type CartAction =
+  | { type: 'added'; id: number; title: string }
+  | { type: 'increased'; id: number }
+
+function cartReducer(items: Item[], action: CartAction): Item[] {
+  switch (action.type) {
+    case 'added':
+      return [...items, { id: action.id, title: action.title, qty: 1 }]
+    case 'increased':
+      return items.map((it) => (it.id === action.id ? { ...it, qty: it.qty + 1 } : it))
+  }
+}
+
+const CartContext = createContext<Item[] | null>(null)
+const CartDispatchContext = createContext<Dispatch<CartAction> | null>(null)
+
+function CartProvider({ children }: { children: ReactNode }) {
+  const [items, dispatch] = useReducer(cartReducer, [])
+  return (
+    <CartContext value={items}>
+      <CartDispatchContext value={dispatch}>
+        {children}
+      </CartDispatchContext>
+    </CartContext>
+  )
+}
+
+function useCart(): Item[] {
+  const items = useContext(CartContext)
+  if (items === null) throw new Error('useCart: компонент має бути всередині CartProvider')
+  return items
+}
+
+function useCartDispatch(): Dispatch<CartAction> {
+  const dispatch = useContext(CartDispatchContext)
+  if (dispatch === null) throw new Error('useCartDispatch: компонент має бути всередині CartProvider')
+  return dispatch
+}
+
+function AddButton() {
+  hit('AddButton')
+  const dispatch = useCartDispatch()
+  return <button onClick={() => dispatch({ type: 'added', id: 1, title: 'Кава' })}>додати</button>
+}
+
+function CartList() {
+  hit('CartList')
+  const items = useCart()
+  const dispatch = useCartDispatch()
+  return (
+    <ul>
+      {items.map((it) => (
+        <li key={it.id}>
+          {it.title} × {it.qty}
+          <button onClick={() => dispatch({ type: 'increased', id: it.id })}>ще</button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Badge() {
+  hit('Badge')
+  return <p>Позицій: {useCart().length}</p>
+}
+
+function Header() {
+  hit('Header')
+  return <header><Badge /></header>
+}
+
+test('редюсер і контекст', () => {
+  render(
+    <CartProvider>
+      <Header />
+      <AddButton />
+      <CartList />
+    </CartProvider>,
+  )
+  console.log('показ:', report())
+  fireEvent.click(screen.getByText('додати'))
+  console.log('після «додати»:', report(), '|', screen.getByRole('list').textContent)
+  fireEvent.click(screen.getByText('ще'))
+  const badge = screen.getByText(/Позицій/).textContent
+  console.log('після «ще»:', report(), '|', screen.getByRole('list').textContent, '|', badge)
+})
 ```
 
 Лічильники тут ростуть від самого показу, без скидання, а слово «ще» в кінці тексту є написом кнопки:
@@ -937,13 +1291,38 @@ console.log('після «ще»:', report(), '|', screen.getByRole('list').text
 
 Перевірка в хуку теж працює. Компонент `Badge`, показаний без провайдера, кидає помилку з готовою підказкою:
 
+Файл `spa/src/lab/f1-d14/cart-no-provider.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/cart-no-provider.test.tsx --disable-console-intercept`:
+
 ```tsx
-vi.spyOn(console, 'error').mockImplementation(() => {}) // React теж повідомляє про помилку, тут це зайве
-try {
-  render(<Badge />)
-} catch (error) {
-  console.log((error as Error).message)
+// @vitest-environment jsdom
+import { createContext, useContext } from 'react'
+import { render } from '@testing-library/react'
+import { test, vi } from 'vitest'
+import { hit } from './count.ts'
+
+type Item = { id: number; title: string; qty: number }
+
+const CartContext = createContext<Item[] | null>(null)
+
+function useCart(): Item[] {
+  const items = useContext(CartContext)
+  if (items === null) throw new Error('useCart: компонент має бути всередині CartProvider')
+  return items
 }
+
+function Badge() {
+  hit('Badge')
+  return <p>Позицій: {useCart().length}</p>
+}
+
+test('хук без провайдера', () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {}) // React теж повідомляє про помилку, тут це зайве
+  try {
+    render(<Badge />)
+  } catch (error) {
+    console.log((error as Error).message)
+  }
+})
 ```
 
 ```text
@@ -954,8 +1333,10 @@ useCart: компонент має бути всередині CartProvider
 
 Сторінка `Scaling Up with Reducer and Context` наприкінці збирає контексти, редюсер, провайдер і хуки в один файл. У
 вашому проєкті такий файл не пройде лінт, якщо в ньому стоїть компонент. Лекція «Проєкт: Vite, лінт, TypeScript»
-пояснила, що файл із компонентами має експортувати лише компоненти, бо так працює гаряча заміна. Ось файл
-`src/unit-all.tsx`, який експортує контекст, компонент-провайдер і хук:
+пояснила, що файл із компонентами має експортувати лише компоненти, бо так працює гаряча заміна. Ось файл,
+який експортує контекст, компонент-провайдер і хук:
+
+Файл `spa/src/lab/f1-d14/unit-all.tsx`:
 
 ```tsx
 import { createContext, useContext, useState, type ReactNode } from 'react'
@@ -973,7 +1354,7 @@ export function useUnit() {
 }
 ```
 
-Команда `npx eslint src/unit-all.tsx` друкує для нього дві помилки. На початку кожної стоїть номер рядка й номер
+Команда `npx eslint src/lab/f1-d14/unit-all.tsx`, запущена з теки `spa`, друкує для нього дві помилки. На початку кожної стоїть номер рядка й номер
 символу, тому перша вказує на `UnitContext`, а друга вказує на `useUnit`. Над цими рядками лінт ще друкує повний шлях
 до файлу, тут його не показано:
 
@@ -985,10 +1366,12 @@ export function useUnit() {
 ```
 
 Обидві помилки належать правилу `react-refresh/only-export-components`. Лінт перестає скаржитися, коли контекст і хук
-лежать у файлі `.ts`, а провайдер лежить в окремому файлі `.tsx`:
+лежать у файлі `.ts`, а провайдер лежить в окремому файлі `.tsx`. Обидва файли лежать у підтеці `split`, щоб їхні
+назви не перетиналися з файлами інших дослідів:
+
+Файл `spa/src/lab/f1-d14/split/unit.ts`:
 
 ```ts
-// src/unit.ts: контекст і хук, компонентів тут немає
 import { createContext, useContext } from 'react'
 
 export type Unit = 'C' | 'F'
@@ -999,8 +1382,9 @@ export function useUnit() {
 }
 ```
 
+Файл `spa/src/lab/f1-d14/split/UnitProvider.tsx`:
+
 ```tsx
-// src/UnitProvider.tsx: тут лежить лише компонент
 import { useState, type ReactNode } from 'react'
 import { UnitContext, type Unit } from './unit'
 
@@ -1010,7 +1394,8 @@ export function UnitProvider({ children }: { children: ReactNode }) {
 }
 ```
 
-Команда `npx eslint src/unit.ts src/UnitProvider.tsx` на цих двох файлах не друкує нічого. На поведінку застосунку це не впливає, а гаряча
+Команда `npx eslint src/lab/f1-d14/split/unit.ts src/lab/f1-d14/split/UnitProvider.tsx` на цих двох файлах не друкує
+нічого. На поведінку застосунку це не впливає, а гаряча
 заміна працює так, як вона має працювати.
 
 ## Спершу пропси
@@ -1024,7 +1409,15 @@ export function UnitProvider({ children }: { children: ReactNode }) {
 **Потім спробуйте винести компоненти й передати розмітку через `children`.** Якщо проміжний компонент лише передає
 пропс далі, часто він не мусить знати про дитину:
 
+Файл `spa/src/lab/f1-d14/composition.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d14/composition.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import type { ReactNode } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+import { formatTemperature, type Unit } from './format.ts'
+
 function Page({ children }: { children: ReactNode }) {
   return <main><h1>Погода</h1>{children}</main>
 }
@@ -1039,8 +1432,10 @@ function CompositionApp({ unit }: { unit: Unit }) {
   )
 }
 
-const { container } = render(<CompositionApp unit="F" />)
-console.log(container.textContent) // заголовок і абзац стоять поруч, тому друкуються разом
+test('композиція замість контексту', () => {
+  const { container } = render(<CompositionApp unit="F" />)
+  console.log(container.textContent) // заголовок і абзац стоять поруч, тому друкуються разом
+})
 ```
 
 ```text
@@ -1059,6 +1454,8 @@ console.log(container.textContent) // заголовок і абзац стоя�
 Практика цього плану йде за рецептом книжки How to Design Programs: спершу опис даних, потім приклади, потім функція.
 Контекст цьому не заважає, бо він лише доставляє значення. Опис даних тут є типом `Unit`. Перетворення числа на рядок
 є окремою чистою функцією, яку можна перевірити звичайним викликом без React:
+
+Частина файла `spa/src/lab/f1-d14/format.ts`, окремо не запускається:
 
 ```ts
 function formatTemperature(celsius: number, unit: Unit): string {
