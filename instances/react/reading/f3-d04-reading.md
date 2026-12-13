@@ -27,8 +27,9 @@ refetched react» і «Example react/react-router loader ensureQueryData contact
 уривки.
 
 Приклади на сторінках написано на TypeScript без типів, тобто так, ніби це JavaScript, а ваш проєкт написано на
-TypeScript зі строгою перевіркою. Вікна з кодом на сторінках ми не запускали, крім прикладів розділу `Query Matching
-with invalidateQueries`: їх зібрано в один дослід, і його вивід стоїть у тому розділі. Твердження, біля яких стоять
+TypeScript зі строгою перевіркою. Вікна з кодом на сторінках ми не запускали, крім двох. Приклад розділу `Using query
+to prefetch` ми запустили окремим файлом, а приклади розділу `Query Matching with invalidateQueries` зібрали в один
+дослід. Обидва файли лежать у теці `spa/src/lab/f3-d04/docs/`, а їхній вивід стоїть у відповідних розділах. Твердження, біля яких стоять
 слова «наш запуск», перевірено на TanStack Query 5.108.4, React Router 8.5.3 і React 19.3.1 у Vitest 5.1.0 із
 середовищем jsdom, тобто без справжнього браузера. Об'єкт наших запусків описано в лекції: домашня бібліотека зі
 сторінкою автора. Код, який дав кожен результат, і справжній вивід стоять у лекції поруч із ним. Код документації й
@@ -190,6 +191,60 @@ const prefetchTodos = async () => {
 
 Функцію `noop` бібліотека експортує сама: це порожня функція, що нічого не робить. Тут вона проковтує помилку, щоб
 відхилений проміс не став неперехопленою помилкою.
+
+**Наш запуск.** Функцію `prefetchTodos` ми запустили без змін, додавши клієнт і вигадану функцію `fetchTodos`, яка
+спершу кидає помилку, а потім повертає дві справи:
+
+Файл `spa/src/lab/f3-d04/docs/prefetch.test.js`, запуск з теки `spa`: `npx vitest run src/lab/f3-d04/docs/prefetch.test.js --reporter=verbose --disable-console-intercept`:
+
+```js
+// Приклад зі сторінки Prefetching & Router Integration, розділ Using query to prefetch: функція prefetchTodos без змін.
+// Додано клієнт queryClient і вигадану функцію fetchTodos, яка спершу кидає помилку, а потім повертає дві справи.
+import { QueryClient } from '@tanstack/react-query'
+import { test } from 'vitest'
+import { noop } from '@tanstack/react-query'
+
+const queryClient = new QueryClient()
+let failing = true
+// Вигаданий запит: поки failing дорівнює true, сервер «недоступний».
+async function fetchTodos() {
+  if (failing) throw new Error('server is down')
+  return ['Buy milk', 'Walk the dog']
+}
+
+const prefetchTodos = async () => {
+  await queryClient
+    .query({
+      queryKey: ['todos'],
+      queryFn: fetchTodos,
+      // Swallow errors here, because usually they will fetch again in `useQuery`
+    })
+    .catch(noop)
+}
+
+test('помилку проковтнуто', async () => {
+  const result = await prefetchTodos()
+  const state = queryClient.getQueryState(['todos'])
+  console.log('сервер недоступний: prefetchTodos повернула', result, '| запис кешу:', state.status, '|', state.error.message)
+  failing = false
+  await prefetchTodos()
+  console.log('сервер відповів: запис кешу:', queryClient.getQueryState(['todos']).status, '|', queryClient.getQueryData(['todos']).join(', '))
+})
+```
+
+```text
+$ npx vitest run src/lab/f3-d04/docs/prefetch.test.js --reporter=verbose --disable-console-intercept
+сервер недоступний: prefetchTodos повернула undefined | запис кешу: error | server is down
+сервер відповів: запис кешу: success | Buy milk, Walk the dog
+ ✓ src/lab/f3-d04/docs/prefetch.test.js > помилку проковтнуто
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+Коли сервер був недоступний, `prefetchTodos` не кинула помилки, а повернула `undefined`, і тест пішов далі. Сама
+помилка нікуди не зникла: вона лежить у записі кешу, а запис має стан `error`. Тому компонент, який потім попросить
+ці дані через `useQuery`, побачить помилку й спробує ще раз. Коли сервер відповів, той самий виклик поклав у кеш дві
+справи.
 
 Кінець розділу про нескінченні запити, `infiniteQuery` і опцію `pages`, можна пропустити: у плані таких запитів
 немає.
