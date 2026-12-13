@@ -3302,29 +3302,39 @@ Let's Encrypt (кластер створюють із пробросом пор�
   `kubectl rollout status` стежить за оновленням, `kubectl rollout history` показує ревізії, `kubectl rollout undo`
   повертає попередню. Анотація `kubernetes.io/change-cause` на Deployment робить історію читабельною: замість
   порожньої колонки — ваш опис версії.
-- **Читати:** у примірнику `kubernetes` — `cert-manager: Helm`, `cert-manager: HTTP01`,
-  `cert-manager: Annotated Gateway resource`, `Let's Encrypt: Rate Limits`, `Let's Encrypt: Staging Environment`,
-  `Deployments` (розділи «Updating a Deployment» і «Rolling Back a Deployment»),
-  `Gateway API: HTTP path redirects and rewrites`; у примірнику `vite` — `static-deploy`.
+  Сама поступовість ще не дає викоту без простою: под зупиняється одночасно з тим, як його прибирають з адрес
+  Service, і Traefik ще встигає надіслати в нього запит. Пауза `lifecycle.preStop` зі `sleep 10` у Deployment дає
+  йому час перестати; у нашому вимірі на k3d без паузи 7 з 84 запитів під час чотирьох викотів не отримали 200, з
+  паузою — жоден з 141.
+- **Лекція:** [Лекція. Фаза 5, день 9. HTTPS, нова версія й відкат](lectures/f5-d09-https-rollout-rollback.md).
+- **Розбір читання:** [Розбір читання. Фаза 5, день 9](reading/f5-d09-reading.md).
+- **Читати:** у примірнику `kubernetes` — `cert-manager: Helm`, `cert-manager: HTTP01`, `cert-manager: Annotated
+  Gateway resource`, `Let's Encrypt: Rate Limits`, `Let's Encrypt: Staging Environment`, `Deployments` (розділи
+  «Updating a Deployment» і «Rolling Back a Deployment»), `Pod Lifecycle` (розділ «Termination of Pods»), `Gateway
+  API: HTTP path redirects and rewrites`; у примірнику `vite` — `static-deploy`.
 - **Сервери MCP:** `kubernetes-docs`, `vite-docs`.
-- **Зробити:** 1) Helm у WSL (сторінка «Installing Helm» його документації), cert-manager командою вище, `kubectl
-  get pods -n cert-manager` — усі `Running`; 2) обидва ClusterIssuer — `kubectl apply -f`; 3) у Gateway — анотація
-  з `letsencrypt-staging` і слухач `https`, застосувати, `kubectl get certificate -w` — дочекатися `READY True`;
-  4) HTTPRoute `spa` перевести на `sectionName: https`, додати `spa-redirect`, застосувати; `curl -kI
-  https://<адреса>/` (`-k` — бо staging-сертифікат недовірений); 5) змінити анотацію на `letsencrypt-prod`,
-  застосувати й знову дочекатися `READY True`; 6) відкрити адресу з телефона; 7) змінити помітний текст на
-  головній, зібрати й відправити `0.2.0`, змінити тег у `k8s/`, застосувати, `kubectl annotate deployment/spa
-  kubernetes.io/change-cause="0.2.0: новий заголовок"`, `kubectl rollout status deployment/spa`; 8) в окремому
-  терміналі цикл `while true; do curl -s -o /dev/null -w '%{http_code}\n' https://<адреса>/; sleep 1; done`;
-  9) зламати `nginx.conf` (зайва дужка), зібрати й викотити `0.3.0` — `rollout status` зависне, вихід `Ctrl+C`;
-  10) `kubectl get pods`, потім `kubectl rollout undo deployment/spa` і `kubectl rollout history deployment/spa`;
-  11) повернути в `k8s/` тег, що реально працює, і закомітити; 12) Lighthouse mobile на новій адресі — рядок
-  журналу «кластер»; 13) усі команди дня — в `infra/README.md`.
-- **Перевірити себе:** `kubectl get certificate` — `READY True`; `curl -I https://<адреса>/` — `200` з
-  `cache-control: no-cache` і без попереджень про сертифікат, `curl -I http://<адреса>/` — `301` на `https`; після
-  кроку 9 один новий под у `CrashLoopBackOff`, два старі `Running`, а цикл із кроку 8 весь час друкує лише `200`;
-  після кроку 10 сайт знову показує `0.2.0`, а в історії видно ревізії з вашими описами; журнал має рядок, де видно
-  різницю між статичним хостингом і кластером.
+- **Зробити:** 1) Helm у WSL (сторінка «Installing Helm» його документації), cert-manager командою вище, `kubectl get
+  pods -n cert-manager` — усі `Running`; 2) Обидва ClusterIssuer — `kubectl apply -f`; 3) У Gateway — анотація з
+  `letsencrypt-staging` і слухач `https`, застосувати, `kubectl get certificate -w` — дочекатися `READY True`; 4)
+  HTTPRoute `spa` перевести на `sectionName: https`, додати `spa-redirect`, застосувати; `curl -kI https://<адреса>/`
+  (`-k` — бо staging-сертифікат недовірений); 5) Змінити анотацію на `letsencrypt-prod`, застосувати й знову
+  дочекатися `READY True`; 6) Відкрити адресу з телефона; 7) Змінити помітний текст на головній, зібрати й відправити
+  `0.2.0`, змінити тег у `k8s/`, додати в Deployment паузу `preStop` (`sleep 10`), застосувати, `kubectl annotate
+  deployment/spa kubernetes.io/change-cause="0.2.0: новий заголовок"`, `kubectl rollout status deployment/spa`; 8) В
+  окремому терміналі цикл `while true; do curl -s -o /dev/null -w '%{http_code}\n' https://<адреса>/; sleep 1; done`;
+  9) Зламати `nginx.conf` (зайва дужка), зібрати й викотити `0.3.0` — `rollout status` зависне, вихід `Ctrl+C`; 10)
+  `kubectl get pods`, потім `kubectl rollout undo deployment/spa` і `kubectl rollout history deployment/spa`; 11)
+  Повернути в `k8s/` тег, що реально працює, і закомітити; 12) Lighthouse mobile на новій адресі — рядок журналу
+  «кластер»; 13) Усі команди дня — в `infra/README.md`; заготовки уроку — у нову теку `src/lessons/f5-d09/` (функцію
+  `latestRevision` напишіть за рецептом).
+- **Перевірити себе:** Команда `npx vitest run src/lessons/f5-d09` проходить без жодного падіння; `kubectl get
+  certificate` — `READY True`; `curl -I https://<адреса>/` — `200` з `cache-control: no-cache` і без попереджень про
+  сертифікат, `curl -I http://<адреса>/` — `301` на `https`; після кроку 9 один новий под у `CrashLoopBackOff`, два
+  старі `Running`, а цикл із кроку 8 весь час друкує лише `200`; після кроку 10 сайт знову показує `0.2.0`, а в
+  історії видно ревізії з вашими описами; журнал має рядок, де видно різницю між статичним хостингом і кластером. У
+  нашому запуску на k3d із самопідписаним сертифікатом зламана 0.3.0 дала один под у `CrashLoopBackOff` поруч із двома
+  робочими, цикл `curl` отримав 228 відповідей 200 з 228, а `rollout undo` повернув 0.2.0; без паузи `preStop` викоти
+  втрачали запити.
 - **Пастка:** відкотитися через `kubectl rollout undo` і забути про репозиторій. У кластері працює `0.2.0`, а в
   `k8s/` лишився зламаний `0.3.0` — і наступний `kubectl apply -f k8s/` старанно повертає поломку. Джерело правди —
   файли в git; відкат командою — лише швидка допомога, після якої виправляють файл. Друга пастка — одразу брати
