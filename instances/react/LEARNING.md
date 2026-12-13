@@ -3164,41 +3164,46 @@ Let's Encrypt (кластер створюють із пробросом пор�
   з'являються два рядки — `imagePullSecrets:` і під ним `- name: ghcr`: «тягни образи з цим входом». Secret
   створюють командою, а не файлом у репозиторії: токен у git — уже не секрет; пробіл на початку рядка команди — і
   bash в Ubuntu не запише її в історію.
-- **Читати:** у примірнику `kubernetes` — `K3s: Quick-Start Guide`, `K3s: Networking Services` (розділ про Traefik і
-  HelmChartConfig), `K3s: Secrets Encryption`, `Gateway API`,
-  `Traefik: Traefik Kubernetes Gateway API Documentation`; у примірнику `oracle-cloud` — `Free Tier: Always Free
+- **Лекція:** [Лекція. Фаза 5, день 8. Сервер: Oracle Cloud, k3s і SPA за HTTP](lectures/f5-d08-server-k3s-http.md).
+- **Розбір читання:** [Розбір читання. Фаза 5, день 8](reading/f5-d08-reading.md).
+- **Читати:** у примірнику `kubernetes` — `K3s: Quick-Start Guide`, `K3s: Networking Services` (розділ про Traefik),
+  `K3s: Helm` (розділ `Customizing Packaged Components with HelmChartConfig`), `K3s: Secrets Encryption`, `Gateway
+  API`, `Traefik: Traefik Kubernetes Gateway API Documentation`; у примірнику `oracle-cloud` — `Free Tier: Always Free
   Resources`, `Compute: Creating an Instance`, `Compute: Connecting to a Linux Instance`, `Networking: Updating Rules
   in a Security List`; поза корпусом — документація GitHub: «Working with the Container registry»; сайт Public Suffix
   List.
 - **Сервери MCP:** `kubernetes-docs`, `oracle-cloud-docs`.
-- **Зробити:** 1) у WSL `ssh-keygen -t ed25519` — пара ключів, публічна половина в `~/.ssh/id_ed25519.pub`;
-  2) у консолі Oracle створити машину: форма VM.Standard.A1.Flex, 2 OCPU, 12 ГБ, образ Ubuntu для arm64
-  (aarch64), ваш публічний ключ; запишіть публічну адресу; 3) у списку безпеки (Security List) мережі машини
-  наявне правило для порту 22 лишити одне — не додавати друге; додати вхідні TCP 80 і 443 з будь-якої адреси
-  (`0.0.0.0/0`: сайт публічний, і Let's Encrypt завтра має достукатися); порт 6443 не відкривати; 4) `ssh
-  ubuntu@<IP>`, `sudo apt update && sudo apt upgrade -y`, далі `sudo sshd -T | grep -E
-  'passwordauthentication|permitrootlogin'` — обидва мають бути `no`; якщо ні — виправити у
-  `/etc/ssh/sshd_config.d/` і `sudo systemctl reload ssh`; якщо потім порт 80 ззовні не відповідає, подивіться
-  `sudo iptables -L INPUT -n --line-numbers`: у деяких образах Ubuntu від Oracle там стоїть правило REJECT, і
-  дозволи для 80 і 443 треба вставити перед ним; 5) установка k3s, як вище, і `sudo k3s kubectl get nodes` на
-  самому сервері; 6) kubeconfig і тунель, як вище, `export KUBECONFIG=~/.kube/oracle.yaml`; 7) `kubectl create
-  namespace app` і одразу `kubectl config set-context --current --namespace app` — у `oracle.yaml` свій контекст,
-  і налаштування з дня 7 на нього не діє; 8) HelmChartConfig — `kubectl apply -f`, почекати хвилину, `kubectl get
-  gatewayclass`; якщо класу немає, а `kubectl get crd | grep gateway` порожній, поставте стандартні CRD Gateway API
-  з релізу проєкту kubernetes-sigs/gateway-api тієї версії, яку називає документація Traefik; далі Gateway `web`;
-  9) токен GitHub (класичний, лише `write:packages`, з терміном дії), `docker login ghcr.io -u <логін>` і вставити
-  токен у запит пароля — так він не лишається в історії команд; 10) збірка й відправка `0.1.0` для двох
-  архітектур — `docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/<логін>/spa:0.1.0 --push .`;
-  `docker buildx imagetools inspect ghcr.io/<логін>/spa:0.1.0` — у списку обидві платформи; далі `docker logout
-  ghcr.io`: у WSL без помічника облікових даних токен лежить відкритим у `~/.docker/config.json` (або налаштуйте
-  помічник і не виходьте); 11) другий токен — лише `read:packages`, Secret `ghcr` командою вище; 12) у Deployment
-  поле `image` — повне ім'я з GHCR і `imagePullSecrets` з `ghcr`; Deployment, Service і HTTPRoute `spa` у `k8s/`,
-  `kubectl apply -f k8s/`; 13) кожну команду дня — в `infra/README.md`, без токенів.
-- **Перевірити себе:** `kubectl get nodes -L kubernetes.io/arch` показує один вузол `Ready` з `arm64`; без тунелю
-  `curl -k --max-time 5 https://<IP>:6443` з WSL не отримує відповіді; `ssh -o PubkeyAuthentication=no
-  ubuntu@<IP>` закінчується `Permission denied (publickey)`; `kubectl get pods` — два поди `Running`, образ стягнуто
-  з GHCR; `http://app.203-0-113-10.sslip.io` (зі своєю адресою) відкриває SPA з телефона; `infra/README.md` лежить у
-  репозиторії.
+- **Зробити:** 1) У WSL `ssh-keygen -t ed25519` — пара ключів, публічна половина в `~/.ssh/id_ed25519.pub`; 2) У
+  консолі Oracle створити машину: форма VM.Standard.A1.Flex, 2 OCPU, 12 ГБ, образ Ubuntu для arm64 (aarch64), ваш
+  публічний ключ; запишіть публічну адресу; 3) У списку безпеки (Security List) мережі машини наявне правило для порту
+  22 лишити одне — не додавати друге; додати вхідні TCP 80 і 443 з будь-якої адреси (`0.0.0.0/0`: сайт публічний, і
+  Let's Encrypt завтра має достукатися); порт 6443 не відкривати; 4) `ssh ubuntu@<IP>`, `sudo apt update && sudo apt
+  upgrade -y`, далі `sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin'` — обидва мають бути `no`; якщо
+  ні — виправити у `/etc/ssh/sshd_config.d/` і `sudo systemctl reload ssh`; якщо потім порт 80 ззовні не відповідає,
+  подивіться `sudo iptables -L INPUT -n --line-numbers`: у деяких образах Ubuntu від Oracle там стоїть правило REJECT,
+  і дозволи для 80 і 443 треба вставити перед ним; 5) Установка k3s, як вище, і `sudo k3s kubectl get nodes` на самому
+  сервері; 6) Kubeconfig і тунель, як вище, `export KUBECONFIG=~/.kube/oracle.yaml`; 7) `kubectl create namespace app`
+  і одразу `kubectl config set-context --current --namespace app` — у `oracle.yaml` свій контекст, і налаштування з
+  дня 7 на нього не діє; 8) HelmChartConfig — `kubectl apply -f`, почекати хвилину, `kubectl get gatewayclass`; якщо
+  класу немає, а `kubectl get crd | grep gateway` порожній, поставте стандартні CRD Gateway API з релізу проєкту
+  kubernetes-sigs/gateway-api тієї версії, яку називає документація Traefik; далі Gateway `web`; 9) Токен GitHub
+  (класичний, лише `write:packages`, з терміном дії), `docker login ghcr.io -u <логін>` і вставити токен у запит
+  пароля — так він не лишається в історії команд; 10) Збірка й відправка `0.1.0` для двох архітектур — `docker buildx
+  build --platform linux/amd64,linux/arm64 -t ghcr.io/<логін>/spa:0.1.0 --push .`; `docker buildx imagetools inspect
+  ghcr.io/<логін>/spa:0.1.0` — у списку обидві платформи; далі `docker logout ghcr.io`: у WSL без помічника облікових
+  даних токен лежить відкритим у `~/.docker/config.json` (або налаштуйте помічник і не виходьте); 11) Другий токен —
+  лише `read:packages`, Secret `ghcr` командою вище; 12) У Deployment поле `image` — повне ім'я з GHCR і
+  `imagePullSecrets` з `ghcr`; Deployment, Service і HTTPRoute `spa` у `k8s/`, `kubectl apply -f k8s/`; 13) Кожну
+  команду дня — в `infra/README.md`, без токенів; заготовки уроку — у нову теку `src/lessons/f5-d08/` (функцію
+  `sslipName` напишіть за рецептом).
+- **Перевірити себе:** Команда `npx vitest run src/lessons/f5-d08` проходить без жодного падіння; `kubectl get nodes
+  -L kubernetes.io/arch` показує один вузол `Ready` з `arm64`; без тунелю `curl -k --max-time 5 https://<IP>:6443` з
+  WSL не отримує відповіді; `ssh -o PubkeyAuthentication=no ubuntu@<IP>` закінчується `Permission denied (publickey)`;
+  `kubectl get pods` — два поди `Running`, образ стягнуто з GHCR; `http://app.203-0-113-10.sslip.io` (зі своєю
+  адресою) відкриває SPA з телефона; `infra/README.md` лежить у репозиторії. Без хмари: `kubectl get gateway web`
+  показує `PROGRAMMED True`, а `curl -sI http://app.localhost/items/2` — 200 і `no-cache`. У нашому запуску на k3d
+  (порт 8090 замість зайнятого 80) так і було; ворота зі слухачем на порту 80 Traefik не прийняв (`PortUnavailable`),
+  що підтверджує порт 8000.
 - **Пастка:** `kubectl apply` не в той кластер. Після дня 7 у вас два контексти — k3d і Oracle, — і маніфест,
   призначений для одного, тихо їде в інший. Перед кожним застосуванням `kubectl config current-context`. Друга
   пастка — «тимчасово» відкрити 6443 назовні: це двері до API кластера з адміністраторськими правами, і тимчасові
