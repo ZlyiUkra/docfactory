@@ -8,7 +8,11 @@
 State` і наприкінці один розділ глави `You Might Not Need an Effect`. Специфікацій у сьогоднішньому читанні немає.
 
 Приклади в документації React написані на JavaScript, а ваш проєкт написано на TypeScript. Приклади цього розбору
-запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node, а не в самому браузері. Вікна з
+запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node, а не в самому браузері. Кожен
+приклад лежить у тій самій теці `spa/src/lab/f1-d12/`, що й приклади лекції. Над файлом стоїть команда, яку виконують
+із теки `spa`, а під ним те, що надрукував запуск. Приклади зі сторінок документації лежать у файлах `.test.jsx`,
+тобто лишаються на JavaScript, як на сторінці, і `tsc` їх не перевіряє. Код компонента ми переносимо майже без змін, а
+що саме змінили, сказано в коментарі над кодом. Під компонентом стоїть тест, який клацає замість людини. Вікна з
 кодом на сторінках React працюють просто в браузері, тому там можна клацати й правити код. Малюнки сторінок показують
 дерево компонентів зі станом усередині вузлів: так сторінка зображує те, що React зберігає поруч із кожним
 екземпляром.
@@ -45,7 +49,78 @@ components`.
 **`Step 3: Add state to the common parent`.** Перше речення цього розділу варте уваги: підняття часто змінює те, що
 саме ви зберігаєте. Замість двох логічних значень батько тримає номер відкритої панелі. Панель не може змінити стан
 батька напряму, тому батько передає їй обробник `onShow`. Наприкінці глава називає три складові результату: стан у
-батька, номер замість двох прапорців і обробник, переданий униз.
+батька, номер замість двох прапорців і обробник, переданий униз. Ось кінцевий приклад у файлі тесту. Тест друкує, яка
+панель відкрита, клацає кнопку `Show` у закритій панелі й друкує знову:
+
+Файл `spa/src/lab/f1-d12/docs-accordion.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/docs-accordion.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Sharing State Between Components, розділ Step 3: Add state to the common parent. Прибрано лише export default.
+function Accordion() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  return (
+    <>
+      <h2>Almaty, Kazakhstan</h2>
+      <Panel
+        title="About"
+        isActive={activeIndex === 0}
+        onShow={() => setActiveIndex(0)}
+      >
+        With a population of about 2 million, Almaty is Kazakhstan's largest city. From 1929 to 1997, it was its capital city.
+      </Panel>
+      <Panel
+        title="Etymology"
+        isActive={activeIndex === 1}
+        onShow={() => setActiveIndex(1)}
+      >
+        The name comes from <span lang="kk-KZ">алма</span>, the Kazakh word for "apple" and is often translated as "full of apples". In fact, the region surrounding Almaty is thought to be the ancestral home of the apple, and the wild <i lang="la">Malus sieversii</i> is considered a likely candidate for the ancestor of the modern domestic apple.
+      </Panel>
+    </>
+  );
+}
+
+function Panel({
+  title,
+  children,
+  isActive,
+  onShow
+}) {
+  return (
+    <section className="panel">
+      <h3>{title}</h3>
+      {isActive ? (
+        <p>{children}</p>
+      ) : (
+        <button onClick={onShow}>
+          Show
+        </button>
+      )}
+    </section>
+  );
+}
+
+test('одна відкрита панель', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Accordion />)
+  const open = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent + (h.nextElementSibling?.tagName === 'P' ? ' відкрита' : ' закрита')).join(' | ')
+  console.log('спочатку:          ', open())
+  await user.click(screen.getByRole('button', { name: 'Show' }))
+  console.log('після «Show»:      ', open())
+})
+```
+
+```text
+спочатку:           About відкрита | Etymology закрита
+після «Show»:       About закрита | Etymology відкрита
+```
+
+Друга панель відкрилася, а перша закрилася сама, бо обидві читають той самий номер `activeIndex` у батька.
 
 На відміну від вашої практики, у прикладі глави панель не можна закрити повторним клацанням. Вашу вимогу про закриття
 описує функція `nextActive` у заготовці, тому не дивуйтеся цій різниці.
@@ -98,7 +173,98 @@ components`.
 
 ### `Same component at the same position preserves state`
 
-Приклад із галочкою `isFancy` змінює лише пропс і рахунок лишається. Далі йде застереження `Pitfall`, найважливіше в
+Приклад із галочкою `isFancy` змінює лише пропс і рахунок лишається. Тест двічі додає очко, а потім ставить
+галочку:
+
+Файл `spa/src/lab/f1-d12/docs-fancy.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/docs-fancy.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Preserving and Resetting State, розділ Same component at the same position preserves state. Прибрано лише export default.
+function App() {
+  const [isFancy, setIsFancy] = useState(false);
+  if (isFancy) {
+    return (
+      <div>
+        <Counter isFancy={true} />
+        <label>
+          <input
+            type="checkbox"
+            checked={isFancy}
+            onChange={e => {
+              setIsFancy(e.target.checked)
+            }}
+          />
+          Use fancy styling
+        </label>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <Counter isFancy={false} />
+      <label>
+        <input
+          type="checkbox"
+          checked={isFancy}
+          onChange={e => {
+            setIsFancy(e.target.checked)
+          }}
+        />
+        Use fancy styling
+      </label>
+    </div>
+  );
+}
+
+function Counter({ isFancy }) {
+  const [score, setScore] = useState(0);
+  const [hover, setHover] = useState(false);
+
+  let className = 'counter';
+  if (hover) {
+    className += ' hover';
+  }
+  if (isFancy) {
+    className += ' fancy';
+  }
+
+  return (
+    <div
+      className={className}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+    >
+      <h1>{score}</h1>
+      <button onClick={() => setScore(score + 1)}>
+        Add one
+      </button>
+    </div>
+  );
+}
+
+test('той самий компонент на тій самій позиції', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<App />)
+  await user.click(screen.getByRole('button', { name: 'Add one' }))
+  await user.click(screen.getByRole('button', { name: 'Add one' }))
+  console.log('рахунок до галочки:', screen.getByRole('heading').textContent)
+  await user.click(screen.getByLabelText('Use fancy styling'))
+  console.log('рахунок після галочки:', screen.getByRole('heading').textContent)
+})
+```
+
+```text
+рахунок до галочки: 2
+рахунок після галочки: 2
+```
+
+Компонент має два `return`, але `Counter` в обох стоїть першою дитиною `<div>`, тому React зберіг його стан. Далі йде застереження `Pitfall`, найважливіше в
 цій главі. Компонент має два `return` із різними тегами `<Counter />`, і стан усе одно зберігається. Сторінка каже:
 для React важить позиція в дереві, а не в розмітці. Тут же з'являється слово **address**, адреса: «перша дитина першої
 дитини кореня».
@@ -126,7 +292,81 @@ components`.
 
 **`Option 2: Resetting state with a key`.** Сторінка починає з фрази, що ключі потрібні не лише для списків, і
 пояснює: типово React розрізняє компоненти за порядком серед дітей, а ключ називає конкретний екземпляр. Ключове
-речення таке: ключ стає частиною позиції замість порядку. Коротка примітка `Note` застерігає, що ключі не є
+речення таке: ключ стає частиною позиції замість порядку. Ось приклад цього розділу у файлі тесту. Тест двічі додає
+очко гравцеві Taylor, а потім двічі перемикає гравця:
+
+Файл `spa/src/lab/f1-d12/docs-scoreboard.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/docs-scoreboard.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState } from 'react';
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Preserving and Resetting State, розділ Option 2: Resetting state with a key. Прибрано лише export default.
+function Scoreboard() {
+  const [isPlayerA, setIsPlayerA] = useState(true);
+  return (
+    <div>
+      {isPlayerA ? (
+        <Counter key="Taylor" person="Taylor" />
+      ) : (
+        <Counter key="Sarah" person="Sarah" />
+      )}
+      <button onClick={() => {
+        setIsPlayerA(!isPlayerA);
+      }}>
+        Next player!
+      </button>
+    </div>
+  );
+}
+
+function Counter({ person }) {
+  const [score, setScore] = useState(0);
+  const [hover, setHover] = useState(false);
+
+  let className = 'counter';
+  if (hover) {
+    className += ' hover';
+  }
+
+  return (
+    <div
+      className={className}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+    >
+      <h1>{person}'s score: {score}</h1>
+      <button onClick={() => setScore(score + 1)}>
+        Add one
+      </button>
+    </div>
+  );
+}
+
+test('ключ скидає рахунок', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<Scoreboard />)
+  await user.click(screen.getByRole('button', { name: 'Add one' }))
+  await user.click(screen.getByRole('button', { name: 'Add one' }))
+  console.log(screen.getByRole('heading').textContent)
+  await user.click(screen.getByRole('button', { name: 'Next player!' }))
+  console.log(screen.getByRole('heading').textContent)
+  await user.click(screen.getByRole('button', { name: 'Next player!' }))
+  console.log(screen.getByRole('heading').textContent)
+})
+```
+
+```text
+Taylor's score: 2
+Sarah's score: 0
+Taylor's score: 0
+```
+
+Рахунок Taylor не перейшов до Sarah, а після повернення до Taylor почався з нуля, бо разом зі старим ключем зник і
+старий стан. Коротка примітка `Note` застерігає, що ключі не є
 глобальними: вони діють лише серед дітей одного батька.
 
 ### `Resetting a form with a key`
@@ -223,10 +463,18 @@ form with a key`.
 Запит за роллю можна звузити за станом елемента. Функція `openTitles` у заготовці робить саме це. Ось різниця між
 двома видами запитів:
 
+Файл `spa/src/lab/f1-d12/expanded.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/expanded.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<><button aria-expanded={true}>Жанри</button><button aria-expanded={false}>Автори</button><button>Кошик</button></>)
-console.log('expanded: true →', screen.getAllByRole('button', { expanded: true }).map((b) => b.textContent))
-console.log('expanded: false →', screen.getAllByRole('button', { expanded: false }).map((b) => b.textContent))
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('expanded у запиті за роллю', () => {
+  render(<><button aria-expanded={true}>Жанри</button><button aria-expanded={false}>Автори</button><button>Кошик</button></>)
+  console.log('expanded: true →', screen.getAllByRole('button', { expanded: true }).map((b) => b.textContent))
+  console.log('expanded: false →', screen.getAllByRole('button', { expanded: false }).map((b) => b.textContent))
+})
 ```
 
 ```text
@@ -236,6 +484,25 @@ expanded: false → [ 'Автори' ]
 
 Кнопка «Кошик» не має атрибута, тому не потрапила в жодний список. Коли відкритих кнопок немає, запит `getAll...`
 кидає помилку, а `queryAll...` повертає порожній масив:
+
+Файл `spa/src/lab/f1-d12/expanded-none.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/expanded-none.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+test('жодної відкритої кнопки', () => {
+  render(<><button aria-expanded={false}>Жанри</button><button aria-expanded={false}>Автори</button></>)
+  console.log('queryAll →', screen.queryAllByRole('button', { expanded: true }).length)
+  try {
+    screen.getAllByRole('button', { expanded: true })
+  } catch (error) {
+    // Повідомлення помилки довге, тому друкуємо лише назву й перший рядок.
+    console.log('getAll →', (error as Error).name, (error as Error).message.split('\n')[0])
+  }
+})
+```
 
 ```text
 queryAll → 0
@@ -259,12 +526,22 @@ getAll → TestingLibraryElementError Unable to find an accessible element with 
 Лекція «Події й стан» пояснила шпигуна. Новий тут лише матчер, який разом перевіряє дві речі: виклик був рівно один, і
 аргументи такі:
 
+Файл `spa/src/lab/f1-d12/spy.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/spy.test.tsx --disable-console-intercept`:
+
 ```tsx
-const onBuy = vi.fn()
-render(<button onClick={() => onBuy('Кобзар', 2)}>Купити</button>)
-await user.click(screen.getByRole('button'))
-expect(onBuy).toHaveBeenCalledExactlyOnceWith('Кобзар', 2)
-console.log('шпигун отримав:', onBuy.mock.calls)
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, test, vi } from 'vitest'
+
+test('шпигун і toHaveBeenCalledExactlyOnceWith', async () => {
+  const user = userEvent.setup() // цей об'єкт натискає кнопки замість людини
+  const onBuy = vi.fn()
+  render(<button onClick={() => onBuy('Кобзар', 2)}>Купити</button>)
+  await user.click(screen.getByRole('button'))
+  expect(onBuy).toHaveBeenCalledExactlyOnceWith('Кобзар', 2)
+  console.log('шпигун отримав:', onBuy.mock.calls)
+})
 ```
 
 ```text

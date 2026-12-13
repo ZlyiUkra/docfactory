@@ -15,6 +15,14 @@
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
 
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d12/`. Файл, ім'я
+якого закінчується на `.test.tsx`, Vitest запускає як тест, а над ним стоїть команда, яка запускає його з теки `spa`.
+Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log` одразу, без
+службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок Vitest ми не
+показуємо. Частина прикладів навмисно порушує правила, і лінтер знайде ці порушення, коли перевірятиме увесь
+`spa/src`. Тому, коли ви закінчите з лекцією й розбором читання дня, видаліть теку `spa/src/lab/f1-d12/`. Практика дня
+лежить в іншій теці, `spa/src/lessons/f1-d12/`, і від цього не постраждає.
+
 **Після лекції ви зможете пояснити:**
 
 - чому два компоненти з окремим станом неминуче розходяться і що означає підняти стан;
@@ -41,11 +49,11 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Спільний стан | книгарня з двома помилками; чому окремий стан розходиться; підняття стану в трьох кроках; підняття змінює саме значення; керований і некерований компонент; до якого батька піднімати; рецепт зі спершу описом даних | 20 хвилин | підняти стан до найближчого спільного батька і передати дітям значення та обробник |
-| 2 | Коли стан зберігається і `key` | стан належить місцю в дереві; десять схожих записів і які з них скидають стан; компонент усередині компонента; ключ на одному елементі; що зникає разом зі старим ключем; що вибрати ключем; ключ не на тому рівні | 25 хвилин | передбачити, чи збереже React стан після зміни розмітки, і скинути стан форми ключем |
-| 3 | Чому не ефект і як зберегти чернетку | чому скидати стан ефектом гірше за ключ; як зберегти чернетку для кількох сутностей; типові хибні уявлення; запитання за всю лекцію | 20 хвилин | вибрати між ключем, ефектом і збереженням чернеток у батька |
+| 1 | Спільний стан | книгарня з двома помилками; чому окремий стан розходиться; підняття стану в трьох кроках; підняття змінює саме значення; керований і некерований компонент; до якого батька піднімати; рецепт зі спершу описом даних | 25 хвилин | підняти стан до найближчого спільного батька і передати дітям значення та обробник |
+| 2 | Коли стан зберігається і `key` | стан належить місцю в дереві; десять схожих записів і які з них скидають стан; компонент усередині компонента; ключ на одному елементі; що зникає разом зі старим ключем; що вибрати ключем; ключ не на тому рівні | 35 хвилин | передбачити, чи збереже React стан після зміни розмітки, і скинути стан форми ключем |
+| 3 | Чому не ефект і як зберегти чернетку | чому скидати стан ефектом гірше за ключ; як зберегти чернетку для кількох сутностей; типові хибні уявлення; запитання за всю лекцію | 25 хвилин | вибрати між ключем, ефектом і збереженням чернеток у батька |
 
-**Разом на всю лекцію:** 65 хвилин.
+**Разом на всю лекцію:** 85 хвилин.
 
 ## Частина 1 з 3. Спільний стан
 
@@ -72,6 +80,8 @@
 Лекція «Компоненти й модулі» пояснила, що кожен екземпляр компонента має власний стан. Це правило корисне, поки
 компоненти справді незалежні. Подивімося, що воно дає в книгарні:
 
+Частина файла `spa/src/lab/f1-d12/split-shop.test.tsx`, окремо не запускається:
+
 ```tsx
 function Badge() {
   const [count] = useState(0)
@@ -87,16 +97,29 @@ function SplitShop() {
 ```
 
 Перевірить цей код тест, тобто маленька програма, яка сама показує компонент, клацає й друкує результат. Компоненти й
-тест лежать в одному файлі `src/shop.test.tsx`. Команда `npx vitest run src/shop.test.tsx --disable-console-intercept`
-запускає цей файл, а прапорець у кінці просить Vitest одразу друкувати кожен рядок `console.log`. Тест клацає кнопку
-тричі й друкує обидва тексти:
+тест лежать в одному файлі. Функція `report` у ньому показує магазин, тричі клацає кнопку й друкує обидва тексти:
+
+Файл `spa/src/lab/f1-d12/split-shop.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/split-shop.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
 // Цей коментар просить Vitest створити імітацію браузера, бо без документа компонент показати ніде.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { test } from 'vitest'
+
+function Badge() {
+  const [count] = useState(0)
+  return <p>У кошику: {count}</p>
+}
+function BuyCard() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>Купити (взято {count})</button>
+}
+function SplitShop() {
+  return <><Badge /><BuyCard /></>
+}
 
 // Функція показує магазин, тричі клацає кнопку й друкує текст значка й текст кнопки.
 function report(label: string, shop: ReactNode) {
@@ -112,9 +135,7 @@ test('окремий стан', () => {
 })
 ```
 
-Кожен наступний дослід лежить у власному файлі. Файл починається з тих самих рядків імпорту й містить компоненти,
-оголошені раніше в лекції, а виклики стоять усередині `test(...)`, тому далі ми цих рядків не повторюємо. Ось що
-надрукував цей тест:
+Ось що надрукував цей тест:
 
 ```text
 окремий стан | У кошику: 0 | Купити (взято 3)
@@ -135,9 +156,27 @@ test('окремий стан', () => {
    функцію.
 
 Лекція «Події й стан» уже показала останній із цих кроків окремо: дитина повідомляє батька про подію через
-пропс-функцію. Тепер він стає частиною більшого прийому:
+пропс-функцію. Тепер він стає частиною більшого прийому. Файл
+повторює функцію `report` з першого досліду:
+
+Файл `spa/src/lab/f1-d12/lifted-shop.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/lifted-shop.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Функція показує магазин, тричі клацає кнопку й друкує текст значка й текст кнопки.
+function report(label: string, shop: ReactNode) {
+  render(shop)
+  const button = screen.getByRole('button')
+  for (let i = 0; i < 3; i++) fireEvent.click(button)
+  console.log(`${label} | ${screen.getByRole('paragraph').textContent} | ${button.textContent}`)
+  cleanup() // прибирає компонент із документа перед наступним дослідом
+}
+
 function LiftedBadge({ count }: { count: number }) {
   return <p>У кошику: {count}</p>
 }
@@ -153,9 +192,13 @@ function LiftedShop() {
     </>
   )
 }
+
+test('піднятий стан', () => {
+  report('піднятий стан', <LiftedShop />)
+})
 ```
 
-Тепер той самий тест показує новий компонент. Виклик `report('піднятий стан', <LiftedShop />)` друкує:
+Тест показує новий компонент. Виклик `report('піднятий стан', <LiftedShop />)` друкує:
 
 ```text
 піднятий стан | У кошику: 3 | Купити (взято 3)
@@ -210,9 +253,31 @@ function LiftedShop() {
 | чи може батько скоординувати кілька таких | ні | так |
 | коли вибирати | значення цікаве лише самому компоненту | значення залежить від сусідів або потрібне батькові |
 
-Найпідступніша проміжна форма виглядає як керована, але такою не є. Компонент отримує пропс і кладе його у свій стан:
+Найпідступніша проміжна форма виглядає як керована, але такою не є. Компонент отримує пропс і кладе його у свій стан. Файл знову містить
+функцію `report` і кнопку `LiftedCard` з попереднього досліду:
+
+Файл `spa/src/lab/f1-d12/copy-shop.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/copy-shop.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Функція показує магазин, тричі клацає кнопку й друкує текст значка й текст кнопки.
+function report(label: string, shop: ReactNode) {
+  render(shop)
+  const button = screen.getByRole('button')
+  for (let i = 0; i < 3; i++) fireEvent.click(button)
+  console.log(`${label} | ${screen.getByRole('paragraph').textContent} | ${button.textContent}`)
+  cleanup() // прибирає компонент із документа перед наступним дослідом
+}
+
+function LiftedCard({ count, onBuy }: { count: number; onBuy: () => void }) {
+  return <button onClick={onBuy}>Купити (взято {count})</button>
+}
+
 function CopyBadge({ count }: { count: number }) {
   const [shown] = useState(count)
   return <p>У кошику: {shown}</p>
@@ -224,7 +289,9 @@ function CopyShop() {
   return <><CopyBadge count={count} /><LiftedCard count={count} onBuy={() => setCount(count + 1)} /></>
 }
 
-report('копія пропса у стані', <CopyShop />)
+test('копія пропса у стані', () => {
+  report('копія пропса у стані', <CopyShop />)
+})
 ```
 
 ```text
@@ -243,6 +310,8 @@ report('копія пропса у стані', <CopyShop />)
 лежить в одному місці. Різні значення належать різним компонентам.
 
 Чому не підняти одразу на самий верх? Додамо на сторінку підвал, якому кошик не потрібен, і порівняємо два варіанти:
+
+Частина файла `spa/src/lab/f1-d12/footer.test.tsx`, окремо не запускається:
 
 ```tsx
 function Shop({ count, onBuy }: { count: number; onBuy: () => void }) {
@@ -264,9 +333,43 @@ function OwnShop() {
 function LowApp() { return <><OwnShop /><Footer /></> }
 ```
 
-Тест показує кожен варіант, тричі клацає кнопку й друкує лічильник викликів `Footer`:
+Ось увесь файл. Компоненти `LiftedBadge` і `LiftedCard` у ньому ті самі, що й вище. Тест показує кожен варіант,
+тричі клацає кнопку й друкує лічильник викликів `Footer`:
+
+Файл `spa/src/lab/f1-d12/footer.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/footer.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+function LiftedBadge({ count }: { count: number }) {
+  return <p>У кошику: {count}</p>
+}
+function LiftedCard({ count, onBuy }: { count: number; onBuy: () => void }) {
+  return <button onClick={onBuy}>Купити (взято {count})</button>
+}
+
+function Shop({ count, onBuy }: { count: number; onBuy: () => void }) {
+  return <><LiftedBadge count={count} /><LiftedCard count={count} onBuy={onBuy} /></>
+}
+
+let footer = 0
+function Footer() { footer++; return <footer>Контакти</footer> }
+
+function HighApp() {
+  const [count, setCount] = useState(0)
+  return <><Shop count={count} onBuy={() => setCount(count + 1)} /><Footer /></>
+}
+
+function OwnShop() {
+  const [count, setCount] = useState(0)
+  return <Shop count={count} onBuy={() => setCount(count + 1)} />
+}
+function LowApp() { return <><OwnShop /><Footer /></> }
+
 function clickThrice(label: string, app: ReactNode) {
   footer = 0 // кожен варіант рахує виклики з нуля
   render(app)
@@ -275,8 +378,10 @@ function clickThrice(label: string, app: ReactNode) {
   cleanup()
 }
 
-clickThrice('стан у App', <HighApp />)
-clickThrice('стан у спільному батькові', <LowApp />)
+test('де лежить стан', () => {
+  clickThrice('стан у App', <HighApp />)
+  clickThrice('стан у спільному батькові', <LowApp />)
+})
 ```
 
 Після трьох клацань:
@@ -383,6 +488,8 @@ clickThrice('стан у спільному батькові', <LowApp />)
 
 Ось поле пошуку з власним станом:
 
+Частина файла `spa/src/lab/f1-d12/ten-variants.test.tsx`, окремо не запускається:
+
 ```tsx
 function Search() {
   const [q, setQ] = useState('')
@@ -391,26 +498,100 @@ function Search() {
 ```
 
 Кожен варіант нижче вміє показувати щось різне за прапорцем `on`. Тест при `on={false}` набирає у поле «Шевченко»,
-перемикає на `on={true}`, повертає `on={false}` і друкує значення поля. Ось цей тест для першого запису таблиці:
+перемикає на `on={true}`, повертає `on={false}` і друкує значення поля. Файл нижче містить усі десять записів
+таблиці, по компоненту на кожен рядок: `V1` відповідає першому рядку таблиці, `V2` другому й так далі:
+
+Файл `spa/src/lab/f1-d12/ten-variants.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/ten-variants.test.tsx --disable-console-intercept`:
 
 ```tsx
-function Banner() { return <p>Знижка</p> }
+// @vitest-environment jsdom
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
 
-// Лише тіло цієї функції змінюється від рядка до рядка таблиці.
-function Variant({ on }: { on: boolean }) {
-  return <div>{on ? <Search /> : <Search />}</div>
+function Search() {
+  const [q, setQ] = useState('')
+  return <input aria-label="Пошук" value={q} onChange={(e) => setQ(e.target.value)} />
 }
 
-const { rerender } = render(<Variant on={false} />)
-fireEvent.change(screen.getByLabelText('Пошук'), { target: { value: 'Шевченко' } }) // людина набирає текст
-rerender(<Variant on={true} />)
-rerender(<Variant on={false} />)
-console.log(JSON.stringify((screen.getByLabelText('Пошук') as HTMLInputElement).value))
-cleanup()
+function Banner() { return <p>Знижка</p> }
+
+// Кожен компонент нижче є одним рядком таблиці лекції.
+function V1({ on }: { on: boolean }) {
+  return <div>{on ? <Search /> : <Search />}</div>
+}
+function V2({ on }: { on: boolean }) {
+  if (on) return <div><Search /></div>
+  return <div><Search /></div>
+}
+function V3({ on }: { on: boolean }) {
+  return <div>{on && <Banner />}<Search /></div>
+}
+function V4({ on }: { on: boolean }) {
+  return <div>{on ? <Banner /> : null}<Search /></div>
+}
+function V5({ on }: { on: boolean }) {
+  return <div style={{ display: on ? 'none' : 'block' }}><Search /></div>
+}
+function V6({ on }: { on: boolean }) {
+  return <div>{on ? <><Search /></> : <Search />}</div>
+}
+function V7({ on }: { on: boolean }) {
+  if (on) return <div><Banner /><Search /></div>
+  return <div><Search /></div>
+}
+function V8({ on }: { on: boolean }) {
+  return <div>{on ? <section><Search /></section> : <article><Search /></article>}</div>
+}
+function V9({ on }: { on: boolean }) {
+  return on ? <section><Search /></section> : <div><Search /></div>
+}
+function V10({ on }: { on: boolean }) {
+  return <div>{on ? null : <Search />}</div>
+}
+
+const VARIANTS: [string, (props: { on: boolean }) => ReactNode][] = [
+  ['V1', V1],
+  ['V2', V2],
+  ['V3', V3],
+  ['V4', V4],
+  ['V5', V5],
+  ['V6', V6],
+  ['V7', V7],
+  ['V8', V8],
+  ['V9', V9],
+  ['V10', V10],
+]
+
+test('десять записів', () => {
+  for (const [name, Variant] of VARIANTS) {
+    const { rerender } = render(<Variant on={false} />)
+    fireEvent.change(screen.getByLabelText('Пошук'), { target: { value: 'Шевченко' } }) // людина набирає текст
+    rerender(<Variant on={true} />)
+    rerender(<Variant on={false} />)
+    console.log(name, JSON.stringify((screen.getByLabelText('Пошук') as HTMLInputElement).value))
+    cleanup()
+  }
+})
 ```
 
-Для кожного наступного рядка ми замінювали лише тіло `Variant` на запис із першої колонки. Тест друкує значення в лапках,
-і кожен рядок таблиці є справжнім виводом запуску.
+Тест друкує назву компонента й значення поля в лапках:
+
+```text
+V1 "Шевченко"
+V2 "Шевченко"
+V3 "Шевченко"
+V4 "Шевченко"
+V5 "Шевченко"
+V6 "Шевченко"
+V7 ""
+V8 ""
+V9 ""
+V10 ""
+```
+
+Ось ті самі результати поруч із записами, які дають компоненти `V1`–`V10`:
 
 | Запис | Поле після двох перемикань |
 |-------|----------------------------|
@@ -458,7 +639,14 @@ cleanup()
 З цього самого правила випливає заборона, яку лекція «Компоненти й модулі» вже показала на кімнаті з термостатом. Ось
 та сама помилка на полі пошуку:
 
+Файл `spa/src/lab/f1-d12/inner-component.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/inner-component.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Page() {
   const [likes, setLikes] = useState(0)
   function Search() {                                     // функція оголошена всередині компонента
@@ -468,13 +656,15 @@ function Page() {
   return <><Search /><button onClick={() => setLikes(likes + 1)}>Вподобати: {likes}</button></>
 }
 
-render(<Page />)
-const shown = () => JSON.stringify((screen.getByLabelText('Пошук') as HTMLInputElement).value)
-fireEvent.change(screen.getByLabelText('Пошук'), { target: { value: 'Шевченко' } })
-console.log('після набору:', shown())
-fireEvent.click(screen.getByRole('button')) // клацання викликає Page, а не лише Search
-console.log('після «Вподобати»:', shown())
-cleanup()
+test('компонент усередині компонента', () => {
+  render(<Page />)
+  const shown = () => JSON.stringify((screen.getByLabelText('Пошук') as HTMLInputElement).value)
+  fireEvent.change(screen.getByLabelText('Пошук'), { target: { value: 'Шевченко' } })
+  console.log('після набору:', shown())
+  fireEvent.click(screen.getByRole('button')) // клацання викликає Page, а не лише Search
+  console.log('після «Вподобати»:', shown())
+  cleanup()
+})
 ```
 
 ```text
@@ -484,9 +674,25 @@ cleanup()
 
 Набір тексту працював, бо він викликав лише `Search`. Клацання викликало `Page`, а кожен виклик `Page` створює нову
 функцію `Search`. Функції порівнюються за посиланням, тому для React це інший тип на тій самій адресі. Такі помилки
-виглядають дуже дивно, бо поле губить текст через клацання по зовсім іншому елементу. Лінт проєкту тут допомагає. Файл
-`src/page.tsx` містить рядок `import { useState } from 'react'`, порожній рядок і компонент `Page`. Команда
-`npx eslint src/page.tsx` серед інших рядків друкує такі:
+виглядають дуже дивно, бо поле губить текст через клацання по зовсім іншому елементу. Лінт проєкту тут допомагає. Ось той самий
+компонент `Page` в окремому файлі, де перед ним стоїть слово `export`:
+
+Файл `spa/src/lab/f1-d12/page.tsx`:
+
+```tsx
+import { useState } from 'react'
+
+export function Page() {
+  const [likes, setLikes] = useState(0)
+  function Search() {                                     // функція оголошена всередині компонента
+    const [q, setQ] = useState('')
+    return <input aria-label="Пошук" value={q} onChange={(e) => setQ(e.target.value)} />
+  }
+  return <><Search /><button onClick={() => setLikes(likes + 1)}>Вподобати: {likes}</button></>
+}
+```
+
+Команда `npx eslint src/lab/f1-d12/page.tsx`, запущена з теки `spa`, серед інших рядків друкує такі:
 
 ```text
   9:13  error  Error: Cannot create components during render
@@ -503,6 +709,8 @@ Components created during render will reset their state each time they are creat
 ### Покроковий приклад: відгук на дві книжки
 
 Тепер можна пояснити другу помилку книгарні. Ось форма відгуку:
+
+Частина файла `spa/src/lab/f1-d12/review-key.test.tsx`, окремо не запускається:
 
 ```tsx
 type Book = { id: number; title: string }
@@ -527,10 +735,50 @@ function Shelf() {
 ```
 
 Тест запускає цей код двічі. Другого разу останній рядок розмітки має вигляд `<ReviewForm key={book.id} book={book}
-/>`. Він набирає «Сильно» для «Кобзаря», клацає ту саму книжку, а потім іншу. У виводі `вузол` означає елемент
+/>`, і для цього у файлі є копія `Shelf` під назвою `KeyedShelf`. Тест набирає «Сильно» для «Кобзаря», клацає ту саму книжку, а потім іншу. У виводі `вузол` означає елемент
 `<textarea>` у документі:
 
+Файл `spa/src/lab/f1-d12/review-key.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/review-key.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Book = { id: number; title: string }
+
+const BOOKS: Book[] = [{ id: 1, title: 'Кобзар' }, { id: 2, title: 'Лісова пісня' }]
+
+function ReviewForm({ book }: { book: Book }) {
+  const [text, setText] = useState('')
+  return <label>Відгук на «{book.title}»<textarea value={text} onChange={(e) => setText(e.target.value)} /></label>
+}
+
+function Shelf() {
+  const [id, setId] = useState(1)
+  const book = BOOKS.find((b) => b.id === id)!
+  return (
+    <>
+      {BOOKS.map((b) => <button key={b.id} onClick={() => setId(b.id)}>{b.title}</button>)}
+      <ReviewForm book={book} />
+    </>
+  )
+}
+
+// Копія Shelf, де на ReviewForm стоїть key={book.id}.
+function KeyedShelf() {
+  const [id, setId] = useState(1)
+  const book = BOOKS.find((b) => b.id === id)!
+  return (
+    <>
+      {BOOKS.map((b) => <button key={b.id} onClick={() => setId(b.id)}>{b.title}</button>)}
+      <ReviewForm key={book.id} book={book} />
+    </>
+  )
+}
+
 function run(label: string, shelf: ReactNode) {
   render(shelf)
   const node = screen.getByRole('textbox') // запам'ятовуємо вузол, щоб потім порівняти
@@ -543,8 +791,10 @@ function run(label: string, shelf: ReactNode) {
   cleanup()
 }
 
-run('без key', <Shelf />)
-run('з key  ', <KeyedShelf />) // KeyedShelf є копією Shelf, де на ReviewForm стоїть key={book.id}
+test('форма відгуку з key і без', () => {
+  run('без key', <Shelf />)
+  run('з key  ', <KeyedShelf />)
+})
 ```
 
 Запуск друкує:
@@ -578,6 +828,8 @@ run('з key  ', <KeyedShelf />) // KeyedShelf є копією Shelf, де на R
 коли елемент із тим самим ключем пересунувся. Ось другий напрямок на двох полях форми, які міняються місцями за
 галочкою:
 
+Частина файла `spa/src/lab/f1-d12/swap-fields.test.tsx`, окремо не запускається:
+
 ```tsx
 function Plain({ rev }: { rev: boolean }) {
   return rev
@@ -587,12 +839,26 @@ function Plain({ rev }: { rev: boolean }) {
 ```
 
 Компонент `Field` є полем із власним станом. Тест набирає «Леся» в полі «Ім'я» і перемикає порядок. Варіант із ключами
-відрізняється записом `key="f"` на полі імені й `key="l"` на полі прізвища:
+відрізняється записом `key="f"` на полі імені й `key="l"` на полі прізвища. Ось увесь файл:
+
+Файл `spa/src/lab/f1-d12/swap-fields.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/swap-fields.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Field({ label }: { label: string }) {
   const [value, setValue] = useState('')
   return <label>{label}<input value={value} onChange={(e) => setValue(e.target.value)} /></label>
+}
+
+function Plain({ rev }: { rev: boolean }) {
+  return rev
+    ? <div><Field label="Прізвище" /><Field label="Ім'я" /></div>
+    : <div><Field label="Ім'я" /><Field label="Прізвище" /></div>
 }
 
 function Keyed({ rev }: { rev: boolean }) {
@@ -610,8 +876,10 @@ function swap(label: string, View: (props: { rev: boolean }) => ReactNode) {
   cleanup()
 }
 
-swap('без ключів', Plain)
-swap('з ключами', Keyed)
+test('ключ пересуває стан', () => {
+  swap('без ключів', Plain)
+  swap('з ключами', Keyed)
+})
 ```
 
 ```text
@@ -632,7 +900,19 @@ swap('з ключами', Keyed)
 додали до форми компонент `Stars`, який у власному стані рахує зірочки оцінки. Тест набрав текст, двічі клацнув
 зірочки й перейшов до іншої книжки:
 
+Файл `spa/src/lab/f1-d12/stars.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/stars.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Book = { id: number; title: string }
+
+const BOOKS: Book[] = [{ id: 1, title: 'Кобзар' }, { id: 2, title: 'Лісова пісня' }]
+
 function Stars() {
   const [count, setCount] = useState(0)
   return <button onClick={() => setCount(count + 1)}>Зірок: {count}</button>
@@ -655,7 +935,9 @@ function rate(label: string, show: (book: Book) => ReactNode) {
   cleanup()
 }
 
-rate('key на формі', (book) => <StarForm key={book.id} book={book} />)
+test('ключ скидає вкладений стан', () => {
+  rate('key на формі', (book) => <StarForm key={book.id} book={book} />)
+})
 ```
 
 ```text
@@ -668,14 +950,32 @@ key на формі | текст "" | Зірок: 0
 **Вузли документа.** Елемент видалено, тому зникає все, що лежало в ньому самому: фокус клавіатури, виділений текст,
 позиція прокрутки, текст некерованого поля. Перевіримо фокус на формі `ReviewForm`:
 
+Файл `spa/src/lab/f1-d12/focus.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/focus.test.tsx --disable-console-intercept`:
+
 ```tsx
-const { rerender } = render(<ReviewForm key={BOOKS[0].id} book={BOOKS[0]} />)
-const old = screen.getByRole('textbox')
-old.focus() // людина поставила курсор у поле
-console.log('до зміни ключа у фокусі:', document.activeElement!.tagName)
-rerender(<ReviewForm key={BOOKS[1].id} book={BOOKS[1]} />)
-console.log('після зміни ключа у фокусі:', document.activeElement!.tagName, '| старий вузол у документі?', document.contains(old))
-cleanup()
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { cleanup, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Book = { id: number; title: string }
+
+const BOOKS: Book[] = [{ id: 1, title: 'Кобзар' }, { id: 2, title: 'Лісова пісня' }]
+
+function ReviewForm({ book }: { book: Book }) {
+  const [text, setText] = useState('')
+  return <label>Відгук на «{book.title}»<textarea value={text} onChange={(e) => setText(e.target.value)} /></label>
+}
+
+test('фокус після зміни ключа', () => {
+  const { rerender } = render(<ReviewForm key={BOOKS[0].id} book={BOOKS[0]} />)
+  const old = screen.getByRole('textbox')
+  old.focus() // людина поставила курсор у поле
+  console.log('до зміни ключа у фокусі:', document.activeElement!.tagName)
+  rerender(<ReviewForm key={BOOKS[1].id} book={BOOKS[1]} />)
+  console.log('після зміни ключа у фокусі:', document.activeElement!.tagName, '| старий вузол у документі?', document.contains(old))
+  cleanup()
+})
 ```
 
 ```text
@@ -696,6 +996,8 @@ cleanup()
 редагування. Людина змінює назву книжки, а книжка в батька лишається старою, доки людина не натисне «Зберегти». Отже,
 чернетка має почати зі значення пропса й далі жити окремо:
 
+Частина файла `spa/src/lab/f1-d12/draft-key.test.tsx`, окремо не запускається:
+
 ```tsx
 function EditTitle({ book }: { book: Book }) {
   const [title, setTitle] = useState(book.title)
@@ -705,18 +1007,36 @@ function EditTitle({ book }: { book: Book }) {
 
 Тест показує форму для «Кобзаря», а потім передає «Лісову пісню»:
 
+Файл `spa/src/lab/f1-d12/draft-key.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/draft-key.test.tsx --disable-console-intercept`:
+
 ```tsx
-const title = () => (screen.getByLabelText('Назва') as HTMLInputElement).value
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { cleanup, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
 
-const plain = render(<EditTitle book={BOOKS[0]} />)
-plain.rerender(<EditTitle book={BOOKS[1]} />)
-console.log('без key:', title())
-cleanup()
+type Book = { id: number; title: string }
 
-const keyed = render(<EditTitle key={BOOKS[0].id} book={BOOKS[0]} />)
-keyed.rerender(<EditTitle key={BOOKS[1].id} book={BOOKS[1]} />)
-console.log('з key:', title())
-cleanup()
+const BOOKS: Book[] = [{ id: 1, title: 'Кобзар' }, { id: 2, title: 'Лісова пісня' }]
+
+function EditTitle({ book }: { book: Book }) {
+  const [title, setTitle] = useState(book.title)
+  return <input aria-label="Назва" value={title} onChange={(e) => setTitle(e.target.value)} />
+}
+
+test('чернетка з пропса', () => {
+  const title = () => (screen.getByLabelText('Назва') as HTMLInputElement).value
+
+  const plain = render(<EditTitle book={BOOKS[0]} />)
+  plain.rerender(<EditTitle book={BOOKS[1]} />)
+  console.log('без key:', title())
+  cleanup()
+
+  const keyed = render(<EditTitle key={BOOKS[0].id} book={BOOKS[0]} />)
+  keyed.rerender(<EditTitle key={BOOKS[1].id} book={BOOKS[1]} />)
+  console.log('з key:', title())
+  cleanup()
+})
 ```
 
 ```text
@@ -734,7 +1054,21 @@ cleanup()
 Ключем має бути те, що однозначно називає сутність. Це майже завжди її `id`. Дві книжки можуть мати однакову назву.
 Тест показує форму `EditTitle` для двох таких книжок:
 
+Файл `spa/src/lab/f1-d12/twins.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/twins.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Book = { id: number; title: string }
+
+function EditTitle({ book }: { book: Book }) {
+  const [title, setTitle] = useState(book.title)
+  return <input aria-label="Назва" value={title} onChange={(e) => setTitle(e.target.value)} />
+}
+
 const TWINS: Book[] = [{ id: 7, title: 'Кобзар' }, { id: 8, title: 'Кобзар' }]
 const title = () => (screen.getByLabelText('Назва') as HTMLInputElement).value
 
@@ -746,8 +1080,10 @@ function edit(label: string, keyOf: (book: Book) => string | number) {
   cleanup()
 }
 
-edit('key={book.title}, інша книжка з тією самою назвою', (book) => book.title)
-edit('key={book.id}, та сама інша книжка', (book) => book.id)
+test('що вибрати ключем', () => {
+  edit('key={book.title}, інша книжка з тією самою назвою', (book) => book.title)
+  edit('key={book.id}, та сама інша книжка', (book) => book.id)
+})
 ```
 
 ```text
@@ -761,7 +1097,23 @@ key={book.id}, та сама інша книжка: Кобзар
 Ключ також має бути **сталим**, тобто однаковим для тієї самої сутності між рендерами. Випадковий ключ дає нову адресу
 при кожному рендері батька. У цьому досліді батько має окрему кнопку, яка лише викликає його рендер:
 
+Файл `spa/src/lab/f1-d12/random-key.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/random-key.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Book = { id: number; title: string }
+
+const BOOKS: Book[] = [{ id: 1, title: 'Кобзар' }, { id: 2, title: 'Лісова пісня' }]
+
+function EditTitle({ book }: { book: Book }) {
+  const [title, setTitle] = useState(book.title)
+  return <input aria-label="Назва" value={title} onChange={(e) => setTitle(e.target.value)} />
+}
+
 function RandomKey() {
   const [, setTick] = useState(0)
   return (
@@ -772,13 +1124,15 @@ function RandomKey() {
   )
 }
 
-render(<RandomKey />)
-const title = () => (screen.getByLabelText('Назва') as HTMLInputElement).value
-fireEvent.change(screen.getByLabelText('Назва'), { target: { value: 'Кобзар!' } })
-console.log('Math.random, набрали:', title())
-fireEvent.click(screen.getByRole('button'))
-console.log('Math.random, після рендеру батька:', title())
-cleanup()
+test('випадковий ключ', () => {
+  render(<RandomKey />)
+  const title = () => (screen.getByLabelText('Назва') as HTMLInputElement).value
+  fireEvent.change(screen.getByLabelText('Назва'), { target: { value: 'Кобзар!' } })
+  console.log('Math.random, набрали:', title())
+  fireEvent.click(screen.getByRole('button'))
+  console.log('Math.random, після рендеру батька:', title())
+  cleanup()
+})
 ```
 
 ```text
@@ -793,19 +1147,32 @@ Math.random, після рендеру батька: Кобзар
 
 Скидається те, на чому стоїть ключ, і все під ним, але не те, що вище. Цю межу легко переплутати:
 
+Файл `spa/src/lab/f1-d12/key-level.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/key-level.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Book = { id: number; title: string }
+
+const BOOKS: Book[] = [{ id: 1, title: 'Кобзар' }, { id: 2, title: 'Лісова пісня' }]
+
 function EditTitle({ book }: { book: Book }) {
   const [title, setTitle] = useState(book.title)
   return <input key={book.id} aria-label="Назва" value={title} onChange={(e) => setTitle(e.target.value)} />
 }
 
-const { rerender } = render(<EditTitle book={BOOKS[0]} />)
-const before = screen.getByLabelText('Назва')
-fireEvent.change(before, { target: { value: 'Кобзар!!!' } })
-rerender(<EditTitle book={BOOKS[1]} />) // ключ на input змінюється, а EditTitle лишається тим самим екземпляром
-const after = screen.getByLabelText('Назва') as HTMLInputElement
-console.log(`key на input усередині: ${after.value} | вузол той самий? ${after === before}`)
-cleanup()
+test('ключ не на тому рівні', () => {
+  const { rerender } = render(<EditTitle book={BOOKS[0]} />)
+  const before = screen.getByLabelText('Назва')
+  fireEvent.change(before, { target: { value: 'Кобзар!!!' } })
+  rerender(<EditTitle book={BOOKS[1]} />) // ключ на input змінюється, а EditTitle лишається тим самим екземпляром
+  const after = screen.getByLabelText('Назва') as HTMLInputElement
+  console.log(`key на input усередині: ${after.value} | вузол той самий? ${after === before}`)
+  cleanup()
+})
 ```
 
 ```text
@@ -874,6 +1241,8 @@ React чесно створив новий вузол `<input>`. Але стан
 Перша думка більшості людей така: «коли змінилася книжка, очистити текст». Записана дослівно, вона дає такий код.
 Журнал рядком `log.push` записує кожен рендер, а ефект додатково читає, що зараз у документі:
 
+Частина файла `spa/src/lab/f1-d12/effect-vs-key.test.tsx`, окремо не запускається:
+
 ```tsx
 function ByEffect({ book }: { book: Book }) {
   const [text, setText] = useState('')
@@ -886,10 +1255,33 @@ function ByEffect({ book }: { book: Book }) {
 }
 ```
 
-Набираємо «Так» і переходимо до іншої книжки. Поруч той самий компонент без ефекту, але з ключем:
+Набираємо «Так» і переходимо до іншої книжки. Поруч той самий компонент без ефекту, але з ключем. Ось
+увесь файл:
+
+Файл `spa/src/lab/f1-d12/effect-vs-key.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/effect-vs-key.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Book = { id: number; title: string }
+
+const BOOKS: Book[] = [{ id: 1, title: 'Кобзар' }, { id: 2, title: 'Лісова пісня' }]
+
 const log: string[] = []
+
+function ByEffect({ book }: { book: Book }) {
+  const [text, setText] = useState('')
+  log.push(`рендер: «${book.title}», текст ${JSON.stringify(text)}`)
+  useEffect(() => {
+    log.push(`ефект: у документі зараз ${JSON.stringify(document.querySelector('textarea')!.value)}`)
+    setText('')
+  }, [book.id])
+  return <textarea value={text} onChange={(e) => setText(e.target.value)} />
+}
 
 function ByKey({ book }: { book: Book }) {
   const [text, setText] = useState('')
@@ -907,8 +1299,10 @@ function trace(label: string, show: (book: Book) => ReactNode) {
   cleanup()
 }
 
-trace('ефект', (book) => <ByEffect book={book} />)
-trace('key', (book) => <ByKey key={book.id} book={book} />)
+test('ефект проти ключа', () => {
+  trace('ефект', (book) => <ByEffect book={book} />)
+  trace('key', (book) => <ByKey key={book.id} book={book} />)
+})
 ```
 
 ```text
@@ -930,15 +1324,51 @@ key
 
 Різницю в тому, що саме скидається, варто побачити. Форма з тим самим компонентом `Stars`, але скинута ефектом, дає:
 
+Файл `spa/src/lab/f1-d12/effect-form.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/effect-form.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Book = { id: number; title: string }
+
+const BOOKS: Book[] = [{ id: 1, title: 'Кобзар' }, { id: 2, title: 'Лісова пісня' }]
+
+function Stars() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>Зірок: {count}</button>
+}
+
+function StarForm({ book }: { book: Book }) {
+  const [text, setText] = useState('')
+  return <label>Відгук на «{book.title}»<textarea value={text} onChange={(e) => setText(e.target.value)} /><Stars /></label>
+}
+
+// Параметр show каже, як саме показати форму для вказаної книжки.
+function rate(label: string, show: (book: Book) => ReactNode) {
+  const { rerender } = render(show(BOOKS[0]))
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Сильно' } })
+  fireEvent.click(screen.getByRole('button'))
+  fireEvent.click(screen.getByRole('button'))
+  rerender(show(BOOKS[1])) // перехід до іншої книжки
+  const text = (screen.getByRole('textbox') as HTMLTextAreaElement).value
+  console.log(`${label} | текст ${JSON.stringify(text)} | ${screen.getByRole('button').textContent}`)
+  cleanup()
+}
+
 function EffectForm({ book }: { book: Book }) {
   const [text, setText] = useState('')
   useEffect(() => { setText('') }, [book.id]) // ефект скидає лише text
   return <label>Відгук на «{book.title}»<textarea value={text} onChange={(e) => setText(e.target.value)} /><Stars /></label>
 }
 
-rate('ефект у формі', (book) => <EffectForm book={book} />)
-rate('key на формі', (book) => <StarForm key={book.id} book={book} />)
+test('ефект у формі', () => {
+  rate('ефект у формі', (book) => <EffectForm book={book} />)
+  rate('key на формі', (book) => <StarForm key={book.id} book={book} />)
+})
 ```
 
 ```text
@@ -964,9 +1394,14 @@ React зазвичай дає браузеру спершу намалювати
 
 jsdom нічого не малює, тому ми запустили збірку цього прикладу в Chrome 156 з вікном. Перед кожним кадром функція
 `requestAnimationFrame` читала текст у документі. Ми шукали кадр, у якому книжка вже нова, а текст ще старий. Перехід
-ми запускали 60 разів клацанням, викликаним кодом через метод `click()`, і 60 разів викликом `set` із таймера. Цей код
-стоїть у файлі `src/main.tsx` замість звичайного вмісту. Команда `npx vite build` збирає його, команда `npx vite preview`
-віддає збірку браузеру, а рядки `console.log` видно в консолі браузера:
+ми запускали 60 разів клацанням, викликаним кодом через метод `click()`, і 60 разів викликом `set` із таймера. Щоб не
+чіпати `src/main.tsx` вашого проєкту, цей код лежить в окремій теці `spa/src/lab/f1-d12/frames/` разом зі сторінкою
+`index.html`, яка його підключає. З теки `spa` команда `npx vite build src/lab/f1-d12/frames --config vite.config.ts`
+збирає цю теку, а команда `npx vite preview src/lab/f1-d12/frames --config vite.config.ts` віддає збірку браузеру й
+друкує адресу. Прапорець `--config` потрібен тому, що без нього Vite шукав би налаштування в самій теці `frames` і не
+підключив би плагін React. Рядки `console.log` видно в консолі браузера:
+
+Файл `spa/src/lab/f1-d12/frames/main.tsx`:
 
 ```tsx
 import { useEffect, useState } from 'react'
@@ -1028,6 +1463,14 @@ for (const cause of ['клацання', 'таймер']) {
 }
 ```
 
+Файл `spa/src/lab/f1-d12/frames/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
+
 Ми запустили цей код чотири рази. Кожен запуск друкує по одному рядку на кожну причину, наприклад
 `таймер | спроб 60 | зі старим текстом 2`. Таблиця зводить ці рядки: у клітинках стоїть кількість спроб із 60, де
 знайшовся кадр зі старим текстом.
@@ -1036,6 +1479,10 @@ for (const cause of ['клацання', 'таймер']) {
 |----------------------|---------------|---------------|---------------|------------------|
 | клацання | 3 | 3 | 4 | 6 |
 | таймер | 2 | 3 | 2 | 4 |
+
+Перевіряючи файли цієї лекції, ми ще раз запустили ту саму збірку в Chrome без вікна. Клацання дало 3 спроби зі старим
+текстом, а таймер 1. Без вікна браузер малює інакше, тому цей запуск не додано до таблиці, але й він показує, що такі
+кадри трапляються.
 
 Отже, кадр зі старим текстом траплявся в кожному запуску після обох причин: 16 спроб із 240 після клацання і 11 із 240
 після таймера. Клацання в цьому досліді не дало переваги. Клацання тут викликає код методом `click()`, а не людина,
@@ -1051,6 +1498,8 @@ for (const cause of ['клацання', 'таймер']) {
 
 **Підняти чернетки в батька.** Сторінка називає цей спосіб найпоширенішим. Батько не зникає, тому стан у ньому
 переживає зникнення дитини:
+
+Частина файла `spa/src/lab/f1-d12/lifted-drafts.test.tsx`, окремо не запускається:
 
 ```tsx
 const [A, B] = BOOKS
@@ -1078,18 +1527,52 @@ function Shelf() {
 Тут `Review` є керованим компонентом без власного стану. Людина набрала «Сильно» для першої книжки й «Ніжно» для
 другої, а потім перемикалася:
 
+Файл `spa/src/lab/f1-d12/lifted-drafts.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d12/lifted-drafts.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<Shelf />)
-const box = () => screen.getByRole('textbox') as HTMLTextAreaElement
-fireEvent.change(box(), { target: { value: 'Сильно' } })
-fireEvent.click(screen.getByText('друга'))
-console.log('друга книжка:', JSON.stringify(box().value))
-fireEvent.change(box(), { target: { value: 'Ніжно' } })
-fireEvent.click(screen.getByText('перша'))
-console.log('знову перша:', JSON.stringify(box().value))
-fireEvent.click(screen.getByText('друга'))
-console.log('знову друга:', JSON.stringify(box().value))
-cleanup()
+// @vitest-environment jsdom
+import { useState } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+
+type Book = { id: number; title: string }
+
+const BOOKS: Book[] = [{ id: 1, title: 'Кобзар' }, { id: 2, title: 'Лісова пісня' }]
+
+const [A, B] = BOOKS
+
+// Форма без власного стану: текст і функцію його зміни дає батько.
+function Review({ book, draft, onDraft }: { book: Book; draft: string; onDraft: (text: string) => void }) {
+  return <label>Відгук на «{book.title}»<textarea value={draft} onChange={(e) => onDraft(e.target.value)} /></label>
+}
+
+function Shelf() {
+  const [id, setId] = useState(A.id)
+  const [drafts, setDrafts] = useState<Record<number, string>>({})
+  const book = id === A.id ? A : B
+  return (
+    <>
+      <button onClick={() => setId(A.id)}>перша</button>
+      <button onClick={() => setId(B.id)}>друга</button>
+      <Review key={book.id} book={book} draft={drafts[book.id] ?? ''}
+        onDraft={(t) => setDrafts({ ...drafts, [book.id]: t })} />
+    </>
+  )
+}
+
+test('чернетки в батька', () => {
+  render(<Shelf />)
+  const box = () => screen.getByRole('textbox') as HTMLTextAreaElement
+  fireEvent.change(box(), { target: { value: 'Сильно' } })
+  fireEvent.click(screen.getByText('друга'))
+  console.log('друга книжка:', JSON.stringify(box().value))
+  fireEvent.change(box(), { target: { value: 'Ніжно' } })
+  fireEvent.click(screen.getByText('перша'))
+  console.log('знову перша:', JSON.stringify(box().value))
+  fireEvent.click(screen.getByText('друга'))
+  console.log('знову друга:', JSON.stringify(box().value))
+  cleanup()
+})
 ```
 
 ```text
