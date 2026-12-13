@@ -13,6 +13,11 @@
 вікна. Біля кожного браузерного твердження нижче сказано, чи ми його перевіряли. Глава має приклад із кімнатою чату,
 який дуже близький до вашої практики, тому спробуйте спершу самі, а потім порівняйте.
 
+Два приклади зі сторінок документації ми запустили в тій самій теці `spa/src/lab/f1-d16/`, що й приклади лекції. Вони
+лежать у файлах `.test.jsx`, тобто лишаються на JavaScript, як на сторінці, і `tsc` їх не перевіряє. Над файлом стоїть
+команда, яку виконують із теки `spa`, а під ним те, що надрукував запуск. Що саме в коді змінено, сказано в коментарі
+над ним.
+
 ## `Synchronizing with Effects`
 
 **Де читати:** [react.dev/learn/synchronizing-with-effects](https://react.dev/learn/synchronizing-with-effects).
@@ -82,7 +87,58 @@ React завжди повертає той самий об'єкт. Функці�
 
 Далі глава додає функцію прибирання й показує очікуваний журнал із трьох рядків. Жирний рядок каже, що саме такий
 результат у розробці правильний, а в збірці лишиться один `Connecting...`. Практика дня майже повторює цей приклад,
-тому після своєї спроби порівняйте порядок рядків.
+тому після своєї спроби порівняйте порядок рядків. Ось приклад глави у файлі тесту. Тест показує компонент у
+`<StrictMode>`, як це робить пісочниця сторінки, а потім прибирає його:
+
+Файл `spa/src/lab/f1-d16/docs-chat.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/docs-chat.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect } from 'react';
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код узято зі сторінки Synchronizing with Effects, розділ Step 3: Add cleanup if needed. Файли App.js і chat.js
+// зібрано в один, тому рядок import createConnection прибрано, а також прибрано export default і невикористаний
+// імпорт useState. Пісочниця сторінки показує компонент у StrictMode, тому тест робить те саме.
+function ChatRoom() {
+  useEffect(() => {
+    const connection = createConnection();
+    connection.connect();
+    return () => connection.disconnect();
+  }, []);
+  return <h1>Welcome to the chat!</h1>;
+}
+
+function createConnection() {
+  // A real implementation would actually connect to the server
+  return {
+    connect() {
+      console.log('✅ Connecting...');
+    },
+    disconnect() {
+      console.log('❌ Disconnected.');
+    }
+  };
+}
+
+test('з’єднання з прибиранням у StrictMode', () => {
+  const { unmount } = render(<StrictMode><ChatRoom /></StrictMode>)
+  console.log('--- компонент зникає')
+  unmount()
+})
+```
+
+```text
+✅ Connecting...
+❌ Disconnected.
+✅ Connecting...
+--- компонент зникає
+❌ Disconnected.
+```
+
+Перші три рядки збігаються з журналом, який наводить глава. Четвертий рядок `Disconnected.` з'явився, коли компонент
+зник, бо React востаннє викликав прибирання.
 
 ### `How to handle the Effect firing twice in development?`
 
@@ -120,6 +176,94 @@ React завжди повертає той самий об'єкт. Функці�
 
 Далі пояснено два запити у вкладці Network у розробці. Це не помилка, а наслідок тієї самої перевірки, а в збірці
 запит буде один. Якщо подвоєння заважає, глава радить рішення, яке кешує відповіді.
+
+Довідник `useEffect` у розділі `Fetching data with Effects` дає повний приклад із прапорцем: людина вибирає ім'я, а
+відповідь про Bob іде дві секунди, про решту 0,2 секунди. Тест вибирає Bob, через 100 мс вибирає Taylor і читає
+абзац:
+
+Файл `spa/src/lab/f1-d16/docs-bio.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/docs-bio.test.jsx --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+import { useState, useEffect } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+// Код узято з довідника useEffect, розділ Fetching data with Effects. Файли App.js і api.js зібрано в один, тому
+// рядок import fetchBio прибрано, а також прибрано export.
+function Page() {
+  const [person, setPerson] = useState('Alice');
+  const [bio, setBio] = useState(null);
+  useEffect(() => {
+    let ignore = false;
+    setBio(null);
+    fetchBio(person).then(result => {
+      if (!ignore) {
+        setBio(result);
+      }
+    });
+    return () => {
+      ignore = true;
+    }
+  }, [person]);
+
+  return (
+    <>
+      <select value={person} onChange={e => {
+        setPerson(e.target.value);
+      }}>
+        <option value="Alice">Alice</option>
+        <option value="Bob">Bob</option>
+        <option value="Taylor">Taylor</option>
+      </select>
+      <hr />
+      <p><i>{bio ?? 'Loading...'}</i></p>
+    </>
+  );
+}
+
+async function fetchBio(person) {
+  const delay = person === 'Bob' ? 2000 : 200;
+  return new Promise(resolve => {
+    setTimeout(() => {
+      resolve('This is ' + person + '’s bio.');
+    }, delay);
+  })
+}
+
+// Посуває штучний час і дає React обробити все, що сталося за цей час.
+async function wait(ms) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms)
+  })
+}
+
+test('Bob відповідає повільно, а людина вже вибрала Taylor', async () => {
+  vi.useFakeTimers()
+  render(<Page />)
+  const text = () => screen.getByRole('paragraph').textContent
+  await wait(300)
+  console.log('300 мс, Alice:', text())
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Bob' } })
+  await wait(100)
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Taylor' } })
+  await wait(300)
+  console.log('ще 400 мс, Taylor:', text())
+  await wait(2000)
+  console.log('після відповіді про Bob:', text())
+})
+```
+
+```text
+300 мс, Alice: This is Alice’s bio.
+ще 400 мс, Taylor: This is Taylor’s bio.
+після відповіді про Bob: This is Taylor’s bio.
+```
+
+Відповідь про Bob прийшла пізніше за відповідь про Taylor, але прапорець `ignore` не дав їй потрапити на екран.
+Зверніть увагу на рядок `setBio(null)` на початку ефекту. Якби такий рядок стояв у файлі `.tsx` вашого проєкту,
+правило `react-hooks/set-state-in-effect` повідомило б про помилку, як лекція показала на `WordLoading.tsx`. Лекція
+показує два способи обійтися без нього: порівняння слова під час рендеру й ключ.
 
 **`What are good alternatives to data fetching in Effects?`.** Згорнутий блок перелічує межі запитів в ефектах: ефекти
 не працюють на сервері, вкладені компоненти чекають один одного, що називають **мережевим водоспадом**, кешу немає, а

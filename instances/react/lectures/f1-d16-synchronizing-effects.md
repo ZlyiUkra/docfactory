@@ -8,12 +8,24 @@
 справжній. Типи перевірено компілятором `tsc` версії 6.0, а лінт перевірено ESLint із тим самим набором правил
 `react-hooks`, що й у проєкті `spa`. Частину тверджень jsdom перевірити не може, тому ми запустили їх у Chrome 157 без
 вікна на сервері розробки Vite й на зібраному застосунку через `vite preview`. Біля кожного такого твердження сказано,
-де воно перевірялося.
+де воно перевірялося. Перевіряючи файли лекції, ми ще раз запустили всі сторінки для браузера в Chrome 158 без вікна,
+і рядки консолі та сервера збіглися з наведеними.
 
 Застереження про версію компілятора: у перших лекціях про TypeScript команда `tsc` мала версію 7, а в проєкті `spa`
 вона має версію 6.0. Це вимушене обмеження через ESLint. ESLint читає файли TypeScript через пакет
 `typescript-eslint`, а цей пакет у версії 8.72 працює лише з TypeScript, нижчим за 6.1. Тому версію TypeScript у `spa`
 закріплено на 6.0. Коли `typescript-eslint` запрацює з TypeScript 7, обмеження можна буде зняти.
+
+Приклади цієї лекції можна запустити самому. Кожен приклад є окремим файлом у теці `spa/src/lab/f1-d16/`. Файл, ім'я
+якого закінчується на `.test.tsx`, Vitest запускає як тест, а над ним стоїть команда, яка запускає його з теки `spa`.
+Прапорець `--disable-console-intercept` у кінці команди просить Vitest друкувати кожен `console.log` одразу, без
+службового заголовка над ним. У блоках виводу стоять лише рядки, які надрукував сам код, а підсумок Vitest ми не
+показуємо. Кілька файлів теки не є тестами: у них лежать замінник сервера, компоненти й сценарії, які беруть кілька
+дослідів рядком `import`. Досліди для браузера лежать у підтеці `browser`, кожен у власній теці зі своїм `index.html`,
+тому міняти `src/main.tsx` вашого проєкту не треба. Частина прикладів навмисно порушує правила, і `tsc` та лінтер
+знайдуть ці порушення, коли перевірятимуть увесь `spa/src`. Тому, коли ви закінчите з лекцією й розбором читання дня,
+видаліть теку `spa/src/lab/f1-d16/`. Практика дня лежить в іншій теці, `spa/src/lessons/f1-d16/`, і від цього не
+постраждає.
 
 Практика дня просить підключитися до кімнати чату й завантажити дані кімнати через вигаданий сервер, який замінює
 мережу. Щоб не показувати готового розв'язку, лекція бере інші об'єкти: табло матчу, слайд-шоу, автозбереження чернетки й картку слова зі словника.
@@ -44,12 +56,12 @@
 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
-| 1 | Що таке ефект | табло, яке має бути підключене; тіло, обробник і ефект; коли запускається ефект; список залежностей і три його варіанти; ефект, який запускає сам себе; прибирання і його порядок | 25 хвилин | написати ефект зі списком залежностей і прибиранням і пояснити кожен рядок журналу запусків |
-| 2 | Перевірка `<StrictMode>`, таймери й підписки | додатковий запуск ефекту в `<StrictMode>` і чому його не вимикають; запобіжник у ref; таймер, який пережив компонент; таймер для кожного рендеру в автозбереженні; підписка на подію; вузол документа й діалог; що не є ефектом | 30 хвилин | прибрати таймер і підписку під час зникнення компонента і відрізнити ефект від дії, яку має робити обробник |
-| 3 | Запит у мережу | гонка відповідей у ефекті; прапорець `ignore`; `AbortController` і обробник `AbortError`; чому самого контролера недостатньо; стара відповідь, поки нова в дорозі; чому не можна записати стан прямо в тілі ефекту | 25 хвилин | завантажити дані в ефекті так, щоб застаріла відповідь не потрапила в стан, а чужі дані не з'являлися на екрані |
-| 4 | Розробка, збірка й підсумок | як порівняти журнал розробки й збірки; дві пастки `vite preview`; ефекти й рецепт; типові хибні уявлення; запитання за всю лекцію | 15 хвилин | порівняти поведінку ефектів на сервері розробки й у зібраному застосунку |
+| 1 | Що таке ефект | табло, яке має бути підключене; тіло, обробник і ефект; коли запускається ефект; список залежностей і три його варіанти; ефект, який запускає сам себе; прибирання і його порядок | 30 хвилин | написати ефект зі списком залежностей і прибиранням і пояснити кожен рядок журналу запусків |
+| 2 | Перевірка `<StrictMode>`, таймери й підписки | додатковий запуск ефекту в `<StrictMode>` і чому його не вимикають; запобіжник у ref; таймер, який пережив компонент; таймер для кожного рендеру в автозбереженні; підписка на подію; вузол документа й діалог; що не є ефектом | 40 хвилин | прибрати таймер і підписку під час зникнення компонента і відрізнити ефект від дії, яку має робити обробник |
+| 3 | Запит у мережу | гонка відповідей у ефекті; прапорець `ignore`; `AbortController` і обробник `AbortError`; чому самого контролера недостатньо; стара відповідь, поки нова в дорозі; чому не можна записати стан прямо в тілі ефекту | 30 хвилин | завантажити дані в ефекті так, щоб застаріла відповідь не потрапила в стан, а чужі дані не з'являлися на екрані |
+| 4 | Розробка, збірка й підсумок | як порівняти журнал розробки й збірки; дві пастки `vite preview`; ефекти й рецепт; типові хибні уявлення; запитання за всю лекцію | 20 хвилин | порівняти поведінку ефектів на сервері розробки й у зібраному застосунку |
 
-**Разом на всю лекцію:** 95 хвилин.
+**Разом на всю лекцію:** 120 хвилин.
 
 ## Частина 1 з 4. Що таке ефект
 
@@ -61,13 +73,16 @@
 
 Ви робите табло футбольного матчу. Поки табло на екрані, воно має бути підключене до стрічки подій цього матчу, а коли
 табло зникло, стрічку треба закрити. Сервер ми заміняємо маленькою функцією, яка лише записує дії в журнал і рахує
-відкриті стрічки:
+відкриті стрічки. Вона лежить в окремому файлі `feed.ts`, бо нею користуються майже всі досліди лекції. Функція
+`resetFeed` наприкінці файла повертає журнал і лічильник до початку:
 
-```tsx
-const log: string[] = [] // журнал дій
+Файл `spa/src/lab/f1-d16/feed.ts`:
+
+```ts
+export const log: string[] = [] // журнал дій
 let active = 0 // скільки стрічок зараз відкрито
 
-function createFeed(matchId: string) {
+export function createFeed(matchId: string) {
   return {
     open() { active++; log.push('open ' + matchId) },
     close() { active--; log.push('close ' + matchId) },
@@ -75,13 +90,21 @@ function createFeed(matchId: string) {
 }
 
 // Друкує журнал і лічильник, а потім очищує журнал для наступного кроку досліду.
-function report(title: string) {
+export function report(title: string) {
   console.log(title + ': ' + log.join(', ') + ' | відкритих стрічок: ' + active)
   log.length = 0
+}
+
+// Повертає журнал і лічильник до початку, щоб кожен тест починав із порожнього журналу.
+export function resetFeed() {
+  log.length = 0
+  active = 0
 }
 ```
 
 Де викликати `open()`? Перше, що спадає на думку, це тіло компонента:
+
+Частина файла `spa/src/lab/f1-d16/body.test.tsx`, окремо не запускається:
 
 ```tsx
 function FeedInBody({ matchId }: { matchId: string }) {
@@ -91,21 +114,25 @@ function FeedInBody({ matchId }: { matchId: string }) {
 }
 ```
 
-Перевіримо цей компонент тестом. Увесь код лекції, який запускається під jsdom, можна скласти в один файл
-`src/effects.test.tsx` проєкту `spa`: спочатку імпорти, потім функції, потім тести. Перший рядок файлу вмикає jsdom, а
-функції `beforeEach` і `afterEach` дають кожному тесту чистий початок. Цей тест показує компонент, викликає його ще
-двічі з тим самим матчем і прибирає з екрана:
+Перевіримо цей компонент тестом. Перший рядок файлу вмикає jsdom, а функції `beforeEach` і `afterEach` дають кожному
+тесту чистий початок: перша перед тестом очищає журнал, а друга після тесту прибирає компонент з екрана. Тест показує
+компонент, викликає його ще двічі з тим самим матчем і прибирає з екрана:
+
+Файл `spa/src/lab/f1-d16/body.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/body.test.tsx --disable-console-intercept`:
 
 ```tsx
 // @vitest-environment jsdom
-import { StrictMode, useEffect, useRef, useState, type ReactNode } from 'react'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, test, vi } from 'vitest'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createFeed, report, resetFeed } from './feed.ts'
 
-beforeEach(() => {
-  log.length = 0 // кожен тест починає з порожнього журналу
-  active = 0
-})
+function FeedInBody({ matchId }: { matchId: string }) {
+  const feed = createFeed(matchId)
+  feed.open()
+  return <h2>Матч {matchId}</h2>
+}
+
+beforeEach(resetFeed) // кожен тест починає з порожнього журналу
 afterEach(cleanup) // прибирає з екрана все, що лишив попередній тест
 
 test('тіло компонента', () => {
@@ -117,8 +144,7 @@ test('тіло компонента', () => {
 })
 ```
 
-Команда `npx vitest run src/effects.test.tsx --disable-console-intercept` запускає файл. Прапорець прибирає службові
-заголовки Vitest, які інакше стоять над кожним рядком консолі. Серед виводу стоїть такий рядок:
+Ось що надрукував цей тест:
 
 ```text
 у тілі компонента, три рендери й зникнення: open кубок, open кубок, open кубок | відкритих стрічок: 3
@@ -152,6 +178,8 @@ React є зовнішньою системою: мережа, таймер бр�
 оновлення на два кроки: **рендер**, коли React викликає компоненти, і **коміт**, коли React вносить зміни в документ.
 Ефект запускається наприкінці коміту. Цей компонент порівнює, що бачить тіло й що бачить ефект:
 
+Частина файла `spa/src/lab/f1-d16/when-runs.test.tsx`, окремо не запускається:
+
 ```tsx
 function WhenRuns() {
   log.push('тіло: заголовок є? ' + (document.querySelector('h2') !== null))
@@ -162,12 +190,32 @@ function WhenRuns() {
 }
 ```
 
-Далі лекція показує лише вміст функції `test`, бо решта обгортки не змінюється. Якщо у вмісті є `await`, функція
-всередині `test` має бути `async`. Цей тест показує компонент і друкує журнал:
+Ось увесь файл. Тест показує компонент і друкує журнал:
+
+Файл `spa/src/lab/f1-d16/when-runs.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/when-runs.test.tsx --disable-console-intercept`:
 
 ```tsx
-render(<WhenRuns />)
-console.log(log.join('\n'))
+// @vitest-environment jsdom
+import { useEffect } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { log, resetFeed } from './feed.ts'
+
+function WhenRuns() {
+  log.push('тіло: заголовок є? ' + (document.querySelector('h2') !== null))
+  useEffect(() => {
+    log.push('ефект: заголовок є? ' + (document.querySelector('h2') !== null))
+  })
+  return <h2>Табло</h2>
+}
+
+beforeEach(resetFeed) // кожен тест починає з порожнього журналу
+afterEach(cleanup) // прибирає з екрана все, що лишив попередній тест
+
+test('коли запускається ефект', () => {
+  render(<WhenRuns />)
+  console.log(log.join('\n'))
+})
 ```
 
 ```text
@@ -185,11 +233,29 @@ React ще не знає, яку розмітку ви повернете, то�
 браузері. Для синхронізації досить знати, що документ уже оновлено.
 
 Функцію ефекту не можна робити `async`. Вона має повертати нічого або функцію прибирання, а `async`-функція повертає
-проміс. Лекція «Асинхронність» згадувала цю межу, а компілятор її не пропускає. На запис `useEffect(async () => {...},
-[word])` він друкує:
+проміс. Лекція «Асинхронність» згадувала цю межу, а компілятор її не пропускає. Ось файл із таким записом:
+
+Файл `spa/src/lab/f1-d16/async-effect.tsx`:
+
+```tsx
+import { useEffect, useState } from 'react'
+
+// Ефект оголошено як async-функцію: компілятор такого не пропускає.
+export function AsyncEffect({ word }: { word: string }) {
+  const [meaning, setMeaning] = useState('')
+  useEffect(async () => {
+    const response = await fetch('/api/words?word=' + word)
+    setMeaning(await response.text())
+  }, [word])
+  return <p>{meaning}</p>
+}
+```
+
+Команда `npx tsc --noEmit -p tsconfig.app.json --pretty false`, запущена з теки `spa`, друкує про нього:
 
 ```text
-error TS2345: Argument of type '() => Promise<void>' is not assignable to parameter of type 'EffectCallback'.
+src/lab/f1-d16/async-effect.tsx(6,13): error TS2345: Argument of type '() => Promise<void>' is not assignable to parameter of type 'EffectCallback'.
+  Type 'Promise<void>' is not assignable to type 'void | Destructor'.
 ```
 
 Тому асинхронну функцію пишуть усередині ефекту й одразу викликають. Це показано нижче в розділі про мережу.
@@ -205,6 +271,8 @@ error TS2345: Argument of type '() => Promise<void>' is not assignable to parame
 «кубок», ввести дві літери в нотатку, перейти на матч «ліга». Показано варіант зі списком `[matchId]`, а два інші
 відрізняються лише останнім рядком ефекту:
 
+Частина файла `spa/src/lab/f1-d16/deps.test.tsx`, окремо не запускається:
+
 ```tsx
 function WithList({ matchId }: { matchId: string }) {
   const [note, setNote] = useState('')
@@ -217,9 +285,44 @@ function WithList({ matchId }: { matchId: string }) {
 ```
 
 Компонент `WithoutList` закінчує ефект рядком `})`, а компонент `EmptyList` рядком `}, [])`. Усе інше в них таке саме.
-Тест проводить кожен варіант через один сценарій:
+Ось увесь файл із трьома варіантами й тестом, який проводить кожен варіант через один сценарій:
+
+Файл `spa/src/lab/f1-d16/deps.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/deps.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState, type ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createFeed, log, resetFeed } from './feed.ts'
+
+function WithList({ matchId }: { matchId: string }) {
+  const [note, setNote] = useState('')
+  useEffect(() => {
+    const feed = createFeed(matchId)
+    feed.open()
+  }, [matchId])
+  return <input aria-label="нотатка" value={note} onChange={(e) => setNote(e.target.value)} />
+}
+
+function WithoutList({ matchId }: { matchId: string }) {
+  const [note, setNote] = useState('')
+  useEffect(() => {
+    const feed = createFeed(matchId)
+    feed.open()
+  })
+  return <input aria-label="нотатка" value={note} onChange={(e) => setNote(e.target.value)} />
+}
+
+function EmptyList({ matchId }: { matchId: string }) {
+  const [note, setNote] = useState('')
+  useEffect(() => {
+    const feed = createFeed(matchId)
+    feed.open()
+  }, [])
+  return <input aria-label="нотатка" value={note} onChange={(e) => setNote(e.target.value)} />
+}
+
 function scenario(title: string, Note: (props: { matchId: string }) => ReactNode) {
   const { rerender } = render(<Note matchId="кубок" />)
   const input = screen.getByLabelText('нотатка')
@@ -229,9 +332,20 @@ function scenario(title: string, Note: (props: { matchId: string }) => ReactNode
   console.log(title + ' | ' + log.join(', '))
 }
 
-test('без списку', () => scenario('без списку', WithoutList))
-test('порожній список', () => scenario('порожній список', EmptyList))
-test('зі списком', () => scenario('[matchId]', WithList))
+beforeEach(resetFeed) // кожен тест починає з порожнього журналу
+afterEach(cleanup) // прибирає з екрана все, що лишив попередній тест
+
+test('без списку', () => {
+  scenario('без списку', WithoutList)
+})
+
+test('порожній список', () => {
+  scenario('порожній список', EmptyList)
+})
+
+test('зі списком', () => {
+  scenario('[matchId]', WithList)
+})
 ```
 
 ```text
@@ -261,6 +375,8 @@ test('зі списком', () => scenario('[matchId]', WithList))
 Ефект запускається після рендеру, а запис у стан просить новий рендер. Якщо ефект без списку записує стан, виходить
 цикл:
 
+Частина файла `spa/src/lab/f1-d16/endless.test.tsx`, окремо не запускається:
+
 ```tsx
 function Endless() {
   const [count, setCount] = useState(0)
@@ -273,18 +389,35 @@ function Endless() {
 
 Тест показує компонент і збирає все, що React друкує через `console.error`:
 
+Файл `spa/src/lab/f1-d16/endless.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/endless.test.tsx --disable-console-intercept`:
+
 ```tsx
-// vi.spyOn перехоплює console.error, а mockImplementation записує текст замість друку.
-const messages: string[] = []
-const spy = vi.spyOn(console, 'error').mockImplementation((text) => {
-  messages.push(String(text))
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { render } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+function Endless() {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    if (count < 200) setCount(count + 1)
+  })
+  return <p>{count}</p>
+}
+
+test('ефект запускає сам себе', () => {
+  // vi.spyOn перехоплює console.error, а mockImplementation записує текст замість друку.
+  const messages: string[] = []
+  const spy = vi.spyOn(console, 'error').mockImplementation((text) => {
+    messages.push(String(text))
+  })
+  render(<Endless />)
+  spy.mockRestore() // повертаємо справжній console.error
+  console.log(
+    'цикл | екран: ' + document.querySelector('p')?.textContent +
+      ' | повідомлень: ' + messages.length + ' | перше: ' + messages[0],
+  )
 })
-render(<Endless />)
-spy.mockRestore() // повертаємо справжній console.error
-console.log(
-  'цикл | екран: ' + document.querySelector('p')?.textContent +
-    ' | повідомлень: ' + messages.length + ' | перше: ' + messages[0],
-)
 ```
 
 ```text
@@ -301,8 +434,13 @@ console.log(
 
 Додамо до нашого табло перехід на інший матч і зникнення. Спершу ефект без прибирання:
 
+Файл `spa/src/lab/f1-d16/leaky.tsx`:
+
 ```tsx
-function Leaky({ matchId }: { matchId: string }) {
+import { useEffect } from 'react'
+import { createFeed } from './feed.ts'
+
+export function Leaky({ matchId }: { matchId: string }) {
   useEffect(() => {
     const feed = createFeed(matchId)
     feed.open()
@@ -313,11 +451,24 @@ function Leaky({ matchId }: { matchId: string }) {
 
 Тест показує матч «кубок», переходить на матч «ліга» і прибирає компонент з екрана:
 
+Файл `spa/src/lab/f1-d16/leaky.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/leaky.test.tsx --disable-console-intercept`:
+
 ```tsx
-const { rerender, unmount } = render(<Leaky matchId="кубок" />)
-rerender(<Leaky matchId="ліга" />)
-unmount()
-report('без прибирання')
+// @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { report, resetFeed } from './feed.ts'
+import { Leaky } from './leaky.tsx'
+
+beforeEach(resetFeed) // кожен тест починає з порожнього журналу
+afterEach(cleanup) // прибирає з екрана все, що лишив попередній тест
+
+test('без прибирання', () => {
+  const { rerender, unmount } = render(<Leaky matchId="кубок" />)
+  rerender(<Leaky matchId="ліга" />)
+  unmount()
+  report('без прибирання')
+})
 ```
 
 ```text
@@ -330,8 +481,13 @@ report('без прибирання')
 Щоб виправити витік, ефект повертає функцію, яку називають **функцією прибирання**. Вона скасовує те, що зробив цей
 запуск ефекту:
 
+Файл `spa/src/lab/f1-d16/scoreboard.tsx`:
+
 ```tsx
-function Scoreboard({ matchId }: { matchId: string }) {
+import { useEffect } from 'react'
+import { createFeed } from './feed.ts'
+
+export function Scoreboard({ matchId }: { matchId: string }) {
   useEffect(() => {
     const feed = createFeed(matchId)
     feed.open()
@@ -345,12 +501,25 @@ function Scoreboard({ matchId }: { matchId: string }) {
 
 Тест проводить компонент через той самий перехід, а перед ним додає ще один рендер із тим самим матчем:
 
+Файл `spa/src/lab/f1-d16/scoreboard.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/scoreboard.test.tsx --disable-console-intercept`:
+
 ```tsx
-const { rerender, unmount } = render(<Scoreboard matchId="кубок" />)
-rerender(<Scoreboard matchId="кубок" />) // рендер із тим самим матчем
-rerender(<Scoreboard matchId="ліга" />)
-unmount()
-report('з прибиранням')
+// @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { report, resetFeed } from './feed.ts'
+import { Scoreboard } from './scoreboard.tsx'
+
+beforeEach(resetFeed) // кожен тест починає з порожнього журналу
+afterEach(cleanup) // прибирає з екрана все, що лишив попередній тест
+
+test('з прибиранням', () => {
+  const { rerender, unmount } = render(<Scoreboard matchId="кубок" />)
+  rerender(<Scoreboard matchId="кубок" />) // рендер із тим самим матчем
+  rerender(<Scoreboard matchId="ліга" />)
+  unmount()
+  report('з прибиранням')
+})
 ```
 
 ```text
@@ -430,9 +599,23 @@ React вправі викликати тіло скільки завгодно �
 
 Лекція «Чистота й дерево» уже сказала, що `<StrictMode>` у розробці викликає тіло компонента двічі. З ефектами він
 робить іншу перевірку: одразу після першої появи компонента React один раз виконує прибирання й запускає ефект знову.
-Стан і вузли документа при цьому лишаються. Ось наші два варіанти табло в `<StrictMode>`:
+Стан і вузли документа при цьому лишаються. Ось наші два варіанти табло в `<StrictMode>`. Файл бере
+`Leaky` і `Scoreboard` з їхніх файлів:
+
+Файл `spa/src/lab/f1-d16/strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/strict.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { report, resetFeed } from './feed.ts'
+import { Leaky } from './leaky.tsx'
+import { Scoreboard } from './scoreboard.tsx'
+
+beforeEach(resetFeed) // кожен тест починає з порожнього журналу
+afterEach(cleanup) // прибирає з екрана все, що лишив попередній тест
+
 test('StrictMode без прибирання', () => {
   render(
     <StrictMode>
@@ -474,10 +657,34 @@ StrictMode, з прибиранням, зникнення: close ліга | ві
 від послідовності «запуск, прибирання, запуск». Тому в журналі з прибиранням число відкритих стрічок дорівнює одиниці,
 і це те саме, що дав би один запуск.
 
-Перевіримо це не в jsdom, а в браузері. У браузері журнал читають у консолі, тому у функції `createFeed` кожен виклик
-`log.push(...)` ми замінили на `console.log(...)`. Файл `src/main.tsx` показує той самий компонент:
+Перевіримо це не в jsdom, а в браузері. У браузері журнал читають у консолі, тому функція `createFeed` тут друкує
+кожну дію через `console.log`. Сторінка досліду лежить у теці `browser/strict-board` разом зі своїм `index.html`:
+
+Файл `spa/src/lab/f1-d16/browser/strict-board/main.tsx`:
 
 ```tsx
+import { StrictMode, useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+
+// У браузері журнал читають у консолі, тому createFeed друкує кожну дію через console.log.
+function createFeed(matchId: string) {
+  return {
+    open() { console.log('open ' + matchId) },
+    close() { console.log('close ' + matchId) },
+  }
+}
+
+function Scoreboard({ matchId }: { matchId: string }) {
+  useEffect(() => {
+    const feed = createFeed(matchId)
+    feed.open()
+    return () => {
+      feed.close()
+    }
+  }, [matchId])
+  return <h2>Матч {matchId}</h2>
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Scoreboard matchId="кубок" />
@@ -485,8 +692,20 @@ createRoot(document.getElementById('root')!).render(
 )
 ```
 
-У Chrome без вікна ми відкрили цю сторінку двічі: на сервері розробки після команди `npm run dev` і в зібраному
-застосунку після команд `npm run build` та `npm run preview`. Крім службових рядків Vite й підказки про React
+Файл `spa/src/lab/f1-d16/browser/strict-board/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
+
+У Chrome без вікна ми відкрили цю сторінку двічі. Перший раз на сервері розробки, який запускає з теки `spa` команда
+`npx vite src/lab/f1-d16/browser/strict-board --config vite.config.ts`. Другий раз у зібраному застосунку: команда
+`npx vite build src/lab/f1-d16/browser/strict-board --config vite.config.ts` збирає теку, а команда `npx vite preview
+src/lab/f1-d16/browser/strict-board --config vite.config.ts` віддає збірку. Прапорець `--config` потрібен тому, що без
+нього Vite шукав би налаштування в самій теці сторінки й не підключив би плагін React. Обидва сервери друкують адресу,
+яку треба відкрити в браузері. Крім службових рядків Vite й підказки про React
 DevTools, які ми тут і далі не показуємо, у консолі з'явилися такі рядки:
 
 | Де працює застосунок | Рядки журналу | Чому так |
@@ -502,11 +721,24 @@ DevTools, які ми тут і далі не показуємо, у консо�
 
 Подивіться, що станеться, якщо забрати обгортку з варіанта без прибирання:
 
+Файл `spa/src/lab/f1-d16/no-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/no-strict.test.tsx --disable-console-intercept`:
+
 ```tsx
-const { unmount } = render(<Leaky matchId="кубок" />)
-report('без StrictMode, без прибирання, показ')
-unmount()
-report('без StrictMode, без прибирання, зникнення')
+// @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { report, resetFeed } from './feed.ts'
+import { Leaky } from './leaky.tsx'
+
+beforeEach(resetFeed) // кожен тест починає з порожнього журналу
+afterEach(cleanup) // прибирає з екрана все, що лишив попередній тест
+
+test('без StrictMode', () => {
+  const { unmount } = render(<Leaky matchId="кубок" />)
+  report('без StrictMode, без прибирання, показ')
+  unmount()
+  report('без StrictMode, без прибирання, зникнення')
+})
 ```
 
 ```text
@@ -520,6 +752,8 @@ report('без StrictMode, без прибирання, зникнення')
 
 Є й друга спокуса: не вимикати перевірку, а обійти її через ref. Сторінка React показує цей запис у розділі `Don't use
 refs to prevent Effects from firing`, а ось він на нашому табло:
+
+Частина файла `spa/src/lab/f1-d16/guarded.test.tsx`, окремо не запускається:
 
 ```tsx
 function Guarded({ matchId }: { matchId: string }) {
@@ -536,20 +770,44 @@ function Guarded({ matchId }: { matchId: string }) {
 
 Тест ставить компонент у `<StrictMode>`, прибирає його, показує знову й змінює матч:
 
+Файл `spa/src/lab/f1-d16/guarded.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/guarded.test.tsx --disable-console-intercept`:
+
 ```tsx
-const app = (matchId: string) => (
-  <StrictMode>
-    <Guarded matchId={matchId} />
-  </StrictMode>
-)
-const first = render(app('кубок'))
-report('запобіжник у ref, показ')
-first.unmount()
-report('запобіжник у ref, зникнення')
-const second = render(app('кубок')) // людина повернулася, це новий компонент із новим ref
-report('запобіжник у ref, повернення')
-second.rerender(app('ліга'))
-report('запобіжник у ref, новий матч')
+// @vitest-environment jsdom
+import { StrictMode, useEffect, useRef } from 'react'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, test } from 'vitest'
+import { createFeed, report, resetFeed } from './feed.ts'
+
+function Guarded({ matchId }: { matchId: string }) {
+  const feedRef = useRef<ReturnType<typeof createFeed> | null>(null)
+  useEffect(() => {
+    if (feedRef.current === null) {
+      feedRef.current = createFeed(matchId)
+      feedRef.current.open()
+    }
+  }, [matchId])
+  return <h2>Матч {matchId}</h2>
+}
+
+beforeEach(resetFeed) // кожен тест починає з порожнього журналу
+afterEach(cleanup) // прибирає з екрана все, що лишив попередній тест
+
+test('запобіжник у ref', () => {
+  const app = (matchId: string) => (
+    <StrictMode>
+      <Guarded matchId={matchId} />
+    </StrictMode>
+  )
+  const first = render(app('кубок'))
+  report('запобіжник у ref, показ')
+  first.unmount()
+  report('запобіжник у ref, зникнення')
+  const second = render(app('кубок')) // людина повернулася, це новий компонент із новим ref
+  report('запобіжник у ref, повернення')
+  second.rerender(app('ліга'))
+  report('запобіжник у ref, новий матч')
+})
 ```
 
 ```text
@@ -569,6 +827,8 @@ ref і нову стрічку. Останній рядок ще гірший: �
 Практика дня «Ref» лишила відкрите запитання: її секундомір не зупиняється, коли компонент зникає. Подивимося, як це
 розв'язує прибирання, на іншому об'єкті. Слайд-шоу має кнопки «пуск» і «стоп» та перемикає слайд щосекунди. Перший
 варіант тримає ідентифікатор таймера в ref і нічого більше не робить, як навчила та лекція:
+
+Частина файла `spa/src/lab/f1-d16/slides.test.tsx`, окремо не запускається:
 
 ```tsx
 function SlidesLeaky() {
@@ -595,6 +855,8 @@ function SlidesLeaky() {
 
 Є два способи виправити це прибиранням. Перший спосіб змінює саму думку: таймер працює не тому, що натиснули кнопку, а
 тому, що компонент на екрані в стані «грає». Кнопки лише змінюють стан, а таймером керує ефект:
+
+Частина файла `spa/src/lab/f1-d16/slides.test.tsx`, окремо не запускається:
 
 ```tsx
 function SlidesEffect() {
@@ -626,6 +888,8 @@ return` виходить без функції прибирання, бо зуп
 оновлення, тому `slide` не потрапляє в список залежностей, а зміна слайда не перезапускає таймер.
 
 Другий спосіб лишає обробники й ref, а додає ефект, який лише прибирає:
+
+Частина файла `spa/src/lab/f1-d16/slides.test.tsx`, окремо не запускається:
 
 ```tsx
 function SlidesRefCleanup() {
@@ -661,8 +925,85 @@ function SlidesRefCleanup() {
 по-справжньому не треба: штучні таймери Vitest спрацьовують лише тоді, коли тест сам посуває час. Змінна `ticks` рахує
 спрацювання:
 
+Файл `spa/src/lab/f1-d16/slides.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/slides.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect, useRef, useState, type ReactNode } from 'react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
 let ticks = 0 // скільки разів спрацював таймер
+
+function SlidesLeaky() {
+  const [slide, setSlide] = useState(0)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  function play() {
+    timerRef.current = setInterval(() => {
+      ticks++
+      setSlide((s) => s + 1)
+    }, 1000)
+  }
+  function pause() {
+    if (timerRef.current !== null) clearInterval(timerRef.current)
+  }
+  return (
+    <>
+      <p role="status">Слайд {slide}</p>
+      <button onClick={play}>пуск</button>
+      <button onClick={pause}>стоп</button>
+    </>
+  )
+}
+
+function SlidesEffect() {
+  const [slide, setSlide] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!playing) return
+    const timerId = setInterval(() => {
+      ticks++
+      setSlide((s) => s + 1)
+    }, 1000)
+    return () => {
+      clearInterval(timerId)
+    }
+  }, [playing])
+  return (
+    <>
+      <p role="status">Слайд {slide}</p>
+      <button onClick={() => setPlaying(true)}>пуск</button>
+      <button onClick={() => setPlaying(false)}>стоп</button>
+    </>
+  )
+}
+
+function SlidesRefCleanup() {
+  const [slide, setSlide] = useState(0)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  function play() {
+    if (timerRef.current !== null) clearInterval(timerRef.current)
+    timerRef.current = setInterval(() => {
+      ticks++
+      setSlide((s) => s + 1)
+    }, 1000)
+  }
+  function pause() {
+    if (timerRef.current !== null) clearInterval(timerRef.current)
+  }
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) clearInterval(timerRef.current)
+    }
+  }, [])
+  return (
+    <>
+      <p role="status">Слайд {slide}</p>
+      <button onClick={play}>пуск</button>
+      <button onClick={pause}>стоп</button>
+    </>
+  )
+}
 
 // Посуває штучний час і дає React обробити все, що сталося за цей час.
 async function wait(ms: number) {
@@ -716,7 +1057,23 @@ ref і прибирання | за 3 с: 3, Слайд 3 | компонент з
 Якщо ефект запускає таймер сам, без кнопки, `<StrictMode>` викриває відсутнє прибирання одразу, навіть без зникнення
 компонента:
 
+Файл `spa/src/lab/f1-d16/slides-auto.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/slides-auto.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect, useState, type ReactNode } from 'react'
+import { act, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+let ticks = 0 // скільки разів спрацював таймер
+
+// Посуває штучний час і дає React обробити все, що сталося за цей час.
+async function wait(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms)
+  })
+}
+
 function SlidesAutoLeaky() {
   const [slide, setSlide] = useState(0)
   useEffect(() => {
@@ -773,6 +1130,8 @@ test('авто з', () => runAuto('автозапуск, з прибирання
 Прибирання дає ще одну корисну поведінку. Автозбереження має записати чернетку через три секунди після останньої
 літери, а не після кожної:
 
+Частина файла `spa/src/lab/f1-d16/autosave.test.tsx`, окремо не запускається:
+
 ```tsx
 function AutoSave({ save }: { save: (t: string) => void }) {
   const [text, setText] = useState('')
@@ -788,6 +1147,8 @@ function AutoSave({ save }: { save: (t: string) => void }) {
 
 Варіант без прибирання має той самий ефект без рядка `return` і без змінної `timerId`:
 
+Частина файла `spa/src/lab/f1-d16/autosave.test.tsx`, окремо не запускається:
+
 ```tsx
 function AutoSaveLeaky({ save }: { save: (t: string) => void }) {
   const [text, setText] = useState('')
@@ -800,7 +1161,40 @@ function AutoSaveLeaky({ save }: { save: (t: string) => void }) {
 
 У тесті людина вводить чотири літери з проміжком пів секунди, а потім чекає:
 
+Файл `spa/src/lab/f1-d16/autosave.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/autosave.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState, type ReactNode } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+// Посуває штучний час і дає React обробити все, що сталося за цей час.
+async function wait(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms)
+  })
+}
+
+function AutoSave({ save }: { save: (t: string) => void }) {
+  const [text, setText] = useState('')
+  useEffect(() => {
+    const timerId = setTimeout(() => save(text), 3000)
+    return () => {
+      clearTimeout(timerId)
+    }
+  }, [text, save])
+  return <textarea aria-label="чернетка" value={text} onChange={(e) => setText(e.target.value)} />
+}
+
+function AutoSaveLeaky({ save }: { save: (t: string) => void }) {
+  const [text, setText] = useState('')
+  useEffect(() => {
+    setTimeout(() => save(text), 3000)
+  }, [text, save])
+  return <textarea aria-label="чернетка" value={text} onChange={(e) => setText(e.target.value)} />
+}
+
 async function typeDraft(title: string, Draft: (props: { save: (t: string) => void }) => ReactNode) {
   vi.useFakeTimers()
   const saved: string[] = []
@@ -849,6 +1243,8 @@ to handle the Effect firing twice in development`.
 **Підписка.** Функція `removeEventListener` прибирає підписку лише тоді, коли отримала ту саму функцію, яку отримала
 `addEventListener`. Ось правильний запис:
 
+Частина файла `spa/src/lab/f1-d16/resize.test.tsx`, окремо не запускається:
+
 ```tsx
 let calls = 0 // скільки разів спрацювала функція підписки
 
@@ -872,7 +1268,31 @@ function WidthGood() {
 функцію, а функція є об'єктом, тому браузер порівнює посилання, як пояснила лекція «Значення й посилання». Посилання
 різні, отже, підписка лишається:
 
+Файл `spa/src/lab/f1-d16/resize.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/resize.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect, useState, type ReactNode } from 'react'
+import { act, render } from '@testing-library/react'
+import { test } from 'vitest'
+
+let calls = 0 // скільки разів спрацювала функція підписки
+
+function WidthGood() {
+  const [width, setWidth] = useState(window.innerWidth)
+  useEffect(() => {
+    function handleResize() {
+      calls++
+      setWidth(window.innerWidth)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => {
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [])
+  return <p role="status">{width}</p>
+}
+
 function WidthBad() {
   const [width, setWidth] = useState(window.innerWidth)
   useEffect(() => {
@@ -923,6 +1343,8 @@ test('дві функції', () => runWidth('підписка, дві одна�
 **Вузол документа.** Лекція «Ref» обіцяла місце, де можна прочитати вузол без події. Це ефект, бо на момент його
 запуску React уже поклав вузол у `ref.current`. Ось компонент, який показує діалог браузера:
 
+Уривок, окремо не запускається:
+
 ```tsx
 function ConfirmDialog({ text }: { text: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -938,18 +1360,42 @@ function ConfirmDialog({ text }: { text: string }) {
 ```
 
 У jsdom немає методу `showModal`, тому ми запустили цей код у Chrome без вікна на сервері розробки з `<StrictMode>`. Щоб
-бачити порядок дій, ми додали в ефект два рядки друку:
+бачити порядок дій, ми додали в ефект два рядки друку. Сторінка досліду лежить у теці `browser/dialog`, а сервер
+розробки для неї запускає команда `npx vite src/lab/f1-d16/browser/dialog --config vite.config.ts`:
+
+Файл `spa/src/lab/f1-d16/browser/dialog/main.tsx`:
 
 ```tsx
-useEffect(() => {
-  const dialog = dialogRef.current
-  dialog?.showModal()
-  console.log('showModal, open=' + dialog?.open)
-  return () => {
-    dialog?.close()
-    console.log('close, open=' + dialog?.open)
-  }
-}, [])
+import { StrictMode, useEffect, useRef } from 'react'
+import { createRoot } from 'react-dom/client'
+
+function ConfirmDialog({ text }: { text: string }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = dialogRef.current
+    dialog?.showModal()
+    console.log('showModal, open=' + dialog?.open)
+    return () => {
+      dialog?.close()
+      console.log('close, open=' + dialog?.open)
+    }
+  }, [])
+  return <dialog ref={dialogRef}>{text}</dialog>
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ConfirmDialog text="Видалити матч?" />
+  </StrictMode>,
+)
+```
+
+Файл `spa/src/lab/f1-d16/browser/dialog/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
 ```
 
 ```text
@@ -964,7 +1410,14 @@ showModal, open=true
 Рядок `const dialog = dialogRef.current` стоїть не для краси. Коли компонент зникає, React очищує ref раніше, ніж
 викликає прибирання. Це видно на маленькому компоненті, який має абзац із ref:
 
+Файл `spa/src/lab/f1-d16/cleanup-node.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/cleanup-node.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useRef } from 'react'
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Box() {
   const boxRef = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
@@ -992,8 +1445,11 @@ test('вузол у прибиранні', () => {
 cleanup function runs`. У слайд-шоу вище такої проблеми немає, бо там `timerRef` тримає ваш ідентифікатор, а React
 цього поля не чіпає.
 
-Сторінка React пояснює прибирання діалогу тим, що `showModal` кидає виняток, якщо викликати його двічі. Цей код у
-консолі Chrome перевіряє, чи це так:
+Сторінка React пояснює прибирання діалогу тим, що `showModal` кидає виняток, якщо викликати його двічі. Сторінка з
+теки `browser/show-modal` перевіряє в Chrome, чи це так. Сервер розробки для неї запускає команда `npx vite
+src/lab/f1-d16/browser/show-modal --config vite.config.ts`, а рядки друку видно в консолі браузера:
+
+Файл `spa/src/lab/f1-d16/browser/show-modal/main.js`:
 
 ```js
 const dialog = document.createElement('dialog')
@@ -1008,6 +1464,13 @@ try {
 } catch (e) {
   console.log('showModal після show: ' + e.name)
 }
+```
+
+Файл `spa/src/lab/f1-d16/browser/show-modal/index.html`:
+
+```html
+<!doctype html>
+<script type="module" src="./main.js"></script>
 ```
 
 ```text
@@ -1025,7 +1488,14 @@ showModal після show: InvalidStateError
 Прибирання допомагає не завжди, і тоді це підказка, що код стоїть не там. Покупка квитка не скасовується прибиранням,
 а лист або платіж не можна «відіслати назад». Порівняємо ефект і обробник:
 
+Файл `spa/src/lab/f1-d16/buy.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/buy.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { StrictMode, useEffect } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
 function BuyInEffect({ post }: { post: (u: string) => void }) {
   useEffect(() => {
     post('/api/tickets')
@@ -1129,16 +1599,22 @@ test('купівля в обробнику', () => {
 
 Лекція «Мережа» пояснила гонку й скасування без React. Тепер поставимо їх в ефект. Картка слова показує значення
 слова, яке вибрала людина. Функція `fetchWord` замінює справжній `fetch`: для слова «кіт» відповідь іде 800 мс, для
-слова «пес» 100 мс. Другий параметр цієї функції приймає сигнал скасування, про який ідеться нижче:
+слова «пес» 100 мс. Другий параметр цієї функції приймає сигнал скасування, про який ідеться нижче. Функція лежить у файлі
+`words.ts` разом із функцією `wait` з розділу про слайд-шоу, бо ними користуються всі досліди цієї частини:
 
-```tsx
-type Entry = { word: string; meaning: string }
+Файл `spa/src/lab/f1-d16/words.ts`:
+
+```ts
+import { act } from '@testing-library/react'
+import { vi } from 'vitest'
+
+export type Entry = { word: string; meaning: string }
 
 const MEANINGS: Record<string, string> = { кіт: 'тварина, яка нявкає', пес: 'тварина, яка гавкає' }
 const DELAYS: Record<string, number> = { кіт: 800, пес: 100 }
-let requests = 0 // скільки запитів пішло
+export let requests = 0 // скільки запитів пішло
 
-function fetchWord(word: string, signal?: AbortSignal): Promise<Entry> {
+export function fetchWord(word: string, signal?: AbortSignal): Promise<Entry> {
   requests++
   return new Promise((resolve, reject) => {
     const timerId = setTimeout(() => resolve({ word, meaning: MEANINGS[word] }), DELAYS[word])
@@ -1148,9 +1624,19 @@ function fetchWord(word: string, signal?: AbortSignal): Promise<Entry> {
     })
   })
 }
+
+// Посуває штучний час і дає React обробити все, що сталося за цей час.
+export async function wait(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms)
+  })
+}
 ```
 
-Ось перша версія картки:
+Ось перша версія картки. Компонент `WordIgnore`, який з'явиться нижче, лежить в окремому файлі, бо його беруть кілька
+дослідів, а ця картка лежить у файлі свого досліду:
+
+Частина файла `spa/src/lab/f1-d16/no-cleanup.test.tsx`, окремо не запускається:
 
 ```tsx
 function WordNoCleanup({ word }: { word: string }) {
@@ -1163,10 +1649,18 @@ function WordNoCleanup({ word }: { word: string }) {
 ```
 
 Ця картка виглядає правильно, бо ефект запускається при кожній зміні слова. Людина вибирає «кіт», а через 50 мс
-вибирає «пес». Функція `race` проводить цей сценарій на штучних таймерах і читає екран двічі:
+вибирає «пес». Функція `race` проводить цей сценарій на штучних таймерах і читає екран двічі. Вона лежить у файлі `race.tsx` разом із
+двома іншими сценаріями цієї частини, `chainRace` і `switchWord`, про які йдеться нижче:
+
+Файл `spa/src/lab/f1-d16/race.tsx`:
 
 ```tsx
-async function race(title: string, Card: (props: { word: string }) => ReactNode) {
+import type { ReactNode } from 'react'
+import { render, screen } from '@testing-library/react'
+import { vi } from 'vitest'
+import { wait } from './words.ts'
+
+export async function race(title: string, Card: (props: { word: string }) => ReactNode) {
   vi.useFakeTimers()
   const { rerender } = render(<Card word="кіт" />)
   await wait(50)
@@ -1175,6 +1669,53 @@ async function race(title: string, Card: (props: { word: string }) => ReactNode)
   console.log(title + ' | 150 мс: ' + screen.getByRole('status').textContent)
   await wait(1000)
   console.log(title + ' | 1150 мс: ' + screen.getByRole('status').textContent)
+}
+
+export async function chainRace(title: string, Card: (props: { word: string }) => ReactNode) {
+  vi.useFakeTimers()
+  const { rerender } = render(<Card word="кіт" />)
+  await wait(850)
+  rerender(<Card word="пес" />)
+  await wait(250)
+  console.log(title + ' | 1100 мс: ' + screen.getByRole('status').textContent)
+  await wait(1000)
+  console.log(title + ' | 2100 мс: ' + screen.getByRole('status').textContent)
+}
+
+export async function switchWord(title: string, Card: (props: { word: string }) => ReactNode) {
+  vi.useFakeTimers()
+  const text = () => screen.getByRole('status').textContent
+  const { rerender } = render(<Card word="пес" />)
+  await wait(200) // прийшла відповідь про пса
+  const before = text()
+  rerender(<Card word="кіт" />)
+  await wait(100)
+  const during = text()
+  await wait(800) // прийшла відповідь про кота
+  console.log(
+    title + ' | відповідь на екрані: ' + before + ' | через 100 мс після перемикання: ' + during +
+      ' | коли прийшла нова: ' + text(),
+  )
+}
+```
+
+Сам дослід лежить в окремому файлі:
+
+Файл `spa/src/lab/f1-d16/no-cleanup.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/no-cleanup.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { test } from 'vitest'
+import { fetchWord, type Entry } from './words.ts'
+import { race } from './race.tsx'
+
+function WordNoCleanup({ word }: { word: string }) {
+  const [entry, setEntry] = useState<Entry | null>(null)
+  useEffect(() => {
+    fetchWord(word).then(setEntry)
+  }, [word])
+  return <p role="status">{word}: {entry ? entry.meaning : 'завантаження'}</p>
 }
 
 test('без прибирання', () => race('без прибирання', WordNoCleanup))
@@ -1196,7 +1737,9 @@ test('без прибирання', () => race('без прибирання', Wo
 щось інше.
 
 Ми запустили таку саму гонку у справжньому браузері зі справжнім `fetch`. Для цього потрібен сервер, який відповідає з
-такими самими затримками. Файл `words-server.mjs` запускає команда `node words-server.mjs`:
+такими самими затримками. Файл `words-server.mjs` запускає команда, яка стоїть над ним:
+
+Файл `spa/src/lab/f1-d16/words-server.mjs`, запуск з теки `spa`: `node src/lab/f1-d16/words-server.mjs`:
 
 ```js
 import { createServer } from 'node:http'
@@ -1215,15 +1758,33 @@ createServer((req, res) => {
 }).listen(4000)
 ```
 
-У браузері функція `fetchWord` звертається до цього сервера, а файл `src/main.tsx` показує картку без `<StrictMode>`:
+У браузері функція `fetchWord` звертається до цього сервера. Сторінка досліду лежить у теці `browser/race` і показує
+картку без `<StrictMode>`. Сервер розробки для неї запускає команда `npx vite src/lab/f1-d16/browser/race --config
+vite.config.ts`, а сервер слів має в цей час працювати в іншому терміналі:
+
+Файл `spa/src/lab/f1-d16/browser/race/main.tsx`:
 
 ```tsx
+import { useEffect, useState, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+
+type Entry = { word: string; meaning: string }
+
+// Ця функція звертається до сервера words-server.mjs, тобто до справжньої мережі.
 async function fetchWord(word: string, signal?: AbortSignal): Promise<Entry> {
   const url = 'http://localhost:4000/?word=' + encodeURIComponent(word)
   const response = await fetch(url, { signal })
   const entry: Entry = await response.json()
   console.log('відповідь: ' + entry.word)
   return entry
+}
+
+function WordNoCleanup({ word }: { word: string }) {
+  const [entry, setEntry] = useState<Entry | null>(null)
+  useEffect(() => {
+    fetchWord(word).then(setEntry)
+  }, [word])
+  return <p role="status">{word}: {entry ? entry.meaning : 'завантаження'}</p>
 }
 
 // Показує слово «кіт», а через 50 мс вибирає слово «пес».
@@ -1241,6 +1802,14 @@ function Race({ Card }: { Card: (props: { word: string }) => ReactNode }) {
 createRoot(document.getElementById('root')!).render(<Race Card={WordNoCleanup} />)
 ```
 
+Файл `spa/src/lab/f1-d16/browser/race/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
+
 Консоль Chrome без вікна показала:
 
 ```text
@@ -1255,8 +1824,13 @@ createRoot(document.getElementById('root')!).render(<Race Card={WordNoCleanup} /
 Функція прибирання не може забрати відповідь назад, але може сказати цьому запуску ефекту, що його результат більше не
 потрібен:
 
+Файл `spa/src/lab/f1-d16/word-ignore.tsx`:
+
 ```tsx
-function WordIgnore({ word }: { word: string }) {
+import { useEffect, useState } from 'react'
+import { fetchWord, type Entry } from './words.ts'
+
+export function WordIgnore({ word }: { word: string }) {
   const [entry, setEntry] = useState<Entry | null>(null)
   useEffect(() => {
     let ignore = false
@@ -1287,7 +1861,14 @@ function WordIgnore({ word }: { word: string }) {
 
 Тест проводить цю картку через той самий сценарій:
 
+Файл `spa/src/lab/f1-d16/ignore.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/ignore.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { test } from 'vitest'
+import { WordIgnore } from './word-ignore.tsx'
+import { race } from './race.tsx'
+
 test('прапорець', () => race('прапорець ignore', WordIgnore))
 ```
 
@@ -1300,19 +1881,29 @@ test('прапорець', () => race('прапорець ignore', WordIgnore))
 виконався. Сторінка React робить ще одне зауваження: у розробці ви побачите два запити у вкладці Network, і це
 нормально, бо це наслідок тієї самої перевірки `<StrictMode>`. Лічильник `requests` у функції `fetchWord` це показує:
 
+Файл `spa/src/lab/f1-d16/ignore-strict.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/ignore-strict.test.tsx --disable-console-intercept`:
+
 ```tsx
-vi.useFakeTimers()
-requests = 0
-render(
-  <StrictMode>
-    <WordIgnore word="пес" />
-  </StrictMode>,
-)
-await wait(200)
-console.log(
-  'StrictMode, ignore | запитів: ' + requests +
-    ' | на екрані: ' + screen.getByRole('status').textContent,
-)
+// @vitest-environment jsdom
+import { StrictMode } from 'react'
+import { render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+import { requests, wait } from './words.ts'
+import { WordIgnore } from './word-ignore.tsx'
+
+test('два запити в StrictMode', async () => {
+  vi.useFakeTimers()
+  render(
+    <StrictMode>
+      <WordIgnore word="пес" />
+    </StrictMode>,
+  )
+  await wait(200)
+  console.log(
+    'StrictMode, ignore | запитів: ' + requests +
+      ' | на екрані: ' + screen.getByRole('status').textContent,
+  )
+})
 ```
 
 ```text
@@ -1327,6 +1918,8 @@ StrictMode, ignore | запитів: 2 | на екрані: пес: тварин
 Прапорець не скасовує самого запиту: браузер далі чекає на відповідь, яка нікому не потрібна. Лекція «Мережа» пояснила
 об'єкт `AbortController`: метод `abort()` повідомляє сигнал `signal`, а `fetch`, який отримав цей сигнал, обриває
 очікування й відхиляє проміс із помилкою на ім'я `AbortError`. Прибирання є природним місцем для цього виклику:
+
+Частина файла `spa/src/lab/f1-d16/abort.test.tsx`, окремо не запускається:
 
 ```tsx
 function WordAbort({ word }: { word: string }) {
@@ -1352,7 +1945,37 @@ function WordAbort({ word }: { word: string }) {
 
 Тест проводить цю картку через той самий сценарій і друкує журнал:
 
+Файл `spa/src/lab/f1-d16/abort.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/abort.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { test } from 'vitest'
+import { fetchWord, type Entry } from './words.ts'
+import { race } from './race.tsx'
+
+const log: string[] = [] // журнал скасувань
+
+function WordAbort({ word }: { word: string }) {
+  const [entry, setEntry] = useState<Entry | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchWord(word, controller.signal)
+      .then(setEntry)
+      .catch((e) => {
+        if (e.name === 'AbortError') {
+          log.push('скасовано: ' + word)
+        } else {
+          throw e
+        }
+      })
+    return () => {
+      controller.abort()
+    }
+  }, [word])
+  return <p role="status">{word}: {entry ? entry.meaning : 'завантаження'}</p>
+}
+
 test('контролер', async () => {
   await race('AbortController', WordAbort)
   console.log('AbortController | журнал: ' + log.join(', '))
@@ -1367,9 +1990,25 @@ AbortController | журнал: скасовано: кіт
 
 Обробник `.catch` тут обов'язковий. Скасування для промісу є звичайним відхиленням, тому без обробника браузер
 повідомляє про невідхоплену помилку. Це ми перевірили в Chrome на сервері розробки зі справжнім `fetch` і сервером
-`words-server.mjs`. Файл `src/main.tsx` показує компонент, у якого немає `.catch`:
+`words-server.mjs`. Сторінка досліду лежить у теці `browser/abort-no-catch` і показує компонент, у якого немає `.catch`:
+
+Файл `spa/src/lab/f1-d16/browser/abort-no-catch/main.tsx`:
 
 ```tsx
+import { StrictMode, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+
+type Entry = { word: string; meaning: string }
+
+// Ця функція звертається до сервера words-server.mjs, тобто до справжньої мережі.
+async function fetchWord(word: string, signal?: AbortSignal): Promise<Entry> {
+  const url = 'http://localhost:4000/?word=' + encodeURIComponent(word)
+  const response = await fetch(url, { signal })
+  const entry: Entry = await response.json()
+  console.log('відповідь: ' + entry.word)
+  return entry
+}
+
 function WordAbortNoCatch({ word }: { word: string }) {
   const [entry, setEntry] = useState<Entry | null>(null)
   useEffect(() => {
@@ -1394,6 +2033,14 @@ createRoot(document.getElementById('root')!).render(
 )
 ```
 
+Файл `spa/src/lab/f1-d16/browser/abort-no-catch/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
+
 ```text
 unhandledrejection: AbortError
 відповідь: пес
@@ -1404,9 +2051,70 @@ unhandledrejection: AbortError
 `AbortError: signal is aborted without reason`. Справжню помилку мережі, навпаки, ховати не можна, тому обробник
 відрізняє скасування від неї за назвою.
 
-Лекція «Мережа» попереджала, що скасування не відкочує зробленого на сервері. Перевіримо це: файл `src/main.tsx` тепер
-показує `<Race Card={WordAbort} />` із розділу про гонку, а `log.push` у картці ми замінили на `console.log`. Консоль
-браузера й термінал сервера надрукували:
+Лекція «Мережа» попереджала, що скасування не відкочує зробленого на сервері. Перевіримо це на сторінці з теки `browser/abort-race`. Вона
+показує `<Race Card={WordAbort} />` із розділу про гонку, а `log.push` у картці там замінено на `console.log`:
+
+Файл `spa/src/lab/f1-d16/browser/abort-race/main.tsx`:
+
+```tsx
+import { useEffect, useState, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+
+type Entry = { word: string; meaning: string }
+
+// Ця функція звертається до сервера words-server.mjs, тобто до справжньої мережі.
+async function fetchWord(word: string, signal?: AbortSignal): Promise<Entry> {
+  const url = 'http://localhost:4000/?word=' + encodeURIComponent(word)
+  const response = await fetch(url, { signal })
+  const entry: Entry = await response.json()
+  console.log('відповідь: ' + entry.word)
+  return entry
+}
+
+function WordAbort({ word }: { word: string }) {
+  const [entry, setEntry] = useState<Entry | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchWord(word, controller.signal)
+      .then(setEntry)
+      .catch((e) => {
+        if (e.name === 'AbortError') {
+          console.log('скасовано: ' + word)
+        } else {
+          throw e
+        }
+      })
+    return () => {
+      controller.abort()
+    }
+  }, [word])
+  return <p role="status">{word}: {entry ? entry.meaning : 'завантаження'}</p>
+}
+
+// Показує слово «кіт», а через 50 мс вибирає слово «пес».
+function Race({ Card }: { Card: (props: { word: string }) => ReactNode }) {
+  const [word, setWord] = useState('кіт')
+  useEffect(() => {
+    const timerId = setTimeout(() => setWord('пес'), 50)
+    return () => {
+      clearTimeout(timerId)
+    }
+  }, [])
+  return <Card word={word} />
+}
+
+createRoot(document.getElementById('root')!).render(<Race Card={WordAbort} />)
+```
+
+Файл `spa/src/lab/f1-d16/browser/abort-race/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
+
+Консоль браузера й термінал сервера надрукували:
 
 ```text
 скасовано: кіт
@@ -1426,6 +2134,8 @@ unhandledrejection: AbortError
 Сторінка React у розв'язку вправи `Fix fetching inside an Effect` каже, що `AbortController` сам не захищає від гонки,
 бо після запиту можуть іти інші асинхронні кроки. Перевірмо це. Картка тепер після відповіді сервера ще додає приклади
 вживання функцією `addExamples`, а ця функція сигналу не отримує:
+
+Частина файла `spa/src/lab/f1-d16/chain.test.tsx`, окремо не запускається:
 
 ```tsx
 function WordAbortChain({ word }: { word: string }) {
@@ -1449,7 +2159,32 @@ function WordAbortChain({ word }: { word: string }) {
 Людина вибирає «кіт», чекає 850 мс, поки сервер уже відповів, і вибирає «пес», поки для кота ще підбираються приклади.
 Поруч стоїть такий самий ланцюжок із прапорцем замість контролера:
 
+Файл `spa/src/lab/f1-d16/chain.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/chain.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { test } from 'vitest'
+import { fetchWord, type Entry } from './words.ts'
+import { chainRace } from './race.tsx'
+
+function WordAbortChain({ word }: { word: string }) {
+  const [entry, setEntry] = useState<Entry | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchWord(word, controller.signal)
+      .then(addExamples)
+      .then(setEntry)
+      .catch((e) => {
+        if (e.name !== 'AbortError') throw e
+      })
+    return () => {
+      controller.abort()
+    }
+  }, [word])
+  return <p role="status">{word}: {entry ? entry.meaning : 'завантаження'}</p>
+}
+
 // Другий крок не отримує сигналу. Для кота він триває 1000 мс, для пса 100 мс.
 function addExamples(entry: Entry): Promise<Entry> {
   const withExamples = { ...entry, meaning: entry.meaning + ' (з прикладами)' }
@@ -1472,17 +2207,6 @@ function WordIgnoreChain({ word }: { word: string }) {
     }
   }, [word])
   return <p role="status">{word}: {entry ? entry.meaning : 'завантаження'}</p>
-}
-
-async function chainRace(title: string, Card: (props: { word: string }) => ReactNode) {
-  vi.useFakeTimers()
-  const { rerender } = render(<Card word="кіт" />)
-  await wait(850)
-  rerender(<Card word="пес" />)
-  await wait(250)
-  console.log(title + ' | 1100 мс: ' + screen.getByRole('status').textContent)
-  await wait(1000)
-  console.log(title + ' | 2100 мс: ' + screen.getByRole('status').textContent)
 }
 
 test('ланцюжок, контролер', () => chainRace('другий крок, лише AbortController', WordAbortChain))
@@ -1515,24 +2239,15 @@ test('ланцюжок, прапорець', () => chainRace('другий кр�
 
 Є ще одна пастка, яку прапорець не розв'язує. Прапорець не дає пізній відповіді перезаписати нову, але в стані й далі
 лежить попередня відповідь. Вона лежить там увесь час, поки нова ще йде. Ось сценарій: людина дивиться на картку пса,
-вибирає кота, а його відповідь іде 800 мс. Тест записує, що було на екрані через 100 мс після перемикання:
+вибирає кота, а його відповідь іде 800 мс. Сценарій `switchWord` із файла `race.tsx` записує, що було на екрані через 100 мс після перемикання:
+
+Файл `spa/src/lab/f1-d16/switch-ignore.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/switch-ignore.test.tsx --disable-console-intercept`:
 
 ```tsx
-async function switchWord(title: string, Card: (props: { word: string }) => ReactNode) {
-  vi.useFakeTimers()
-  const text = () => screen.getByRole('status').textContent
-  const { rerender } = render(<Card word="пес" />)
-  await wait(200) // прийшла відповідь про пса
-  const before = text()
-  rerender(<Card word="кіт" />)
-  await wait(100)
-  const during = text()
-  await wait(800) // прийшла відповідь про кота
-  console.log(
-    title + ' | відповідь на екрані: ' + before + ' | через 100 мс після перемикання: ' + during +
-      ' | коли прийшла нова: ' + text(),
-  )
-}
+// @vitest-environment jsdom
+import { test } from 'vitest'
+import { WordIgnore } from './word-ignore.tsx'
+import { switchWord } from './race.tsx'
 
 test('лише прапорець', () => switchWord('лише ignore', WordIgnore))
 ```
@@ -1548,14 +2263,44 @@ test('лише прапорець', () => switchWord('лише ignore', WordIgno
 Перший спосіб зберігає відповідь разом зі словом, якому вона належить, а під час рендеру порівнює слово. Лекція
 «Структура стану» вчила не зберігати те, що можна обчислити, тому окремого стану «завантаження» тут немає:
 
+Частина файла `spa/src/lab/f1-d16/compared.test.tsx`, окремо не запускається:
+
 ```tsx
 const shown = entry !== null && entry.word === word ? entry : null
 return <p role="status">{word}: {shown ? shown.meaning : 'завантаження'}</p>
 ```
 
-Компонент `WordCompared` є копією `WordIgnore`, у якій змінено лише ці два останні рядки. Той самий тест дає:
+Компонент `WordCompared` є копією `WordIgnore`, у якій змінено лише ці два останні рядки. Ось увесь файл:
+
+Файл `spa/src/lab/f1-d16/compared.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/compared.test.tsx --disable-console-intercept`:
 
 ```tsx
+// @vitest-environment jsdom
+import { useEffect, useState } from 'react'
+import { test } from 'vitest'
+import { fetchWord, type Entry } from './words.ts'
+import { switchWord } from './race.tsx'
+
+// Копія WordIgnore, у якій змінено лише два останні рядки.
+function WordCompared({ word }: { word: string }) {
+  const [entry, setEntry] = useState<Entry | null>(null)
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      const found = await fetchWord(word)
+      if (!ignore) {
+        setEntry(found)
+      }
+    }
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [word])
+  const shown = entry !== null && entry.word === word ? entry : null
+  return <p role="status">{word}: {shown ? shown.meaning : 'завантаження'}</p>
+}
+
 test('порівняння', () => switchWord('порівняння зі словом', WordCompared))
 ```
 
@@ -1568,7 +2313,14 @@ test('порівняння', () => switchWord('порівняння зі сло�
 Другий спосіб передає слово як ключ, щоб кожне слово мало окремий компонент із порожнім станом. Це той самий прийом,
 що в лекції «Спільний стан і скидання стану»:
 
+Файл `spa/src/lab/f1-d16/key.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d16/key.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { test } from 'vitest'
+import { WordIgnore } from './word-ignore.tsx'
+import { switchWord } from './race.tsx'
+
 function WordPage({ word }: { word: string }) {
   return <WordIgnore key={word} word={word} />
 }
@@ -1584,7 +2336,9 @@ key | відповідь на екрані: пес: тварина, яка га�
 
 Запис стану прямо в тілі ефекту для цього не підходить. Спокуса велика: написати `setLoading(true)` на початку ефекту.
 Лінт вашого проєкту таке не пропускає, а сторінка правила `set-state-in-effect` прямо називає цей запис помилкою. Ось
-файл `src/WordLoading.tsx`:
+такий файл:
+
+Файл `spa/src/lab/f1-d16/WordLoading.tsx`:
 
 ```tsx
 import { useEffect, useState } from 'react'
@@ -1598,7 +2352,7 @@ export function WordLoading({ word }: { word: string }) {
 }
 ```
 
-Команда `npx eslint src/WordLoading.tsx` друкує серед іншого такий рядок. Числа на його початку є номером рядка й
+Команда `npx eslint src/lab/f1-d16/WordLoading.tsx`, запущена з теки `spa`, друкує серед іншого такий рядок. Числа на його початку є номером рядка й
 номером стовпчика файлу:
 
 ```text
@@ -1675,30 +2429,71 @@ run build`, то побачите старий журнал і вирішите,
 
 **Окрема сторінка уроку не потрапляє в збірку.** За замовчуванням `vite build` збирає лише `index.html`. Практики
 цього плану мають окремі сторінки на зразок `/f1-d15.html`, і сервер розробки їх віддає, а збірка ні. Ми це
-перевірили: додали до тестового проєкту другий файл сторінки `second.html` із заголовком `Друга сторінка`, зібрали
-проєкт і відкрили цю адресу через `vite preview`:
+перевірили на маленькому окремому застосунку в теці `browser/multi`. У ній лежать дві сторінки: `index.html` із
+заголовком `spa` і `second.html` із заголовком `Друга сторінка`. Теку зібрали без жодних налаштувань і відкрили другу
+сторінку через `vite preview`:
+
+Файл `spa/src/lab/f1-d16/browser/multi/index.html`:
+
+```html
+<!doctype html>
+<html>
+  <head>
+    <title>spa</title>
+  </head>
+  <body></body>
+</html>
+```
+
+Файл `spa/src/lab/f1-d16/browser/multi/second.html`:
+
+```html
+<!doctype html>
+<html>
+  <head>
+    <title>Друга сторінка</title>
+  </head>
+  <body></body>
+</html>
+```
+
+Команди запускають з теки `spa`. Команда з `&` наприкінці працює у фоні, тому, коли закінчите, зупиніть її командою `kill %1`:
 
 ```bash
-npm run build
-find dist -name '*.html' # які файли сторінок лежать у збірці
-npm run preview &
+npx vite build src/lab/f1-d16/browser/multi
+find src/lab/f1-d16/browser/multi/dist -name '*.html' # які файли сторінок лежать у збірці
+npx vite preview src/lab/f1-d16/browser/multi &
 curl -s http://localhost:4173/second.html | grep '<title>' # що віддає сервер за цією адресою
 ```
 
 ```text
-dist/index.html
+src/lab/f1-d16/browser/multi/dist/index.html
     <title>spa</title>
 ```
 
 Перший рядок каже, що в теці `dist` лежить лише один файл сторінки. Другий рядок належить `index.html`: сервер не
 повідомив про помилку, а віддав цей файл замість сторінки уроку. Журнал тоді належав би зовсім іншому коду.
 Документація Vite у розділі `Multi-Page App` описує налаштування `build.rolldownOptions.input`, яке перелічує всі
-сторінки для збірки. Ми перевірили його на версії Vite 8, дописавши у файл `vite.config.ts` рядок
-`build: { rolldownOptions: { input: ['index.html', 'second.html'] } },` і запустивши ті самі команди:
+сторінки для збірки. Ми перевірили його на версії Vite 8. Налаштування лежить в окремому файлі поруч зі сторінками, щоб не чіпати
+`vite.config.ts` вашого проєкту:
+
+Файл `spa/src/lab/f1-d16/browser/multi/multi.config.ts`:
+
+```ts
+import { resolve } from 'node:path'
+import { defineConfig } from 'vite'
+
+// Перелічує обидві сторінки теки multi, щоб збірка взяла не лише index.html.
+export default defineConfig({
+  build: { rolldownOptions: { input: [resolve(import.meta.dirname, 'index.html'), resolve(import.meta.dirname, 'second.html')] } },
+})
+```
+
+Ті самі команди з прапорцем `--config src/lab/f1-d16/browser/multi/multi.config.ts` після назви теки дали:
 
 ```text
-dist/index.html
-dist/second.html
+src/lab/f1-d16/browser/multi/dist/index.html
+src/lab/f1-d16/browser/multi/dist/second.html
     <title>Друга сторінка</title>
 ```
 
@@ -1706,15 +2501,58 @@ dist/second.html
 разі перевірте, що на екрані справді ваш компонент.
 
 Журнал дивіться в консолі браузера, а запити у вкладці Network, яку показала лекція «Інструменти браузера». Ми
-показали в Chrome дві картки зі справжнім `fetch` і сервером `words-server.mjs`:
+показали в Chrome дві картки зі справжнім `fetch` і сервером `words-server.mjs`. Сторінка лежить у теці
+`browser/two-cards`:
+
+Файл `spa/src/lab/f1-d16/browser/two-cards/main.tsx`:
 
 ```tsx
+import { StrictMode, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+
+type Entry = { word: string; meaning: string }
+
+// Ця функція звертається до сервера words-server.mjs, тобто до справжньої мережі.
+async function fetchWord(word: string, signal?: AbortSignal): Promise<Entry> {
+  const url = 'http://localhost:4000/?word=' + encodeURIComponent(word)
+  const response = await fetch(url, { signal })
+  const entry: Entry = await response.json()
+  console.log('відповідь: ' + entry.word)
+  return entry
+}
+
+function WordIgnore({ word }: { word: string }) {
+  const [entry, setEntry] = useState<Entry | null>(null)
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      const found = await fetchWord(word)
+      if (!ignore) {
+        setEntry(found)
+      }
+    }
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [word])
+  return <p role="status">{word}: {entry ? entry.meaning : 'завантаження'}</p>
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <WordIgnore word="кіт" />
     <WordIgnore word="пес" />
   </StrictMode>,
 )
+```
+
+Файл `spa/src/lab/f1-d16/browser/two-cards/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
 ```
 
 Термінал сервера надрукував таке на сервері розробки:
