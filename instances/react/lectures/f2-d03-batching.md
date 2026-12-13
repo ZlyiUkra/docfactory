@@ -2,17 +2,54 @@
 
 На співбесіді часто питають: «Скільки разів це відрендериться?». Лекція «Рендер, коміт і знімок стану» вже показала,
 що кілька викликів `set` зазвичай дають один рендер. Сьогодні ви побачите, за яким алгоритмом це стається, коли один
-пакет розпадається на кілька, що робить `flushSync` і скільки він коштує. Читання займе близько 50 хвилин.
+пакет розпадається на кілька, що робить `flushSync` і скільки він коштує. Скільки займає кожна частина, сказано в
+розділі «Як читати цю лекцію».
 
-Числа в лекції отримано на React 19.3.1 у браузері `chrome-headless-shell` версії 157, тобто в Chromium без вікна.
-Виняток становить замір «Скільки коштує `flushSync` усюди»: час до кадру залежить від монітора, тому цей замір
-зроблено в Chrome 156 з вікном. Клацання були справжніми подіями миші, які браузеру надсилав протокол інструментів
-розробника. Якщо біля числа не сказано іншого, його отримано на збірці для профілювання (`vite build --mode profile`).
+Числа в лекції отримано на React 19.3.1 у Chrome 158 без вікна. Виняток становить замір «Скільки коштує `flushSync`
+усюди»: час до кадру залежить від монітора, тому цей замір зроблено в Chrome 156 з вікном. Клацання були справжніми
+подіями миші. Їх браузеру надсилала програма через протокол інструментів розробника, тобто через спосіб, яким інша
+програма керує Chrome. Якщо біля числа не сказано іншого, його отримано на збірці для профілювання (`vite build --mode profile`).
 Таблицю про старі версії React отримано в jsdom, і біля неї про це сказано. Вікно розширення React Developer Tools ми
 не відкривали, тому жодне число звідти не взято.
 
 Практика дня просить зробити три випадки з трьома `set` і прокручування до нового елемента списку. Щоб не показувати
 готового розв'язку, лекція бере інший об'єкт: табло рейсу й панель з умовами перевезення.
+
+Приклади цієї лекції можна запустити самому. Кожен приклад є сторінкою для браузера в теці
+`spa/src/lab/f2-d03/browser/`, у власній теці з файлами `index.html` і `main.tsx`. Сторінки, а не тести Vitest, тут
+потрібні тому, що досліди стежать за порядком мікрозадач, таймерів і задач React, а цей порядок треба бачити в
+справжньому браузері. Сторінку збирає команда `npx vite build`, а команда `npx vite preview` віддає зібране й друкує
+адресу, яку відкривають у Chrome. Режим розробки дає команда `npx vite` без `build`. Рядки, які друкує сторінка, видно на
+вкладці Console інструментів розробника. Клацайте кнопки мишею: тоді браузер виконує мікрозадачі одразу після
+обробника, як і в наших запусках. Над кожним прикладом стоять команди, які його запускають, з теки `spa`. У блоках
+виводу стоять лише рядки, які надрукував сам код. Частина прикладів навмисно порушує правила. Тому, коли ви закінчите з
+лекцією й розбором читання дня, видаліть теку `spa/src/lab/f2-d03/`. Практика дня лежить в іншій теці,
+`spa/src/lessons/f2-d03/`, і від цього не постраждає.
+
+Сторінки збирають із налаштуваннями лабораторії. Вони такі самі, як у лекції «Профайлер»: у режимі `profile` React
+береться зі збірки для профілювання, а без режиму збірка звичайна. Файл `index.html` у кожній сторінці однаковий.
+
+Файл `spa/src/lab/f2-d03/lab.config.ts`:
+
+```ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// Налаштування лабораторії: у режимі profile React береться зі збірки для профілювання,
+// так само як у лекції «Профайлер».
+export default defineConfig(({ mode }) => ({
+  plugins: [react()],
+  resolve: mode === 'profile' ? { alias: { 'react-dom/client': 'react-dom/profiling' } } : {},
+}))
+```
+
+Файл `spa/src/lab/f2-d03/browser/count/index.html`:
+
+```html
+<!doctype html>
+<div id="root"></div>
+<script type="module" src="./main.tsx"></script>
+```
 
 **Після лекції ви зможете пояснити:**
 
@@ -25,9 +62,35 @@
 - чому прокручування без `flushSync` не доходить до нового елемента й чим ще можна розв'язати цю задачу;
 - скільки коштує `flushSync` усюди й чому одного числа для цієї відповіді мало.
 
+## Як читати цю лекцію
+
+Лекція довга, тому її поділено на дві частини. Кожна частина розрахована на один підхід. Між частинами можна
+зупинитися на годину чи на день: кожна наступна починає з кількох речень про те, що з попередніх для неї потрібне.
+Перша частина закінчується розділом «Що винести з частини» з кількома твердженнями, які варто забрати з собою, і
+короткою зупинкою із запитаннями лише за цією частиною. Друга частина закінчується запитаннями за всю лекцію.
+
+Час у таблиці пораховано за обсягом тексту, по тисячі символів за хвилину, з округленням до п'яти хвилин угору. У час
+першої частини входить вступ лекції і цей розділ, у час другої розділи від «Перевірте себе» до кінця. Запуск коду з
+лекції іде понад цей час.
+
+| Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
+|---|---|---|---|---|
+| 1 | Пакет і його межі | чим рахувати рендери й коміти; що робить `set` і де з'являється пакет; клацання проти таймера й `await`; межі пакета й пауза між викликами `set`; пакет не змінює знімка; той самий стан чи нове значення; що змінив React 18 | 30 хвилин | передбачити, скільки комітів дасть код із кількома `set`, і перевірити передбачення через `onRender` |
+| 2 | `flushSync` і його ціна | що робить `flushSync` і коли він додає коміт; чого він не робить; прокручування до нового елемента; інші способи й коли який обирати; скільки коштує `flushSync` усюди; ваша таблиця в журналі; типові хибні уявлення; запитання за всю лекцію | 30 хвилин | прокрутити до щойно доданого елемента, вибрати між `flushSync` і ефектом і пояснити ціну `flushSync` числами |
+
+**Разом на всю лекцію:** 60 хвилин.
+
+## Частина 1 з 2. Пакет і його межі
+
+Ця частина починає із запитання зі співбесіди: скільки разів відрендериться табло після одного клацання. Ви побачите,
+чим рахувати відповідь, за яким алгоритмом React збирає виклики `set` в один пакет і де цей пакет розпадається на
+кілька комітів.
+
 ## Запитання, на яке хочеться відповісти числом
 
 Табло рейсу показує вихід на посадку, статус і затримку. Одна кнопка змінює все це одразу:
+
+Частина файла `spa/src/lab/f2-d03/browser/count/main.tsx`, окремо не запускається:
 
 ```tsx
 function FlightBoard() {
@@ -58,16 +121,46 @@ function FlightBoard() {
 
 Рядок `console.log` у тілі компонента рахує виклики компонента. Коміт є іншою подією: це крок, на якому React вносить
 зміни в документ. Лічильник комітів дає компонент `<Profiler>`. Він огортає частину дерева й після кожного коміту цієї
-частини викликає функцію з атрибута `onRender`:
+частини викликає функцію з атрибута `onRender`. Ось повний файл сторінки: табло огорнуто в `<Profiler>`, а для
+режиму розробки ще й у `<StrictMode>`.
+
+Файл `spa/src/lab/f2-d03/browser/count/main.tsx`:
 
 ```tsx
+import { Profiler, StrictMode, useState, type ProfilerOnRenderCallback } from 'react'
+import { createRoot } from 'react-dom/client'
+
+function FlightBoard() {
+  console.log('виклик FlightBoard')
+  const [gate, setGate] = useState('A1')
+  const [status, setStatus] = useState('за розкладом')
+  const [late, setLate] = useState(0)
+
+  function change() {
+    setGate((g) => (g === 'A1' ? 'B7' : 'A1'))
+    setStatus((s) => (s === 'за розкладом' ? 'затримка' : 'за розкладом'))
+    setLate((l) => l + 5)
+  }
+
+  return (
+    <>
+      <p id="board">Вихід {gate}, {status}, затримка {late} хв</p>
+      <button onClick={change}>Оновити</button>
+    </>
+  )
+}
+
 const logCommit: ProfilerOnRenderCallback = (_id, phase) => {
   console.log('коміт', phase)
 }
 
-<Profiler id="flight" onRender={logCommit}>
-  <FlightBoard />
-</Profiler>
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Profiler id="flight" onRender={logCommit}>
+      <FlightBoard />
+    </Profiler>
+  </StrictMode>,
+)
 ```
 
 Функція отримує шість аргументів. Сьогодні нас цікавлять два з них. Аргумент `phase` називає причину коміту: `mount`
@@ -75,7 +168,18 @@ const logCommit: ProfilerOnRenderCallback = (_id, phase) => {
 коміту. Третій аргумент `actualDuration` каже, скільки мілісекунд зайняв рендер цієї частини дерева. Докладно цей
 інструмент вивчає день «Профайлер» цієї фази.
 
-Ось що дало одне клацання на трьох збірках:
+Ми відкрили цю сторінку трьома способами й клацнули кнопку один раз. Команди, з теки `spa`:
+
+```bash
+npx vite src/lab/f2-d03/browser/count --config src/lab/f2-d03/lab.config.ts
+npx vite build src/lab/f2-d03/browser/count --config src/lab/f2-d03/lab.config.ts --mode profile
+npx vite preview src/lab/f2-d03/browser/count --config src/lab/f2-d03/lab.config.ts
+npx vite build src/lab/f2-d03/browser/count --config src/lab/f2-d03/lab.config.ts
+npx vite preview src/lab/f2-d03/browser/count --config src/lab/f2-d03/lab.config.ts
+```
+
+Перша команда запускає сервер розробки, дві наступні дають збірку для профілювання, а останні дві звичайну
+продакшн-збірку. Ось що дало одне клацання:
 
 | Збірка | Рядків `виклик FlightBoard` | Викликів `onRender` |
 |--------|-----------------------------|---------------------|
@@ -153,55 +257,165 @@ React встановлює разом із собою. У браузері ві�
 
 Щоб побачити ці шляхи, поставимо навколо `set` мітки. Функція `screen` читає текст табло просто з документа.
 Властивість `window.event` застаріла, тому у власному коді її не вживають, а тут вона лише показує те, що читає React.
-У файлі, який ми запускали, кнопок більше, ніж у коді вище, бо кожен дослід мав свою кнопку:
+Функція `queueMicrotask` ставить мікрозадачу, тобто дає змогу побачити, що встигло статися до мікрозадачі React і після
+неї.
+
+Усі досліди цього розділу й двох наступних стоять на одній сторінці `board`. Кожен дослід має свою кнопку, а підпис
+кнопки збігається з назвою досліду в тексті. Функція `trace` друкує мітки, функція `steps` робить паузу між трьома
+`set`, кнопки з назвами на `fs` перевіряють `flushSync`, а другий ефект навмисно викликає `flushSync` у неправильному
+місці.
+
+Файл `spa/src/lab/f2-d03/browser/board/main.tsx`:
 
 ```tsx
-function trace(place: string) {
-  console.log(place, '| window.event:', window.event?.type)
-  queueMicrotask(() => console.log('мікрозадача до set:', screen()))
-  setLate((l) => l + 5)
-  queueMicrotask(() => console.log('мікрозадача після set:', screen()))
-  setTimeout(() => console.log('таймер 0:', screen()), 0)
-  console.log('кінець коду:', screen())
+import { Profiler, useEffect, useState, type ProfilerOnRenderCallback } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+// Читає текст табло просто з документа.
+const screen = () => document.getElementById('board')!.textContent
+const nextGate = (g: string) => (g === 'A1' ? 'B7' : 'A1')
+const nextStatus = (s: string) => (s === 'за розкладом' ? 'затримка' : 'за розкладом')
+
+function FlightBoard() {
+  const [gate, setGate] = useState('A1')
+  const [status, setStatus] = useState('за розкладом')
+  const [late, setLate] = useState(0)
+  const [effectRun, setEffectRun] = useState(0)
+
+  function change() {
+    setGate(nextGate)
+    setStatus(nextStatus)
+    setLate((l) => l + 5)
+  }
+
+  function trace(place: string) {
+    console.log(place, '| window.event:', window.event?.type)
+    queueMicrotask(() => console.log('мікрозадача до set:', screen()))
+    setLate((l) => l + 5)
+    queueMicrotask(() => console.log('мікрозадача після set:', screen()))
+    setTimeout(() => console.log('таймер 0:', screen()), 0)
+    console.log('кінець коду:', screen())
+  }
+
+  async function steps(pause: () => Promise<unknown>) {
+    setGate((g) => (g === 'A1' ? 'B7' : 'A1'))
+    await pause()
+    setStatus((s) => (s === 'за розкладом' ? 'затримка' : 'за розкладом'))
+    await pause()
+    setLate((l) => l + 5)
+  }
+
+  // Власний слухач поставлено повз React, тому React не знає про цю кнопку.
+  useEffect(() => {
+    const button = document.getElementById('native')!
+    button.addEventListener('click', change)
+    return () => button.removeEventListener('click', change)
+  })
+
+  // Помилка навмисна: flushSync в ефекті, коли React уже працює.
+  useEffect(() => {
+    if (effectRun > 0) flushSync(() => setLate((l) => l + 5))
+  }, [effectRun])
+
+  return (
+    <>
+      <p id="board">Вихід {gate}, {status}, затримка {late} хв</p>
+      <button onClick={() => trace('клацання')}>trace</button>
+      <button onClick={async () => { await wait(5); trace('після wait(5)') }}>traceAfterWait</button>
+      <button onClick={async () => { await null; trace('після await null') }}>traceAfterNull</button>
+      <button onClick={() => setTimeout(() => trace('у setTimeout'), 0)}>traceInTimeout</button>
+      <button onClick={change}>onClick</button>
+      <button id="native">addEventListener</button>
+      <button onClick={() => Promise.resolve().then(change)}>then</button>
+      <button onClick={() => requestAnimationFrame(change)}>raf</button>
+      <button onClick={() => steps(() => wait(20))}>stepsWait</button>
+      <button onClick={() => steps(async () => {})}>stepsEmpty</button>
+      <button onClick={() => setTimeout(() => steps(async () => {}), 0)}>stepsFromTimer</button>
+      <button onClick={() => {
+        setTimeout(() => setGate(nextGate), 0)
+        setTimeout(() => setStatus(nextStatus), 0)
+        setTimeout(() => setLate((l) => l + 5), 0)
+      }}>threeTimers</button>
+      <button onClick={() => { setGate(gate); setStatus(status); setLate(late) }}>same</button>
+      <button onClick={() => flushSync(() => setLate((l) => l + 5))}>fsOne</button>
+      <button onClick={() => flushSync(change)}>fsAll</button>
+      <button onClick={() => {
+        flushSync(() => setGate(nextGate))
+        flushSync(() => setStatus(nextStatus))
+        flushSync(() => setLate((l) => l + 5))
+      }}>fsEach</button>
+      <button onClick={() => {
+        flushSync(() => setGate(nextGate))
+        setStatus(nextStatus)
+        setLate((l) => l + 5)
+      }}>fsFirst</button>
+      <button onClick={() => {
+        setGate(nextGate)
+        flushSync(() => setStatus(nextStatus))
+        console.log('після flushSync:', screen())
+        setLate((l) => l + 5)
+      }}>fsMiddle</button>
+      <button onClick={() => setEffectRun((n) => n + 1)}>fsInEffect</button>
+    </>
+  )
 }
+
+const logCommit: ProfilerOnRenderCallback = (_id, phase) => {
+  console.log('коміт', phase)
+}
+
+createRoot(document.getElementById('root')!).render(
+  <Profiler id="flight" onRender={logCommit}>
+    <FlightBoard />
+  </Profiler>,
+)
 ```
 
-Спершу викличемо `trace` просто в обробнику клацання. Затримка перед цим уже дорівнювала 15 хв, бо ми натискали інші
-кнопки:
+Сторінку зібрали в режимі `profile`, з теки `spa`:
+
+```bash
+npx vite build src/lab/f2-d03/browser/board --config src/lab/f2-d03/lab.config.ts --mode profile
+npx vite preview src/lab/f2-d03/browser/board --config src/lab/f2-d03/lab.config.ts
+```
+
+Спершу натиснемо кнопку `trace`, тобто викличемо `trace` просто в обробнику клацання. Сторінку щойно відкрито, тому
+затримка дорівнює 0 хв:
 
 ```text
 клацання | window.event: click
-кінець коду: Вихід B7, затримка, затримка 15 хв
-мікрозадача до set: Вихід B7, затримка, затримка 15 хв
+кінець коду: Вихід A1, за розкладом, затримка 0 хв
+мікрозадача до set: Вихід A1, за розкладом, затримка 0 хв
 коміт update
-мікрозадача після set: Вихід B7, затримка, затримка 20 хв
-таймер 0: Вихід B7, затримка, затримка 20 хв
+мікрозадача після set: Вихід A1, за розкладом, затримка 5 хв
+таймер 0: Вихід A1, за розкладом, затримка 5 хв
 ```
 
 Прочитаймо вивід рядками.
 
-- Рядок `кінець коду` показує 15 хв, бо код обробника ще не закінчився, отже, React не починав роботу.
-- Мікрозадача, поставлена до `set`, стоїть у черзі першою, тому вона теж бачить 15 хв.
+- Рядок `кінець коду` показує 0 хв, бо код обробника ще не закінчився, отже, React не починав роботу.
+- Мікрозадача, поставлена до `set`, стоїть у черзі першою, тому вона теж бачить 0 хв.
 - Далі йде мікрозадача React, яку запланував `set`, і вона виконує рендер і коміт.
-- Мікрозадача, поставлена після `set`, уже бачить 20 хв.
-- Таймер є наступною задачею, тому теж бачить 20 хв.
+- Мікрозадача, поставлена після `set`, уже бачить 5 хв.
+- Таймер є наступною задачею, тому теж бачить 5 хв.
 
-Тепер викличемо `trace` після справжнього очікування, тобто в рядку після `await wait(5)`. Функція `wait` повертає
-проміс, який виконується через `setTimeout`:
+Тепер викличемо `trace` після справжнього очікування, тобто в рядку після `await wait(5)`. Це кнопка `traceAfterWait`
+на щойно відкритій сторінці. Функція `wait` повертає проміс, який виконується через `setTimeout`:
 
 ```text
 після wait(5) | window.event: undefined
-кінець коду: Вихід B7, затримка, затримка 20 хв
-мікрозадача до set: Вихід B7, затримка, затримка 20 хв
-мікрозадача після set: Вихід B7, затримка, затримка 20 хв
-таймер 0: Вихід B7, затримка, затримка 20 хв
+кінець коду: Вихід A1, за розкладом, затримка 0 хв
+мікрозадача до set: Вихід A1, за розкладом, затримка 0 хв
+мікрозадача після set: Вихід A1, за розкладом, затримка 0 хв
+таймер 0: Вихід A1, за розкладом, затримка 0 хв
 коміт update
 ```
 
 Подія вже закінчилася, тому `window.event` дорівнює `undefined`, а пріоритет звичайний. Мікрозадача React лише
 поставила задачу планувальнику, тому обидві мікрозадачі бачать старе значення. Таймер теж виявився раніше за коміт. Ми
-повторили цей дослід десять разів, і всі десять разів таймер випереджав коміт. Виклик усередині `setTimeout` дав такий
-самий порядок рядків. У наступних розділах цей порядок пояснить дві несподіванки.
+повторили цей дослід десять разів, і всі десять разів таймер випереджав коміт. Виклик усередині `setTimeout`, тобто
+кнопка `traceInTimeout`, дав такий самий порядок рядків. У наступних розділах цей порядок пояснить дві несподіванки.
 
 ## Межі пакета
 
@@ -218,20 +432,25 @@ function trace(place: string) {
 Випадки `setTimeout` і `await` залишаємо вашій практиці. Запишіть передбачення до запуску, адже алгоритм уже дає
 відповідь.
 
-Цікавіше, коли між викликами `set` є пауза. Ця функція робить паузу між кожними двома викликами, а саму паузу отримує
-аргументом:
+Ці чотири рядки дали кнопки `onClick`, `addEventListener`, `then` і `raf` на сторінці `board`.
+
+Цікавіше, коли між викликами `set` є пауза. Функція `steps` робить паузу між кожними двома викликами, а саму паузу
+отримує аргументом:
+
+Частина файла `spa/src/lab/f2-d03/browser/board/main.tsx`, окремо не запускається:
 
 ```tsx
-async function steps(pause: () => Promise<unknown>) {
-  setGate((g) => (g === 'A1' ? 'B7' : 'A1'))
-  await pause()
-  setStatus((s) => (s === 'за розкладом' ? 'затримка' : 'за розкладом'))
-  await pause()
-  setLate((l) => l + 5)
-}
+  async function steps(pause: () => Promise<unknown>) {
+    setGate((g) => (g === 'A1' ? 'B7' : 'A1'))
+    await pause()
+    setStatus((s) => (s === 'за розкладом' ? 'затримка' : 'за розкладом'))
+    await pause()
+    setLate((l) => l + 5)
+  }
 ```
 
-Викличемо її трьома способами. Запуск кожного рядка ми повторили десять разів, і число не змінювалося.
+Викличемо її трьома способами: кнопками `stepsWait`, `stepsEmpty` і `stepsFromTimer`. Запуск кожного рядка ми
+повторили десять разів, і число не змінювалося.
 
 | Виклик | Комітів | Чому |
 |--------|---------|------|
@@ -240,7 +459,7 @@ async function steps(pause: () => Promise<unknown>) {
 | з таймера, `steps(async () => {})` | 1 | пріоритет звичайний, рендер чекає задачі планувальника, і всі мікрозадачі встигають раніше |
 
 Рядки з `steps(async () => {})` містять той самий код, а дають різний результат. Причину показує `trace`, викликаний
-після `await null` в обробнику клацання:
+після `await null` в обробнику клацання, тобто кнопка `traceAfterNull`. Її перший рядок такий:
 
 ```text
 після await null | window.event: click
@@ -252,10 +471,11 @@ async function steps(pause: () => Promise<unknown>) {
 
 Ще два запуски показують, де межа нечітка.
 
-- Три окремі таймери з нульовою затримкою, у кожному по одному `set`, дали один коміт у всіх десяти запусках. Це три
+- Три окремі таймери з нульовою затримкою, у кожному по одному `set`, дали один коміт у всіх десяти запусках. Це
+  кнопка `threeTimers`. Це три
   різні задачі, але задача планувальника виконалася вже після них. Сторінки, які ми читали, цього не обіцяють, тому
   будувати на цьому логіку не можна.
-- Два окремі клацання дали два коміти. Сторінка `Queueing a Series of State Updates` прямо каже, що React не об'єднує
+- Два окремі клацання кнопки `onClick` дали два коміти. Сторінка `Queueing a Series of State Updates` прямо каже, що React не об'єднує
   оновлення з різних навмисних подій.
 
 Звідси практичний висновок. Сам `await` пакет не розриває: кілька `set`, що стоять разом після нього, дають один
@@ -272,7 +492,7 @@ async function steps(pause: () => Promise<unknown>) {
 ### Той самий стан чи нове значення
 
 Пакет може бути й порожнім. Якщо кожен `set` передає те саме значення, що вже є, React порівнює його функцією
-`Object.is` і пропускає роботу. Кнопка, яка тричі просила записати те саме, дала нуль комітів і нуль викликів
+`Object.is` і пропускає роботу. Кнопка `same`, яка тричі просила записати те саме, дала нуль комітів і нуль викликів
 компонента. Проте одразу після справжньої зміни перше таке клацання дало один виклик і один коміт, а наступні вже
 нуль. Довідник `useState` попереджає про це: інколи React має викликати компонент, перш ніж пропустити його дітей.
 Отже, поодинокий зайвий рядок у вашій таблиці може мати саме цю причину.
@@ -281,7 +501,9 @@ async function steps(pause: () => Promise<unknown>) {
 
 Сторінки й статті старші за 2022 рік кажуть, що поза обробниками React пакетування не робить. Для тих версій це
 правда. Той самий компонент із трьома `set` ми запустили на старих версіях. Цю таблицю отримано в jsdom, тобто в
-імітації браузера всередині Node, у збірці для розробки:
+імітації браузера всередині Node, у збірці для розробки. Цей дослід потребує старих версій React, тому в теці
+лабораторії його немає: щоб повторити його, потрібен окремий проєкт зі встановленими пакетами `react@17` і
+`react-dom@17`.
 
 | Версія й корінь | Обробник React | Таймер | Після `await` | Власний слухач |
 |-----------------|----------------|--------|---------------|----------------|
@@ -297,6 +519,52 @@ async function steps(pause: () => Promise<unknown>) {
 Зі старих часів лишилася функція `unstable_batchedUpdates`. Раніше нею вручну об'єднували оновлення поза обробниками.
 У версії 19.3.1 вона просто викликає передану функцію, тому в новому коді вона нічого не дає.
 
+## Що винести з частини 1
+
+- Рахуйте коміти через `onRender`, а не рядки `console.log`: `<StrictMode>` у розробці викликає компонент двічі, а
+  звичайна продакшн-збірка лічильник вимикає.
+- Кожен `set` записує оновлення в чергу, а перший ще й ставить одну мікрозадачу React. Усі `set`, зроблені до неї,
+  потрапляють в один пакет.
+- Після клацання React рендерить у самій мікрозадачі, а після таймера чи справжнього очікування окремою задачею, яку
+  таймер може випередити.
+- Сам `await` пакета не розриває, але `set` перед ним і після нього зазвичай дають різні коміти.
+- Пакет не змінює знімка: змінні обробника лишаються зі старого рендеру, тому після `await` пишіть оновлювач.
+- Автоматичне пакетування поза обробниками дає корінь `createRoot` з React 18. Старі статті описують поведінку старого
+  кореня.
+
+## Зупинка після частини 1: перевірте себе
+
+**1. На сторінці розробки одне клацання дало два рядки `виклик FlightBoard`. Чи означає це два коміти?**
+
+<details><summary>Відповідь</summary>
+
+Ні. `<StrictMode>` у режимі розробки викликає компонент двічі, а `onRender` показав один коміт.
+
+</details>
+
+**2. Чому після `await wait(5)` таймер із нулем випереджає коміт, а після клацання ні?**
+
+<details><summary>Відповідь</summary>
+
+Після справжнього очікування події вже немає, пріоритет звичайний, і React рендерить окремою задачею, яку таймер
+випереджає. Після клацання рендер стоїть у мікрозадачі, а вона виконується раніше за будь-який таймер.
+
+</details>
+
+**3. Скільки комітів дасть `steps(() => wait(20))` з обробника клацання і чому?**
+
+<details><summary>Відповідь</summary>
+
+Три. Між викликами `set` минає 20 мс, і React встигає закінчити рендер і коміт після кожного.
+
+</details>
+
+## Частина 2 з 2. `flushSync` і його ціна
+
+Перша частина пояснила, як React збирає оновлення в пакет. Тепер ви змусите його працювати раніше. Ця частина розбирає
+`flushSync`: коли він додає коміт, навіщо він потрібен для прокручування до нового елемента і скільки він коштує, якщо
+ставити його всюди.
+
 ## `flushSync`: змусити React працювати зараз
 
 Лекції «Рендер, коміт і знімок стану» та «Ref» уже показали, що функція `flushSync` з пакета `react-dom` виконує
@@ -306,8 +574,8 @@ async function steps(pause: () => Promise<unknown>) {
 
 З цього випливає, що `flushSync` не завжди додає коміт.
 
-Кожен рядок цього запису описує вміст окремого обробника клацання. Три крапки заміняють ті самі оновлювачі, що стоять
-у `change`:
+Кожен рядок цього запису описує вміст окремого обробника клацання на сторінці `board`, а назва ліворуч є підписом
+кнопки. Три крапки заміняють ті самі оновлювачі, що стоять у `change`:
 
 ```text
 fsOne:    flushSync(() => setLate((l) => l + 5))
@@ -328,15 +596,15 @@ fsMiddle: setGate(...); flushSync(() => setStatus(...)); setLate(...)
 Тому слова «`flushSync` платить зайвим комітом» треба читати уважно. Зайвий коміт з'являється, коли поза `flushSync`
 залишається ще одне оновлення. Якщо код просить лише один `set` у `flushSync`, коміт один, як і без нього.
 
-Запис `fsMiddle` показує застереження довідника. Вивід запуску:
+Запис `fsMiddle` показує застереження довідника. Вивід запуску на щойно відкритій сторінці:
 
 ```text
 коміт update
-після flushSync: Вихід B7, затримка, затримка 75 хв
+після flushSync: Вихід B7, затримка, затримка 0 хв
 коміт update
 ```
 
-Перед цим запуском табло показувало вихід `A1`. Рядок після `flushSync` показує вихід `B7`, хоч `setGate` стояв поза
+Перед цим клацанням табло показувало вихід `A1`, статус «за розкладом» і затримку 0 хв. Рядок після `flushSync` показує вихід `B7`, хоч `setGate` стояв поза
 `flushSync`. Затримка ще не змінилася, бо `setLate` стоїть нижче, і цю зміну застосував другий коміт. Довідник пояснює
 цю поведінку: `flushSync` може застосувати й оновлення поза своєю функцією, якщо інакше неможливо застосувати
 оновлення всередині неї. Отже, `flushSync` забирає із собою все, що вже чекає в черзі, а також може виконати ефекти,
@@ -348,10 +616,14 @@ fsMiddle: setGate(...); flushSync(() => setStatus(...)); setLate(...)
 уже новий, а змінна в обробнику стара. Отже, `flushSync` оновлює документ, а не вашу змінну.
 
 Його також не можна викликати під час рендеру чи в ефекті, бо React у цей момент уже працює. Ми викликали його в
-`useEffect`, і в режимі розробки консоль показала таку помилку:
+`useEffect`: кнопка `fsInEffect` змінює стан, а другий ефект сторінки `board` після цього викликає `flushSync`. Сторінку
+відкрили в режимі розробки командою `npx vite src/lab/f2-d03/browser/board --config src/lab/f2-d03/lab.config.ts`, і
+консоль після клацання показала таке:
 
 ```text
+коміт update
 flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.
+коміт nested-update
 ```
 
 Довідник наводить той самий текст зі словом `Warning:` на початку, а у версії 19.3.1 цього слова в консолі немає.
@@ -362,37 +634,121 @@ flushSync was called from inside a lifecycle method. React cannot flush when Rea
 
 Тепер випадок, заради якого `flushSync` існує. Сторінка рейсу довга, а внизу можна розгорнути панель з умовами
 перевезення. Кнопка має розгорнути панель і прокрутити до неї. Панель існує в документі лише тоді, коли `open`
-дорівнює `true`:
+дорівнює `true`. Сторінка `rules` має три способи відкрити панель, а спосіб обирає кінець адреси: `?way=none`,
+`?way=flush` чи `?way=layout`. Функція `report` через 300 мс після клацання друкує, де опинилася панель і скільки
+сторінку взагалі можна прокрутити.
+
+Файл `spa/src/lab/f2-d03/browser/rules/main.tsx`:
 
 ```tsx
-function openRules() {
-  setOpen(true)
-  console.log('вузол панелі:', rulesRef.current)
-  rulesRef.current?.scrollIntoView()
-  console.log('window.scrollY:', window.scrollY)
+import { Profiler, useLayoutEffect, useRef, useState, type ProfilerOnRenderCallback } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+
+// Спосіб відкрити панель задає адреса сторінки: ?way=none, ?way=flush чи ?way=layout.
+const WAY = new URLSearchParams(location.search).get('way') ?? 'none'
+
+function FlightPage() {
+  const [open, setOpen] = useState(false)
+  const rulesRef = useRef<HTMLElement>(null)
+
+  // Спосіб layout: прокручування йде за станом, хоч би що його змінило.
+  useLayoutEffect(() => {
+    if (WAY === 'layout' && open) {
+      rulesRef.current?.scrollIntoView()
+    }
+  }, [open])
+
+  function openRules() {
+    setOpen(true)
+    console.log('вузол панелі:', rulesRef.current?.tagName ?? null)
+    rulesRef.current?.scrollIntoView()
+    console.log('window.scrollY:', window.scrollY)
+  }
+
+  function openRulesNow() {
+    flushSync(() => setOpen(true))
+    console.log('вузол панелі:', rulesRef.current?.tagName ?? null)
+    rulesRef.current?.scrollIntoView()
+    console.log('window.scrollY:', window.scrollY)
+  }
+
+  // Після клацання показуємо, де опинилася панель і скільки взагалі можна прокрутити.
+  function report() {
+    setTimeout(() => {
+      console.log('верх панелі у вікні:', Math.round(rulesRef.current!.getBoundingClientRect().top))
+      console.log('висота сторінки:', document.documentElement.scrollHeight, 'вікна:', window.innerHeight)
+    }, 300)
+  }
+
+  return (
+    <main>
+      <button onClick={() => { if (WAY === 'flush') openRulesNow(); else if (WAY === 'none') openRules(); else setOpen(true); report() }}>
+        Умови перевезення
+      </button>
+      <div style={{ height: 2000 }}>Розклад, місця, багаж…</div>
+      {open && <section ref={rulesRef} style={{ height: 300 }}>Умови перевезення: одна валіза до 23 кг.</section>}
+    </main>
+  )
 }
+
+const logCommit: ProfilerOnRenderCallback = (_id, phase) => {
+  console.log('коміт', phase)
+}
+
+createRoot(document.getElementById('root')!).render(
+  <Profiler id="rules" onRender={logCommit}>
+    <FlightPage />
+  </Profiler>,
+)
+```
+
+Збірка й перегляд, з теки `spa`:
+
+```bash
+npx vite build src/lab/f2-d03/browser/rules --config src/lab/f2-d03/lab.config.ts --mode profile
+npx vite preview src/lab/f2-d03/browser/rules --config src/lab/f2-d03/lab.config.ts
+```
+
+Спершу відкриємо адресу з `?way=none`. Тоді кнопка викликає таку функцію:
+
+Частина файла `spa/src/lab/f2-d03/browser/rules/main.tsx`, окремо не запускається:
+
+```tsx
+  function openRules() {
+    setOpen(true)
+    console.log('вузол панелі:', rulesRef.current?.tagName ?? null)
+    rulesRef.current?.scrollIntoView()
+    console.log('window.scrollY:', window.scrollY)
+  }
 ```
 
 Метод `scrollIntoView` прокручує сторінку так, щоб елемент став видимим, а `window.scrollY` показує, на скільки
-пікселів сторінку прокручено. Ось вивід у браузері:
+пікселів сторінку прокручено. Ось вивід у браузері з вікном заввишки 700 пікселів:
 
 ```text
 вузол панелі: null
 window.scrollY: 0
 коміт update
+верх панелі у вікні: 2029
+висота сторінки: 2337 вікна: 700
 ```
 
 Панель з'явилася, але її верхній край лежить на 2029 пікселів нижче верху вікна, а сторінка не зрушила. Алгоритм
 пояснює порядок рядків: `set` лише записав оновлення, а коміт станеться в мікрозадачі після кінця обробника. Під час
 читання `rulesRef.current` панелі ще немає.
 
-Виправлення займає один рядок. Рядки `console.log` у цьому коді теж були, але тут їх не показано:
+Виправлення займає один рядок: `set` треба огорнути в `flushSync`. Адреса з `?way=flush` викликає таку функцію:
+
+Частина файла `spa/src/lab/f2-d03/browser/rules/main.tsx`, окремо не запускається:
 
 ```tsx
-function openRules() {
-  flushSync(() => setOpen(true))
-  rulesRef.current?.scrollIntoView()
-}
+  function openRulesNow() {
+    flushSync(() => setOpen(true))
+    console.log('вузол панелі:', rulesRef.current?.tagName ?? null)
+    rulesRef.current?.scrollIntoView()
+    console.log('window.scrollY:', window.scrollY)
+  }
 ```
 
 ```text
@@ -429,17 +785,27 @@ window.scrollY: 1637
 браузерними API. Прокручування є браузерним API, тому цей випадок є законним, але це не єдиний спосіб.
 
 **Ефект.** Хук `useLayoutEffect` виконується після коміту, але перед малюванням, як пояснила лекція «Як браузер
-малює»:
+малює». На сторінці `rules` цей спосіб вмикає адреса з `?way=layout`, тому в умові стоїть ще й перевірка `WAY`:
+
+Частина файла `spa/src/lab/f2-d03/browser/rules/main.tsx`, окремо не запускається:
 
 ```tsx
-useLayoutEffect(() => {
-  if (open) {
-    rulesRef.current?.scrollIntoView()
-  }
-}, [open])
+  useLayoutEffect(() => {
+    if (WAY === 'layout' && open) {
+      rulesRef.current?.scrollIntoView()
+    }
+  }, [open])
 ```
 
-Цей варіант дав той самий `window.scrollY` 1637 і один коміт. На відміну від `flushSync`, він спрацьовує незалежно від
+Цей варіант дав один коміт, а верх панелі опинився на тих самих 392 пікселях, тобто сторінку прокручено на ті самі
+1637 пікселів:
+
+```text
+коміт update
+верх панелі у вікні: 392
+висота сторінки: 2337 вікна: 700
+```
+ На відміну від `flushSync`, він спрацьовує незалежно від
 того, чому `open` змінився. Отже, ефект підходить, коли прокручувати треба після будь-якої зміни, а не лише після
 цього клацання. Проте в цьому записі ефект також прокрутить сторінку, якщо `open` став `true` з іншої причини, а це не
 завжди потрібно. Тоді причина належить обробнику, і `flushSync` точніше описує намір.
@@ -464,10 +830,16 @@ useLayoutEffect(() => {
 Пастка дня звучить так: людина ставить `flushSync` усюди, щоб стан оновився одразу. Головне правило фази вимагає
 числа, тому поміряймо. Екран `Departures` показує дві тисячі рядків. Кожен рядок рахує невелику суму й показує три
 стани, тому після кожної зміни React викликає всі рядки заново й змінює їхній текст. Повний код досліду стоїть у
-файлі `src/main.tsx`, а збирає його команда `vite build --mode profile`:
+файлі нижче, а збирають його в режимі `profile`:
+
+```bash
+npx vite build src/lab/f2-d03/browser/departures --config src/lab/f2-d03/lab.config.ts --mode profile
+npx vite preview src/lab/f2-d03/browser/departures --config src/lab/f2-d03/lab.config.ts
+```
+
+Файл `spa/src/lab/f2-d03/browser/departures/main.tsx`:
 
 ```tsx
-// src/main.tsx
 import { Profiler, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -565,7 +937,9 @@ createRoot(document.getElementById('root')!).render(
   більший за час `together`. Причина лежить поза `actualDuration`: це число міряє лише рендер, а не зміни документа й
   перерахунок компонування. Отже, одного `actualDuration` замало, щоб оцінити ціну `flushSync`.
 
-Ці числа належать нашому екрану й нашому комп'ютеру, а запуск ішов у Chrome 156 з вікном. Таблиця показує найгірший
+Ці числа належать нашому екрану й нашому комп'ютеру, а запуск ішов у Chrome 156 з вікном. У Chrome 158 без вікна ми
+повторили лише кількість комітів і порядок варіантів: вийшло 1, 3 і 3 коміти, а час до кадру ріс так само, від
+`together` до `separatelyWithReading`. Таблиця показує найгірший
 випадок, бо кожен рядок залежить від кожного стану. У вашому застосунку співвідношення буде іншим, тому міряйте свій
 екран, а не повторюйте наші цифри.
 
