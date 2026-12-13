@@ -13,6 +13,10 @@
 `.tsx`. Приклади цього розбору запущено на React 19.3 у Vitest під jsdom, тобто в імітації браузера всередині Node, а
 не в самому браузері.
 
+Кожен приклад лежить у тій самій теці `spa/src/lab/f1-d04/`, що й приклади лекції, і запускається так само: над ним
+стоїть команда, яку виконують із теки `spa`. Приклад зі сторінки документації ми переносимо в файл тесту майже без
+змін, а що саме змінили, сказано в коментарі над кодом. Під кожним прикладом стоїть те, що надрукував запуск.
+
 ## `Rendering Lists`
 
 **Де читати:** [react.dev/learn/rendering-lists](https://react.dev/learn/rendering-lists). Сервер цього матеріалу
@@ -31,7 +35,48 @@
 методом `map` перетворюють кожне ім'я на `<li>`, і результат ставлять у дужки всередині `<ul>`.
 
 Цей приклад навмисно не має ключа, тому у вікні з кодом видно попередження `Each child in a list should have a unique
-"key" prop`. Сторінка обіцяє полагодити його нижче. Ви побачите те саме в консолі.
+"key" prop`. Сторінка обіцяє полагодити його нижче. Ось код прикладу в файлі тесту. Тест лише показує компонент і
+рахує рядки на екрані:
+
+Файл `spa/src/lab/f1-d04/docs-list-no-key.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d04/docs-list-no-key.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
+// Код до тесту взято зі сторінки Rendering Lists, прибрано лише export default.
+const people = [
+  'Creola Katherine Johnson: mathematician',
+  'Mario José Molina-Pasquel Henríquez: chemist',
+  'Mohammad Abdus Salam: physicist',
+  'Percy Lavon Julian: chemist',
+  'Subrahmanyan Chandrasekhar: astrophysicist'
+];
+
+function List() {
+  const listItems = people.map(person =>
+    <li>{person}</li>
+  );
+  return <ul>{listItems}</ul>;
+}
+
+test('List зі сторінки', () => {
+  const { container } = render(<List />)
+  console.log('рядків на екрані:', container.querySelectorAll('li').length)
+})
+```
+
+```text
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `List`. See https://react.dev/link/warning-keys for more information.
+рядків на екрані: 5
+```
+
+Перші три рядки надрукував React, а останній надрукував тест. Усі п'ять рядків списку на екрані є, тобто без ключа
+список показується правильно. Попередження стосується не першого показу, а того, що станеться, коли масив зміниться.
+Слова `Check the render method of `List`` кажуть, у якому компоненті шукати `map` без ключів.
 
 ### `Filtering arrays of items`
 
@@ -43,11 +88,18 @@
 вираз одразу після `=>` повертається сам, а після `=> {` потрібен `return`. Записи `=> (` на цій сторінці є просто
 виразом у дужках. Ось перевірка на нашому прикладі:
 
+Файл `spa/src/lab/f1-d04/arrow-braces.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d04/arrow-braces.test.tsx --disable-console-intercept`:
+
 ```tsx
-const rows = [{ id: 1, name: 'Чай' }]
-const a = rows.map((row) => <li key={row.id}>{row.name}</li>)
-const b = rows.map((row) => { <li key={row.id}>{row.name}</li> })
-console.log(a.length, a[0]?.type, '|', b.length, b[0])
+// @vitest-environment jsdom
+import { test } from 'vitest'
+
+test('дужки після стрілки', () => {
+  const rows = [{ id: 1, name: 'Чай' }]
+  const a = rows.map((row) => <li key={row.id}>{row.name}</li>)
+  const b = rows.map((row) => { <li key={row.id}>{row.name}</li> })
+  console.log(a.length, a[0]?.type, '|', b.length, b[0])
+})
 ```
 
 ```text
@@ -63,12 +115,120 @@ React знав, який рядок який, коли масив можуть �
 дозволяє React зрозуміти, що саме сталося, і правильно оновити дерево вузлів. Сторінка також радить брати ключ із
 самих даних, а не створювати під час рендеру.
 
+Приклад сторінки на цьому місці складається з трьох файлів: компонента `List`, даних `data.js` і функції `getImageUrl`
+у `utils.js`. Кожен науковець у даних має поле `id`, і коментар біля нього каже, що саме це поле стане ключем. Ми
+зібрали три файли в один файл тесту. Тест рахує рядки на екрані й повідомлення React, а потім друкує текст першого
+рядка:
+
+Файл `spa/src/lab/f1-d04/docs-scientists.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d04/docs-scientists.test.tsx --disable-console-intercept`:
+
+```tsx
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test, vi } from 'vitest'
+
+// Файли data.js і utils.js зі сторінки Rendering Lists зібрано тут в один файл, а до даних і функції додано типи.
+type Person = { id: number; name: string; profession: string; accomplishment: string; imageId: string }
+
+export const people: Person[] = [{
+  id: 0, // Used in JSX as a key
+  name: 'Creola Katherine Johnson',
+  profession: 'mathematician',
+  accomplishment: 'spaceflight calculations',
+  imageId: 'MK3eW3A'
+}, {
+  id: 1, // Used in JSX as a key
+  name: 'Mario José Molina-Pasquel Henríquez',
+  profession: 'chemist',
+  accomplishment: 'discovery of Arctic ozone hole',
+  imageId: 'mynHUSa'
+}, {
+  id: 2, // Used in JSX as a key
+  name: 'Mohammad Abdus Salam',
+  profession: 'physicist',
+  accomplishment: 'electromagnetism theory',
+  imageId: 'bE7W1ji'
+}, {
+  id: 3, // Used in JSX as a key
+  name: 'Percy Lavon Julian',
+  profession: 'chemist',
+  accomplishment: 'pioneering cortisone drugs, steroids and birth control pills',
+  imageId: 'IOjWm71'
+}, {
+  id: 4, // Used in JSX as a key
+  name: 'Subrahmanyan Chandrasekhar',
+  profession: 'astrophysicist',
+  accomplishment: 'white dwarf star mass calculations',
+  imageId: 'lrWQx8l'
+}];
+
+export function getImageUrl(person: Person) {
+  return (
+    'https://react.dev/images/docs/scientists/' +
+    person.imageId +
+    's.jpg'
+  );
+}
+
+function List() {
+  const listItems = people.map(person =>
+    <li key={person.id}>
+      <img
+        src={getImageUrl(person)}
+        alt={person.name}
+      />
+      <p>
+        <b>{person.name}</b>
+          {' ' + person.profession + ' '}
+          known for {person.accomplishment}
+      </p>
+    </li>
+  );
+  return <ul>{listItems}</ul>;
+}
+
+test('List із ключами', () => {
+  const errors = vi.spyOn(console, 'error') // рахує повідомлення React
+  const { container } = render(<List />)
+  console.log('рядків на екрані:', container.querySelectorAll('li').length, '| повідомлень React:', errors.mock.calls.length)
+  console.log(container.querySelector('li')?.textContent)
+})
+```
+
+```text
+рядків на екрані: 5 | повідомлень React: 0
+Creola Katherine Johnson mathematician known for spaceflight calculations
+```
+
+Попередження зникло: повідомлень React нуль, а рядків на екрані так само п'ять. Різниця між двома файлами лише в
+`key={person.id}` і в тому, що рядок списку тепер показує картинку й кілька полів. Виклик `vi.spyOn(console, 'error')`
+тут без `mockImplementation`, тому він лише рахує повідомлення, а друкувати їх не заважає. Як це влаштовано, пояснює
+лекція дня в розділі «Випадковий ключ».
+
 ### `Displaying several DOM nodes for each list item`
 
 Це згорнутий блок із додатковою думкою. Запитання таке: що робити, коли рядок має дати кілька вузлів, наприклад `<h1>`
 і `<p>`? Скорочений запис `<>…</>` не приймає ключа, тому сторінка показує два виходи: обгорнути в `<div>` або
-написати повний запис `<Fragment key={person.id}>`. Фрагмент зникає з документа, і вийде плаский ряд `<h1>`, `<p>`,
-`<h1>`, `<p>`.
+написати повний запис `<Fragment key={person.id}>`. Ось цей код зі сторінки. Рядок `// ...` на сторінці означає
+пропущену частину файла, тому окремо цей код не запускається:
+
+Уривок, окремо не запускається:
+
+```js
+import { Fragment } from 'react';
+
+// ...
+
+const listItems = people.map(person =>
+  <Fragment key={person.id}>
+    <h1>{person.name}</h1>
+    <p>{person.bio}</p>
+  </Fragment>
+);
+```
+
+Фрагмент зникає з документа, і вийде плаский ряд `<h1>`, `<p>`, `<h1>`, `<p>`. Запуск того самого запису з
+`<dt>` і `<dd>` показує лекція дня в розділі «Де стоїть ключ», файл `fragment-key.test.tsx`.
 
 Цю можливість докладно описує [сторінка `Fragment`](https://react.dev/reference/react/Fragment) у розділі `Rendering a
 list of Fragments`. Сьогодні вона вам не потрібна в завданні, але лекція показує її запуском.
@@ -84,6 +244,8 @@ list of Fragments`. Сьогодні вона вам не потрібна в з
 
 **UUID** означає універсальний унікальний ідентифікатор, рядок із 36 символів, для якого збіг практично неможливий.
 Ось як виглядає результат запуску в Node, у браузері метод той самий:
+
+Файл `spa/src/lab/f1-d04/random-uuid.mjs`, запуск з теки `spa`: `node src/lab/f1-d04/random-uuid.mjs`:
 
 ```js
 const a = crypto.randomUUID()
@@ -131,13 +293,21 @@ console.log(a.length, a === crypto.randomUUID())
 
 Перевірка останньої думки:
 
+Файл `spa/src/lab/f1-d04/profile-key.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d04/profile-key.test.tsx --disable-console-intercept`:
+
 ```tsx
+// @vitest-environment jsdom
+import { render } from '@testing-library/react'
+import { test } from 'vitest'
+
 function Profile(props: { userId: number }) {
   console.log(Object.keys(props))
   return null
 }
 
-render(<Profile key={7} userId={7} />)
+test('Profile', () => {
+  render(<Profile key={7} userId={7} />)
+})
 ```
 
 ```text
@@ -189,24 +359,65 @@ render(<Profile key={7} userId={7} />)
 ### `Writing tests with userEvent`
 
 Сторінка радить викликати `userEvent.setup()` перед показом компонента, усередині самого тесту або в допоміжній
-функції. Вона застерігає від виклику поза тестом, наприклад у `beforeEach`.
+функції. Вона застерігає від виклику поза тестом, наприклад у хуках `before` чи `after`. **Хуком** у Vitest
+називають функцію на зразок `beforeEach`, яку Vitest викликає сам перед кожним тестом або після нього.
 
-Другий приклад на сторінці є допоміжною функцією, яка повертає разом `user` і результат `render`. У вашому завданні
-вона не потрібна, але запис коротший, коли тестів багато:
+Сторінка дає два приклади. Перший викликає `setup` просто в тесті, а другий виносить його в допоміжну функцію
+`setup`, яка повертає разом `user` і все, що повернув `render`. Допоміжна функція у вашому завданні не потрібна, але
+запис коротший, коли тестів багато. Ми поклали обидва приклади в один файл. Компонента `MyComponent` на сторінці
+немає, тому ми написали найпростіший, а параметр `jsx` отримав тип `ReactNode`, тобто будь-що, що React уміє
+показати:
+
+Файл `spa/src/lab/f1-d04/docs-user-event-intro.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d04/docs-user-event-intro.test.tsx --disable-console-intercept`:
 
 ```tsx
-function setup(jsx: ReactNode) {
-  return { user: userEvent.setup(), ...render(jsx) }
+// @vitest-environment jsdom
+import type { ReactNode } from 'react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+// Компонента MyComponent на сторінці немає. Ми написали найпростіший: кнопку, яка друкує, що її натиснули.
+function MyComponent() {
+  return <button onClick={() => console.log('кнопку натиснуто')}>Click me!</button>
 }
 
-const { user: person, container } = setup(<input aria-label="поле" />)
-await person.type(screen.getByLabelText('поле'), 'так')
-console.log(container.querySelector('input')?.value)
+// inlining
+test('trigger some awesome feature when clicking the button', async () => {
+  const user = userEvent.setup()
+  // Import `render` and `screen` from the framework library of your choice.
+  // See https://testing-library.com/docs/dom-testing-library/install#wrappers
+  render(<MyComponent />)
+
+  await user.click(screen.getByRole('button', {name: /click me!/i}))
+
+  // ...assertions...
+})
+
+// setup function
+function setup(jsx: ReactNode) {
+  return {
+    user: userEvent.setup(),
+    // Import `render` from the framework library of your choice.
+    // See https://testing-library.com/docs/dom-testing-library/install#wrappers
+    ...render(jsx),
+  }
+}
+
+test('render with a setup function', async () => {
+  const {user} = setup(<MyComponent />)
+  // Замість рядка `// ...` зі сторінки ми дописали натискання, щоб тест щось робив.
+  await user.click(screen.getByRole('button', {name: /click me!/i}))
+})
 ```
 
 ```text
-так
+кнопку натиснуто
+кнопку натиснуто
 ```
+
+Кожен тест один раз натиснув кнопку, тому рядок надруковано двічі. Регулярний вираз `/click me!/i` знаходить кнопку
+за підписом без огляду на великі й малі літери, бо прапорець `i` вимикає їхнє розрізнення.
 
 Сторінка згадує й прямий виклик `userEvent.click(...)` без `setup`. Він працює у версії 14, але існує здебільшого для
 переходу зі старої версії, тому сторінка радить виклик на об'єкті `user`.
@@ -230,13 +441,23 @@ console.log(container.querySelector('input')?.value)
 за потреби встановити виділення, набрати текст, відпустити натиснуті клавіші. Перша дія пояснює, чому поле після
 `user.type` має фокус. Опції `skipClick` і `initialSelectionStart` можуть змінити цю послідовність:
 
+Файл `spa/src/lab/f1-d04/type-selection.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d04/type-selection.test.tsx --disable-console-intercept`:
+
 ```tsx
-render(<input aria-label="поле" defaultValue="XY" />)
-const field = screen.getByLabelText<HTMLInputElement>('поле')
-await user.type(field, 'a')
-console.log(field.value)
-await user.type(field, 'b', { initialSelectionStart: 0 })
-console.log(field.value)
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+test('type з опцією', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  render(<input aria-label="поле" defaultValue="XY" />)
+  const field = screen.getByLabelText<HTMLInputElement>('поле')
+  await user.type(field, 'a')
+  console.log(field.value)
+  await user.type(field, 'b', { initialSelectionStart: 0 })
+  console.log(field.value)
+})
 ```
 
 ```text
@@ -258,11 +479,21 @@ bXYa
 відпустити ліву кнопку. Вона перелічує поруч `dblClick`, `tripleClick`, `hover`, `unhover` і `tab`. Перевірка про
 вимкнену кнопку:
 
+Файл `spa/src/lab/f1-d04/click-disabled.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f1-d04/click-disabled.test.tsx --disable-console-intercept`:
+
 ```tsx
-const log: string[] = []
-render(<button disabled onClick={() => log.push('натиснуто')}>Видалити</button>)
-await user.click(screen.getByRole('button', { name: 'Видалити' }))
-console.log(log.length)
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+
+test('вимкнена кнопка', async () => {
+  const user = userEvent.setup() // цей об'єкт набирає текст і натискає кнопки замість людини
+  const log: string[] = []
+  render(<button disabled onClick={() => log.push('натиснуто')}>Видалити</button>)
+  await user.click(screen.getByRole('button', { name: 'Видалити' }))
+  console.log(log.length)
+})
 ```
 
 ```text
