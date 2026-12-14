@@ -6,7 +6,7 @@
 з'являються дві директиви: `'use client'`, що позначає, звідки починається код для браузера, і `'use server'`, що
 позначає функції на сервері, які браузер може викликати мережею. План дня каже, що питання «чим серверний компонент
 відрізняється від SSR» ставлять постійно і плутають усі. Після лекції ви відповісте на нього прикладом, який запускали
-самі. Читання займе близько 40 хвилин.
+самі. Скільки займає кожна частина, сказано в розділі «Як читати цю лекцію».
 
 Серверні компоненти не працюють самі по собі: їм потрібен збирач або фреймворк, що розділяє код на серверний і
 клієнтський. Найпоширеніший такий фреймворк — Next.js, і його вчить окремий план. Тут ми беремо найменший інструмент,
@@ -36,6 +36,31 @@ npm install --save-dev @vitejs/plugin-rsc
 - що таке Server Function і чому її аргументи — недовірені дані;
 - що з вашого коду потрапляє в бандл браузера, а що лишається на сервері;
 - кого стосуються вразливості React, оголошені в грудні 2025 року.
+
+## Як читати цю лекцію
+
+Лекція довга, тому її поділено на дві частини. Кожна частина розрахована на один підхід і закінчується дослідом, який
+можна запустити. Між частинами можна зупинитися на годину чи на день: друга починає з кількох речень про те, що з
+першої для неї потрібне. Перша частина закінчується розділом «Що винести з частини» з кількома твердженнями, які варто
+забрати з собою, і короткою зупинкою із запитаннями лише за цією частиною. Друга частина закінчується запитаннями за
+всю лекцію.
+
+Час у таблиці пораховано за обсягом тексту, по тисячі символів за хвилину, з округленням до п'яти хвилин угору. У час
+першої частини входить вступ лекції і цей розділ, у час другої розділи від «Файли дослідів» до кінця. Запуск дослідів
+іде понад цей час.
+
+| Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
+|---|---|---|---|---|
+| 1 | Серверні компоненти й три середовища | що таке серверний компонент; середовища `rsc`, `ssr` і `client`; полиця книжок; потік RSC; скільки разів виконується компонент; що поїхало в браузер | 35 хвилин | запустити серверні компоненти без фреймворку і показати, чий код потрапив у браузер |
+| 2 | Межа клієнта і Server Functions | межа по імпортах; які значення проходять межу; Server Functions і недовірені аргументи; вразливості грудня 2025 року; що виконалося де; запитання за всю лекцію | 20 хвилин | розставити `'use client'`, передати через межу лише серіалізовні значення і написати Server Function, що не довіряє аргументам |
+
+**Разом на всю лекцію:** 55 хвилин.
+
+## Частина 1 з 2. Серверні компоненти й три середовища
+
+Ця частина пояснює, що таке серверний компонент і чим він відрізняється від SSR, запускає полицю книжок на плагіні
+`@vitejs/plugin-rsc` і перевіряє, чий код поїхав у браузер. З двох попередніх днів знадобляться `renderToString`,
+стрімінг, `hydrateRoot` і `bootstrapModules`.
 
 ## Що таке серверний компонент
 
@@ -326,6 +351,14 @@ const root = await createFromReadableStream<ReactNode>(response.body!);
 hydrateRoot(document, root);
 ```
 
+Кілька незвичних записів у цих файлах. `/// <reference types="@vitejs/plugin-rsc/types" />` каже TypeScript брати типи
+плагіна, зокрема для `import.meta.viteRsc`. Рядок `// @ts-expect-error` просить TypeScript не скаржитися на наступний
+рядок: приклад документації написано на JavaScript без файла з типами. `import.meta.dirname` у `vite.config.ts` — тека
+самого файла налаштувань, тож коренем застосунку стає `src/lab/f4-d03`. Останній рядок `entry.rsc.tsx` з
+`import.meta.hot.accept()` дозволяє серверу розробки підміняти цей модуль після правки без перезапуску.
+`createTemporaryReferenceSet`, `decodeReply` і `encodeReply` перетворюють аргументи Server Function на текст для
+мережі й назад.
+
 Пройдемо запит сторінки. `entry.rsc.tsx` рендерить `<Page />` функцією `renderToReadableStream` з плагіна і отримує
 потік RSC. Якщо адреса закінчується на `.rsc`, обробник віддає цей потік як є. Інакше він передає потік у середовище
 `ssr` через `import.meta.viteRsc.loadModule`, і `handleSsr` робить з нього HTML. Браузер отримує HTML, а потім
@@ -392,9 +425,112 @@ f:"/LikeButton.tsx$$cache=t1emthp0y4j"
 ## Що поїхало в браузер
 
 Скрипт для Chrome відкривав сторінку, збирав усі запити й тексти відповідей, шукав у них позначку бази і назви модулів
-застосунку, а потім клацав «♥» біля «Кобзар».
+застосунку, а потім клацав «♥» біля «Кобзар». Скрипт `chrome-rsc.mjs` говорить із Chrome через протокол інструментів
+розробника, тобто через набір команд, якими програма керує браузером, і користується маленьким клієнтом `cdp.mjs`, тим
+самим, що в лекції «Тести компонентів». Перед запуском мають працювати Chrome з відкритим протоколом, наприклад
+`google-chrome --headless=new --remote-debugging-port=9222` (інший порт передайте змінною `CDP_PORT`), і застосунок
+дня `npx vite --config src/lab/f4-d03/vite.config.ts`.
+
+Файл `spa/src/lab/f4-d03/cdp.mjs`:
+
+```js
+// Мінімальний клієнт протоколу інструментів розробника Chrome для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+const port = process.env.CDP_PORT ?? '9222'
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openPage() {
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const target = await res.json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  // Відповідь на нашу команду має номер id, а подія браузера має назву method.
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg)
+      pending.delete(msg.id)
+    } else if (msg.method) listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const n = ++id
+      pending.set(n, resolve)
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // evaluate виконує рядок коду на сторінці й повертає результат.
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  // goto відкриває адресу й дає сторінці 800 мс, щоб завантажитися й відрендеритися.
+  const goto = async (url) => {
+    await send('Page.navigate', { url })
+    await sleep(800)
+  }
+  const close = async () => {
+    ws.close()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+  }
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Network.enable')
+  return { send, evaluate, goto, sleep, close, on: (f) => listeners.push(f) }
+}
+```
+
+Файл `spa/src/lab/f4-d03/chrome-rsc.mjs`, запуск з теки `spa`: `node src/lab/f4-d03/chrome-rsc.mjs`:
+
+```js
+// Застосунок дня в справжньому Chrome: які файли завантажив браузер, чи є в них код бази і як кнопка кличе Server
+// Function. Перед запуском мають працювати Chrome з відкритим протоколом інструментів розробника і застосунок дня:
+// npx vite --config src/lab/f4-d03/vite.config.ts
+import { openPage } from './cdp.mjs'
+
+const page = await openPage()
+const requests = []
+const logs = []
+page.on((m) => {
+  if (m.method === 'Network.requestWillBeSent') requests.push({ id: m.params.requestId, url: m.params.request.url, method: m.params.request.method, headers: m.params.request.headers, body: m.params.request.postData })
+  if (m.method === 'Runtime.exceptionThrown') logs.push('помилка: ' + (m.params.exceptionDetails.exception?.description ?? '').split('\n')[0])
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') logs.push('console.error: ' + m.params.args.map((x) => x.value ?? '').join(' ').split('\n')[0])
+})
+await page.goto('http://127.0.0.1:5184/')
+await page.sleep(3000)
+// Тексти всіх відповідей, які браузер отримав: шукаємо в них позначку бази й назви серверних модулів.
+let withMarker = 0, js = 0
+const shipped = new Set()
+for (const r of requests) {
+  const res = await page.send('Network.getResponseBody', { requestId: r.id })
+  const body = res.result?.body ?? ''
+  if (/\.(tsx?|js)(\?|$)|@id\//.test(r.url)) js++
+  if (body.includes('db-marker-7f3a')) withMarker++
+  for (const name of ['Shelf.tsx', 'db.ts', 'Page.tsx', 'LikeButton.tsx', 'actions.ts']) if (r.url.includes('/' + name)) shipped.add(name)
+}
+console.log(`запитів: ${requests.length}, з них модулів JavaScript: ${js}`)
+console.log(`модулі застосунку, які завантажив браузер: ${[...shipped].join(', ') || 'жодного'}`)
+console.log(`відповідей з позначкою бази db-marker-7f3a: ${withMarker}`)
+console.log(`запит потоку RSC: ${requests.filter((r) => r.url.endsWith('.rsc')).map((r) => r.url.replace('http://127.0.0.1:5184', '')).join(', ')}`)
+// Клацаємо «♥» біля «Кобзар»: це виклик Server Function addLike.
+const box = await page.evaluate(`(() => { const r = document.querySelector('button[aria-label="Подобається: Кобзар"]').getBoundingClientRect(); return [r.x + 5, r.y + 5] })()`)
+requests.length = 0
+for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: box[0], y: box[1], button: 'left', clickCount: 1 })
+await page.sleep(1500)
+const post = requests.find((r) => r.method === 'POST')
+console.log(`після клацання кнопка: «${await page.evaluate(`document.querySelector('button[aria-label="Подобається: Кобзар"]').textContent`)}»`)
+if (post) console.log(`запит Server Function: POST ${post.url.replace('http://127.0.0.1:5184', '')}, x-rsc-action: ${post.headers['x-rsc-action']}, тіло: ${post.body}`)
+for (const l of logs) console.log('  ' + l)
+await page.close()
+process.exit(0)
+```
 
 ```text
+$ node src/lab/f4-d03/chrome-rsc.mjs
 запитів: 30, з них модулів JavaScript: 23
 модулі застосунку, які завантажив браузер: LikeButton.tsx, actions.ts
 відповідей з позначкою бази db-marker-7f3a: 1
@@ -402,6 +538,11 @@ f:"/LikeButton.tsx$$cache=t1emthp0y4j"
 після клацання кнопка: «♥ 1»
 запит Server Function: POST /, x-rsc-action: /actions.ts#addLike, тіло: [1]
 ```
+
+Повторний запуск 14.12.2026 дав 20 запитів, з них 16 модулів, і ті самі два модулі застосунку: кількість запитів
+залежить від того, чи Vite уже зібрав залежності наперед. Перше відкриття після старту Vite може зібрати залежності й
+перезавантажити сторінку, і тоді консоль на мить показує «Invalid hook call»; наступне відкриття чисте. Число біля «♥»
+після клацання може бути більшим за 1: сервер рахує всі клацання з моменту свого старту.
 
 З модулів застосунку браузер завантажив лише `LikeButton.tsx` і `actions.ts`. Модулів `Shelf.tsx`, `Page.tsx` і
 `db.ts` він не просив: їхній код лишився на сервері. Позначка бази знайшлася в одній відповіді, і це потік
@@ -424,19 +565,51 @@ export const addLike = /* #__PURE__ */ $$ReactClient.createServerReference("/act
 
 Режим розробки віддає модулі поштучно, тож остаточну відповідь дає продакшн-збірка. Плагін збирає три середовища в
 теки `rsc/`, `ssr/` і `client/` усередині `src/lab/f4-d03/dist`. Ми пошукали в кожній позначку бази, назви функцій і
-модулів:
+модулів скриптом `count-markers.mjs`. Спершу збірка:
+
+Команди для термінала, з теки `spa`:
+
+```bash
+npx vite build --config src/lab/f4-d03/vite.config.ts
+```
+
+Файл `spa/src/lab/f4-d03/count-markers.mjs`, запуск з теки `spa`: `node src/lab/f4-d03/count-markers.mjs`:
+
+```js
+// Після npx vite build --config src/lab/f4-d03/vite.config.ts: у скількох файлах збірки кожного середовища є рядок.
+// Так видно, куди потрапив код бази, серверних компонентів і Server Function. Запуск з теки spa.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const DIST = "src/lab/f4-d03/dist";
+const WORDS = ["db-marker-7f3a", "readBooks", "node:fs", "Shelf", "likes.set", "LikeButton", "addLike"];
+const ENVS = ["rsc", "ssr", "client"];
+
+// Усі файли теки разом із вкладеними, як рядки шляхів.
+const files = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
+
+console.log("# у скількох файлах кожного середовища є рядок:");
+console.log("рядок".padEnd(16) + ENVS.map((env) => env.padEnd(7)).join(""));
+for (const word of WORDS) {
+  const counts = ENVS.map((env) => files(join(DIST, env)).filter((f) => readFileSync(f, "utf-8").includes(word)).length);
+  console.log(word.padEnd(16) + counts.map((n) => String(n).padEnd(7)).join(""));
+}
+```
+
+`readdirSync` з параметром `recursive: true` повертає всі файли теки разом із вкладеними, а `padEnd` доповнює рядок
+пробілами до потрібної ширини, щоб числа стали стовпчиками.
 
 ```text
-$ npx vite build --config src/lab/f4-d03/vite.config.ts
+$ node src/lab/f4-d03/count-markers.mjs
 # у скількох файлах кожного середовища є рядок:
-рядок        rsc  ssr  client
-db-marker-7f3a      1    0       0
-readBooks           1    0       0
-node:fs             1    0       0
-Shelf               1    0       0
-likes.set           1    0       0
-LikeButton          1    1       1
-addLike             2    1       1
+рядок           rsc    ssr    client
+db-marker-7f3a  1      0      0
+readBooks       1      0      0
+node:fs         1      0      0
+Shelf           1      0      0
+likes.set       1      0      0
+LikeButton      1      1      1
+addLike         2      1      1
 ```
 
 У бандлі браузера, `client/`, немає ні позначки бази, ні `readBooks`, ні `node:fs`, ні `Shelf`, ні тіла `addLike`, що
@@ -444,6 +617,50 @@ addLike             2    1       1
 `LikeButton`, бо цей компонент рендериться в HTML на сервері. А весь серверний код зібрано лише в `rsc/`. Збірка
 надрукувала ще попередження `MODULE_LEVEL_DIRECTIVE`: збирач rolldown каже, що директива `'use client'` може не
 зберегтися під час збирання. Плагін обробляє директиви раніше за збирач, і результат вище показує, що межу дотримано.
+
+## Що винести з частини 1
+
+- Серверний компонент виконується лише в окремому серверному середовищі, може бути `async` і читати базу, а в браузер
+  приходить не його код, а результат.
+- SSR — спосіб показу будь-яких компонентів у HTML; серверний компонент — тип компонента. Їх можна поєднати.
+- Потік RSC несе серверні компоненти готовим деревом, а клієнтські — посиланням на модуль і пропсами.
+- У бандл браузера потрапили лише клієнтський компонент і посилання на Server Function; код бази лишився в `rsc/`.
+
+## Зупинка після частини 1: перевірте себе
+
+**1. Чим серверний компонент відрізняється від SSR?**
+
+<details><summary>Відповідь</summary>
+
+SSR малює HTML з будь-яких компонентів, а потім їхній код однаково їде в браузер для гідратації. Серверний компонент
+виконується лише на сервері, і в браузер приходить його результат, без коду.
+
+</details>
+
+**2. Як у потоці RSC виглядає клієнтський компонент `LikeButton`?**
+
+<details><summary>Відповідь</summary>
+
+Рядком `I[...]` з адресою модуля й назвою експорту, а там, де компонент стоїть у дереві, — посиланням `$L10` з
+пропсами `bookId` і `title`.
+
+</details>
+
+**3. Чому одне відкриття сторінки дало два читання бази?**
+
+<details><summary>Відповідь</summary>
+
+Перше читання робить HTML у середовищі `ssr`, друге — потік RSC, який браузерний вхід просить окремим запитом
+`/index.rsc`. Фреймворки вкладають потік RSC прямо в HTML, щоб читання було одне.
+
+</details>
+
+
+## Частина 2 з 2. Межа клієнта і Server Functions
+
+Ця частина пояснює, де проходить межа між серверним і клієнтським кодом, які значення можна передати через неї
+пропсом і чому аргументи Server Function — недовірені дані. З першої частини знадобляться застосунок полиці, потік RSC
+і маршрут `/values`.
 
 ## Межа проходить по імпортах
 
@@ -653,10 +870,13 @@ npx eslint src/lab/f4-d03
 ```
 
 Друга команда запускає застосунок на `http://127.0.0.1:5184/`. Відкрийте його в Chrome, на вкладці Network
-інструментів розробника подивіться, які модулі завантажив браузер, і клацніть «♥». У другому терміналі виконайте `curl
--s http://127.0.0.1:5184/index.rsc`, `curl -s http://127.0.0.1:5184/values` і виклик `addLike` командою `curl` з
-розділу про Server Functions. Третя команда збирає продакшн-версію, а `grep -rl readBooks src/lab/f4-d03/dist/client`
-нічого не знаходить.
+інструментів розробника подивіться, які модулі завантажив браузер, і клацніть «♥». У другому терміналі виконайте
+`curl -s http://127.0.0.1:5184/index.rsc`, `curl -s http://127.0.0.1:5184/values` і виклик `addLike` командою `curl`
+з розділу про Server Functions, а за відкритого Chrome з протоколом — `node src/lab/f4-d03/chrome-rsc.mjs`. Третя
+команда збирає продакшн-версію, після неї `node src/lab/f4-d03/count-markers.mjs` друкує таблицю з розділу «Що
+поїхало в браузер». Четверта перевіряє типи всього `spa/src`: `--noEmit` просить лише перевірити, нічого не записуючи
+на диск, а `-p tsconfig.app.json` каже, яким файлом налаштувань користуватися. П'ята запускає ESLint, тобто лінтер:
+програму, що шукає в коді типові помилки й порушення правил.
 
 ## Типові хибні уявлення
 

@@ -107,7 +107,9 @@ export default {
 ```
 
 Маршрут `/note` застосунку лекції рендерить `<Page id={1} />` усередині документа. Скрипт `chunks.ts` з учорашнього
-дня показав, як прийшла відповідь:
+дня показав, як прийшла відповідь. Застосунок дня має працювати: `npx vite --config src/lab/f4-d03/vite.config.ts`.
+
+Скрипт `spa/src/lab/f4-d02/chunks.ts` з учорашньої лекції, запуск з теки `spa`: `node src/lab/f4-d02/chunks.ts http://127.0.0.1:5184/note`:
 
 ```text
 $ node src/lab/f4-d02/chunks.ts http://127.0.0.1:5184/note
@@ -118,9 +120,44 @@ $ node src/lab/f4-d02/chunks.ts http://127.0.0.1:5184/note
 
 Нотатку сервер дочекався через `await` і віддав першим шматком разом із «Loading Comments...». Проміс коментарів він
 не чекав: як і обіцяє примітка в прикладі, коментарі прийшли пізніше, через дві секунди, і браузер дочекався їх через
-`use`. У Chrome ми побачили те саме і ще одне:
+`use`. Повторний запуск 14.12.2026 дав ті самі шматки тих самих розмірів, через 148 і 2145 мс. У Chrome ми побачили те
+саме і ще одне. Дивився скрипт `chrome-note.mjs` тим самим клієнтом протоколу `cdp.mjs`, що й скрипт лекції; перед
+запуском мають працювати Chrome з відкритим протоколом і застосунок дня.
+
+Файл `spa/src/lab/f4-d03/docs/async-page/chrome-note.mjs`, запуск з теки `spa`: `node src/lab/f4-d03/docs/async-page/chrome-note.mjs`:
+
+```js
+// Приклад «Async components with Server Components» у справжньому Chrome: коли на екрані з'явилися нотатка, заглушка
+// коментарів і самі коментарі і що написала консоль. Перед запуском мають працювати Chrome з відкритим протоколом
+// інструментів розробника і застосунок дня: npx vite --config src/lab/f4-d03/vite.config.ts
+import { openPage } from '../../cdp.mjs'
+
+const page = await openPage()
+const logs = []
+page.on((m) => {
+  if (m.method === 'Runtime.consoleAPICalled') {
+    const a = m.params.args.map((x) => x.value ?? x.description ?? '').join(' ')
+    if (!/\[vite\]|React DevTools/.test(a)) logs.push(`console.${m.params.type}: ${a.replace(/\s+/g, ' ').slice(0, 160)}`)
+  }
+  if (m.method === 'Runtime.exceptionThrown') logs.push('помилка: ' + (m.params.exceptionDetails.exception?.description ?? '').split('\n')[0])
+})
+await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+  window.__seen = {};
+  new MutationObserver(() => {
+    for (const [k, t] of [['нотатка', 'Нотатка 1'], ['Loading Comments', 'Loading Comments'], ['коментарі', 'Згоден.']])
+      if (!window.__seen[k] && document.body && document.body.innerText.includes(t)) window.__seen[k] = Math.round(performance.now());
+  }).observe(document, { childList: true, subtree: true, characterData: true });` })
+await page.goto('http://127.0.0.1:5184/note')
+await page.sleep(6000)
+const seen = JSON.parse(await page.evaluate(`JSON.stringify(window.__seen)`))
+console.log(Object.entries(seen).map(([k, v]) => `${k} о ${v} мс`).join(', '))
+for (const l of logs) console.log(l)
+await page.close()
+process.exit(0)
+```
 
 ```text
+$ node src/lab/f4-d03/docs/async-page/chrome-note.mjs
 нотатка о 124 мс, Loading Comments о 124 мс, коментарі о 2300 мс
 console.error: Each child in a list should have a unique "key" prop.%s%s See https://react.dev/link/warning-keys for more information. Check the top-level render call using <C
 ```
