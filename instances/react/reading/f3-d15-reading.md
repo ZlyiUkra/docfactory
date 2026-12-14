@@ -18,9 +18,10 @@ W3C і WAI 25, Radix і React Aria 5.
 `webstandards-docs` — специфікації W3C, WCAG 2.2 з поясненнями й техніками і посібник WAI-ARIA Authoring Practices,
 `shadcn-docs` — документацію shadcn/ui, Radix Primitives, Base UI і React Aria. Розширення axe DevTools і бібліотеки
 axe-core серед серверів плану немає: про них розбір і лекція кажуть лише те, що показали наші запуски. Запускали ми
-приклад зі сторінки `useId`: його вивід стоїть у першому розділі. Твердження, біля яких стоять слова «наш запуск»,
+приклади зі сторінки `useId` і зі сторінки MDN `HTML: A good basis for accessibility`: їхній вивід стоїть у тих
+розділах. Твердження, біля яких стоять слова «наш запуск»,
 перевірено в React 19.3.1, Vitest 5.1.0 із середовищем jsdom і axe-core 4.14.1. Документація React поширюється за
-ліцензією CC BY 4.0, тому приклад наведено дослівно.
+ліцензією CC BY 4.0, а код прикладів MDN — за ліцензією CC0, тому приклади наведено дослівно.
 
 ## React: `useId`
 
@@ -155,6 +156,97 @@ possible` другої.
 рідкісному випадку, коли без іншого елемента не обійтися, треба дати роль `button` і самому написати всю поведінку
 кнопки, разом із клавіатурою. Один із неправильних варіантів практики показує, що буває, коли написано лише роль і
 `tabIndex`.
+
+Підрозділ `Building keyboard accessibility back in` показує, скільки роботи це забирає. Три «кнопки» з `<div>`
+отримують `tabindex="0"`, щоб стати в порядок Tab, і `role="button"`, щоб екранний читач знав, що це кнопки. А щоб
+їх можна було натиснути клавішею Enter, сторінка додає обробник `document.onkeydown`, який на Enter клацає елемент у
+фокусі. Ми запустили розмітку й обробник дослівно, кожен у своєму файлі. На сторінці кожна «кнопка» показує своє
+повідомлення `data-message`; наш тест замість цього записує повідомлення в масив, а потім проходить кнопки клавішею
+Tab, тисне Enter і пробіл і запускає axe.
+
+Файл `spa/src/lab/f3-d15/docs/fake-buttons/fake-buttons.html`:
+
+```html
+<div data-message="This is from the first button" tabindex="0" role="button">
+  Click me!
+</div>
+<div data-message="This is from the second button" tabindex="0" role="button">
+  Click me too!
+</div>
+<div data-message="This is from the third button" tabindex="0" role="button">
+  And me!
+</div>
+```
+
+Файл `spa/src/lab/f3-d15/docs/fake-buttons/enter-key.js`:
+
+```js
+document.onkeydown = (e) => {
+  // The Enter/Return key
+  if (e.key === "Enter") {
+    document.activeElement.click();
+  }
+};
+```
+
+Файл `spa/src/lab/f3-d15/docs/fake-buttons/fake-buttons.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d15/docs/fake-buttons/fake-buttons.test.jsx --reporter=verbose --disable-console-intercept`:
+
+```jsx
+// Приклад із розділу «Building keyboard accessibility back in» сторінки MDN «HTML: A good basis for accessibility»:
+// розмітка трьох несправжніх кнопок і обробник клавіші Enter лежать у файлах fake-buttons.html і enter-key.js
+// дослівно. Обробник клацання, який на сторінці показує повідомлення, тут записує data-message у масив. Тест
+// проходить кнопки клавішею Tab, тисне Enter і пробіл, а потім запускає axe.
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { test } from "vitest";
+import html from "./fake-buttons.html?raw";
+import "./enter-key.js";
+
+test("несправжні кнопки з tabindex і role", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: html }} />);
+  const clicks = [];
+  for (const div of container.querySelectorAll("[data-message]")) {
+    div.addEventListener("click", () => clicks.push(div.dataset.message));
+  }
+
+  await user.tab();
+  console.log("після Tab фокус на:", document.activeElement.textContent.trim());
+  await user.keyboard("{Enter}");
+  console.log("Enter дав клацань:", clicks.length, clicks);
+
+  await user.tab();
+  console.log("після другого Tab фокус на:", document.activeElement.textContent.trim());
+  await user.keyboard(" ");
+  console.log("пробіл дав нових клацань:", clicks.length - 1);
+
+  console.log("кнопок за роллю:", screen.getAllByRole("button").map((b) => b.textContent.trim()));
+  // Контраст кольорів jsdom порахувати не може, тож це правило вимкнено, як у лекції.
+  const result = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+  console.log("axe: проблем", result.violations.length);
+});
+```
+
+```text
+$ npx vitest run src/lab/f3-d15/docs/fake-buttons/fake-buttons.test.jsx --reporter=verbose --disable-console-intercept
+після Tab фокус на: Click me!
+Enter дав клацань: 1 [ 'This is from the first button' ]
+після другого Tab фокус на: Click me too!
+пробіл дав нових клацань: 0
+кнопок за роллю: [ 'Click me!', 'Click me too!', 'And me!' ]
+axe: проблем 0
+ ✓ src/lab/f3-d15/docs/fake-buttons/fake-buttons.test.jsx > несправжні кнопки з tabindex і role
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+Tab дійшов до першої «кнопки», і Enter її натиснув: `tabindex` і обробник працюють. Пробіл на другій «кнопці» не дав
+нічого, хоча справжню кнопку натискають і пробілом: обробник сторінки знає лише Enter. Сама сторінка під прикладом
+пише, що так повертати поведінку — зайвий клопіт, і проблем однаково лишиться багато. Наш запуск показав одну з них, а
+axe не знайшов жодної: роль `button` і текст на місці, а того, що пробіл не працює, він перевірити не може. Тест
+імпортує розмітку із запитом `?raw`: так Vite віддає вміст файла рядком, а `dangerouslySetInnerHTML` вставляє цей
+рядок у сторінку як HTML.
 
 **Навіщо це вам.** Це пастка дня, сформульована словами MDN.
 
