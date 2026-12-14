@@ -329,7 +329,7 @@
 | [`payments-pt`](#payments-pt) | 8948 | Приймаєте платежі в Португалії через ifthenpay, Easypay, Eupago чи SIBS: MB WAY, Multibanco, дебет. |
 | [`rgpd`](#rgpd) | 8947 | Обробляєте персональні дані в Португалії: RGPD, закони, рішення CNPD, настанови EDPB. |
 | [`telegram-bot`](#telegram-bot) | 8964 | Пишете бота Telegram: методи й типи Bot API, getUpdates і webhook, клавіатури, форматування, Mini Apps, платежі й Stars, обмеження частоти, власний сервер Bot API. |
-| [`remark42`](#remark42) | 9004 | Додаєте коментарі під статтями сайту на власному сервері через Remark42: запуск у Docker, параметри сервера, вхід читачів, сповіщення, вбудовування віджета, імпорт з Disqus, резервні копії, API. |
+| [`remark42`](#remark42) | 9004 | Додаєте коментарі під статтями сайту на власному сервері через Remark42: запуск у Docker, параметри сервера, вхід читачів, сповіщення, вбудовування віджета, імпорт з Disqus, резервні копії, API і його клієнт `@remark42/api`. |
 
 ### Штучний інтелект
 
@@ -8268,11 +8268,11 @@ TDLib) and third-party bot libraries are not here.
 
 ### remark42
 
-**Коли піднімати.** Додаєте коментарі під статтями сайту на власному сервері через Remark42: запуск у Docker, параметри сервера, вхід читачів, сповіщення, вбудовування віджета, імпорт з Disqus, резервні копії, API.
+**Коли піднімати.** Додаєте коментарі під статтями сайту на власному сервері через Remark42: запуск у Docker, параметри сервера, вхід читачів, сповіщення, вбудовування віджета, імпорт з Disqus, резервні копії, API і його клієнт `@remark42/api`.
 
 **Порт** 9004, сервер `remark42-docs`. Підняти: `./df remark42 serve`. Адреса: `http://127.0.0.1:9004/mcp`.
 
-**Обсяг.** Документів: 310, фрагментів: 1 054.
+**Обсяг.** Документів: 338, фрагментів: 1 129.
 
 **Опис.**
 
@@ -8285,10 +8285,10 @@ umputun/remark42), який ставлять на власний сервер. �
 Documents of the Remark42 documentation -- the self-hosted comment engine by Umputun (repository umputun/remark42):
 the pages of the site remark42.com at the last tag of every minor 1.9 to 1.19 and on the master branch (the live site,
 version "1.20-dev"), the README and the docs/ folder of the versions 1.0 to 1.8, the README of the backend, the
-frontend and the example memory store, the GitHub releases v1.0.0 to v1.19.0 and the tags of the Docker image
-umputun/remark42. The documentation of Go, Docker, nginx, Kubernetes and the OAuth providers as their own projects is
-not here; if something about Remark42 is not found in these documents, it is unlikely to be anywhere in its official
-documentation.
+frontend and the example memory store, the code of the TypeScript API client `@remark42/api` from the tags 1.11 to
+1.16 and its npm record, the GitHub releases v1.0.0 to v1.19.0 and the tags of the Docker image umputun/remark42. The
+documentation of Go, Docker, nginx, Kubernetes and the OAuth providers as their own projects is not here; if something
+about Remark42 is not found in these documents, it is unlikely to be anywhere in its official documentation.
 
 **Далі в [README](../instances/remark42/README.md):** Навіщо окремий примірник; Скільки цього; Що в цій теці; Звідки
 документація; Версії; Архівний режим: сервер без корпусу; Установка venv; Збирання корпусу; Сервер під Claude Code.

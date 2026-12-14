@@ -5203,15 +5203,17 @@ developers.netlify.com, журнал змін, блог і база знань w
 Telegram, сповіщення, премодерація, налаштування віджета й `remark_config`, стилі, SPA, резервні копії, імпорт з
 Disqus, WordPress і Commento, перенесення адрес, посібники nginx, reproxy, Kubernetes, Astro і Gatsby, API) з
 останнього тегу кожної мінорної 1.9–1.19 і з гілки `master`, тобто живий сайт; README і тека `docs/` версій 1.0–1.8,
-де жила вся документація до появи сайту; README бекенда, фронтенда й прикладу сховища; випуски GitHub v1.0.0–v1.19.0;
-теги образу Docker `umputun/remark42`. 310 документів, 1054 фрагменти.
+де жила вся документація до появи сайту; README бекенда, фронтенда й прикладу сховища; код клієнта API на TypeScript
+`@remark42/api` з тегів 1.11–1.16 і його запис у реєстрі npm; випуски GitHub v1.0.0–v1.19.0; теги образу Docker
+`umputun/remark42`. 338 документів, 1129 фрагментів.
 
 - порт `9004`; запис у Claude Code — `remark42-docs`, адреса `http://127.0.0.1:9004/mcp`; інструменти `search_docs` і
   `read_section`;
 - колекція у Qdrant — `docs-remark42`, модель векторів — `bge-small`; `max_per_doc: 2`;
 - версія — номер тегу (`"1.19"`, `"1.19.0"`); гілка `master` несе мітку `"1.20-dev"`, щоб пошук вважав її найновішою;
-- не входять: пакет `@remark42/api` з npm (лише alpha 2022 року), pkg.go.dev, вихідний код, внутрішні нотатки
-  розробників `docs/backlog` і `docs/plans`;
+  запис npm пакета `@remark42/api` — `"api-0.6"`;
+- не входять: тарбол `@remark42/api` з npm (остання alpha порожня, код узято з репозиторію), pkg.go.dev, вихідний код
+  бекенда й віджета, внутрішні нотатки розробників `docs/backlog` і `docs/plans`;
 - приклад питання агентові: `./df remark42 ask "How do I enable anonymous comments in Remark42?"`;
 - корпус і сховище сирого — в архіві від самого початку;
 - докладніше — у [instances/remark42/README.md](instances/remark42/README.md).
