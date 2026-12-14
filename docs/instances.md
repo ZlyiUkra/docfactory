@@ -3,9 +3,9 @@
 Цей файл збирає `python3 tools/catalog.py`, руками його не правлять. Рядки «Коли піднімати» лежать у
 `docs/instance-topics.json`, а все інше береться з теки кожного примірника.
 
-Примірників: 243. Кожен має власний порт, власну назву сервера й власну колекцію Qdrant, тому
+Примірників: 244. Кожен має власний порт, власну назву сервера й власну колекцію Qdrant, тому
 їх можна піднімати в будь-якому поєднанні. Скрипт перевіряє це щоразу й без цього файл не запише.
-Зайняті порти: 8760–9003, вільний усередині: 8769. Наступний новий: 9004.
+Зайняті порти: 8760–9004, вільний усередині: 8769. Наступний новий: 9005.
 
 ## Як обирати
 
@@ -329,6 +329,7 @@
 | [`payments-pt`](#payments-pt) | 8948 | Приймаєте платежі в Португалії через ifthenpay, Easypay, Eupago чи SIBS: MB WAY, Multibanco, дебет. |
 | [`rgpd`](#rgpd) | 8947 | Обробляєте персональні дані в Португалії: RGPD, закони, рішення CNPD, настанови EDPB. |
 | [`telegram-bot`](#telegram-bot) | 8964 | Пишете бота Telegram: методи й типи Bot API, getUpdates і webhook, клавіатури, форматування, Mini Apps, платежі й Stars, обмеження частоти, власний сервер Bot API. |
+| [`remark42`](#remark42) | 9004 | Додаєте коментарі під статтями сайту на власному сервері через Remark42: запуск у Docker, параметри сервера, вхід читачів, сповіщення, вбудовування віджета, імпорт з Disqus, резервні копії, API. |
 
 ### Штучний інтелект
 
@@ -8264,6 +8265,33 @@ TDLib) and third-party bot libraries are not here.
 
 **Далі в [README](../instances/telegram-bot/README.md):** Скільки цього; Що в цій теці; Звідки документація; Як
 підняти сервер; Архівний режим: сервер без корпусу.
+
+### remark42
+
+**Коли піднімати.** Додаєте коментарі під статтями сайту на власному сервері через Remark42: запуск у Docker, параметри сервера, вхід читачів, сповіщення, вбудовування віджета, імпорт з Disqus, резервні копії, API.
+
+**Порт** 9004, сервер `remark42-docs`. Підняти: `./df remark42 serve`. Адреса: `http://127.0.0.1:9004/mcp`.
+
+**Обсяг.** Документів: 310, фрагментів: 1 054.
+
+**Опис.**
+
+Захищений MCP-сервер, що відповідає на питання про Remark42 — рушій коментарів від Umputun (репозиторій
+umputun/remark42), який ставлять на власний сервер. Код спільний і лежить у `../../engine/`, `../../server/` та
+`../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../README.md).
+
+**Склад (так його описано моделі, англійською).**
+
+Documents of the Remark42 documentation -- the self-hosted comment engine by Umputun (repository umputun/remark42):
+the pages of the site remark42.com at the last tag of every minor 1.9 to 1.19 and on the master branch (the live site,
+version "1.20-dev"), the README and the docs/ folder of the versions 1.0 to 1.8, the README of the backend, the
+frontend and the example memory store, the GitHub releases v1.0.0 to v1.19.0 and the tags of the Docker image
+umputun/remark42. The documentation of Go, Docker, nginx, Kubernetes and the OAuth providers as their own projects is
+not here; if something about Remark42 is not found in these documents, it is unlikely to be anywhere in its official
+documentation.
+
+**Далі в [README](../instances/remark42/README.md):** Навіщо окремий примірник; Скільки цього; Що в цій теці; Звідки
+документація; Версії; Архівний режим: сервер без корпусу; Установка venv; Збирання корпусу; Сервер під Claude Code.
 
 <!-- тема: Штучний інтелект -->
 

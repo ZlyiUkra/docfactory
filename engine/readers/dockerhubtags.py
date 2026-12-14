@@ -6,7 +6,9 @@
                    `image` — назва образу для команд (`oven/bun`), `label` — назва в заголовках, `page` —
                    людська сторінка образу (на неї веде шапка документів). Необов'язкові: `line` — вираз
                    з групою `v`, що дістає лінію з номера версії (типово дві перші цифри: «1.4»),
-                   `version_prefix` — рядок перед міткою лінії, `name_prefix` — початок імені документів.
+                   `version_prefix` — рядок перед міткою лінії, `name_prefix` — початок імені документів,
+                   `tag_prefix` — рядок перед номером у самих тегах образу (`v` у `umputun/remark42:v1.19.0`):
+                   без нього такі теги лишалися б плаваючими, і жодна версія образу не була б видна.
 
 `max_pages` — скільки сторінок тегів читати: Docker Hub анонімно віддає лише перші десять
 (1000 найновіших тегів образу wordpress), а одинадцята відповідає 403.
@@ -71,12 +73,13 @@ def dockerhub_tags(source: dict, ctx) -> list[Item]:
     page = source.get("page") or source["url"]
     line_rx = re.compile(source.get("line") or r"^(?P<v>\d+\.\d+)\.")
     prefix = source.get("version_prefix", "")
+    tp = source.get("tag_prefix", "")
 
     # версія → варіант → запис тега; плаваючі — окремо
     versions: dict = {}
     floating = []
     for name, entry in entries.items():
-        m = _VERSION.match(name)
+        m = _VERSION.match(name[len(tp):]) if name.startswith(tp) else None
         if m:
             versions.setdefault(m["num"], {})[m["variant"] or ""] = entry
         else:
@@ -90,13 +93,13 @@ def dockerhub_tags(source: dict, ctx) -> list[Item]:
     for num in sorted(versions, key=_num):
         for variant, entry in versions[num].items():
             if entry.get("digest"):
-                by_digest[entry["digest"]] = num + (f"-{variant}" if variant else "")
+                by_digest[entry["digest"]] = tp + num + (f"-{variant}" if variant else "")
 
     def pushed(entry: dict) -> str:
         return (entry.get("tag_last_pushed") or entry.get("last_updated") or "")[:10] or "—"
 
     def variant_name(v: str) -> str:
-        return f"`-{v}`" if v else "none (`<version>`)"
+        return f"`-{v}`" if v else f"none (`{tp}<version>`)"
 
     def overview() -> str:
         variants = {}
@@ -105,7 +108,7 @@ def dockerhub_tags(source: dict, ctx) -> list[Item]:
                 variants.setdefault(v, []).append(num)
         out = [f"Image `{image}` on Docker Hub: {len(entries)} tags — {len(versions)} versions in "
                f"{len(order)} lines and {len(floating)} floating tags.", "",
-               "A version tag is `<version>` or `<version>-<variant>`; a floating tag has no full version "
+               f"A version tag is `{tp}<version>` or `{tp}<version>-<variant>`; a floating tag has no full version "
                "number and moves to a newer build with every release.", "",
                "## Variants", "", "| Variant | Versions | Oldest | Newest |", "|---|---|---|---|"]
         for v in sorted(variants, key=lambda x: (x != "", x)):
@@ -130,15 +133,16 @@ def dockerhub_tags(source: dict, ctx) -> list[Item]:
     def line_doc(v: str) -> str:
         nums = sorted(lines[v], key=_num, reverse=True)
         out = [f"Image `{image}`, line {v}: {len(nums)} versions, {nums[-1]}–{nums[0]}.", "",
-               f"Pull a version: `docker pull {image}:{nums[0]}`; a variant: "
-               f"`docker pull {image}:{nums[0]}-<variant>`.", "",
+               f"Pull a version: `docker pull {image}:{tp}{nums[0]}`; a variant: "
+               f"`docker pull {image}:{tp}{nums[0]}-<variant>`.", "",
                "| Version | Variants | Last pushed | Architectures |", "|---|---|---|---|"]
         for num in nums:
             own = versions[num]
-            names = ", ".join(f"`{num}{('-' + x) if x else ''}`" for x in sorted(own, key=lambda x: (x != "", x)))
+            names = ", ".join(f"`{tp}{num}{('-' + x) if x else ''}`" for x in sorted(own, key=lambda x: (x != "", x)))
             base = own.get("") or next(iter(own.values()))
             out.append(f"| {num} | {names} | {pushed(base)} | {_archs(base)} |")
-        moving = [n for n in floating if by_digest.get(entries[n].get("digest") or "", "").split("-")[0] in nums]
+        moving = [n for n in floating
+                  if by_digest.get(entries[n].get("digest") or "", "").removeprefix(tp).split("-")[0] in nums]
         if moving:
             out += ["", "## Floating tags pointing into this line", ""]
             out += [f"- `{n}` → `{by_digest[entries[n]['digest']]}`" for n in sorted(moving)]

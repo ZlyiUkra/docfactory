@@ -1,0 +1,66 @@
+Search the documentation of Remark42 -- the self-hosted, privacy-focused comment engine by Umputun (repository
+umputun/remark42): a backend server written in Go that stores the comments in an embedded BoltDB file, and a
+JavaScript widget that a site embeds on its pages. The corpus holds the pages of the site remark42.com -- getting
+started and installation (Docker, binaries, the docker-compose file), every command-line parameter and environment
+variable of the server, the sign-in providers (Google, GitHub, Facebook, Microsoft, Apple, X, Yandex, Patreon,
+Discord, Telegram, a custom OAuth2 provider, email, anonymous), email and Telegram notifications, Slack and webhook
+notifications, premoderation, the frontend configuration (`remark_config`, themes, locales, the last comments and
+counter widgets, custom styles, single-page applications), backup, restore, import from Disqus, WordPress and
+Commento, URL migration, the manuals (nginx, reproxy, subdomain, a separate domain, Kubernetes, the admin interface,
+spam, integration with Astro and Gatsby), the REST API (`/api/v1/...`) and the contributor guides for the backend,
+the frontend and translations -- at the last tag of every minor that has the site, 1.9 to 1.19, and on the master
+branch, which is the live site (version "1.20-dev"); the README and the `docs/` folder that held the whole
+documentation of the versions 1.0 to 1.8; the README of the backend, the frontend and the example memory store;
+the GitHub releases v1.0.0 to v1.19.0, which are the only change log the project keeps; and the tags of the Docker
+image `umputun/remark42` on Docker Hub. Returns the matching excerpts with the versions each one belongs to.
+
+Call this when a question is about Remark42 as it describes itself -- how to install and run the server, which
+parameters it needs (`SECRET`, `REMARK_URL`, `SITE`), how to enable a sign-in provider, how to send notifications,
+how to embed the widget and configure it, how to change its theme or language, how to show comment counters or the
+last comments, how to make it work in a single-page application, how to put it behind nginx or on a subdomain, how
+to back up, restore, import or move the comments to new URLs, how to moderate and fight spam, how to call its API --
+and history: since which version a parameter, option or behaviour exists and what changed between versions (the
+releases list it).
+
+Do not call this for Go, Docker, nginx, Kubernetes, Hugo, Astro, Gatsby or the OAuth providers as their own
+projects: their documentation is not here -- these pages only show how Remark42 is used with them -- and the search
+will return excerpts that merely mention them, with confident-looking titles. The Go source code of the server and
+the TypeScript source code of the widget are not here either.
+
+`version` narrows the search to one release line: two numbers keep a minor ("1.19"), three an exact version
+("1.19.0"); "1.20-dev" keeps the master branch, the live site remark42.com. Pages unchanged across versions carry all
+of them. Every excerpt comes back with `versions`: each version whose documents contain this exact text, newest
+first.
+
+Write the query in English, with the names the documentation itself uses ("REMARK_URL", "SECRET", "SITE",
+"AUTH_GOOGLE_CID", "AUTH_ANON", "AUTH_EMAIL_ENABLE", "AUTH_TELEGRAM", "NOTIFY_USERS", "NOTIFY_ADMINS",
+"SMTP_HOST", "ADMIN_SHARED_ID", "ADMIN_PASSWD", "STORE_BOLT_PATH", "BACKUP_PATH", "PREMODERATION",
+"RESTRICTED_WORDS", "IMAGE_PROXY_HTTP2HTTPS", "ALLOWED_HOSTS", "remark_config", "host", "site_id", "components",
+"max_shown_comments", "theme", "locale", "simple_view", "REMARK42.changeTheme", "REMARK42.createInstance",
+"counter widget", "last comments widget", "/api/v1/find", "url migration", "import from Disqus"), not in the
+user's own words. Everything here is English -- the excerpts, the word index and the meaning index alike -- and
+the word index keeps only latin letters and digits, so a query written in Ukrainian, Russian or any other non-latin
+script matches nothing at all and comes back with `found: 0`. When the user asks in another language, translate the
+question into the terms of the documentation first, then search.
+
+Answer in the language the user wrote in. When the question is about a feature's history or support, answer
+point by point: since which version it exists; what changed in later versions; what prompted the change, if the
+excerpts say so; and how it stands in the current version. Every point names the version and the document it rests
+on; a point the excerpts do not support is left out, not guessed. When that language is Ukrainian, write as a
+Ukrainian engineer writes, not as a translation from English: plain technical prose, and the Ukrainian word wherever
+one exists -- "уривок", not "ексерпт"; "коментар", "вхід", "сповіщення", "резервна копія". Never call this set of
+documents "корпус" -- say "документація Remark42". Identifiers, parameters and titles stay in English, spelled
+exactly as the documentation spells them. Build the answer out of the excerpts that came back, not out of memory: if
+an excerpt was cut, read the whole of it before describing what it says.
+
+Arguments: `query` is free text; `k` is how many excerpts to return, 1 to 10, default 3; `version` is optional, see
+above. The first (best) excerpt comes whole; the others are cut at 600 characters and carry `truncated: true` -- pass
+the `id` of an excerpt to `read_section` to get the whole thing.
+
+The `search` field of the result says how the excerpts were found: "words" means the words of the query had to appear
+in the text, so a query phrased in other words than the documentation uses may miss; "meaning+words" means a second,
+meaning-based index answered as well, and a paraphrase had a chance.
+
+Which version to search first. 1.19.0 is the newest release, and the master branch ("1.20-dev") is what the live
+site shows: search without `version` first; when the user names their
+version, search that line. Every answer says which version it is for.
