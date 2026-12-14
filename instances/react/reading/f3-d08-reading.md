@@ -16,13 +16,14 @@ MDN і web.dev 15, TanStack Query 20, Binance 10.
 
 Сервер `react-docs` знає React до 19.3, сервер `tanstack-query-docs` тримає документацію TanStack Query 5, а сервери
 `mdn-docs`, `webdev-docs` і `binance-spot-docs` тримають по одній версії текстів, яку зняли під час збирання. Стаття
-TkDodo «Using WebSockets with React Query», яку радить план, у документацію примірників не входить, тому розбір її не
-переказує. Запускали ми приклад розділу `Immutability` зі сторінки `Updates from Mutation Responses`: його вивід
-стоїть у тому розділі. Запит свічок і обидва потоки Binance запускає лекція скриптами `klines.mjs` і `rate.mjs`.
+TkDodo «Using WebSockets with React Query», яку радить план, у документацію, яку тримають сервери плану, не входить,
+тому розбір її не переказує. Запускали ми два приклади: розділу `Immutability` зі сторінки `Updates from Mutation
+Responses` і розділу `Skipping re-rendering when props are unchanged` зі сторінки `memo`. Їхній вивід стоїть у
+відповідних розділах. Запит свічок і обидва потоки Binance запускає лекція скриптами `klines.mjs` і `rate.mjs`.
 Твердження, біля яких стоять слова «наш запуск», перевірено в React 19.3.1, TanStack Query 5.108.4, Vitest 5.1.0 із
 середовищем jsdom і в Chrome 158 без вікна; код, який дав кожен результат, стоїть у лекції або в цьому розборі. Тексти
 документації React поширюються за ліцензією CC-BY 4.0, тексти MDN за ліцензією CC-BY-SA, а код документації TanStack
-Query за ліцензією MIT, тому приклад TanStack Query наведено дослівно.
+Query за ліцензією MIT, а код прикладів react.dev за ліцензією CC BY 4.0, тому обидва приклади наведено дослівно.
 
 ## React: `<Profiler>`
 
@@ -102,6 +103,84 @@ Blocking густо вкрита короткими рендерами, з бу�
 Такий компонент називають **мемоізованим**. Але свій стан і контекст, яким компонент користується, рендерять його й у
 `memo`. До цього правила варто додати хуки на зразок `useSyncExternalStore`: вони теж належать самому компоненту, тому
 рядок зали в `memo` рендериться, коли змінився запис його зали.
+
+Приклад цього розділу ми запустили дослівно. Компонент `MyApp` має два поля, ім'я й адресу, а `Greeting` у `memo`
+отримує лише ім'я і щоразу, коли рендериться, друкує рядок «Greeting was rendered at» із часом. Тест вводить спершу
+ім'я, потім адресу. Щоб час у рядку був щоразу однаковий, тест заморожує годинник функціями `vi.useFakeTimers` і
+`vi.setSystemTime` на 10:00:00 за UTC. Формат часу залежить від мовних налаштувань системи: у нашому запуску це
+`10:00:00 AM`.
+
+Файл `spa/src/lab/f3-d08/docs/memo/App.jsx`:
+
+```jsx
+import { memo, useState } from 'react';
+
+export default function MyApp() {
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
+  return (
+    <>
+      <label>
+        Name{': '}
+        <input value={name} onChange={e => setName(e.target.value)} />
+      </label>
+      <label>
+        Address{': '}
+        <input value={address} onChange={e => setAddress(e.target.value)} />
+      </label>
+      <Greeting name={name} />
+    </>
+  );
+}
+
+const Greeting = memo(function Greeting({ name }) {
+  console.log("Greeting was rendered at", new Date().toLocaleTimeString());
+  return <h3>Hello{name && ', '}{name}!</h3>;
+});
+```
+
+Файл `spa/src/lab/f3-d08/docs/memo/memo.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d08/docs/memo/memo.test.jsx --reporter=verbose --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+// Приклад зі сторінки memo, розділ «Skipping re-rendering when props are unchanged»: Greeting у memo рендериться,
+// коли змінилося ім'я, і не рендериться, коли змінилася адреса. Годинник заморожено на 10:00:00 UTC, щоб рядок
+// «Greeting was rendered at …» щоразу був однаковий.
+import { fireEvent, render, screen } from '@testing-library/react'
+import { test, vi } from 'vitest'
+import MyApp from './App.jsx'
+
+process.env.TZ = 'UTC'
+
+test('memo і поле адреси', () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(Date.UTC(2026, 11, 14, 10, 0, 0))
+  console.log('1. перший рендер')
+  render(<MyApp />)
+  console.log('2. ввели ім’я «Taylor»')
+  fireEvent.change(screen.getByLabelText('Name:'), { target: { value: 'Taylor' } })
+  console.log('3. ввели адресу «Kyiv»')
+  fireEvent.change(screen.getByLabelText('Address:'), { target: { value: 'Kyiv' } })
+  console.log(`на екрані: ${screen.getByRole('heading').textContent}`)
+  vi.useRealTimers()
+})
+```
+
+```text
+$ npx vitest run src/lab/f3-d08/docs/memo/memo.test.jsx --reporter=verbose --disable-console-intercept
+1. перший рендер
+Greeting was rendered at 10:00:00 AM
+2. ввели ім’я «Taylor»
+Greeting was rendered at 10:00:00 AM
+3. ввели адресу «Kyiv»
+на екрані: Hello, Taylor!
+ ✓ src/lab/f3-d08/docs/memo/memo.test.jsx > memo і поле адреси
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+`Greeting` рендерився двічі: на першому рендері й після зміни імені. Після зміни адреси `MyApp` рендерився знову, але
+проп `name` лишився тим самим, і React пропустив рендер `Greeting`: третього рядка «Greeting was rendered at» немає.
 
 Розділ `Should you add memo everywhere?` каже, коли `memo` має сенс: коли компонент часто рендериться з тими самими
 пропсами, а його рендер дорогий. Сторінка попереджає, що `memo` марний, якщо пропси щоразу нові, наприклад об'єкт чи
@@ -266,8 +345,8 @@ test('✅ this is the way', async () => {
 ```text
 $ npx vitest run src/lab/f3-d08/docs/immutability.test.tsx --reporter=verbose --disable-console-intercept
 у кеші: «my new post title», на екрані: «old title», нових рендерів: 0
-у кеші: «my new post title», на екрані: «my new post title», нових рендерів: 1
  ✓ src/lab/f3-d08/docs/immutability.test.tsx > ❌ do not try this
+у кеші: «my new post title», на екрані: «my new post title», нових рендерів: 1
  ✓ src/lab/f3-d08/docs/immutability.test.tsx > ✅ this is the way
  Test Files  1 passed (1)
       Tests  2 passed (2)
@@ -362,9 +441,9 @@ $ npx vitest run src/lab/f3-d08/docs/immutability.test.tsx --reporter=verbose --
 **Де читати:** у блозі TkDodo на його сайті. Сторінка `TkDodo's Blog` у документації TanStack Query називає автора
 супровідником бібліотеки.
 
-Статті немає в документації примірників, тож розбір її не переказує. Читаючи, звірте її поради з правилом лекції: кеш
-— для рідкісних подій, стор — для частих. Подивіться, у якому випадку автор кладе дані з сокета просто в кеш, а в
-якому лише позначає запит застарілим і дає бібліотеці перезапитати його.
+Статті немає в документації, яку тримають сервери плану, тож розбір її не переказує. Читаючи, звірте її поради з
+правилом лекції: кеш — для рідкісних подій, стор — для частих. Подивіться, у якому випадку автор кладе дані з сокета
+просто в кеш, а в якому лише позначає запит застарілим і дає бібліотеці перезапитати його.
 
 ## Запитання для перевірки
 
