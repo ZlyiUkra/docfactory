@@ -16,10 +16,11 @@ schemas`, пояснюють, як описати дані схемою, пер�
 Сервер `react-hook-form-docs` тримає документацію всіх версій React Hook Form, від 0.0.12 до 7.x і бет 8.0, а сервер
 `zod-docs` — усіх версій zod від 1.0 до 4.x. Сторінки відрізняються між версіями, і розбір бере ті, що відповідають
 вашим React Hook Form 7.93.0 і zod 4.6.7. Сервер `webdev-docs` тримає одну версію текстів, яку зняли під час збирання.
-Запускали ми приклад `zodResolver` зі сторінки `useForm`: його вивід стоїть у тому розділі. Твердження, біля яких
+Запускали ми приклади сторінки zod `Basic usage` і приклад `zodResolver` зі сторінки `useForm`: їхній вивід стоїть у
+відповідних розділах. Твердження, біля яких
 стоять слова «наш запуск», перевірено в React 19.3.1, Vitest 5.1.0 із середовищем jsdom; код, який дав кожен
 результат, стоїть у лекції або в цьому розборі. Документація й код React Hook Form і zod поширюються за ліцензією MIT,
-тому приклад наведено дослівно.
+тому приклади наведено дослівно.
 
 ## zod: `Basic usage`
 
@@ -35,6 +36,72 @@ schemas`, пояснюють, як описати дані схемою, пер�
 якщо дані не проходять, кидає `ZodError`. `.safeParse(data)` нічого не кидає, а повертає об'єкт `{ success: true, data
 }` або `{ success: false, error }`; тип результату — об'єднання, тож після перевірки `success` TypeScript знає, яке
 поле доступне. Для схем з асинхронними правилами є `.safeParseAsync()`.
+
+Сторінка закінчує розділ `Handling errors` методом `.validate()`: він повертає лише `true` або `false` і не будує
+помилки, тож на неправильних даних працює швидше за `.safeParse().success`.
+
+Ми запустили приклади сторінки. Схему `Player` і виклики взято зі сторінки, а `console.log` дописано, щоб побачити, що
+повертає кожен виклик.
+
+Файл `spa/src/lab/f3-d10/docs/player.ts`, запуск з теки `spa`: `node src/lab/f3-d10/docs/player.ts`:
+
+```ts
+// Приклади сторінки zod «Basic usage»: схема Player, parse, помилка parse, safeParse і validate. Схема й виклики
+// взято зі сторінки, а console.log дописано, щоб побачити, що повертає кожен виклик. Запуск з теки spa:
+//   node src/lab/f3-d10/docs/player.ts
+import * as z from "zod";
+
+const Player = z.object({
+  username: z.string(),
+  xp: z.number()
+});
+
+const input = { username: "billie", xp: 100 };
+const parsed = Player.parse(input);
+console.log("parse:", parsed, "| той самий об'єкт, що на вході:", parsed === input);
+
+try {
+  Player.parse({ username: 42, xp: "100" });
+} catch(error){
+  if(error instanceof z.ZodError){
+    console.log("parse кинув ZodError, issues:", error.issues);
+  }
+}
+
+const result = Player.safeParse({ username: 42, xp: "100" });
+console.log("safeParse: success", result.success, "| result.error — ZodError:", result.error instanceof z.ZodError);
+
+console.log("validate:", Player.validate({ username: "billie", xp: 100 }), Player.validate({ username: 42, xp: "100" }));
+```
+
+```text
+$ node src/lab/f3-d10/docs/player.ts
+parse: { username: 'billie', xp: 100 } | той самий об'єкт, що на вході: false
+parse кинув ZodError, issues: [
+  {
+    expected: 'string',
+    code: 'invalid_type',
+    path: [ 'username' ],
+    message: 'Invalid input: expected string, received number'
+  },
+  {
+    expected: 'number',
+    code: 'invalid_type',
+    path: [ 'xp' ],
+    message: 'Invalid input: expected number, received string'
+  }
+]
+safeParse: success false | result.error — ZodError: true
+validate: true false
+```
+
+- `parse` повернув ті самі поля, але не той самий об'єкт: перевірка `parsed === input` дала `false`. Це і є глибока
+  копія, про яку пише сторінка.
+- На неправильних даних `parse` кинув `ZodError`, і масив `issues` має дві проблеми, по одній на поле, з кодом
+  `invalid_type`, шляхом `path` і текстом `message`, як у коментарі на сторінці.
+- `safeParse` на тих самих даних нічого не кинув: `success` дорівнює `false`, а `result.error` — той самий клас
+  `ZodError`.
+- `validate` дав `true` і `false` без жодного об'єкта помилки.
 
 Розділ `Handling errors` показує, що всередині `ZodError`: масив `issues`, де кожна проблема має код, шлях до поля і
 текст. Розділ `Inferring types` показує `z.infer<typeof Player>` і додає, що в деяких схем тип на вході й на виході
