@@ -42,7 +42,9 @@
 |---|---|---|---|---|
 | 1 | Що потрапляє в збірку | змінні оточення і префікс `VITE_`; три збірки і пошук значень у них; весь об'єкт `import.meta.env`; `define` і `envPrefix`; файли `.env` і режими; куди класти ключ стороннього API | 25 хвилин | знайти значення змінної в зібраних файлах і пояснити, чому ключ стороннього API не можна класти у фронтенд |
 | 2 | XSS: текст, HTML і адреси | що таке XSS; екранування JSX; `dangerouslySetInnerHTML`; DOMPurify; адреси з даних і `safeUrl` | 20 хвилин | очистити HTML з даних і перевірити адресу перед `href` |
-| 3 | Токени і перевірка коду | access-токен і refresh-токен; дослід зі скриптом нападника в Chrome; захищений маршрут; перевірка коду пошуком; запитання за всю лекцію | 25 хвилин | вибрати місце для токена, пояснити, від чого воно захищає, і перевірити код пошуком |
+| 3 | Токени і перевірка коду | access-токен і refresh-токен; дослід зі скриптом нападника в Chrome; захищений маршрут; перевірка коду пошуком; запитання за всю лекцію | 30 хвилин | вибрати місце для токена, пояснити, від чого воно захищає, і перевірити код пошуком |
+
+**Разом на всю лекцію:** 75 хвилин.
 
 ## Частина 1 з 3. Що потрапляє в збірку
 
@@ -962,7 +964,101 @@ node src/lab/f5-d02/server.ts
 з'являлось у консолі. Перша адреса: рецензія без очищення, токен у `localStorage`. Друга: рецензія без очищення, токен
 у пам'яті. Третя: рецензія через DOMPurify, токен у пам'яті.
 
+Скрипт `chrome-xss.mjs` говорить із Chrome через протокол інструментів розробника, тобто через набір команд, якими
+програма керує браузером: очистити куки, відкрити адресу, прочитати консоль. Команди надсилає маленький клієнт
+`cdp.mjs`, той самий, що в лекції «Тести компонентів». Перед запуском мають працювати Chrome з відкритим протоколом,
+наприклад `google-chrome --headless=new --remote-debugging-port=9222` (інший порт передайте змінною `CDP_PORT`), і
+сервер дослідів `node src/lab/f5-d02/server.ts`.
+
+Файл `spa/src/lab/f5-d02/cdp.mjs`:
+
+```js
+// Мінімальний клієнт протоколу інструментів розробника Chrome для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+const port = process.env.CDP_PORT ?? '9222'
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openPage() {
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const target = await res.json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  // Відповідь на нашу команду має номер id, а подія браузера має назву method.
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg)
+      pending.delete(msg.id)
+    } else if (msg.method) listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const n = ++id
+      pending.set(n, resolve)
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // evaluate виконує рядок коду на сторінці й повертає результат.
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  // goto відкриває адресу й дає сторінці 800 мс, щоб завантажитися й відрендеритися.
+  const goto = async (url) => {
+    await send('Page.navigate', { url })
+    await sleep(800)
+  }
+  const close = async () => {
+    ws.close()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+  }
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Network.enable')
+  return { send, evaluate, goto, sleep, close, on: (f) => listeners.push(f) }
+}
+```
+
+Файл `spa/src/lab/f5-d02/chrome-xss.mjs`, запуск з теки `spa`: `node src/lab/f5-d02/chrome-xss.mjs http://127.0.0.1:5187 "/?html=raw&store=local" "/?html=raw" "/"`:
+
+```js
+// Сторінка книжки в справжньому Chrome: що бачить скрипт нападника, коли рецензія йде в сторінку без очищення або
+// через DOMPurify, і коли access-токен лежить у localStorage або лише в пам'яті. Перед запуском мають працювати Chrome з
+// відкритим протоколом інструментів розробника і сервер дослідів node src/lab/f5-d02/server.ts.
+// Виклик: node src/lab/f5-d02/chrome-xss.mjs http://127.0.0.1:5187 "/?html=raw&store=local" "/?html=raw" "/"
+import { openPage } from './cdp.mjs'
+
+const [base, ...paths] = process.argv.slice(2)
+for (const path of paths) {
+  const page = await openPage()
+  const lines = []
+  page.on((m) => {
+    if (m.method === 'Runtime.consoleAPICalled') lines.push(m.params.args.map((a) => (a.subtype === 'null' ? 'null' : a.value ?? a.description)).join(' '))
+    if (m.method === 'Runtime.exceptionThrown') lines.push('помилка: ' + m.params.exceptionDetails.exception?.description?.split('\n')[0])
+  })
+  // Кожен випадок з чистого аркуша: без кук і без localStorage попередньої сторінки.
+  await page.send('Network.clearBrowserCookies')
+  await page.send('Storage.clearDataForOrigin', { origin: base, storageTypes: 'local_storage' })
+  await page.goto(base + path)
+  await page.sleep(1500)
+  const dom = await page.evaluate(`JSON.stringify({ review: document.querySelector('.review')?.innerHTML, link: document.querySelector('article > a, article > span')?.outerHTML })`)
+  console.log(path)
+  const d = JSON.parse(dom)
+  console.log('  рецензія в DOM: ' + d.review)
+  console.log('  посилання: ' + d.link)
+  for (const l of lines) console.log('  консоль: ' + l)
+  if (!lines.length) console.log('  консоль: порожня')
+  await page.close()
+}
+process.exit(0)
+```
+
 ```text
+$ node src/lab/f5-d02/chrome-xss.mjs http://127.0.0.1:5187 "/?html=raw&store=local" "/?html=raw" "/"
 /?html=raw&store=local
   рецензія в DOM: <p>Перечитую <b>щороку</b>.</p><img src="x" onerror="import('/evil/steal.js')">
   посилання: <span>Сайт автора недоступний</span>
@@ -980,6 +1076,9 @@ node src/lab/f5-d02/server.ts
   посилання: <span>Сайт автора недоступний</span>
   консоль: порожня
 ```
+
+Номери токенів залежать від того, скільки токенів сервер уже видав з моменту свого старту: повторний запуск на щойно
+запущеному сервері дав `acc-1`, `acc-2` і `acc-4`, а все інше збіглося рядок у рядок.
 
 Перший випадок — найгірший. Скрипт нападника виконався, прочитав access-токен `acc-2` з `localStorage` і отримав ще
 один, `acc-3`, через `/api/refresh`. Куку `refresh` він не побачив, бо вона `HttpOnly`; бачив лише `theme`.
@@ -1077,8 +1176,12 @@ npx eslint src/lab/f5-d02
 відкритою консоллю: рядки «нападник: …» з'являться одразу після завантаження рецензії. Потім вкладка Application,
 розділ Local storage, покаже токен, а розділ Cookies покаже куку `refresh` з позначкою в колонці HttpOnly. Відкрийте
 `http://127.0.0.1:5187/` і переконайтесь, що консоль порожня. Щоб почати з чистого аркуша, у тій самій вкладці
-Application є кнопка «Clear site data». Команда `tsc` перевіряє весь `spa/src`, тож помилки з файлів інших днів у її
-виводі теж будуть.
+Application є кнопка «Clear site data». Ті самі три випадки без рук повторює скрипт `chrome-xss.mjs` з розділу «Що
+бачить скрипт нападника», поки працюють сервер і Chrome з відкритим протоколом.
+
+Команда `tsc` перевіряє типи всього `spa/src`, тож помилки з файлів інших днів у її виводі теж будуть: `--noEmit`
+просить лише перевірити, нічого не записуючи на диск, а `-p tsconfig.app.json` каже, яким файлом налаштувань
+користуватися. Команда `eslint` запускає лінтер, тобто програму, що шукає в коді типові помилки й порушення правил.
 
 ## Типові хибні уявлення
 
