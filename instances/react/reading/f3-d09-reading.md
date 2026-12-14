@@ -15,10 +15,11 @@
 Сервер `react-docs` знає React до 19.3. Він тримає дві редакції цих сторінок: для React 19.2 і новішу. У новішій
 перший аргумент `useActionState` названо `reducerAction`, а функцію запуску — `dispatchAction`; у редакції 19.2 вони
 звалися `fn` і `formAction`. Суть та сама, а розбір бере новішу редакцію, бо у вашому `spa` стоїть React 19.3.1.
-Запускали ми приклад `updateName` зі сторінки `useActionState`: його вивід стоїть у тому розділі. Твердження, біля
+Запускали ми два приклади: `updateName` зі сторінки `useActionState` і кнопку `Submit` зі сторінки `useFormStatus`.
+Їхній вивід стоїть у відповідних розділах. Твердження, біля
 яких стоять слова «наш запуск», перевірено в React 19.3.1, Vitest 5.1.0 із середовищем jsdom і в Chrome 158 без вікна;
 код, який дав кожен результат, стоїть у лекції або в цьому розборі. Тексти документації React поширюються за ліцензією
-CC-BY 4.0, а код прикладів — за ліцензією MIT, тому приклад наведено дослівно.
+CC-BY 4.0, а код прикладів — за ліцензією MIT, тому приклади наведено дослівно.
 
 ## React: `<form>`
 
@@ -216,6 +217,83 @@ React показує межу помилок. `My action cannot read form data` 
 дію або виконує перехід, запущений з `onSubmit`. `data` — FormData, яку форма надсилає, або `null`, якщо відправлення
 немає. `method` — `'get'` або `'post'`. `action` — функція з пропа `action` батьківської форми або `null`, якщо там
 адреса чи пропа немає.
+
+Перший приклад сторінки, розділ `Display a pending state with an action prop`, ми запустили без змін: кнопка `Submit`
+окремим компонентом усередині форми, а дія `submitForm` чекає секунду. Тест клацає кнопку і друкує її текст і стан до
+клацання, одразу після нього і після відповіді.
+
+Файл `spa/src/lab/f3-d09/docs/form-status/App.jsx`:
+
+```jsx
+import { useFormStatus } from "react-dom";
+import { submitForm } from "./actions.js";
+
+function Submit() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending}>
+      {pending ? "Submitting..." : "Submit"}
+    </button>
+  );
+}
+
+function Form({ action }) {
+  return (
+    <form action={action}>
+      <Submit />
+    </form>
+  );
+}
+
+export default function App() {
+  return <Form action={submitForm} />;
+}
+```
+
+Файл `spa/src/lab/f3-d09/docs/form-status/actions.js`:
+
+```js
+export async function submitForm(query) {
+    await new Promise((res) => setTimeout(res, 1000));
+}
+```
+
+Файл `spa/src/lab/f3-d09/docs/form-status/form-status.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d09/docs/form-status/form-status.test.jsx --reporter=verbose --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+// Приклад зі сторінки useFormStatus, розділ «Display a pending state with an action prop», без змін в App.jsx і
+// actions.js. Тест клацає кнопку і друкує її текст і стан одразу після клацання і після відповіді «сервера».
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { test } from 'vitest'
+import App from './App.jsx'
+
+test('Submit і pending', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const show = (when) =>
+    console.log(`${when}: кнопка «${screen.getByRole('button').textContent}», disabled ${screen.getByRole('button').disabled}`)
+  show('до клацання')
+  await user.click(screen.getByRole('button'))
+  show('одразу після клацання')
+  await screen.findByText('Submit', {}, { timeout: 2000 })
+  show('після відповіді')
+})
+```
+
+```text
+$ npx vitest run src/lab/f3-d09/docs/form-status/form-status.test.jsx --reporter=verbose --disable-console-intercept
+до клацання: кнопка «Submit», disabled false
+одразу після клацання: кнопка «Submitting...», disabled true
+після відповіді: кнопка «Submit», disabled false
+ ✓ src/lab/f3-d09/docs/form-status/form-status.test.jsx > Submit і pending
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+Одразу після клацання кнопка показала «Submitting...» і стала заблокованою, а через секунду, коли дія завершилася,
+повернулася до «Submit». Параметр `query` у `submitForm` дія не використовує: так стоїть на сторінці.
 
 Розділ `Caveats` ставить дві умови: хук викликають у компоненті, що рендериться всередині `<form>`, і він дає стан
 лише батьківської форми, а не форми, яку малює той самий компонент чи його діти. Розділ `Troubleshooting`,
