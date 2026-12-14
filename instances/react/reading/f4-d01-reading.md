@@ -12,9 +12,10 @@
 `renderToString` 10, `hydrateRoot` 20, сторінка Vite 10.
 
 Сервер `react-docs` тримає довідник React 19.3, сервер `vite-docs` — документацію Vite 8. Запускали ми приклад
-`Hydrating server-rendered HTML` зі сторінки `hydrateRoot`: його код і вивід стоять у розділі про цю сторінку.
+`Hydrating server-rendered HTML` зі сторінки `hydrateRoot` і приклад `Removing renderToString from the client code` зі
+сторінки `renderToString`: їхній код і вивід стоять у розділах про ці сторінки.
 Твердження, біля яких стоять слова «наш запуск», перевірено в React 19.3.1, Vite 8.3.6, Vitest 5.1.0 і Chrome 158 без
-вікна. Документація React поширюється за ліцензією CC BY 4.0, тому приклад наведено дослівно.
+вікна. Документація React поширюється за ліцензією CC BY 4.0, тому приклади наведено дослівно.
 
 ## React: `Server React DOM APIs`
 
@@ -67,6 +68,79 @@ contains a fallback`.
 Розділ `Alternatives` пропонує замінники. Для сервера — потокові функції з попереднього розділу. Для браузера, де
 `renderToString` іноді беруть, щоб отримати HTML іконки, — `createRoot` разом із `flushSync` і читання `innerHTML`:
 так у бандл не потрапляє код `react-dom/server`.
+
+Ми запустили обидва блоки цього підрозділу дослівно, кожен у своєму файлі. Компонента `MyIcon` сторінка не показує,
+тож іконка наша, а в обидва файли дописано перший рядок, що її імпортує. Кожен модуль друкує HTML іконки, щойно його
+імпортують, тож тест лише імпортує їх по черзі в jsdom, тобто так, як у браузері. `flushSync` з пакета `react-dom`
+змушує React виконати рендер одразу, а не трохи пізніше, тож рядком нижче `innerHTML` уже має іконку.
+
+Файл `spa/src/lab/f4-d01/docs/icon/MyIcon.jsx`:
+
+```jsx
+// Іконка для прикладу зі сторінки renderToString: на сторінці компонента MyIcon немає, тож він наш.
+export function MyIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="6" />
+    </svg>
+  );
+}
+```
+
+Файл `spa/src/lab/f4-d01/docs/icon/on-client-server-api.jsx`:
+
+```jsx
+import { MyIcon } from './MyIcon';
+// 🚩 Unnecessary: using renderToString on the client
+import { renderToString } from 'react-dom/server';
+
+const html = renderToString(<MyIcon />);
+console.log(html); // For example, "<svg>...</svg>"
+```
+
+Файл `spa/src/lab/f4-d01/docs/icon/on-client-create-root.jsx`:
+
+```jsx
+import { MyIcon } from './MyIcon';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+
+const div = document.createElement('div');
+const root = createRoot(div);
+flushSync(() => {
+  root.render(<MyIcon />);
+});
+console.log(div.innerHTML); // For example, "<svg>...</svg>"
+```
+
+Файл `spa/src/lab/f4-d01/docs/icon/icon.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f4-d01/docs/icon --reporter=verbose --disable-console-intercept`:
+
+```jsx
+// Обидва блоки з розділу «Removing renderToString from the client code» сторінки renderToString: кожен модуль
+// друкує HTML іконки, коли його імпортують. Тест імпортує їх по черзі в jsdom, тобто так, як у браузері.
+import { test } from "vitest";
+
+test("HTML іконки двома способами", async () => {
+  console.log("renderToString у браузері:");
+  await import("./on-client-server-api.jsx");
+  console.log("createRoot і flushSync:");
+  await import("./on-client-create-root.jsx");
+});
+```
+
+```text
+$ npx vitest run src/lab/f4-d01/docs/icon --reporter=verbose --disable-console-intercept
+renderToString у браузері:
+<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"></circle></svg>
+createRoot і flushSync:
+<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"></circle></svg>
+ ✓ src/lab/f4-d01/docs/icon/icon.test.jsx > HTML іконки двома способами
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+Обидва способи дали той самий рядок HTML. Різниця не в результаті, а в тому, що потрапить у бандл браузера: перший
+тягне за собою весь код серверного рендеру, другий обходиться тим, що застосунок і так має.
 
 Розділ `Troubleshooting` пояснює, що буде, коли компонент зупиняє рендер, наприклад завантажений через `lazy` або
 такий, що чекає даних. `renderToString` не чекає його: він знаходить найближчу межу `<Suspense>` і кладе в HTML її
@@ -194,9 +268,46 @@ renderToString:  <h1>Hello, world!</h1><button>You clicked me <!-- -->0<!-- --> 
 ```
 
 Рядки збіглися до символу, разом із коментарями `<!-- -->` навколо числа. Потім ми запустили `npx vite` у теці `spa`,
-відкрили сторінку `http://127.0.0.1:5173/src/lab/f4-d01/docs/hydrating/index.html` у Chrome і тричі клацнули кнопку:
+відкрили сторінку `http://127.0.0.1:5173/src/lab/f4-d01/docs/hydrating/index.html` у Chrome і тричі клацнули кнопку.
+Клацав скрипт `chrome-docs.mjs`: він говорить із Chrome через протокол інструментів розробника тим самим клієнтом
+`cdp.mjs`, що й скрипт лекції, і записує все, що за цей час написала консоль. Перед запуском мають працювати Chrome з
+відкритим протоколом і сервер розробки `npx vite`.
+
+Файл `spa/src/lab/f4-d01/docs/hydrating/chrome-docs.mjs`, запуск з теки `spa`: `node src/lab/f4-d01/docs/hydrating/chrome-docs.mjs`:
+
+```js
+// Приклад hydrateRoot з документації в справжньому Chrome: три клацання кнопки і все, що за цей час написала консоль.
+// Перед запуском мають працювати Chrome з відкритим протоколом інструментів розробника і сервер розробки `npx vite`.
+import { openPage } from '../../cdp.mjs'
+
+const page = await openPage()
+const logs = []
+page.on((m) => {
+  if (m.method === 'Runtime.consoleAPICalled') {
+    const a = m.params.args.map((x) => x.value ?? x.description ?? '').join(' ')
+    if (!/\[vite\]|React DevTools/.test(a)) logs.push(`console.${m.params.type}: ${a.split('\n')[0]}`)
+  }
+  if (m.method === 'Runtime.exceptionThrown') logs.push('помилка: ' + m.params.exceptionDetails.exception?.description?.split('\n')[0])
+})
+await page.send('Log.enable')
+page.on((m) => {
+  if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') logs.push('журнал: ' + m.params.entry.text.split('\n')[0])
+})
+await page.goto('http://127.0.0.1:5173/src/lab/f4-d01/docs/hydrating/index.html')
+await page.sleep(2000)
+for (let i = 0; i < 3; i++) {
+  const [x, y] = await page.evaluate(`(() => { const r = document.querySelector('button').getBoundingClientRect(); return [r.x + 5, r.y + 5] })()`)
+  for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
+  await page.sleep(150)
+}
+console.log('кнопка після трьох клацань: ' + (await page.evaluate(`document.querySelector('button').textContent`)))
+console.log('консоль: ' + (logs.length ? logs.join('; ') : 'без попереджень і помилок'))
+await page.close()
+process.exit(0)
+```
 
 ```text
+$ node src/lab/f4-d01/docs/hydrating/chrome-docs.mjs
 кнопка після трьох клацань: You clicked me 3 times
 консоль: без попереджень і помилок
 ```
