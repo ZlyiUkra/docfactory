@@ -16,10 +16,11 @@ Kraken відкривайте, лише якщо Binance не відповіда
 
 Сервери документації `mdn-docs`, `webstandards-docs`, `binance-spot-docs` і `kraken-spot-docs` тримають по одній
 версії текстів, яку зняли під час збирання, а `react-docs` знає React до 19.3. Приклади коду на сторінках ми не
-запускали, крім прикладу зі сторінки MDN `WebSocket`: його вивід стоїть у тому розділі. Твердження, біля яких стоять
+запускали, крім двох: прикладу зі сторінки MDN `WebSocket` і двох варіантів компонента `ChatRoom` з глави
+`Synchronizing with Effects`. Їхній вивід стоїть у відповідних розділах. Твердження, біля яких стоять
 слова «наш запуск», перевірено в Node 24.22.0 і в Chrome 158 без вікна; код, який дав кожен результат, і справжній
 вивід стоять у лекції. Тексти MDN поширюються за ліцензією CC-BY-SA, а приклади коду MDN за ліцензією CC0, тобто як
-суспільне надбання, тому приклад наведено дослівно.
+суспільне надбання. Код прикладів react.dev поширюється за ліцензією CC BY 4.0. Тому приклади наведено дослівно.
 
 ## MDN: `WebSocket`
 
@@ -197,6 +198,103 @@ Message from server  сервер отримав текст «Hello Server!»
 повернути з ефекту функцію прибирання, яка викликає `disconnect()`. Тоді консоль показує «Connecting...»,
 «Disconnected.», «Connecting...». Далі глава пояснює, що React викликає прибирання щоразу перед повторним запуском
 ефекту і востаннє, коли компонент зникає. Саме так поводилися з'єднання в досліді лекції «З'єднання в ефекті».
+
+Ми запустили обидва варіанти глави. На сторінці кожен компонент лежить у файлі `App.js`, а `createConnection` у
+файлі `chat.js`. У нашій теці варіанти лежать поруч, тому файли компонентів названо за тим, чим вони відрізняються.
+Код компонентів і `chat.js` взято зі сторінки дослівно. Тест показує кожен компонент у `<StrictMode>`, як це робить
+пісочниця на react.dev, а потім прибирає його зі сторінки, ніби людина пішла на інший екран.
+
+Файл `spa/src/lab/f3-d06/docs/chat/chat.js`:
+
+```js
+export function createConnection() {
+  // A real implementation would actually connect to the server
+  return {
+    connect() {
+      console.log('✅ Connecting...');
+    },
+    disconnect() {
+      console.log('❌ Disconnected.');
+    }
+  };
+}
+```
+
+Файл `spa/src/lab/f3-d06/docs/chat/NoCleanup.jsx`:
+
+```jsx
+import { useEffect } from 'react';
+import { createConnection } from './chat.js';
+
+export default function ChatRoom() {
+  useEffect(() => {
+    const connection = createConnection();
+    connection.connect();
+  }, []);
+  return <h1>Welcome to the chat!</h1>;
+}
+```
+
+Файл `spa/src/lab/f3-d06/docs/chat/WithCleanup.jsx`:
+
+```jsx
+import { useState, useEffect } from 'react';
+import { createConnection } from './chat.js';
+
+export default function ChatRoom() {
+  useEffect(() => {
+    const connection = createConnection();
+    connection.connect();
+    return () => connection.disconnect();
+  }, []);
+  return <h1>Welcome to the chat!</h1>;
+}
+```
+
+Файл `spa/src/lab/f3-d06/docs/chat/chat.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d06/docs/chat/chat.test.jsx --reporter=verbose --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+// Два приклади ChatRoom з глави «Synchronizing with Effects», крок 3: без прибирання і з прибиранням. Кожен
+// показуємо в StrictMode, як у пісочниці react.dev, а потім прибираємо зі сторінки, ніби людина пішла на іншу.
+import { render } from '@testing-library/react'
+import { StrictMode } from 'react'
+import { test } from 'vitest'
+import NoCleanup from './NoCleanup.jsx'
+import WithCleanup from './WithCleanup.jsx'
+
+for (const [title, ChatRoom] of [['без прибирання', NoCleanup], ['з прибиранням', WithCleanup]]) {
+  test(title, () => {
+    console.log(`${title}: показали компонент`)
+    const view = render(<StrictMode><ChatRoom /></StrictMode>)
+    console.log(`${title}: компонент зник`)
+    view.unmount()
+  })
+}
+```
+
+```text
+$ npx vitest run src/lab/f3-d06/docs/chat/chat.test.jsx --reporter=verbose --disable-console-intercept
+без прибирання: показали компонент
+✅ Connecting...
+✅ Connecting...
+без прибирання: компонент зник
+з прибиранням: показали компонент
+✅ Connecting...
+❌ Disconnected.
+✅ Connecting...
+з прибиранням: компонент зник
+❌ Disconnected.
+ ✓ src/lab/f3-d06/docs/chat/chat.test.jsx > без прибирання
+ ✓ src/lab/f3-d06/docs/chat/chat.test.jsx > з прибиранням
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+```
+
+Без прибирання `<StrictMode>` запустив ефект двічі, і вийшло два рядки «✅ Connecting...». Коли компонент зник, нічого
+не надрукувалося: обидва «з'єднання» лишилися відкритими. З прибиранням вийшло три рядки, які обіцяє глава:
+«✅ Connecting...», «❌ Disconnected.», «✅ Connecting...». Коли компонент зник, прибирання закрило останнє з'єднання.
+Імпорт `useState` у другому варіанті сторінки не використано, але він нічого не ламає.
 
 ### `How to handle the Effect firing twice in development?`
 
