@@ -43,9 +43,9 @@
 |---|---|---|---|---|
 | 1 | Підроблений сервер MSW | чому не справжній сервер; MSW 3 і його імпорти; обробник; сервер і три кроки; чотири стани каталогу | 20 хвилин | провести екран через завантаження, успіх, помилку сервера, обрив мережі й повтор без справжнього сервера |
 | 2 | Кеш між тестами і запити без обробника | один `QueryClient` на всі тести; повтори за замовчуванням; `onUnhandledFrame`; `findBy`, `waitFor` і зникнення; `createRoutesStub` | 15 хвилин | дати кожному тесту свій кеш без повторів і помітити забутий обробник |
-| 3 | WebSocket і фальшиві таймери | підроблений `WebSocket`; `vi.useFakeTimers`; обрив, пауза, нове з'єднання; MSW `ws`; фальшиві таймери і `findBy`; запитання за всю лекцію | 25 хвилин | перевірити перепідключення стора за мілісекунди і не повісити тест фальшивими таймерами |
+| 3 | WebSocket і фальшиві таймери | підроблений `WebSocket`; `vi.useFakeTimers`; обрив, пауза, нове з'єднання; MSW `ws`; фальшиві таймери і `findBy`; запитання за всю лекцію | 30 хвилин | перевірити перепідключення стора за мілісекунди і не повісити тест фальшивими таймерами |
 
-**Разом на всю лекцію:** 60 хвилин.
+**Разом на всю лекцію:** 65 хвилин.
 
 ## Частина 1 з 3. Підроблений сервер MSW
 
@@ -72,7 +72,8 @@
 
 ## MSW 3 і що в ньому змінилося
 
-MSW ставлять як залежність розробки:
+MSW ставлять як залежність розробки, тобто як пакет, потрібний лише для розробки й тестів: у зібраний застосунок він
+не потрапляє. Саме це означає прапорець `--save-dev`:
 
 Команди для термінала, з теки `spa`:
 
@@ -236,6 +237,9 @@ export function renderWithClient(ui: ReactElement) {
 }
 ```
 
+Тип `ReactElement` — це JSX-елемент на кшталт `<Catalog />`. Функція повертає клієнта разом з усім, що повернув
+`render`: запис `...render(...)` перекладає поля того об'єкта в новий об'єкт поруч із `client`.
+
 ## Дослід: чотири стани каталогу
 
 Чотири тести проводять екран через усі стани. Перший перевіряє завантаження й успіх. Другий підміняє відповідь на 500.
@@ -306,6 +310,9 @@ $ npx vitest run src/lab/f3-d13/catalog.test.tsx --reporter=verbose --disable-co
  Test Files  1 passed (1)
       Tests  4 passed (4)
 ```
+
+У першому й останньому тесті стоїть `within(list)`: він обмежує пошук одним елементом, тож `getAllByRole("listitem")`
+шукає пункти лише всередині списку.
 
 Розберемо кожен тест.
 
@@ -391,7 +398,9 @@ $ npx vitest run src/lab/f3-d13/catalog.test.tsx --reporter=verbose --disable-co
 `QueryClient` тримає кеш запитів. У застосунку він один на всю сторінку, і це правильно: усі екрани бачать ті самі
 дані. У тестах така сама будова шкодить. Дослід бере ті самі тести, що й у першій частині, але з одним клієнтом на
 весь файл і з налаштуваннями за замовчуванням. Слухач `server.events.on("request:start", ...)` рахує запити, які
-дійшли до MSW.
+дійшли до MSW. У третьому тесті `findByRole` отримує третім аргументом `{ timeout: 10_000 }`, тобто чекає до 10
+секунд, а сам тест має останнім аргументом `test` число `15_000`, тобто дозвіл тривати до 15 секунд. Риска в `10_000`
+лише розділяє розряди числа для читача.
 
 Файл `spa/src/lab/f3-d13/shared-client.test.tsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d13/shared-client.test.tsx --reporter=verbose --disable-console-intercept`:
 
@@ -535,7 +544,7 @@ test('onUnhandledFrame: "error"', async () => {
 ```
 
 ```text
-$ npx vitest run src/lab/f3-d13/unhandled.test.tsx --reporter=verbose --disable-console-intercept
+$ npx vitest run src/lab/f3-d13/unhandled.test.ts --reporter=verbose --disable-console-intercept
 адреса сторінки в jsdom: http://localhost:3000/
 fetch: помилка: fetch failed
 console.warn: [
@@ -707,6 +716,10 @@ export function createLiveReaders(url: string) {
 }
 ```
 
+Тип `Status` має три варіанти, і поле `kind` каже, який саме; лише варіант `reconnecting` має ще поле `inMs`.
+`listeners` — множина `Set` функцій-слухачів, у якій кожна функція лежить один раз. Запис `2 ** attempt` означає 2 у
+степені `attempt`.
+
 ## Підроблений WebSocket
 
 Клас нижче має ті самі методи, які кличе стор, і три методи для тесту: `serverOpen`, `serverSend` і `serverDrop`.
@@ -746,6 +759,11 @@ export class FakeWebSocket extends EventTarget {
 }
 ```
 
+Клас успадковує `EventTarget`, тобто вбудований клас, що вміє тримати слухачів подій і надсилати їм події. Тому
+`addEventListener` у сторі працює з ним так само, як зі справжнім з'єднанням. `super()` запускає конструктор
+`EventTarget`. `static created` — поле самого класу, спільне для всіх з'єднань, а `readonly` забороняє змінювати `url`
+після створення. `Event`, `MessageEvent` і `CloseEvent` — ті самі класи подій, які надсилає справжній `WebSocket`.
+
 Тест ставить цей клас замість глобального `WebSocket` викликом `vi.stubGlobal("WebSocket", FakeWebSocket)`, а після
 тесту повертає справжній викликом `vi.unstubAllGlobals()`.
 
@@ -767,7 +785,8 @@ export class FakeWebSocket extends EventTarget {
 
 Тест створює стор, відкриває з'єднання, надсилає «17 читачів», обриває з'єднання і прокручує фальшивий час: спершу на
 999 мс, потім ще на 1 мс. Потім обриває друге з'єднання і прокручує 2000 мс. Справжній час тест міряє функцією
-`performance.now`, збереженою до підміни, а фальшивий — тією, яку підмінив Vitest.
+`performance.now`, збереженою до підміни, а фальшивий — тією, яку підмінив Vitest. Метод `bind` у
+рядку з `realNow` прив'язує функцію до об'єкта `performance`, щоб її можна було викликати окремо, як `realNow()`.
 
 Файл `spa/src/lab/f3-d13/reconnect.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f3-d13/reconnect.test.ts --reporter=verbose --disable-console-intercept`:
 
@@ -820,7 +839,7 @@ test("обрив 1006, пауза, нове з'єднання", () => {
 ```
 
 ```text
-$ npx vitest run src/lab/f3-d13/reconnect.test.tsx --reporter=verbose --disable-console-intercept
+$ npx vitest run src/lab/f3-d13/reconnect.test.ts --reporter=verbose --disable-console-intercept
 стан: open | читачів: 17
 після обриву: {"kind":"reconnecting","inMs":1000} | з'єднань: 1
 через 999 мс фальшивого часу з'єднань: 1
@@ -903,7 +922,7 @@ test("асинхронне vi.advanceTimersByTimeAsync", async () => {
 ```
 
 ```text
-$ npx vitest run src/lab/f3-d13/reconnect-msw.test.tsx --reporter=verbose --disable-console-intercept
+$ npx vitest run src/lab/f3-d13/reconnect-msw.test.ts --reporter=verbose --disable-console-intercept
 синхронно, через 1000 мс: connecting | з'єднань, які побачив MSW: 0
 після першого з'єднання: {"kind":"reconnecting","inMs":1000} | з'єднань: 1
 через 1000 мс: open | читачів: 12 | з'єднань: 2
@@ -992,6 +1011,9 @@ $ npx vitest run src/lab/f3-d13/timers-and-findby.test.tsx --reporter=verbose --
       Tests  2 passed (2)
 ```
 
+Перший тест чекає через `Promise.race`: вона повертає результат тієї з переданих обіцянок, яка завершиться першою.
+Тут змагаються `findByRole` і справжній таймер на 2 секунди.
+
 `findByRole` не повернувся за дві секунди справжнього часу і не повернувся б ніколи: таймер нагадування не спрацює,
 поки ніхто не прокрутить фальшивий час, а `findByRole` нічого не прокручує. Без нашого обмеження тест упав би лише
 тоді, коли Vitest зупинив би його за своїм обмеженням часу, і повідомлення не підказало б причини.
@@ -1012,15 +1034,21 @@ user-event, сторінка `user-event: Options` описує параметр
 
 ```bash
 npm install --save-dev msw
-npx vitest run src/lab/f3-d13 --reporter=verbose --disable-console-intercept
+npx vitest run src/lab/f3-d13 --exclude 'src/lab/f3-d13/docs/**' --reporter=verbose --disable-console-intercept
 npx tsc --noEmit -p tsconfig.app.json
 npx eslint src/lab/f3-d13
 ```
 
 Перша команда ставить MSW. Друга запускає всі досліди лекції; тест із трьома повторами йде близько 7 секунд, а тест із
-`findBy` під фальшивими таймерами 2 секунди, і це очікувано. Третя перевіряє типи всього `spa/src`. Вона надрукує
-помилку у файлі `src/lab/f3-d13/docs/quick-start/vitest.config.ts`: це дослівний приклад зі сторінки MSW `Quick
-start`, і розбір читання пояснює, що з ним не так. Четверта запускає лінтер для теки дослідів.
+`findBy` під фальшивими таймерами 2 секунди, і це очікувано. Прапорець `--exclude` прибирає з цього запуску теку
+`docs` з прикладами документації: їх запускає розбір читання своїми командами, бо одному потрібен власний конфіг, а
+іншим глобальні функції Vitest.
+
+Третя команда перевіряє типи всього `spa/src`. Прапорець `--noEmit` просить лише перевірити, нічого не записуючи на
+диск, а `-p tsconfig.app.json` каже, яким файлом налаштувань користуватися. Вона надрукує помилку у файлі
+`src/lab/f3-d13/docs/quick-start/vitest.config.ts`: це дослівний приклад зі сторінки MSW `Quick start`, і розбір
+читання пояснює, що з ним не так. Четверта запускає ESLint, тобто лінтер: програму, що шукає в коді типові помилки й
+порушення правил.
 
 ## Типові хибні уявлення
 

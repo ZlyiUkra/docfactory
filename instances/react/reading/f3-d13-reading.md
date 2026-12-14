@@ -20,10 +20,11 @@ Disappearance`.
 питайте сервер з `version "3"`, а сторінки читайте в розділі документації для версії 3. Сервер `tanstack-query-docs`
 тримає сторінку `Testing` до версії 5.103.3, у вашому `spa` 5.108.4; сторінка від цього не змінюється. Сервер
 `react-router-docs` тримає документацію до 8.4.0, у вашому `spa` 8.5.3. Сервер `vitest-docs` тримає Vitest до 5.0.3, у
-вашому `spa` 5.1.0. Запускали ми приклад зі сторінки MSW `Quick start`: його вивід стоїть у першому розділі.
+вашому `spa` 5.1.0. Запускали ми приклади зі сторінки MSW `Quick start` і з посібника React Router `Testing`: їхній
+вивід стоїть у тих розділах.
 Твердження, біля яких стоять слова «наш запуск», перевірено в Vitest 5.1.0 із середовищем jsdom 31.0.0 і MSW 3.0.10;
-код, який дав кожен результат, стоїть у лекції або в цьому розборі. Документація MSW поширюється за ліцензією MIT,
-тому приклад наведено дослівно.
+код, який дав кожен результат, стоїть у лекції або в цьому розборі. Документація MSW і React Router поширюється за
+ліцензією MIT, тому приклади наведено дослівно.
 
 ## MSW: `Quick start`
 
@@ -91,7 +92,7 @@ export default defineConfig({
 })
 ```
 
-Файл `spa/src/lab/f3-d13/docs/quick-start/user.test.ts`, запуск з теки `spa`: `npx vitest run src/lab/f3-d13/docs/quick-start/user.test.ts --reporter=verbose --disable-console-intercept`:
+Файл `spa/src/lab/f3-d13/docs/quick-start/user.test.ts`:
 
 ```ts
 // Наш тест до прикладу зі сторінки MSW Quick start: запит, який має перехопити обробник.
@@ -132,7 +133,9 @@ If this is a long-running test, pass a timeout value as the last argument or con
 Тест не отримав відповіді за 5 секунд. Причина в конфігу. Під прикладом сторінка пише: переконайтеся, що
 `vitest.setup.ts` стоїть у масиві `test.setupFiles`. А в самому прикладі `setupFiles` стоїть на верхньому рівні, поза
 `test`. Там Vitest його не шукає, тож файл налаштувань не виконався, `server.listen()` ніхто не викликав, і запит
-пішов у справжню мережу на `api.example.com`.
+пішов у справжню мережу на `api.example.com`. Як саме впаде такий запит, залежить від мережі. У запуску вище
+з'єднання зависло, і Vitest зупинив тест через 5 секунд. Повторний запуск у середовищі без доступу до інтернету впав
+одразу з `→ fetch failed`. Обидва результати означають одне: запит пішов у справжню мережу.
 
 TypeScript помічає це сам. Команда `npx tsc --noEmit -p tsconfig.app.json` з теки `spa` друкує для цього файла:
 
@@ -290,8 +293,175 @@ DNS, вичерпаний час з'єднання, клієнта без мер
 Читаючи приклад, зверніть увагу на три речі, які ви вже вмієте помітити. У коді компонента `Form` використано без
 імпорту з `react-router`. Клацання `userEvent.click(...)` стоїть без `await` і без `setup()`, а вчорашня лекція
 показала, що дії user-event треба чекати. І `findByText` загорнуто ще в `waitFor`, хоча `findBy` сам уже є `getBy`
-разом із `waitFor`. Тож приклад показує ідею `createRoutesStub`, а писати тест варто так, як у практиці: `await
-user.click` і просто `await screen.findByText`.
+разом із `waitFor`.
+
+Ми запустили обидва файли посібника дослівно. Сервер `react-router-docs` має посібник версії 8.4.0. На сторінці файли
+мають розширення `.tsx`, а ми дали їм `.jsx`: типів у коді немає, а TypeScript вашого `spa` файлів `.jsx` не
+перевіряє, тож нові помилки типів від чужого коду не змішаються з вашими. Тест кличе `test` без імпорту, тому запуск
+іде з прапорцем `--globals`. Повний вивід першого запуску довгий: React друкує стек помилки, а Testing Library весь
+документ. Команда тому пропускає вивід через `grep` і лишає лише рядки з причиною й підсумком.
+
+Файл `spa/src/lab/f3-d13/docs/routes-stub/LoginForm.jsx`:
+
+```jsx
+import { useActionData } from "react-router";
+
+export function LoginForm() {
+  const actionData = useActionData();
+  const errors = actionData?.errors;
+  return (
+    <Form method="post">
+      <label>
+        <input type="text" name="username" />
+        {errors?.username && <div>{errors.username}</div>}
+      </label>
+
+      <label>
+        <input type="password" name="password" />
+        {errors?.password && <div>{errors.password}</div>}
+      </label>
+
+      <button type="submit">Login</button>
+    </Form>
+  );
+}
+```
+
+Файл `spa/src/lab/f3-d13/docs/routes-stub/login.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d13/docs/routes-stub/login.test.jsx --globals --reporter=verbose 2>&1 | grep -E '^React Router caught|^ ×|^   →|Test Files|Tests  '`:
+
+```jsx
+import { createRoutesStub } from "react-router";
+import {
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { LoginForm } from "./LoginForm";
+
+test("LoginForm renders error messages", async () => {
+  const USER_MESSAGE = "Username is required";
+  const PASSWORD_MESSAGE = "Password is required";
+
+  const Stub = createRoutesStub([
+    {
+      path: "/login",
+      Component: LoginForm,
+      action() {
+        return {
+          errors: {
+            username: USER_MESSAGE,
+            password: PASSWORD_MESSAGE,
+          },
+        };
+      },
+    },
+  ]);
+
+  // render the app stub at "/login"
+  render(<Stub initialEntries={["/login"]} />);
+
+  // simulate interactions
+  userEvent.click(screen.getByText("Login"));
+  await waitFor(() => screen.findByText(USER_MESSAGE));
+  await waitFor(() => screen.findByText(PASSWORD_MESSAGE));
+});
+```
+
+```text
+$ npx vitest run src/lab/f3-d13/docs/routes-stub/login.test.jsx --globals --reporter=verbose 2>&1 | grep -E '^React Router caught|^ ×|^   →|Test Files|Tests  '
+React Router caught the following error during render ReferenceError: Form is not defined
+ × src/lab/f3-d13/docs/routes-stub/login.test.jsx > LoginForm renders error messages
+   → Unable to find an element with the text: Login. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+```
+
+Компонент упав на першому ж рендері: `Form is not defined`. Помилку зловив запасний обробник помилок React Router, і
+замість форми на сторінці з'явилося «Unexpected Application Error!». Тест шукав кнопку з текстом «Login» і не знайшов
+її. Ми додали `Form` у рядок імпорту і більше нічого не міняли:
+
+Файл `spa/src/lab/f3-d13/docs/routes-stub/LoginFormFixed.jsx`:
+
+```jsx
+// LoginForm зі сторінки React Router Testing, лише в рядок імпорту додано Form.
+import { Form, useActionData } from "react-router";
+
+export function LoginForm() {
+  const actionData = useActionData();
+  const errors = actionData?.errors;
+  return (
+    <Form method="post">
+      <label>
+        <input type="text" name="username" />
+        {errors?.username && <div>{errors.username}</div>}
+      </label>
+
+      <label>
+        <input type="password" name="password" />
+        {errors?.password && <div>{errors.password}</div>}
+      </label>
+
+      <button type="submit">Login</button>
+    </Form>
+  );
+}
+```
+
+Файл `spa/src/lab/f3-d13/docs/routes-stub/login-fixed.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d13/docs/routes-stub/login-fixed.test.jsx --globals --reporter=verbose`:
+
+```jsx
+// Той самий тест зі сторінки React Router Testing, лише імпорт веде до LoginFormFixed.jsx.
+import { createRoutesStub } from "react-router";
+import {
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { LoginForm } from "./LoginFormFixed";
+
+test("LoginForm renders error messages", async () => {
+  const USER_MESSAGE = "Username is required";
+  const PASSWORD_MESSAGE = "Password is required";
+
+  const Stub = createRoutesStub([
+    {
+      path: "/login",
+      Component: LoginForm,
+      action() {
+        return {
+          errors: {
+            username: USER_MESSAGE,
+            password: PASSWORD_MESSAGE,
+          },
+        };
+      },
+    },
+  ]);
+
+  // render the app stub at "/login"
+  render(<Stub initialEntries={["/login"]} />);
+
+  // simulate interactions
+  userEvent.click(screen.getByText("Login"));
+  await waitFor(() => screen.findByText(USER_MESSAGE));
+  await waitFor(() => screen.findByText(PASSWORD_MESSAGE));
+});
+```
+
+```text
+$ npx vitest run src/lab/f3-d13/docs/routes-stub/login-fixed.test.jsx --globals --reporter=verbose
+ ✓ src/lab/f3-d13/docs/routes-stub/login-fixed.test.jsx > LoginForm renders error messages
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+З імпортом тест пройшов. Отже, справжня помилка в прикладі одна, а два інші зауваження стосуються стилю. Клацання без
+`await` тут не зашкодило, бо наступний рядок однаково чекає тексту помилки. Але якби після клацання стояла перевірка
+без очікування, вона побачила б екран до клацання. `waitFor` навколо `findByText` теж нічого не ламає, лише чекає
+двічі. Тож приклад показує ідею `createRoutesStub`, а писати тест варто так, як у практиці: `await user.click` і
+просто `await screen.findByText`.
 
 **Навіщо це вам.** Екрани з лоадерами з днів «Лоадер плюс кеш» і «Лоадери й дії маршруту» тестують саме так, а лоадер,
 що робить справжній `fetch`, перехопить MSW.
@@ -407,8 +577,9 @@ does not exist in type».
 
 <details><summary>Відповідь</summary>
 
-Імпортувати `Form` з `react-router`, створити `user` через `userEvent.setup()` і чекати клацання через `await`, а
-замість `waitFor(() => screen.findByText(...))` писати просто `await screen.findByText(...)`.
+Імпортувати `Form` з `react-router`: без цього компонент падає з `Form is not defined`, як показав наш запуск. Інше —
+стиль: створити `user` через `userEvent.setup()` і чекати клацання через `await`, а замість `waitFor(() =>
+screen.findByText(...))` писати просто `await screen.findByText(...)`.
 
 </details>
 
