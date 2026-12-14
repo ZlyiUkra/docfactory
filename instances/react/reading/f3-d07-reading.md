@@ -17,12 +17,12 @@ Visibility API`, кажуть, чому стан мережі лише підк�
 
 Сервер `react-docs` знає React до 19.3, сервер `partysocket-docs` тримає код partysocket 1.3.0, а сервери `mdn-docs` і
 `kraken-spot-docs` тримають по одній версії текстів, яку зняли під час збирання. Стаття «Exponential Backoff And
-Jitter» у блозі AWS Architecture, яку радить план, у документацію примірників не входить: її розбір нижче переказує
-лише формулу, якою користується лекція. Приклади коду на сторінках ми не запускали, крім прикладу `todosStore` зі
-сторінки `useSyncExternalStore`: його вивід стоїть у тому розділі. Твердження, біля яких стоять слова «наш запуск»,
-перевірено в React 19.3.1, Vitest 5.1.0 із середовищем jsdom і в Chrome 158 без вікна; код, який дав кожен результат,
-стоїть у лекції або в практиці. Тексти документації React поширюються за ліцензією CC-BY 4.0, а код прикладів — за
-ліцензією MIT, тому приклад наведено дослівно.
+Jitter» у блозі AWS Architecture, яку радить план, у документацію, яку тримають сервери плану, не входить: її розбір
+нижче переказує лише формулу, якою користується лекція. Приклади коду на сторінках ми не запускали, крім двох
+прикладів зі сторінки `useSyncExternalStore`, `todosStore` і `useOnlineStatus`: їхній вивід стоїть у відповідних
+розділах. Твердження, біля яких стоять слова «наш запуск», перевірено в React 19.3.1, Vitest 5.1.0 із середовищем
+jsdom і в Chrome 158 без вікна; код, який дав кожен результат, стоїть у лекції або в практиці. Тексти документації
+React поширюються за ліцензією CC-BY 4.0, а код прикладів — за ліцензією MIT, тому приклади наведено дослівно.
 
 ## React: `useSyncExternalStore`
 
@@ -169,6 +169,116 @@ getSnapshot двічі поспіль — той самий масив: true
 поза компонентом. Третій розділ виносить цей виклик у власний хук `useOnlineStatus` і показує два компоненти, які ним
 користуються. Ваші хуки `usePrice` і `useConnectionStatus` побудовано так само.
 
+Ми запустили і цей приклад. Хук `useOnlineStatus` і компонент `App` взято з розділу `Extracting the logic to a custom
+Hook` дослівно. У jsdom мережі немає, а `navigator.onLine` там завжди `true`. Тому тест сам задає значення
+`navigator.onLine` функцією `Object.defineProperty` і сам надсилає вікну подію `offline` чи `online`, як це зробив би
+браузер.
+
+Файл `spa/src/lab/f3-d07/docs/online/useOnlineStatus.js`:
+
+```js
+import { useSyncExternalStore } from 'react';
+
+export function useOnlineStatus() {
+  const isOnline = useSyncExternalStore(subscribe, getSnapshot);
+  return isOnline;
+}
+
+function getSnapshot() {
+  return navigator.onLine;
+}
+
+function subscribe(callback) {
+  window.addEventListener('online', callback);
+  window.addEventListener('offline', callback);
+  return () => {
+    window.removeEventListener('online', callback);
+    window.removeEventListener('offline', callback);
+  };
+}
+```
+
+Файл `spa/src/lab/f3-d07/docs/online/App.jsx`:
+
+```jsx
+import { useOnlineStatus } from './useOnlineStatus.js';
+
+function StatusBar() {
+  const isOnline = useOnlineStatus();
+  return <h1>{isOnline ? '✅ Online' : '❌ Disconnected'}</h1>;
+}
+
+function SaveButton() {
+  const isOnline = useOnlineStatus();
+
+  function handleSaveClick() {
+    console.log('✅ Progress saved');
+  }
+
+  return (
+    <button disabled={!isOnline} onClick={handleSaveClick}>
+      {isOnline ? 'Save progress' : 'Reconnecting...'}
+    </button>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <SaveButton />
+      <StatusBar />
+    </>
+  );
+}
+```
+
+Файл `spa/src/lab/f3-d07/docs/online/online.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d07/docs/online/online.test.jsx --reporter=verbose --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+// Приклад зі сторінки useSyncExternalStore, розділ «Extracting the logic to a custom Hook»: два компоненти читають
+// navigator.onLine через власний хук useOnlineStatus. У jsdom мережі немає, тому тест сам задає значення
+// navigator.onLine і сам надсилає вікну подію offline чи online, як це зробив би браузер.
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { test } from 'vitest'
+import App from './App.jsx'
+
+let online = true
+Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => online })
+
+test('useOnlineStatus', () => {
+  render(<App />)
+  const shown = () => {
+    const button = screen.getByRole('button')
+    return `заголовок «${screen.getByRole('heading').textContent}», кнопка «${button.textContent}», disabled ${button.disabled}`
+  }
+  console.log(`спочатку: ${shown()}`)
+  fireEvent.click(screen.getByRole('button'))
+  for (const [value, event] of [[false, 'offline'], [true, 'online']]) {
+    act(() => {
+      online = value
+      window.dispatchEvent(new Event(event))
+    })
+    console.log(`після події ${event}: ${shown()}`)
+  }
+})
+```
+
+```text
+$ npx vitest run src/lab/f3-d07/docs/online/online.test.jsx --reporter=verbose --disable-console-intercept
+спочатку: заголовок «✅ Online», кнопка «Save progress», disabled false
+✅ Progress saved
+після події offline: заголовок «❌ Disconnected», кнопка «Reconnecting...», disabled true
+після події online: заголовок «✅ Online», кнопка «Save progress», disabled false
+ ✓ src/lab/f3-d07/docs/online/online.test.jsx > useOnlineStatus
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+Обидва компоненти, і кнопка, і заголовок, змінилися після кожної події: кожен викликав хук, і хук підписав обидва на
+ті самі події вікна. Поки мережа «є», клацання кнопки друкує «✅ Progress saved». Після події `offline` кнопка стала
+вимкненою з написом «Reconnecting...», а після `online` повернулася.
+
 ### Troubleshooting
 
 Розділ `I'm getting an error: "The result of getSnapshot should be cached"` пояснює помилку з пастки дня: функція
@@ -255,8 +365,8 @@ not state itself`.
 
 ## Блог AWS: «Exponential Backoff And Jitter»
 
-**Де читати:** блог AWS Architecture, стаття «Exponential Backoff And Jitter». Її немає в документації примірників,
-тому відкривайте на сайті блогу.
+**Де читати:** блог AWS Architecture, стаття «Exponential Backoff And Jitter». Її немає в документації, яку тримають
+сервери плану, тому відкривайте на сайті блогу.
 
 **Що з неї бере план.** План бере звідти «повний джитер» (full jitter): пауза перед спробою — випадкове число від нуля
 до межі `min(стеля, база × 2^спроба)`. Лекція в розділах «Експоненційна затримка, стеля і джитер» і «Навіщо
