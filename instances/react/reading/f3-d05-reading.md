@@ -12,9 +12,10 @@
 Читайте в такому порядку: спершу лекцію, потім `Mutations`, бо без нього не зрозуміти решти, потім `Optimistic
 Updates`, а наостанок `useOptimistic`.
 
-Документація TanStack Query у примірнику `tanstack-query` доходить до версії 5.103.3, а ваш проєкт ставить 5.108.4.
-Ми порівняли обидва посібники в сховищі коду TanStack Query за мітками `@tanstack/react-query@5.103.3` і
-`@tanstack/react-query@5.108.4`. `Optimistic Updates` однаковий. У `Mutations` змінилися лише два посилання і приклад
+Документація TanStack Query на сервері документації `tanstack-query-docs` доходить до версії 5.103.3, а ваш проєкт
+ставить 5.108.4. Тому ми порівняли обидва посібники в сховищі коду TanStack Query за мітками
+`@tanstack/react-query@5.103.3` і `@tanstack/react-query@5.108.4`. Мітка — це назва, якою сховище позначає стан коду в
+мить випуску певної версії. `Optimistic Updates` однаковий. У `Mutations` змінилися лише два посилання і приклад
 у розділі `Persist mutations`, де `createSyncStoragePersister` замінено на `createAsyncStoragePersister`: цього
 розділу план не вимагає. Коли питаєте сервер `tanstack-query-docs`, передавайте версію `5` і назву розділу, наприклад
 «Mutation Side Effects onMutate onError onSettled» або «Optimistic Updates via the cache cancelQueries». Сторінку
@@ -22,10 +23,11 @@ Updates`, а наостанок `useOptimistic`.
 works».
 
 Приклади на сторінках TanStack Query написано на TypeScript без типів і з бібліотекою `axios`, якої у вашому проєкті
-немає. Тому їх подано як уривки, які окремо не запускаються: так вони стоять на сторінках. Приклад зі сторінки
-`useOptimistic` ми запустили у Vitest із середовищем jsdom, тобто без справжнього браузера, на React 19.3.1. Код
-документації TanStack Query поширюється за ліцензією MIT, а код прикладів react.dev за ліцензією CC BY 4.0, тому
-приклади наведено дослівно.
+немає. Тому їх подано як уривки, які окремо не запускаються: так вони стоять на сторінках. Приклад розділу `Via the
+cache` для одного запису ми все ж запустили: він не потребує `axios`, бо функцію `updateTodo` тест пише сам. Приклад
+зі сторінки `useOptimistic` ми теж запустили у Vitest із середовищем jsdom, тобто без справжнього браузера, на React
+19.3.1. Код документації TanStack Query поширюється за ліцензією MIT, а код прикладів react.dev за ліцензією CC BY
+4.0, тому приклади наведено дослівно.
 
 ## `Mutations`
 
@@ -266,8 +268,170 @@ useMutation({
 Одне місце прикладу варто прочитати уважно. В `onSettled` перший аргумент названо `newTodo`, але це `data`, тобто
 відповідь сервера. Після помилки відповіді немає, і `newTodo` дорівнює `undefined`, тож вираз `newTodo.id` кинув би
 помилку саме тоді, коли перезапит найпотрібніший. Безпечніше брати номер з `variables`, третього аргументу, який є і
-після помилки. Цього ми не запускали, бо приклад неповний, але так випливає з порядку аргументів, який описує розділ
-`Mutation Side Effects`.
+після помилки. Так випливає з порядку аргументів, який описує розділ `Mutation Side Effects`.
+
+Це місце ми перевірили запуском. Тест бере об'єкт, який сторінка передає в `useMutation`, дослівно, а замість сервера
+пише власну функцію `updateTodo`: через 50 мс вона або зберігає справу, або відповідає помилкою. Поруч у тому самому
+компоненті працює запит запису `['todos', 1]`, і його функція друкує «перезапит», тож видно, чи `invalidateQueries`
+справді спрацював. Тест двічі позначає справу виконаною: спершу сервер погоджується, потім відповідає помилкою. Другий
+тест робить те саме, але `onSettled` бере номер справи з `variables`.
+
+Файл `spa/src/lab/f3-d05/docs/via-cache.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d05/docs/via-cache.test.jsx --reporter=verbose --disable-console-intercept`:
+
+```jsx
+// @vitest-environment jsdom
+// Приклад «Via the cache» для одного запису зі сторінки Optimistic Updates. Тест показує кеш після оптимістичної
+// зміни і після кінця мутації, і чи стався перезапит, коли сервер погодився і коли відповів помилкою.
+import { QueryClient, QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query'
+import { act, renderHook } from '@testing-library/react'
+import { test } from 'vitest'
+
+// «Сервер»: запис справи, який updateTodo змінює через 50 мс. Якщо fail дорівнює true, сервер відповідає помилкою.
+let server = { id: 1, title: 'Do Laundry', done: false }
+let fail = false
+const updateTodo = (todo) =>
+  new Promise((resolve, reject) =>
+    setTimeout(() => {
+      if (fail) return reject(new Error('500'))
+      server = todo
+      resolve(todo)
+    }, 50),
+  )
+
+// Об'єкт, який сторінка передає в useMutation, дослівно.
+const pageOptions = {
+  mutationFn: updateTodo,
+  // When mutate is called:
+  onMutate: async (newTodo, context) => {
+    // Cancel any outgoing refetches
+    // (so they don't overwrite our optimistic update)
+    await context.client.cancelQueries({ queryKey: ['todos', newTodo.id] })
+
+    // Snapshot the previous value
+    const previousTodo = context.client.getQueryData(['todos', newTodo.id])
+
+    // Optimistically update to the new value
+    context.client.setQueryData(['todos', newTodo.id], newTodo)
+
+    // Return a result with the previous and new todo
+    return { previousTodo, newTodo }
+  },
+  // If the mutation fails, use the result we returned above
+  onError: (err, newTodo, onMutateResult, context) => {
+    context.client.setQueryData(
+      ['todos', onMutateResult.newTodo.id],
+      onMutateResult.previousTodo,
+    )
+  },
+  // Always refetch after error or success:
+  onSettled: (newTodo, error, variables, onMutateResult, context) =>
+    context.client.invalidateQueries({ queryKey: ['todos', newTodo.id] }),
+}
+
+// Показує запит запису 1 і мутацію з поданими опціями. Двічі позначає справу виконаною: спершу сервер погоджується,
+// потім відповідає помилкою. Перед кожною спробою справа на сервері й у кеші знову невиконана.
+async function run(options) {
+  const queryClient = new QueryClient()
+  const wrapper = ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  // Запит запису 1: його функція друкує «перезапит», тож видно, коли invalidateQueries справді спрацював.
+  const queryFn = () => {
+    console.log('  перезапит: сервер віддав done =', server.done)
+    return { ...server }
+  }
+  const { result } = renderHook(
+    () => ({ query: useQuery({ queryKey: ['todos', 1], queryFn, staleTime: Infinity }), mutation: useMutation(options) }),
+    { wrapper },
+  )
+  await act(() => new Promise((r) => setTimeout(r, 20)))
+  const done = () => queryClient.getQueryData(['todos', 1]).done
+  for (const f of [false, true]) {
+    fail = f
+    server = { id: 1, title: 'Do Laundry', done: false }
+    queryClient.setQueryData(['todos', 1], { ...server })
+    console.log(f ? 'сервер відповідає помилкою:' : 'сервер погоджується:')
+    await act(async () => {
+      const promise = result.current.mutation.mutateAsync({ id: 1, title: 'Do Laundry', done: true })
+      await new Promise((r) => setTimeout(r, 10))
+      console.log('  через 10 мс у кеші done =', done())
+      await promise.then(
+        () => console.log('  mutateAsync виконалася'),
+        (error) => console.log('  mutateAsync кинула помилку:', error.message),
+      )
+      await new Promise((r) => setTimeout(r, 20))
+    })
+    console.log('  наприкінці у кеші done =', done(), '| status =', result.current.mutation.status)
+  }
+}
+
+test('приклад сторінки', () => run(pageOptions))
+
+test('onSettled бере номер з variables', () =>
+  run({
+    ...pageOptions,
+    onSettled: (data, error, variables, onMutateResult, context) =>
+      context.client.invalidateQueries({ queryKey: ['todos', variables.id] }),
+  }))
+```
+
+```text
+$ npx vitest run src/lab/f3-d05/docs/via-cache.test.jsx --reporter=verbose --disable-console-intercept
+  перезапит: сервер віддав done = false
+сервер погоджується:
+  через 10 мс у кеші done = true
+  перезапит: сервер віддав done = true
+  mutateAsync виконалася
+  наприкінці у кеші done = true | status = success
+сервер відповідає помилкою:
+  через 10 мс у кеші done = true
+  mutateAsync кинула помилку: 500
+  наприкінці у кеші done = false | status = error
+  перезапит: сервер віддав done = false
+сервер погоджується:
+  через 10 мс у кеші done = true
+  перезапит: сервер віддав done = true
+  mutateAsync виконалася
+  наприкінці у кеші done = true | status = success
+сервер відповідає помилкою:
+ ✓ src/lab/f3-d05/docs/via-cache.test.jsx > приклад сторінки
+  через 10 мс у кеші done = true
+  перезапит: сервер віддав done = false
+  mutateAsync кинула помилку: 500
+  наприкінці у кеші done = false | status = error
+ ✓ src/lab/f3-d05/docs/via-cache.test.jsx > onSettled бере номер з variables
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ Object.onSettled src/lab/f3-d05/docs/via-cache.test.jsx:47:68
+     45|   // Always refetch after error or success:
+     46|   onSettled: (newTodo, error, variables, onMutateResult, context) =>
+     47|     context.client.invalidateQueries({ queryKey: ['todos', newTodo.id]…
+       |                                                                    ^
+     48| }
+     49|
+ ❯ Mutation.execute node_modules/@tanstack/query-core/build/modern/mutation.js:221:35
+ ❯ src/lab/f3-d05/docs/via-cache.test.jsx:75:7
+This error originated in "src/lab/f3-d05/docs/via-cache.test.jsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "приклад сторінки". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+     Errors  1 error
+```
+
+Перший рядок друкує перше завантаження запису. Коли сервер погодився, обидва варіанти поводяться однаково: через 10 мс
+у кеші вже `done = true`, потім перезапит приносить з сервера `done = true`, і мутація закінчується успіхом.
+
+Коли сервер відповів помилкою, відкат в `onError` спрацював в обох варіантах: наприкінці в кеші знову `done = false`.
+Різниця в перезапиті. У варіанті сторінки рядка «перезапит» після помилки немає. Натомість Vitest наприкінці повідомив
+про необроблене відхилення промісу `TypeError: Cannot read properties of undefined (reading 'id')` у рядку
+`newTodo.id`: після помилки перший аргумент `onSettled` дорівнює `undefined`. TanStack Query ловить цю помилку сам,
+повідомляє про неї як про необроблену і все одно переводить мутацію в стан `error`, тому `mutateAsync` кинула
+початкову помилку `500`, а не `TypeError`. Через необроблену помилку Vitest вважає запуск невдалим, хоча обидва тести
+позначено «✓». Варіант із `variables.id` перезапитав запис і після помилки.
 
 Перший приклад розділу, для переліку справ, робить те саме з ключем `['todos']` і додає нову справу в кінець масиву.
 Останній приклад показує, що замість окремих `onError` і `onSuccess` можна написати одну `onSettled` і перевірити в
@@ -458,8 +622,9 @@ with error recovery` показує видалення з повідомленн
 
 <details><summary>Відповідь</summary>
 
-Перший аргумент `onSettled` є відповіддю сервера. Після помилки її немає, тож `newTodo.id` кинув би помилку саме тоді,
-коли перезапит найпотрібніший. Номер краще брати з `variables`.
+Перший аргумент `onSettled` є відповіддю сервера. Після помилки її немає, тож `newTodo.id` кидає `TypeError` саме
+тоді, коли перезапит найпотрібніший. У запуску вище перезапиту після помилки не було, а Vitest повідомив про
+необроблену помилку. Номер краще брати з `variables`.
 
 </details>
 
