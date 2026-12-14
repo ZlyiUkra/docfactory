@@ -18,10 +18,11 @@ Vitest, `Setup` і `API` 15.
 README пакетів: React Testing Library до 16.3.3, jest-dom до 7.0.1. У вашому `spa` стоять саме React Testing Library
 16.3.3 і jest-dom 7.0.1, а також DOM Testing Library 10.4.2 і user-event 14.6.8. Сервер `vitest-docs` тримає
 документацію Vitest до 5.0.3, у вашому `spa` 5.1.0; сторінки, які ми розбираємо, від цього не змінюються. Сервер
-`react-docs` тримає довідник React 19.3. Запускали ми приклад із README React Testing Library: його вивід стоїть у
-першому розділі. Твердження, біля яких стоять слова «наш запуск», перевірено в React 19.3.1, Vitest 5.1.0 із
-середовищем jsdom 31.0.0; код, який дав кожен результат, стоїть у лекції або в цьому розборі. React Testing Library
-поширюється за ліцензією MIT, тому приклад наведено дослівно.
+`react-docs` тримає довідник React 19.3. Запускали ми приклади з README React Testing Library і зі сторінки `act`:
+їхній вивід стоїть у першому й останньому з цих розділів. Твердження, біля яких стоять слова «наш запуск», перевірено
+в React 19.3.1, Vitest 5.1.0 із середовищем jsdom 31.0.0; код, який дав кожен результат, стоїть у лекції або в цьому
+розборі. React Testing Library поширюється за ліцензією MIT, а документація React — за ліцензією CC BY 4.0, тому
+приклади наведено дослівно.
 
 ## React Testing Library: README, `Basic Example`
 
@@ -279,6 +280,130 @@ Arrange-Act-Assert. Там же сказано, що `act` радять викл
 усередині `act`. Порівняйте їх із тестом форми з лекції: той самий сценарій займає кілька рядків, бо `render` і `user`
 роблять `act` самі. Застереження в кінці розділу нагадує, що події працюють лише для елементів, доданих у документ.
 
+Ми запустили обидва приклади дослівно. Компонент `Counter` стоїть на сторінці на початку розділу `Usage` без рядків
+імпорту й експорту, тож у файл дописано перший рядок `import` і останній рядок `export default`. Обидва тести кличуть
+`it` і `expect` без імпорту, як у Jest, тому ми, як і з прикладом README, запускали їх із прапорцем `--globals`,
+кожен окремо. Функція `it` — інша назва тієї самої `test`.
+
+Файл `spa/src/lab/f3-d12/docs/act/Counter.jsx`:
+
+```jsx
+import { useEffect, useState } from 'react'
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  const handleClick = () => {
+    setCount(prev => prev + 1);
+  }
+
+  useEffect(() => {
+    document.title = `You clicked ${count} times`;
+  }, [count]);
+
+  return (
+    <div>
+      <p>You clicked {count} times</p>
+      <button onClick={handleClick}>
+        Click me
+      </button>
+    </div>
+  )
+}
+
+export default Counter
+```
+
+Файл `spa/src/lab/f3-d12/docs/act/render.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d12/docs/act/render.test.jsx --globals --reporter=verbose --disable-console-intercept`:
+
+```jsx
+import {act} from 'react';
+import ReactDOMClient from 'react-dom/client';
+import Counter from './Counter';
+
+it('can render and update a counter', async () => {
+  container = document.createElement('div');
+  document.body.appendChild(container);
+
+  // ✅ Render the component inside act().
+  await act(() => {
+    ReactDOMClient.createRoot(container).render(<Counter />);
+  });
+
+  const button = container.querySelector('button');
+  const label = container.querySelector('p');
+  expect(label.textContent).toBe('You clicked 0 times');
+  expect(document.title).toBe('You clicked 0 times');
+});
+```
+
+```text
+$ npx vitest run src/lab/f3-d12/docs/act/render.test.jsx --globals --reporter=verbose --disable-console-intercept
+ × src/lab/f3-d12/docs/act/render.test.jsx > can render and update a counter
+   → container is not defined
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/lab/f3-d12/docs/act/render.test.jsx > can render and update a counter
+ReferenceError: container is not defined
+ ❯ src/lab/f3-d12/docs/act/render.test.jsx:6:3
+      4|
+      5| it('can render and update a counter', async () => {
+      6|   container = document.createElement('div');
+       |   ^
+      7|   document.body.appendChild(container);
+      8|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+```
+
+Файл `spa/src/lab/f3-d12/docs/act/events.test.jsx`, запуск з теки `spa`: `npx vitest run src/lab/f3-d12/docs/act/events.test.jsx --globals --reporter=verbose --disable-console-intercept`:
+
+```jsx
+import {act} from 'react';
+import ReactDOMClient from 'react-dom/client';
+import Counter from './Counter';
+
+it('can render and update a counter', async () => {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+
+  await act(async () => {
+    ReactDOMClient.createRoot(container).render(<Counter />);
+  });
+
+  const button = container.querySelector('button');
+  const label = container.querySelector('p');
+
+  // ✅ Dispatch the event inside act().
+  await act(async () => {
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+
+  expect(label.textContent).toBe('You clicked 1 times');
+  expect(document.title).toBe('You clicked 1 times');
+});
+```
+
+```text
+$ npx vitest run src/lab/f3-d12/docs/act/events.test.jsx --globals --reporter=verbose --disable-console-intercept
+ ✓ src/lab/f3-d12/docs/act/events.test.jsx > can render and update a counter
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
+
+Перший приклад упав ще до `act` з помилкою `ReferenceError: container is not defined`. Рядок `container =
+document.createElement('div')` присвоює значення змінній, яку ніде не оголошено словами `const` чи `let`. Файли
+модулів JavaScript завжди працюють у суворому режимі, а в ньому присвоєння неоголошеній змінній кидає саме таку
+помилку. У другому прикладі той самий рядок починається з `const`, і він працює, тож у першому, найпевніше, це слово
+просто загубилося.
+
+Другий приклад зелений. Після клацання всередині `act` і текст абзацу, і заголовок документа вже «You clicked 1
+times». Заголовок змінює ефект `useEffect`, тож `act` дочекався і рендеру, і ефекту. Клацання тут не через
+user-event: тест сам створює подію `new MouseEvent('click', { bubbles: true })` і надсилає її кнопці методом
+`dispatchEvent`, а `bubbles: true` пускає подію вгору по предках, де React її й ловить. Попередження «The current
+testing environment is not configured to support act(...)» з розділу `Troubleshooting` не з'явилося. Причина та, яку
+пояснює лекція в розділі «Що робить `act`»: з прапорцем `--globals` у Vitest з'являється глобальний `beforeAll`, і
+React Testing Library, яку імпортує наш `src/setupTests.ts`, через нього ставить `IS_REACT_ACT_ENVIRONMENT`.
+
 Розділ `Troubleshooting` описує помилку «The current testing environment is not configured to support act(...)» і
 лікує її рядком `global.IS_REACT_ACT_ENVIRONMENT=true` у файлі налаштувань тестів. Примітка внизу каже, що у
 фреймворках на кшталт React Testing Library змінну вже поставлено. Лекція в розділі «Що робить `act`» показала, що в
@@ -390,5 +515,14 @@ Arrange-Act-Assert. Там же сказано, що `act` радять викл
 
 `IS_REACT_ACT_ENVIRONMENT=true`. React Testing Library ставить її в глобальному `beforeAll`, а без `globals: true` у
 Vitest такого глобального хука немає.
+
+</details>
+
+**7. Чому перший приклад зі сторінки `act` упав з `ReferenceError`, а другий пройшов?**
+
+<details><summary>Відповідь</summary>
+
+У першому змінну `container` не оголошено словом `const`, а модулі JavaScript працюють у суворому режимі, де
+присвоєння неоголошеній змінній кидає помилку. У другому стоїть `const container = ...`.
 
 </details>

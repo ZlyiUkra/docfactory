@@ -42,10 +42,10 @@ Library бачить сторінку, і пояснює, навіщо React п�
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
 | 1 | Що перевіряє тест компонента | три рівні тестів; jsdom; підготувати, діяти, перевірити; поведінка і реалізація; клас проти напису кнопки | 25 хвилин | відрізнити тест поведінки від тесту реалізації і пояснити, чому напис кнопки — контракт, а клас — ні |
-| 2 | Як тест шукає елементи | дерево доступності; порядок запитів; звідки береться назва; те саме в Chrome; `getByTestId` і `<div onClick>`; `getBy`, `queryBy`, `findBy` | 25 хвилин | знайти будь-який елемент за роллю й назвою і вибрати потрібний вид запиту |
+| 2 | Як тест шукає елементи | дерево доступності; порядок запитів; звідки береться назва; те саме в Chrome; `getByTestId` і `<div onClick>`; `getBy`, `queryBy`, `findBy` | 30 хвилин | знайти будь-який елемент за роллю й назвою і вибрати потрібний вид запиту |
 | 3 | Дії людини, `act` і тест як контракт | `user.type` проти `fireEvent`; `act` і `IS_REACT_ACT_ENVIRONMENT`; тест форми; скидання сховища; мутанти; запитання за всю лекцію | 30 хвилин | написати тест форми, який ловить поломки поведінки і переживає зміни реалізації |
 
-**Разом на всю лекцію:** 80 хвилин.
+**Разом на всю лекцію:** 85 хвилин.
 
 ## Частина 1 з 3. Що перевіряє тест компонента
 
@@ -204,6 +204,11 @@ export function AddBookForm({ onAdd, submitLabel = "Додати книжку", 
 `aria-describedby`: перше каже, що значення неправильне, друге прив'язує до поля текст помилки як його опис. Усе це
 день «Доступність» розбиратиме докладно, а сьогодні важливо одне: ці атрибути бачать і екранний читач, і тест.
 
+Ще три записи потрібні самій формі. `FormEvent<HTMLFormElement>` — тип події надсилання форми.
+`event.preventDefault()` не дає браузеру надіслати форму звичним способом, тобто перезавантажити сторінку, і лишає
+надсилання компоненту. `noValidate` на тезі `<form>` вимикає вбудовану перевірку полів браузера, щоб помилку
+показувала сама форма.
+
 ## Дослід: той самий сценарій двома тестами
 
 Сценарій простий: набрати «Кобзар» у полі «Назва», натиснути кнопку, переконатися, що `onAdd` отримав книжку. Перший
@@ -289,6 +294,18 @@ $ npx vitest run src/lab/f3-d12/contract.test.tsx --reporter=verbose --disable-c
  Test Files  1 passed (1)
       Tests  1 passed (1)
 ```
+
+Кілька записів у коді досліду варто розібрати.
+
+- Тип `Variant` — це пропси форми без `onAdd`. `ComponentProps<typeof AddBookForm>` бере тип пропсів компонента, а
+  `Omit<..., "onAdd">` прибирає з нього одне поле.
+- `render` повертає об'єкт, і поле `container` у ньому — той блок, у якому показано компонент.
+  `container.querySelector(".btn-primary")` шукає в цьому блоці елемент за CSS-селектором, як це робить браузер.
+- `getByLabelText("Назва")` знаходить поле за текстом його підпису, а `toHaveBeenCalledWith` перевіряє, що шпигуна
+  викликали саме з такими аргументами.
+- `cleanup` прибирає з документа показаний компонент. Між тестами це робить наш файл `src/setupTests.ts`, але тут в
+  одному тесті шість показів форми, тож `verdict` прибирає після кожного сам. Блок `finally` виконується і після
+  успіху, і після помилки.
 
 На формі «як є» обидва тести зелені, і з цього нічого не видно: обидва знаходять ту саму кнопку.
 
@@ -591,9 +608,106 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-Chrome:
+Роль і назву кожного елемента ми питали в самого Chrome скриптом `chrome-roles.mjs`. Скрипт говорить із Chrome
+через протокол інструментів розробника, тобто через набір команд, якими програма керує браузером: відкрити адресу,
+натиснути клавішу, спитати дерево доступності. Команди надсилає маленький клієнт `cdp.mjs`, той самий, що в лекції
+«Серверний стан: TanStack Query». Перед запуском мають працювати дві програми. Перша — Chrome з відкритим протоколом,
+наприклад `google-chrome --headless=new --remote-debugging-port=9222`; інший порт передайте змінною `CDP_PORT`. Друга
+— сервер розробки `npx vite` в іншому терміналі.
+
+Файл `spa/src/lab/f3-d12/cdp.mjs`:
+
+```js
+// Мінімальний клієнт протоколу інструментів розробника Chrome для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+const port = process.env.CDP_PORT ?? '9222'
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openPage() {
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const target = await res.json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  // Відповідь на нашу команду має номер id, а подія браузера має назву method.
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg)
+      pending.delete(msg.id)
+    } else if (msg.method) listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const n = ++id
+      pending.set(n, resolve)
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // evaluate виконує рядок коду на сторінці й повертає результат.
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  // goto відкриває адресу й дає сторінці 800 мс, щоб завантажитися й відрендеритися.
+  const goto = async (url) => {
+    await send('Page.navigate', { url })
+    await sleep(800)
+  }
+  const close = async () => {
+    ws.close()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+  }
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Network.enable')
+  return { send, evaluate, goto, sleep, close, on: (f) => listeners.push(f) }
+}
+```
+
+Файл `spa/src/lab/f3-d12/chrome-roles.mjs`, запуск з теки `spa`: `node src/lab/f3-d12/chrome-roles.mjs`:
+
+```js
+// Сторінка досліду в справжньому Chrome: роль і доступна назва кожного елемента, як їх бачить екранний читач, і
+// порядок фокуса за клавішею Tab. Перед запуском мають працювати Chrome з відкритим протоколом інструментів розробника
+// і сервер розробки `npx vite`, який віддає сторінку за адресою нижче.
+import { openPage } from './cdp.mjs'
+
+const page = await openPage()
+await page.goto('http://localhost:5173/src/lab/f3-d12/index.html')
+await page.sleep(2500)
+await page.send('Accessibility.enable')
+// Беремо елементи в порядку розмітки і для кожного питаємо Chrome, яку роль і назву він бачить і звідки взяв назву.
+const { root } = await page.send('DOM.getDocument').then((r) => r.result)
+const { nodeIds } = await page.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'h1, input, button, div[data-testid]' }).then((r) => r.result)
+console.log('дерево доступності Chrome, роль і назва в порядку розмітки:')
+for (const nodeId of nodeIds) {
+  const { nodes } = await page.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false }).then((r) => r.result)
+  const node = nodes[0]
+  const from = node.name?.sources?.find((s) => s.value && s.value.value !== undefined)
+  const source = from ? ` (назва з ${from.attribute ?? from.type})` : ''
+  console.log(`  ${node.ignored ? 'проігноровано' : node.role?.value}: "${node.name?.value ?? ''}"${source}`)
+}
+// Чи може div-кнопка отримати фокус: tabIndex −1 означає, що Tab її пропускає.
+const div = await page.evaluate(`(() => { const d = document.querySelector('[data-testid="return-div"]'); return d.tagName + ' tabIndex=' + d.tabIndex })()`)
+console.log('div «Повернути книжку»:', div)
+// Десять натискань Tab; після кожного записуємо, який елемент отримав фокус.
+console.log('порядок фокуса за Tab:')
+for (let i = 0; i < 10; i++) {
+  await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+  await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+  await page.sleep(80)
+  const label = await page.evaluate(`(() => { const a = document.activeElement; if (!a || a === document.body) return 'body'; const name = a.getAttribute('aria-label') || a.labels?.[0]?.textContent || a.textContent || a.placeholder || ""; return a.tagName.toLowerCase() + ' ' + JSON.stringify(name) })()`)
+  console.log(`  ${i + 1}. ${label}`)
+}
+await page.close()
+```
 
 ```text
+$ node src/lab/f3-d12/chrome-roles.mjs
 дерево доступності Chrome, роль і назва в порядку розмітки:
   heading: "Ролі й назви" (назва з contents)
   textbox: "Назва" (назва з relatedElement)
@@ -714,6 +828,11 @@ getAllByRole('button'): [ 'button' ]
       Tests  1 passed (1)
 ```
 
+У коді `onReturn.mock.calls` — масив усіх викликів шпигуна, де кожен виклик є масивом його аргументів, а
+`mockClear` цей масив очищує. `getAllByRole` шукає всі елементи з такою роллю й назвою і повертає масив.
+`user.tab()` натискає Tab, `user.keyboard("{Enter}")` натискає Enter, а `document.activeElement` — елемент, який
+зараз у фокусі.
+
 Через `getByTestId` обидві кнопки клацнулися, і обробник отримав `button` і `div`. Тест, написаний так, був би зеленим
 для обох. Але пошук за роллю знайшов лише одну кнопку: `<div>` у дереві доступності не кнопка, а безіменний блок.
 Клавіатура теж бачить лише одну: перший Tab став на `<button>`, другий пішов з неї на `body`, тобто фокусу більше
@@ -827,6 +946,11 @@ Ignored nodes: comments, script, style
  Test Files  1 passed (1)
       Tests  2 passed (2)
 ```
+
+Час у першому тесті міряє `performance.now()`: вона повертає мілісекунди від умовного початку відліку, і важлива
+лише різниця двох її значень. Різницю
+округлено до 50 мс, щоб випадкові кілька мілісекунд не міняли виводу від запуску до запуску. `toBeInTheDocument()`
+дає бібліотека jest-dom; про неї нижче, у розділі про тест форми.
 
 `queryByText` повернув `null`: елемента ще немає, і запит просто сказав «нема». `getByText` кинув помилку, і в
 повідомленні Testing Library надрукувала весь документ: видно, що на сторінці поки «Рахуємо книжки…». `findByText`
@@ -968,6 +1092,9 @@ user.type: значення "123456", Натискань клавіш: 8
       Tests  2 passed (2)
 ```
 
+У тесті запис `(field as HTMLInputElement).value` каже TypeScript, що знайдений елемент — поле введення, у якого
+є значення `value`. Регулярний вираз `/Натискань/` знаходить абзац, у тексті якого є це слово.
+
 `fireEvent.change` поставив у поле всі вісім цифр, хоча поле приймає шість, і жодного натискання клавіші не було:
 подія `change` пройшла, а `keydown` ні. Людина такого стану поля створити не може. `user.type` набрав шість цифр,
 решту поле не прийняло, як у браузері, а натискань клавіш вісім, бо людина натиснула всі вісім.
@@ -1091,6 +1218,12 @@ console.error: []
  Test Files  1 passed (1)
       Tests  3 passed (3)
 ```
+
+У тесті кілька незнайомих записів. `globalThis` — об'єкт глобальних змінних, однаковий у браузері й у Node.
+Блок `declare global` лише каже TypeScript, що така глобальна змінна існує і яка в неї тип; коду він не додає.
+Шпигун `errors` підміняє `console.error` на весь файл, а `afterEach(() => errors.mockClear())` після кожного тесту
+стирає записані виклики. React пише попередження з позначкою `%s` на місці назви компонента, а саму назву передає
+другим аргументом, тож `firstLines` підставляє її на місце позначки.
 
 У першому тесті змінна не стоїть: друкується `undefined`, і React мовчить, хоча оновлення сталося поза `act`. У
 другому тесті ми поставили змінну самі, і React надрукував «An update to LoanStatus inside a test was not wrapped in
@@ -1271,6 +1404,9 @@ $ npx vitest run src/lab/f3-d12/store-reset.test.tsx --reporter=verbose --disabl
       Tests  4 passed (4)
 ```
 
+`describe` групує тести під спільною назвою, і ця назва стоїть у рядках «✓» перед назвою тесту. `beforeEach`
+усередині групи діє лише на тести цієї групи.
+
 Без скидання другий тест побачив «Відкладено: 2»: він успадкував книжку з першого. Якби другий тест перевіряв «1», він
 проходив би сам по собі і падав разом з іншими, і причину довелося б шукати в сусідньому тесті. Зі скиданням кожен
 тест починає з порожньої полиці. Метод `getInitialState` повертає стан, з яким сховище створено, а другий аргумент
@@ -1308,19 +1444,27 @@ src/lessons/f3-d12/mutants.ts` проганяє ваші тести на кож�
 Команди для термінала, з теки `spa`:
 
 ```bash
-npx vitest run src/lab/f3-d12 --reporter=verbose --disable-console-intercept
+npx vitest run src/lab/f3-d12 --exclude 'src/lab/f3-d12/docs/**' --reporter=verbose --disable-console-intercept
 npx vitest run src/lab/f3-d12/docs --globals --reporter=verbose
 npx tsc --noEmit -p tsconfig.app.json
 npx eslint src/lab/f3-d12
 npx vite
+node src/lab/f3-d12/chrome-roles.mjs
 ```
 
-Перша команда запускає всі досліди лекції. Прапорець `--disable-console-intercept` просить Vitest друкувати
-`console.log` тестів просто в термінал. Друга запускає з прапорцем `--globals` приклад із README React Testing
-Library, який розбирає розбір читання: його код дослівний, а функції `test` і `expect` у ньому глобальні. Третя
-перевіряє типи всього `spa/src`, тож помилки з файлів інших днів теж видно. Четверта запускає лінтер для теки
-дослідів. П'ята запускає сервер розробки, і сторінка досліду відкривається за адресою
-`http://localhost:5173/src/lab/f3-d12/index.html`.
+Перша команда запускає всі досліди лекції. Прапорець `--exclude` прибирає з цього запуску теку `docs` з прикладами
+документації, бо тим прикладам потрібні глобальні функції Vitest, а без них вони падають, не дійшовши до перевірок.
+Прапорець `--disable-console-intercept` просить Vitest друкувати `console.log` тестів просто в термінал. Друга
+команда запускає з прапорцем `--globals` приклади з README React Testing Library і зі сторінки `act` довідника React,
+які розбирає розбір читання: їхній код дослівний, а функції `test`, `it` і `expect` у ньому глобальні. Один із них,
+`render.test.jsx`, падає навмисно, і розбір пояснює чому.
+
+Третя команда перевіряє типи всього `spa/src`. Прапорець `--noEmit` просить лише перевірити, нічого не записуючи на
+диск, а `-p tsconfig.app.json` каже, яким файлом налаштувань користуватися. Помилки з файлів інших днів теж видно.
+Четверта запускає ESLint, тобто лінтер: програму, яка шукає в коді типові помилки й порушення правил. П'ята запускає
+сервер розробки, і сторінка досліду відкривається за адресою `http://localhost:5173/src/lab/f3-d12/index.html`. Шоста
+команда, поки працюють сервер розробки й Chrome з відкритим протоколом, друкує дерево доступності сторінки так, як
+його бачить Chrome.
 
 ## Типові хибні уявлення
 
