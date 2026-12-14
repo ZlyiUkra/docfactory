@@ -39,7 +39,9 @@
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
 | 1 | Бандл, звіт збирача і `lazy` | що вантажить браузер; застосунок дослідів; звіт `vite build`; динамічний `import()`; `lazy` і `<Suspense>` | 25 хвилин | прочитати звіт збирача, записати розмір головного чанка і розділити код на рівні компонента |
-| 2 | Маршрути, водоспад і зламане розділення | властивість `lazy` маршруту; заміри в Chrome; водоспад «код, потім дані»; статичний імпорт, що ламає розділення; помилка завантаження чанка; запитання за всю лекцію | 30 хвилин | розділити маршрути так, щоб дані вантажились паралельно з кодом, і перевірити це у вкладці Network |
+| 2 | Маршрути, водоспад і зламане розділення | властивість `lazy` маршруту; заміри в Chrome; водоспад «код, потім дані»; статичний імпорт, що ламає розділення; помилка завантаження чанка; запитання за всю лекцію | 40 хвилин | розділити маршрути так, щоб дані вантажились паралельно з кодом, і перевірити це у вкладці Network |
+
+**Разом на всю лекцію:** 65 хвилин.
 
 ## Частина 1 з 2. Бандл, звіт збирача і `lazy`
 
@@ -883,11 +885,104 @@ createServer((req, res) => {
 мілісекунді від початку завантаження з'явився заголовок «Книжки». Після кожної версії він записав, які файли браузер
 завантажив і скільки байтів вони займали з заголовками відповіді.
 
+Протокол інструментів розробника — набір команд, якими програма керує браузером: відкрити адресу, сповільнити мережу,
+прочитати журнал завантажень. Команди надсилає маленький клієнт `cdp.mjs`, той самий, що в лекції «Тести
+компонентів». Перед запуском мають працювати Chrome з відкритим протоколом, наприклад
+`google-chrome --headless=new --remote-debugging-port=9222` (інший порт передайте змінною `CDP_PORT`), і сервер
+дослідів з потрібною версією, наприклад `node src/lab/f5-d01/server.ts static`. Скрипт запускають тричі, для версій
+`static`, `lazy` і `mixed`, щоразу перезапустивши сервер з іншою версією.
+
+Файл `spa/src/lab/f5-d01/cdp.mjs`:
+
+```js
+// Мінімальний клієнт протоколу інструментів розробника Chrome для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+const port = process.env.CDP_PORT ?? '9222'
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openPage() {
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const target = await res.json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  // Відповідь на нашу команду має номер id, а подія браузера має назву method.
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg)
+      pending.delete(msg.id)
+    } else if (msg.method) listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const n = ++id
+      pending.set(n, resolve)
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // evaluate виконує рядок коду на сторінці й повертає результат.
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  // goto відкриває адресу й дає сторінці 800 мс, щоб завантажитися й відрендеритися.
+  const goto = async (url) => {
+    await send('Page.navigate', { url })
+    await sleep(800)
+  }
+  const close = async () => {
+    ws.close()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+  }
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Network.enable')
+  return { send, evaluate, goto, sleep, close, on: (f) => listeners.push(f) }
+}
+```
+
+Файл `spa/src/lab/f5-d01/chrome-home.mjs`, запуск з теки `spa`: `node src/lab/f5-d01/chrome-home.mjs http://127.0.0.1:5186 static`:
+
+```js
+// Головна сторінка в справжньому Chrome: за скільки мілісекунд після початку завантаження з'являється заголовок і які
+// файли браузер завантажив. Мережу сповільнено: затримка 150 мс, 200 КБ на секунду вниз. Три відкриття, щоб побачити
+// розкид. Перед запуском мають працювати Chrome з відкритим протоколом інструментів розробника і сервер дослідів
+// node src/lab/f5-d01/server.ts з потрібною версією. Виклик: node src/lab/f5-d01/chrome-home.mjs АДРЕСА ВЕРСІЯ
+import { openPage } from './cdp.mjs'
+
+const [base, version] = process.argv.slice(2)
+const times = []
+let files = ''
+for (let run = 0; run < 3; run++) {
+  const page = await openPage()
+  await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+  await page.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 100_000 })
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserver(() => { if (!window.__h1 && document.querySelector('h1')) window.__h1 = performance.now() }).observe(document, { childList: true, subtree: true })` })
+  await page.goto(base + '/')
+  await page.sleep(6000)
+  times.push(Math.round(await page.evaluate('window.__h1')))
+  files = await page.evaluate(`performance.getEntriesByType('resource').map((e) => e.name.replace(location.origin + '/assets/', '') + ' ' + (e.transferSize / 1000).toFixed(1) + ' КБ').join(', ')`)
+  await page.close()
+}
+console.log(`версія ${version}: заголовок «Книжки» о ${times.join(', ')} мс; файли: ${files}`)
+process.exit(0)
+```
+
 ```text
+$ node src/lab/f5-d01/chrome-home.mjs http://127.0.0.1:5186 static
+$ node src/lab/f5-d01/chrome-home.mjs http://127.0.0.1:5186 lazy
+$ node src/lab/f5-d01/chrome-home.mjs http://127.0.0.1:5186 mixed
 версія static: заголовок «Книжки» о 1038, 1040, 1039 мс; файли: index-B7GRs3EO.js 136.3 КБ
 версія lazy: заголовок «Книжки» о 857, 847, 851 мс; файли: index-C4TsKxBO.js 100.3 КБ
 версія mixed: заголовок «Книжки» о 1104, 1063, 1061 мс; файли: index-D-8XBm8o.js 137.4 КБ
 ```
+
+Повторний запуск 14.12.2026 дав ті самі файли тих самих розмірів і близькі числа: 1032–1045 мс для `static`, 840–851
+мс для `lazy`.
 
 На повільній мережі головна версії з розділенням з'являється на 190 мс раніше: близько 850 мс проти 1040. Різниця — це
 36 КБ, які не поїхали мережею, і код, який браузер не розбирав. Версію `mixed` пояснює розділ про статичний імпорт
@@ -895,9 +990,51 @@ createServer((req, res) => {
 
 Тепер переходи. Скрипт відкривав головну версії `lazy`, чекав, поки вона завантажиться, справжніми подіями миші клацав
 посилання і записував кожен файл, завантажений після клацання: коли почався запит і коли прийшов останній байт, у
-мілісекундах від клацання. Окремо він записував, коли з'явився заголовок нової сторінки.
+мілісекундах від клацання. Окремо він записував, коли з'явився заголовок нової сторінки. Сервер дослідів має
+працювати з версією `lazy`.
+
+Файл `spa/src/lab/f5-d01/chrome-split.mjs`, запуск з теки `spa`: `node src/lab/f5-d01/chrome-split.mjs http://127.0.0.1:5186 /book/1 /fast/1 /slow/1 /effect/1 /admin`:
+
+```js
+// Переходи в справжньому Chrome: які файли вантажить кожен перехід і коли з'являється заголовок нової сторінки. Мережу
+// сповільнено, як на повільному мобільному: затримка 150 мс, 200 КБ на секунду вниз. Перед запуском мають працювати
+// Chrome з відкритим протоколом інструментів розробника і сервер дослідів з версією lazy.
+// Виклик: node src/lab/f5-d01/chrome-split.mjs http://127.0.0.1:5186 /book/1 /fast/1 /slow/1 /effect/1 /admin
+import { openPage } from './cdp.mjs'
+
+const [base, ...paths] = process.argv.slice(2)
+const short = (u) => u.replace(base, '').replace(/^\/assets\//, '').replace(/-[\w-]{8}\.js$/, '.js')
+
+for (const path of paths) {
+  const page = await openPage()
+  const errors = []
+  page.on((m) => {
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description?.split('\n')[0])
+  })
+  await page.send('Network.setCacheDisabled', { cacheDisabled: true })
+  await page.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 100_000 })
+  await page.goto(base + '/')
+  await page.sleep(4000)
+  const before = JSON.parse(await page.evaluate(`JSON.stringify(performance.getEntriesByType('resource').map((e) => e.name))`))
+  // Клацання справжніми подіями миші по посиланню з потрібною адресою.
+  const box = await page.evaluate(`(() => { const r = document.querySelector('a[href="${path}"]').getBoundingClientRect(); return [r.x + 3, r.y + 3] })()`)
+  await page.evaluate(`window.__click = performance.now(); new MutationObserver(() => { const h = document.querySelector('h1'); if (h && h.textContent !== '${process.env.HOME_H1 ?? 'Книжки'}' && !window.__h1) window.__h1 = [performance.now(), h.textContent] }).observe(document, { childList: true, subtree: true, characterData: true })`)
+  for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: box[0], y: box[1], button: 'left', clickCount: 1 })
+  await page.sleep(5000)
+  const r = JSON.parse(await page.evaluate(`JSON.stringify({ click: window.__click, h1: window.__h1, res: performance.getEntriesByType('resource').filter((e) => e.startTime >= window.__click).map((e) => [e.name, e.startTime, e.responseEnd]) })`))
+  console.log(`${path}`)
+  console.log(`  до клацання завантажено: ${before.map(short).join(', ')}`)
+  for (const [name, start, end] of r.res)
+    console.log(`  ${short(name).padEnd(18)} від ${String(Math.round(start - r.click)).padStart(4)} до ${String(Math.round(end - r.click)).padStart(4)} мс`)
+  console.log(`  заголовок «${r.h1?.[1]}» о ${r.h1 ? Math.round(r.h1[0] - r.click) : '—'} мс після клацання`)
+  for (const e of errors) console.log('  помилка: ' + e)
+  await page.close()
+}
+process.exit(0)
+```
 
 ```text
+$ node src/lab/f5-d01/chrome-split.mjs http://127.0.0.1:5186 /book/1 /fast/1 /slow/1 /effect/1 /admin
 /book/1
   до клацання завантажено: index.js
   BookPage.js        від    7 до  166 мс
@@ -931,6 +1068,9 @@ createServer((req, res) => {
   book-schema.js     від    7 до  362 мс
   заголовок «Адмінка бібліотеки» о 375 мс після клацання
 ```
+
+Повторний запуск 14.12.2026 дав той самий порядок файлів і запитів, а мілісекунди відрізнялися на кілька одиниць:
+наприклад, заголовок «Кобзар» на `/book/1` з'явився о 502 мс замість 494.
 
 Перевірка плану виконана: до клацання браузер завантажив лише головний чанк `index.js`, а `Admin.js` поїхав лише після
 клацання «Адмінка». Решту виводу розбирає наступний розділ.
@@ -1090,8 +1230,13 @@ npx eslint src/lab/f5-d01
 увімкніть «Disable cache» і сповільнення мережі, наприклад готовий профіль повільної мобільної мережі. Перезавантажте
 головну й подивіться, що завантажилось, потім клацніть «Адмінка» і кожне з посилань на першу книжку. Колонка Waterfall
 покаже водоспад: у `slow` і `effect` рядок `/api/books/1` починається після рядків чанків, у `fast` — разом з ними.
-Щоб віддати іншу версію, зупиніть сервер клавішами Ctrl+C і запустіть його з назвою `static` чи `mixed`. Команда `tsc`
-перевіряє весь `spa/src`, тож помилки з файлів інших днів у її виводі теж будуть.
+Щоб віддати іншу версію, зупиніть сервер клавішами Ctrl+C і запустіть його з назвою `static` чи `mixed`. Ті самі
+заміри без рук дають скрипти `chrome-home.mjs` і `chrome-split.mjs` з розділу «Що бачить браузер», поки працюють
+сервер і Chrome з відкритим протоколом.
+
+Команда `tsc` перевіряє типи всього `spa/src`, тож помилки з файлів інших днів у її виводі теж будуть: `--noEmit`
+просить лише перевірити, нічого не записуючи на диск, а `-p tsconfig.app.json` каже, яким файлом налаштувань
+користуватися. Команда `eslint` запускає лінтер, тобто програму, що шукає в коді типові помилки й порушення правил.
 
 ## Типові хибні уявлення
 
