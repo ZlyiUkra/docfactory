@@ -14,10 +14,10 @@
 Сервер `playwright-docs` тримає документацію Playwright для JavaScript, Python, Java і .NET; план дня каже, що без
 названої версії відповідь буде для Playwright 1.63, а найновіша версія на сервері 1.64. У вашому `spa` `npm` поставив
 1.66.0; сторінки, які ми розбираємо, від цього не змінилися. Приклади на сторінках часто стоять одразу чотирма мовами:
-читайте блоки JavaScript, вони збігаються з TypeScript. Запускали ми перший приклад зі сторінки `Writing tests`: його
-вивід стоїть у першому розділі. Твердження, біля яких стоять слова «наш запуск», перевірено на Playwright 1.66.0 з
+читайте блоки JavaScript, вони збігаються з TypeScript. Запускали ми перший приклад зі сторінки `Writing tests` і приклад
+`Locate by role` зі сторінки `Locators`: їхній вивід стоїть у тих розділах. Твердження, біля яких стоять слова «наш запуск», перевірено на Playwright 1.66.0 з
 Chromium 160; код, який дав кожен результат, стоїть у лекції або в цьому розборі. Документація Playwright поширюється
-за ліцензією Apache 2.0, тому приклад наведено дослівно.
+за ліцензією Apache 2.0, тому приклади наведено дослівно.
 
 ## Playwright: `Writing tests`
 
@@ -71,7 +71,7 @@ export default defineConfig({ testDir: ".", testMatch: "*.e2e.ts", reporter: "li
 ```
 
 ```text
-$ npx playwright test --config src/lab/f3-d14/docs/playwright.config.ts
+$ npx playwright test --config src/lab/f3-d14/docs/playwright.config.ts example
 Running 2 tests using 1 worker
 
   ✓  1 src/lab/f3-d14/docs/example.e2e.ts:3:1 › has title (1.4s)
@@ -80,7 +80,8 @@ Running 2 tests using 1 worker
   2 passed (3.5s)
 ```
 
-Наш запуск дав два зелені тести проти справжнього сайту, тож для цього прикладу потрібна мережа. Що в ньому видно:
+Наш запуск дав два зелені тести проти справжнього сайту, тож для цього прикладу потрібна мережа. Слово `example`
+наприкінці команди запускає лише цей файл: у теці `docs` лежить ще приклад зі сторінки `Locators`. Що в ньому видно:
 
 - `await page.goto(...)` відкриває сторінку. Розділ `Navigation` додає, що Playwright чекає, доки сторінка
   завантажиться, і лише потім іде далі.
@@ -114,6 +115,73 @@ Running 2 tests using 1 worker
 порадою ставити пошук за роллю першим. `Locate by label` радить `getByLabel` для полів форми.
 
 `Strictness` пояснює, що локатори суворі: дія над локатором, що знайшов кілька елементів, кидає помилку.
+
+Ми запустили приклад із розділу `Locate by role`: розмітку сторінки й три рядки коду дослівно. Сторінки на сервері
+тут немає: тест сам ставить розмітку методом `page.setContent`, тож запуск не потребує ні мережі, ні сервера. Другий
+тест додає другу кнопку, «Submit later», назва якої теж підходить під регулярний вираз `/submit/i`, і показує, що
+каже розділ `Strictness` на ділі. Параметр `{ timeout: 1000 }` скорочує очікування клацання до однієї секунди.
+
+Файл `spa/src/lab/f3-d14/docs/by-role.e2e.ts`, запуск з теки `spa`: `npx playwright test --config src/lab/f3-d14/docs/playwright.config.ts by-role`:
+
+```ts
+// Приклад із розділу «Locate by role» сторінки Playwright «Locators»: розмітка й три рядки коду стоять дослівно.
+// Розмітку тест ставить сам через page.setContent, тож ні мережа, ні сервер не потрібні. Другий тест додає другу
+// кнопку, назва якої теж підходить під /submit/i, і показує суворість локаторів з розділу «Strictness».
+import { test, expect } from '@playwright/test';
+
+const html = `<h3>Sign up</h3>
+<label>
+  <input type="checkbox" /> Subscribe
+</label>
+<br/>
+<button>Submit</button>`;
+
+test('locate by role', async ({ page }) => {
+  await page.setContent(html);
+
+  await expect(page.getByRole('heading', { name: 'Sign up' })).toBeVisible();
+
+  await page.getByRole('checkbox', { name: 'Subscribe' }).check();
+
+  await page.getByRole('button', { name: /submit/i }).click();
+
+  console.log('прапорець «Subscribe» позначено:', await page.getByRole('checkbox', { name: 'Subscribe' }).isChecked());
+});
+
+test('дві кнопки під /submit/i', async ({ page }) => {
+  await page.setContent(html + '<button>Submit later</button>');
+  try {
+    await page.getByRole('button', { name: /submit/i }).click({ timeout: 1000 });
+  } catch (error) {
+    console.log((error as Error).message.split('\n').slice(0, 4).join('\n'));
+  }
+});
+```
+
+```text
+$ npx playwright test --config src/lab/f3-d14/docs/playwright.config.ts by-role
+Running 2 tests using 1 worker
+
+прапорець «Subscribe» позначено: true
+  ✓  1 src/lab/f3-d14/docs/by-role.e2e.ts:13:1 › locate by role (165ms)
+locator.click: Error: strict mode violation: getByRole('button', { name: /submit/i }) resolved to 2 elements:
+    1) <button>Submit</button> aka getByRole('button', { name: 'Submit', exact: true })
+    2) <button>Submit later</button> aka getByRole('button', { name: 'Submit later' })
+
+  ✓  2 src/lab/f3-d14/docs/by-role.e2e.ts:25:1 › дві кнопки під /submit/i (63ms)
+
+  2 passed (782ms)
+```
+
+Перший тест пройшов: заголовок знайдено за роллю `heading`, прапорець за роллю `checkbox` і підписом «Subscribe», а
+кнопку за регулярним виразом. Жоден елемент не має атрибута `role`: ролі тут неявні, їх дає сам тег, як пише сторінка.
+Прапорець знайшовся за назвою «Subscribe», бо `<input>` лежить усередині `<label>` з цим текстом, і підпис дає йому
+назву.
+
+У другому тесті клацання впало з «strict mode violation»: локатор знайшов два елементи. Playwright не вибрав першого
+навмання, а перелічив обидва й підказав для кожного точніший локатор. Для першої кнопки він дописав `exact: true`, бо
+назва «Submit» без цього параметра збігалася б і з «Submit later»: рядок без `exact` порівнюється без урахування
+регістру і як частина назви.
 
 **Навіщо це вам.** Функція `logIn` у практиці шукає поля через `getByLabel`, а кнопку через `getByRole`, і рецепт не
 пускає CSS-селекторів.

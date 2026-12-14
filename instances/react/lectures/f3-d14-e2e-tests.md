@@ -4,7 +4,8 @@
 бібліотека MSW. Такі тести швидкі, але вони не бачать того, що бачить людина: справжнього браузера, зібраного
 застосунку, справжніх запитів до сервера, переходів між сторінками. Сьогодні з'являється тест, який перевіряє саме це.
 Він відкриває справжній Chromium, заходить на зібраний застосунок і проходить сценарій від початку до кінця так, як
-пройшла б людина. Такий тест називають **наскрізним**. Читання займе близько 35 хвилин.
+пройшла б людина. Такий тест називають **наскрізним**. Скільки займає кожна частина, сказано в розділі «Як читати цю
+лекцію».
 
 Числа й вивід у лекції отримано на Playwright 1.66.0 з Chromium 160 у режимі без вікна, React 19.3.1, React Router
 8.5.3, Vite 8.3.6 і Node 24.22.0. Trace Viewer, переглядач трасувань Playwright, ми відкривали в Chrome 158 без вікна.
@@ -22,6 +23,31 @@
 - як дії й перевірки Playwright чекають самі і чому `waitForTimeout` робить тест і повільним, і нестабільним;
 - чому кожен тест починається з чистого браузера;
 - як прочитати трасування тесту, що впав, і знайти крок, де зламалося.
+
+## Як читати цю лекцію
+
+Лекція довга, тому її поділено на дві частини. Кожна частина розрахована на один підхід і закінчується дослідом, який
+можна запустити. Між частинами можна зупинитися на годину чи на день: друга починає з кількох речень про те, що з
+першої для неї потрібне. Перша частина закінчується розділом «Що винести з частини» з кількома твердженнями, які варто
+забрати з собою, і короткою зупинкою із запитаннями лише за цією частиною. Друга частина закінчується запитаннями за
+всю лекцію.
+
+Час у таблиці пораховано за обсягом тексту, по тисячі символів за хвилину, з округленням до п'яти хвилин угору. У час
+першої частини входить вступ лекції і цей розділ, у час другої розділи від «Як перевірити самому» до кінця. Запуск
+дослідів іде понад цей час.
+
+| Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
+|---|---|---|---|---|
+| 1 | Playwright і перший тест | що бачить наскрізний тест; встановлення; застосунок досліду; `webServer` і `127.0.0.1`; перший тест і локатори; Vitest поруч із Playwright | 25 хвилин | поставити Playwright, запустити сервер перед тестами і написати перший сценарій локаторами за роллю |
+| 2 | Очікування, ізоляція і трасування | дії й перевірки, що чекають самі; пропущений `await`; пастка `waitForTimeout`; чистий браузер для кожного тесту; зламаний маршрут; режими трасування; Trace Viewer; запитання за всю лекцію | 30 хвилин | писати тест без фіксованих пауз і знайти в трасуванні крок, на якому тест упав |
+
+**Разом на всю лекцію:** 55 хвилин.
+
+## Частина 1 з 2. Playwright і перший тест
+
+Ця частина ставить Playwright, збирає застосунок досліду, налаштовує сервер перед тестами і проходить перший сценарій.
+З попередніх днів знадобляться маршрути з лоадером і дією з днів «Маршрути» і «Лоадери й дії маршруту» та запити за
+роллю й назвою з дня «Тести компонентів».
 
 ## Що бачить наскрізний тест
 
@@ -105,7 +131,9 @@ export function NewBook() {
 ```
 
 Маршрути з'єднують сторінки з лоадером і дією. Змінна збірки `VITE_BROKEN_ROUTE` знадобиться в розділі «Ламаємо
-маршрут»: з нею сторінка додавання опиниться за іншою адресою, а посилання вестиме на стару.
+маршрут»: з нею сторінка додавання опиниться за іншою адресою, а посилання вестиме на стару. Змінну читає вираз
+`import.meta.env.VITE_BROKEN_ROUTE`: під час збирання Vite кладе в об'єкт `import.meta.env` змінні середовища, назви
+яких починаються з `VITE_`. Якщо змінної немає, значення `undefined`, і умова вибирає `books/new`.
 
 Файл `spa/src/lab/f3-d14/routes.tsx`:
 
@@ -138,9 +166,13 @@ export const routes: RouteObject[] = [
 ];
 ```
 
-Сервер вигаданий: проміжна ланка сервера Vite тримає список книжок у пам'яті й відповідає на `/api/books`. Нову книжку
-він зберігає з затримкою, як повільний справжній сервер. Затримка знадобиться в розділі «Пастка дня:
-`waitForTimeout`».
+У дії маршруту `request.formData()` читає поля надісланої форми, а `redirect("/")` переводить людину на каталог, як у
+дні «Лоадери й дії маршруту».
+
+Сервер вигаданий: проміжна ланка сервера Vite тримає список книжок у пам'яті й відповідає на `/api/books`. Проміжна
+ланка сервера — це функція, яку сервер кличе на кожен запит: вона або відповідає сама, або передає запит далі
+викликом `next()`. Нову книжку цей сервер зберігає з затримкою, як повільний справжній сервер. Затримка знадобиться в
+розділі «Пастка дня: `waitForTimeout`».
 
 Файл `spa/src/lab/f3-d14/api-plugin.ts`:
 
@@ -176,6 +208,11 @@ export function libraryApi(saveMs: number): Plugin {
 }
 ```
 
+Тип `Connect.NextHandleFunction` описує саме таку функцію з запитом `req`, відповіддю `res` і `next`. Тіло запиту
+`POST` приходить шматками, тож код збирає їх подіями `data` і розбирає, коли прийшла подія `end`. `configureServer` і
+`configurePreviewServer` ставлять цю ланку і в сервер розробки, і в `vite preview`. Слово `void` перед викликом лише
+каже, що повернене значення не потрібне.
+
 Файл `spa/src/lab/f3-d14/vite.library.config.ts`:
 
 ```ts
@@ -192,7 +229,44 @@ export default defineConfig({
 });
 ```
 
+`root` — тека, у якій Vite шукає `index.html`. `build.outDir` каже, куди класти збірку; шлях рахується від `root`.
+`emptyOutDir: true` дозволяє Vite очищати теку збірки, хоча вона лежить поза `root`. `Number(process.env.SAVE_MS ??
+800)` бере затримку зі змінної середовища `SAVE_MS` або 800, якщо змінної немає.
+
 Файли `main.tsx` і `index.html` звичайні: перший створює маршрутизатор із цих маршрутів, другий підключає перший.
+
+Файл `spa/src/lab/f3-d14/main.tsx`:
+
+```tsx
+// Вхід застосунку бібліотеки: маршрутизатор із маршрутами з routes.tsx.
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { routes } from "./routes";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <RouterProvider router={createBrowserRouter(routes)} />
+  </StrictMode>,
+);
+```
+
+Файл `spa/src/lab/f3-d14/index.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Домашня бібліотека</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
+```
 
 ## Налаштування: сервер перед тестами
 
@@ -231,7 +305,8 @@ export default defineConfig({
 бачать свіжу збірку. `cwd` — тека, з якої запускати команду; за замовчуванням це тека файла налаштувань, а наші
 команди мають іти з теки `spa`, на три рівні вище. `url` — адреса, на яку Playwright стукає, доки сервер не
 відповість; лише тоді починаються тести. `reuseExistingServer: false` вимагає свого сервера: якщо порт уже зайнято,
-запуск зупиниться з помилкою.
+запуск зупиниться з помилкою. У самій команді `&&` запускає другу частину лише тоді, коли перша завершилася успішно, а
+`--strictPort` каже `vite preview` не шукати іншого порту, якщо 4177 зайнятий, а впасти.
 
 `use.baseURL` — адреса, від якої рахуються відносні адреси в тестах: `page.goto("/")` відкриє
 `http://127.0.0.1:4177/`. `use.trace` вирішує, коли записувати трасування; ним займається розділ «Коли записувати
@@ -247,7 +322,7 @@ export default defineConfig({
 
 Сценарій: відкрити каталог, перейти на сторінку додавання, зберегти книжку, побачити її в каталозі.
 
-Файл `spa/src/lab/f3-d14/add-book.e2e.ts`:
+Файл `spa/src/lab/f3-d14/add-book.e2e.ts`, запуск з теки `spa`: `npx playwright test --config src/lab/f3-d14/playwright.config.ts add-book`:
 
 ```ts
 // Наскрізний сценарій: відкрити каталог, перейти на сторінку додавання, зберегти книжку і
@@ -289,10 +364,13 @@ Library з дня «Тести компонентів», і з тієї само
 як сторінку сприймають люди і допоміжні технології, і радить ставити його першим.
 
 `fill` заповнює поле, `click` клацає. `expect(page).toHaveURL("/")` перевіряє адресу сторінки, а
-`expect(локатор).toBeVisible()` — що елемент видно. Перед кожним `expect` стоїть `await`: як пояснить розділ
+`expect(локатор).toBeVisible()` — що елемент видно. `filter({ hasText: "Кобзар" })` лишає з усіх пунктів списку лише
+той, у тексті якого є «Кобзар». Перед кожним `expect` стоїть `await`: як пояснить розділ
 «Перевірки, що чекають самі», ці перевірки чекають і повертають обіцянку.
 
-Тест пройшов за 2,0 с, а весь запуск зі збіркою й сервером за 6,1 с.
+Тест пройшов за 2,0 с, а весь запуск зі збіркою й сервером за 6,1 с. Ці числа від запуску до запуску трохи інші:
+повторний запуск дав 1,8 с і 4,6 с. Слово `add-book` наприкінці команди — фільтр: Playwright запускає лише файли, у
+назві яких воно є.
 
 ## Vitest і Playwright в одному проєкті
 
@@ -300,7 +378,15 @@ Library з дня «Тести компонентів», і з тієї само
 із тими самими словами, і якщо файл Playwright лежить у `src`, Vitest спробує запустити і його. Ось що буде, якщо
 покласти приклад зі сторінки `Writing tests` у файл `example.spec.ts` і запустити Vitest:
 
+Приклад лежить у файлі `docs/example.e2e.ts`, який показує розбір читання. Команда нижче копіює його у файл із
+назвою `example.spec.ts`, запускає на копії Vitest і прибирає копію.
+
+Сам приклад показано в розборі читання; запуск з теки `spa`: `cp src/lab/f3-d14/docs/example.e2e.ts
+src/lab/f3-d14/docs/example.spec.ts && npx vitest run src/lab/f3-d14/docs/example.spec.ts; rm
+src/lab/f3-d14/docs/example.spec.ts`:
+
 ```text
+$ cp src/lab/f3-d14/docs/example.e2e.ts src/lab/f3-d14/docs/example.spec.ts && npx vitest run src/lab/f3-d14/docs/example.spec.ts; rm src/lab/f3-d14/docs/example.spec.ts
  ❯ src/lab/f3-d14/docs/example.spec.ts (0 test)
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
  FAIL  src/lab/f3-d14/docs/example.spec.ts [ src/lab/f3-d14/docs/example.spec.ts ]
@@ -316,6 +402,14 @@ Most common reasons include:
  ❯ node_modules/playwright/lib/common/index.js:1266:12
  ❯ src/lab/f3-d14/docs/example.spec.ts:3:1
       1| import { test, expect } from '@playwright/test';
+      2|
+      3| test('has title', async ({ page }) => {
+       | ^
+      4|   await page.goto('https://playwright.dev/');
+      5|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  no tests
 ```
 
 Функцію `test` з `@playwright/test` можна викликати лише всередині запускача Playwright, і Vitest упав на першому ж
@@ -332,6 +426,51 @@ Playwright».
 
 Playwright складає результати тестів, що впали, у теку `test-results` поруч із налаштуваннями. Ця тека не потрібна в
 репозиторії: додайте `test-results/` у файл `.gitignore` проєкту.
+
+## Що винести з частини 1
+
+- Наскрізний тест відкриває справжній браузер на зібраному застосунку і проходить сценарій так, як людина; таких
+  тестів пишуть небагато, лише на головні сценарії.
+- `webServer` у налаштуваннях збирає застосунок і запускає сервер до тестів; адреса `127.0.0.1` позбавляє зайвого
+  очікування, коли сервер слухає лише IPv4.
+- Локатор лише описує, як знайти елемент; шукають за тими самими ролями й підписами, що й у Testing Library.
+- Наскрізні тести мають закінчення `.e2e.ts`, щоб Vitest їх не запускав.
+
+## Зупинка після частини 1: перевірте себе
+
+**1. Чому в `use.baseURL` і `webServer.url` стоїть `127.0.0.1`, а не `localhost`?**
+
+<details><summary>Відповідь</summary>
+
+Сервер Vite слухав лише адресу IPv4. З `localhost` запуск чекав сервер зайві секунди, найімовірніше тому, що спершу
+пробував адресу IPv6 `::1`, де ніхто не слухає: 24,1 с проти 5,7 с.
+
+</details>
+
+**2. Що робить `webServer` перед тестами і що станеться, якщо порт 4177 уже зайнятий?**
+
+<details><summary>Відповідь</summary>
+
+Збирає застосунок і запускає `vite preview`, а тести починає, щойно адреса з `url` відповіла. З
+`reuseExistingServer: false` і `--strictPort` зайнятий порт зупиняє запуск з помилкою.
+
+</details>
+
+**3. Що станеться, якщо назвати наскрізний тест `add-book.spec.ts` і запустити `npx vitest run`?**
+
+<details><summary>Відповідь</summary>
+
+Vitest знайде файл за словом `.spec.` і спробує його запустити, а `test` з `@playwright/test` впаде з «Playwright Test
+did not expect test() to be called here».
+
+</details>
+
+
+## Частина 2 з 2. Очікування, ізоляція і трасування
+
+Ця частина пояснює, як дії й перевірки Playwright чекають самі, чому фіксована пауза — пастка, чому кожен тест
+починається з чистого браузера і як знайти причину падіння в трасуванні. З першої частини знадобляться застосунок
+бібліотеки з повільним сервером, налаштування `playwright.config.ts` і тест `add-book.e2e.ts`.
 
 ## Дії, що чекають самі
 
@@ -370,13 +509,44 @@ expect(локатор).щось()`: вони перевіряють знову �
 раз. Сторінка `Assertions` попереджає: сторінки здебільшого показують інформацію асинхронно, і такі перевірки роблять
 тест нестабільним, тож де можна, беріть перевірки, що повторюються.
 
+Перевірка, що повторюється, повертає обіцянку, і без `await` тест про неї не дізнається. Дослід нижче забуває `await`
+перед останньою перевіркою робочого застосунку. Вивід команди довгий, тож `grep` лишає з нього рядок результату й
+рядки помилки.
+
+Файл `spa/src/lab/f3-d14/no-await.e2e.ts`, запуск з теки `spa`: `npx playwright test --config src/lab/f3-d14/playwright.config.ts no-await 2>&1 | grep -E '✘|Error:|      - '`:
+
+```ts
+// Перевірка без await наприкінці тесту: тест закінчується, поки перевірка ще чекає. Застосунок
+// робочий, книжка «Лісова пісня» в каталозі є, але каталог приходить від сервера через 200 мс.
+import { expect, test } from "@playwright/test";
+
+test("перевірка без await", async ({ page }) => {
+  await page.goto("/");
+  expect(page.getByRole("list", { name: "Каталог" })).toContainText("Лісова пісня");
+});
+```
+
+```text
+$ npx playwright test --config src/lab/f3-d14/playwright.config.ts no-await 2>&1 | grep -E '✘|Error:|      - '
+  ✘  1 src/lab/f3-d14/no-await.e2e.ts:5:1 › перевірка без await (184ms)
+    Error: expect(locator).toContainText(expected) failed
+    Error: Test ended.
+      - Expect "toContainText" getByRole('list', { name: 'Каталог' }) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Каталог' })
+      - Test ended.
+```
+
+Тест закінчився, поки перевірка ще чекала каталогу, і Playwright 1.66 позначив його червоним з помилкою «Test ended».
+Застосунок при цьому робочий: каталог з'явився б через 200 мс. Тож пропущений `await` не дає тихого зеленого тесту,
+але й не перевіряє того, що мав.
+
 ## Пастка дня: `waitForTimeout`
 
 Сервер бібліотеки зберігає книжку 800 мс. Дослід додає книжку трьома тестами. Перший після клацання «Зберегти» чекає
 500 мс і перевіряє `isVisible()`, тобто запитує видимість один раз. Другий чекає 2000 мс і перевіряє так само. Третій
 одразу пише перевірку, що чекає сама.
 
-Файл `spa/src/lab/f3-d14/fixed-wait.e2e.ts`:
+Файл `spa/src/lab/f3-d14/fixed-wait.e2e.ts`, запуск з теки `spa`: `npx playwright test --config src/lab/f3-d14/playwright.config.ts fixed-wait --workers=1`:
 
 ```ts
 // Пастка: фіксована пауза замість перевірки, що чекає сама. Сервер зберігає книжку 800 мс.
@@ -445,6 +615,10 @@ Running 3 tests using 1 worker
   2 passed (10.3s)
 ```
 
+Тип параметра `page` у функції `addBook` записано як `import("@playwright/test").Page`: так TypeScript бере тип `Page`
+з пакета без окремого рядка імпорту. Числа в дужках після кожного тесту — його час; від запуску до запуску вони трохи
+інші.
+
 Перший тест упав: за 500 мс сервер ще не зберіг книжку, сторінка ще не повернулася до каталогу, і `isVisible()`
 повернув `false`. Другий пройшов, бо 2000 мс вистачило з запасом, але тривав 2,6 с. Третій пройшов за 1,8 с: його
 перевірка чекала рівно стільки, скільки треба, і закінчилася, щойно книжка з'явилася.
@@ -476,7 +650,10 @@ Running 3 tests using 1 worker
 План дня просить зламати маршрут сторінки створення. У застосунку бібліотеки це робить змінна збірки
 `VITE_BROKEN_ROUTE`: сторінка додавання переїжджає з `books/new` на `books/add`, а посилання «Додати книжку» лишається
 на `/books/new`. Так буває, коли хтось перейменував маршрут і забув про посилання. Змінна йде в команду збірки через
-середовище, тож тест той самий, змінилася лише збірка:
+середовище, тож тест той самий, змінилася лише збірка.
+
+Той самий файл `spa/src/lab/f3-d14/add-book.e2e.ts`, запуск з теки `spa`: `VITE_BROKEN_ROUTE=1 npx playwright test
+--config src/lab/f3-d14/playwright.config.ts add-book`:
 
 ```text
 $ VITE_BROKEN_ROUTE=1 npx playwright test --config src/lab/f3-d14/playwright.config.ts add-book
@@ -521,15 +698,16 @@ Running 1 test using 1 worker
 помилкою Playwright показав рядок тесту і шлях до трасування `trace.zip`.
 
 Поруч із трасуванням лежить файл `error-context.md`. Playwright записує в нього помилку, код тесту і знімок сторінки в
-момент падіння у вигляді дерева доступності, тобто ролей і назв, як у дні «Тести компонентів»:
+момент падіння у вигляді дерева доступності, тобто ролей і назв, як у дні «Тести компонентів». Нижче його розділ
+`Page snapshot`. Playwright очищає теку `test-results` на початку кожного запуску тестів, тож цей файл живе лише до
+наступного запуску:
 
-```text
-# Page snapshot
+Частина файла `spa/src/lab/f3-d14/test-results/add-book.e2e.ts-нова-книжка-з-являється-в-каталозі/error-context.md`, окремо не запускається:
 
 ```yaml
-- generic [ref=e2]: - heading "Unexpected Application Error!" [level=2] [ref=e3] - heading "404 Not Found" [level=3]
-  [ref=e4]
-```
+- generic [ref=e2]:
+  - heading "Unexpected Application Error!" [level=2] [ref=e3]
+  - heading "404 Not Found" [level=3] [ref=e4]
 ```
 
 Знімок одразу показує причину: на екрані сторінка помилки React Router з «404 Not Found», тобто адреса не знайдена
@@ -566,18 +744,103 @@ npx playwright show-trace src/lab/f3-d14/test-results/add-book.e2e.ts-нова-�
 відкрити і без встановленого Playwright, на сайті `trace.playwright.dev`. Зліва переглядач показує список кроків тесту
 з часом кожного, у центрі знімок сторінки на вибраному кроці, внизу вкладки з подробицями.
 
-Ми відкрили трасування зламаного тесту в Chrome без вікна і прочитали список кроків і вкладку помилок:
+Ми відкрили трасування зламаного тесту в Chrome без вікна і прочитали список кроків і вкладку помилок скриптом
+`trace-steps.mjs`. Скрипт говорить із Chrome через протокол інструментів розробника, тобто через набір команд, якими
+програма керує браузером, і користується тим самим маленьким клієнтом `cdp.mjs`, що й лекція «Тести компонентів».
+Перед запуском мають працювати дві програми. Перша — Chrome з відкритим протоколом, наприклад `google-chrome
+--headless=new --remote-debugging-port=9222`; інший порт передайте змінною `CDP_PORT`. Друга — сам переглядач, у
+іншому терміналі: `npx playwright show-trace --port 9400` зі шляхом до `trace.zip`, як у команді вище. Прапорець
+`--port 9400` просить переглядач слухати цей порт, щоб до нього міг підключитися скрипт; у середовищі без вікон
+вкладку браузера він сам не відкриває.
+
+Файл `spa/src/lab/f3-d14/cdp.mjs`:
+
+```js
+// Мінімальний клієнт протоколу інструментів розробника Chrome для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+const port = process.env.CDP_PORT ?? '9222'
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openPage() {
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const target = await res.json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  // Відповідь на нашу команду має номер id, а подія браузера має назву method.
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg)
+      pending.delete(msg.id)
+    } else if (msg.method) listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const n = ++id
+      pending.set(n, resolve)
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // evaluate виконує рядок коду на сторінці й повертає результат.
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  // goto відкриває адресу й дає сторінці 800 мс, щоб завантажитися й відрендеритися.
+  const goto = async (url) => {
+    await send('Page.navigate', { url })
+    await sleep(800)
+  }
+  const close = async () => {
+    ws.close()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+  }
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Network.enable')
+  return { send, evaluate, goto, sleep, close, on: (f) => listeners.push(f) }
+}
+```
+
+Файл `spa/src/lab/f3-d14/trace-steps.mjs`, запуск з теки `spa`: `node src/lab/f3-d14/trace-steps.mjs`:
+
+```js
+// Trace Viewer у Chrome без вікна: список кроків трасування тесту, що впав, з часом кожного, і
+// текст вкладки Errors. Trace Viewer запущено командою npx playwright show-trace --port 9400.
+import { openPage } from './cdp.mjs'
+
+const page = await openPage()
+await page.goto('http://127.0.0.1:9400/')
+await page.sleep(4000)
+const steps = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('[data-testid="actions-tree"] [role="treeitem"]')].map((item) => {
+  const q = (sel) => item.querySelector(sel)?.textContent.trim() ?? ''
+  const error = item.querySelector('.codicon-error') ? '  ← помилка' : ''
+  return [q('.action-title-method'), q('.action-title-subtitle'), q('.action-duration')].filter(Boolean).join(' · ') + error
+}))`))
+console.log('кроки в Trace Viewer:')
+for (const line of steps) console.log('  ' + line)
+// Вкладка Errors: клацаємо її і читаємо перший рядок помилки.
+await page.evaluate(`[...document.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent.trim().startsWith('Errors')).click()`)
+await page.sleep(500)
+console.log('вкладка Errors:', await page.evaluate(`(document.querySelector('.error-message, .errors-tab-content, [class*="error-message"]')?.textContent ?? '').trim().split('\\n')[0].slice(0, 160)`))
+await page.close()
+```
 
 ```text
+$ node src/lab/f3-d14/trace-steps.mjs
 кроки в Trace Viewer:
-  Before Hooks · 149ms
-  Navigate · / · 100ms
-  Expect "toContainText" · getByRole('list', { name: 'Каталог' }) · 263ms
-  Click · getByRole('link', { name: 'Додати книжку' }) · 41ms
+  Before Hooks · 115ms
+  Navigate · / · 81ms
+  Expect "toContainText" · getByRole('list', { name: 'Каталог' }) · 220ms
+  Click · getByRole('link', { name: 'Додати книжку' }) · 55ms
   Fill "Кобзар" · getByLabel('Назва') · 29.6s
-  After Hooks · 66ms
+  After Hooks · 56ms
   Attach "error-context" · 0ms
-  Worker Cleanup · 32ms
+  Worker Cleanup · 25ms
 вкладка Errors: Test timeout of 30000ms exceeded.
 ```
 
@@ -601,6 +864,7 @@ npx playwright test --config src/lab/f3-d14/playwright.config.ts add-book
 npx playwright test --config src/lab/f3-d14/playwright.config.ts fixed-wait --workers=1
 VITE_BROKEN_ROUTE=1 npx playwright test --config src/lab/f3-d14/playwright.config.ts add-book
 npx playwright show-trace src/lab/f3-d14/test-results/add-book.e2e.ts-нова-книжка-з-являється-в-каталозі/trace.zip
+npx playwright test --config src/lab/f3-d14/playwright.config.ts no-await
 npx tsc --noEmit -p tsconfig.app.json
 npx eslint src/lab/f3-d14
 ```
@@ -608,7 +872,12 @@ npx eslint src/lab/f3-d14
 Перші дві команди ставлять Playwright і браузер. Третя запускає перший тест. Четверта запускає дослід із паузами,
 `--workers=1` запускає тести по черзі, щоб час кожного не залежав від сусідів. П'ята збирає застосунок зі зламаним
 маршрутом і падає через 30 секунд; запис `VITE_BROKEN_ROUTE=1` перед командою ставить змінну середовища лише для цієї
-команди. Шоста відкриває трасування зламаного тесту. Сьома й восьма перевіряють типи й лінтер.
+команди. Шоста відкриває трасування зламаного тесту у вікні браузера; скрипт `trace-steps.mjs` читає той самий
+переглядач, запущений з `--port 9400`. Сьома показує тест без `await`.
+
+Восьма команда перевіряє типи всього `spa/src`: `--noEmit` просить лише перевірити, нічого не записуючи на диск, а `-p
+tsconfig.app.json` каже, яким файлом налаштувань користуватися. Дев'ята запускає ESLint, тобто лінтер: програму, що
+шукає в коді типові помилки й порушення правил.
 
 ## Типові хибні уявлення
 
@@ -618,8 +887,8 @@ npx eslint src/lab/f3-d14
 **«Пауза в 2 секунди — це запас надійності».** Це 2 секунди на кожен прогін і падіння на машині, де сервер
 повільніший. Надійність дають перевірки, що чекають самі.
 
-**«Перевірку можна не чекати, вона ж стоїть останньою».** Без `await` тест закінчується, поки перевірка ще чекає. У
-нашому запуску Playwright 1.66 побачив таку перевірку і позначив тест червоним з помилкою «Test ended», навіть на
+**«Перевірку можна не чекати, вона ж стоїть останньою».** Без `await` тест закінчується, поки перевірка ще чекає.
+Дослід `no-await.e2e.ts` показав, що Playwright 1.66 позначає такий тест червоним з помилкою «Test ended», навіть на
 робочому застосунку: тест не перевірив того, що мав.
 
 **«`localhost` і `127.0.0.1` — те саме».** Не завжди: якщо сервер слухає лише IPv4, `localhost` може спершу піти на
