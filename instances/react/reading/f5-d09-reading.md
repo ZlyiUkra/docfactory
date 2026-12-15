@@ -27,9 +27,12 @@ Spec` підрозділи `Max Unavailable` і `Max Surge`.
 Сторінка веде один приклад від початку до кінця: Deployment `nginx-deployment` з трьома копіями nginx 1.14.2, з дня
 65. `Updating a Deployment` міняє образ на `nginx:1.16.1` командою `kubectl set image` і показує, як новий ReplicaSet
 росте, а старий зменшується до нуля. `Rolling Back a Deployment` навмисно робить помилку в тегу, `nginx:1.161`,
-показує застряглий викот і відкочується. Ми пройшли обидва розділи дослівно в окремому просторі імен:
+показує застряглий викот і відкочується. Ми пройшли обидва розділи дослівно в окремому просторі імен. Команди прикладу
+не мають прапорця `-n`, тож спершу ми зробили простір `docs-example` поточним командою
+`kubectl config set-context --current --namespace docs-example`, а наприкінці повернули поточним простір `app`. Без
+цього кроку приклад потрапив би в той простір, який у вас поточний після дня 66, тобто в `app`, поруч з полицею:
 
-Файл `spa/src/lab/f5-d09/docs/nginx-deployment.yaml`, приклад зі сторінки `Deployments` дослівно, запуск з теки `spa`: `kubectl -n docs-example apply -f src/lab/f5-d09/docs/nginx-deployment.yaml`:
+Файл `spa/src/lab/f5-d09/docs/nginx-deployment.yaml`, приклад зі сторінки `Deployments` дослівно, запуск з теки `spa`, коли поточний простір імен — `docs-example`: `kubectl apply -f src/lab/f5-d09/docs/nginx-deployment.yaml`:
 
 ```yaml
 apiVersion: apps/v1
@@ -58,30 +61,41 @@ spec:
 ```text
 $ kubectl create namespace docs-example
 namespace/docs-example created
+$ kubectl config set-context --current --namespace docs-example
+Context "k3d-learn" modified.
 $ kubectl apply -f src/lab/f5-d09/docs/nginx-deployment.yaml
 deployment.apps/nginx-deployment created
 $ kubectl set image deployment/nginx-deployment nginx=nginx:1.16.1
 deployment.apps/nginx-deployment image updated
 $ kubectl rollout status deployment/nginx-deployment
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
 deployment "nginx-deployment" successfully rolled out
 $ kubectl get rs
 NAME                          DESIRED   CURRENT   READY   AGE
-nginx-deployment-57976869f5   3         3         3       14s
-nginx-deployment-77bc6bd484   0         0         0       27s
+nginx-deployment-57976869f5   3         3         3       4s
+nginx-deployment-77bc6bd484   0         0         0       6s
 $ kubectl set image deployment/nginx-deployment nginx=nginx:1.161
 deployment.apps/nginx-deployment image updated
 $ kubectl get rs
 NAME                          DESIRED   CURRENT   READY   AGE
-nginx-deployment-57976869f5   3         3         3       34s
+nginx-deployment-57976869f5   3         3         3       24s
 nginx-deployment-6b98f775c7   1         1         0       20s
-nginx-deployment-77bc6bd484   0         0         0       47s
+nginx-deployment-77bc6bd484   0         0         0       26s
 $ kubectl get pods
 NAME                                READY   STATUS             RESTARTS   AGE
-nginx-deployment-57976869f5-79t6b   1/1     Running            0          23s
-nginx-deployment-57976869f5-lc6vh   1/1     Running            0          24s
-nginx-deployment-57976869f5-m7jtq   1/1     Running            0          35s
-nginx-deployment-6b98f775c7-cv6c4   0/1     ImagePullBackOff   0          21s
+nginx-deployment-57976869f5-c9l2j   1/1     Running            0          24s
+nginx-deployment-57976869f5-hg6gv   1/1     Running            0          23s
+nginx-deployment-57976869f5-x5b94   1/1     Running            0          22s
+nginx-deployment-6b98f775c7-hvnq4   0/1     ImagePullBackOff   0          20s
 $ kubectl rollout history deployment/nginx-deployment
 deployment.apps/nginx-deployment 
 REVISION  CHANGE-CAUSE
@@ -90,15 +104,20 @@ REVISION  CHANGE-CAUSE
 3         <none>
 
 $ kubectl rollout undo deployment/nginx-deployment
+Warning: resource deployments/nginx-deployment was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
 deployment.apps/nginx-deployment rolled back
 $ kubectl get deployment nginx-deployment
 NAME               READY   UP-TO-DATE   AVAILABLE   AGE
-nginx-deployment   3/3     3            3           49s
+nginx-deployment   3/3     3            3           27s
+$ kubectl config set-context --current --namespace app
+Context "k3d-learn" modified.
 $ kubectl delete namespace docs-example
 namespace "docs-example" deleted
 ```
 
-Усе, як на сторінці. Після оновлення старий ReplicaSet `…-77bc6bd484` має нуль подів, новий `…-57976869f5` — три. Тег
+Вивід вище — з повторного запуску через два дні; від першого він відрізняється лише іменами подів і числом рядків
+`Waiting`, а `kubectl rollout undo` тепер друкує те саме попередження, що в лекції. Усе, як на сторінці. Після
+оновлення старий ReplicaSet `…-77bc6bd484` має нуль подів, новий `…-57976869f5` — три. Тег
 з помилкою дав новий ReplicaSet з одним подом в `ImagePullBackOff`, а три поди 1.16.1 працюють далі: з трьома копіями
 25 % недоступних — нуль після округлення вниз, як пояснює `Max Unavailable`. В історії три ревізії з порожньою
 колонкою `CHANGE-CAUSE`: сторінка радить заповнювати її анотацією `kubernetes.io/change-cause`, і лекція так і робить.
