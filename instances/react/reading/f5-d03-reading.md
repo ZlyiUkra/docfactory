@@ -11,8 +11,9 @@ can be different (and what to do about it)`. І README бібліотеки web-
 Vitals` займе 10 хвилин, кожна стаття про метрику по 15, README 15, остання стаття 15.
 
 Сервер `webdev-docs` тримає статті web.dev і README web-vitals 6.2.3. У нашому запуску стояли web-vitals 6.2.3 і
-Lighthouse 13.8.0, а браузером був Chromium 160. Запускали ми приклад з розділу `Basic usage` README, дослівно, у
-Chromium.
+Lighthouse 13.8.0, а браузером був Chromium 160. Запускали ми два приклади README, дослівно, у Chromium: з розділу
+`Basic usage` і з розділу `Send the results to an analytics endpoint`. Другий у дослівному вигляді не працює, і нижче
+видно чому.
 
 ## web.dev: `Web Vitals`
 
@@ -133,11 +134,56 @@ npx vite build --config src/lab/f5-d03/vite.config.ts --mode docs
 npx vite preview --config src/lab/f5-d03/vite.config.ts --mode docs
 ```
 
-Скрипт для Chromium відкрив `http://127.0.0.1:5190/`, почекав, клацнув кнопку і потім сховав вкладку так, як це робить
-браузер, коли людина перемикається на іншу. `console.log` друкує цілий об'єкт виміру, тож скрипт показує лише три
-поля:
+Перша команда збирає сторінку в теку `dist-docs`, друга віддає збірку на `http://127.0.0.1:5190/`. Скрипт для
+Chromium відкрив цю адресу, почекав, клацнув кнопку і потім сховав вкладку так, як це робить браузер, коли людина
+перемикається на іншу: властивість `document.visibilityState` стає `hidden`, і приходить подія `visibilitychange`.
+`console.log` друкує цілий об'єкт виміру, тож скрипт показує лише три поля. Скрипт говорить із Chromium через протокол
+інструментів розробника тим самим клієнтом `cdp.mjs`, що й скрипти лекції; перед запуском мають працювати Chrome з
+відкритим протоколом і `vite preview`.
+
+Файл `spa/src/lab/f5-d03/docs/chrome-readme.mjs`, запуск з теки `spa`: `node src/lab/f5-d03/docs/chrome-readme.mjs http://127.0.0.1:5190/`:
+
+```js
+// Приклад Basic usage з README web-vitals у Chrome: що з'являється в консолі одразу, після клацання і після того,
+// як вкладку сховали. console.log друкує цілий об'єкт виміру, а скрипт показує з нього лише три поля.
+// Chrome з відкритим протоколом і vite preview на порту 5190 мають уже працювати.
+// Запуск з теки spa: node src/lab/f5-d03/docs/chrome-readme.mjs http://127.0.0.1:5190/
+import { openPage } from "../cdp.mjs";
+
+const page = await openPage();
+const lines = [];
+page.on((m) => {
+  if (m.method !== "Runtime.consoleAPICalled") return;
+  // Об'єкт з консолі приходить як короткий опис його полів: preview.properties.
+  const props = m.params.args[0]?.preview?.properties ?? [];
+  const get = (k) => props.find((x) => x.name === k)?.value;
+  lines.push(`console.log: {name: ${get("name")}, value: ${get("value")}, rating: ${get("rating")}, …}`);
+});
+await page.goto(process.argv[2]);
+await page.sleep(1500);
+console.log(`через 1500 мс рядків у консолі: ${lines.length}`);
+const box = await page.evaluate(
+  `(() => { const r = document.querySelector("button").getBoundingClientRect(); return [r.x + 5, r.y + 5]; })()`,
+);
+for (const type of ["mousePressed", "mouseReleased"])
+  await page.send("Input.dispatchMouseEvent", { type, x: box[0], y: box[1], button: "left", clickCount: 1 });
+await page.sleep(1500);
+console.log(`після клацання: ${lines.length}`);
+for (const l of lines) console.log("  " + l);
+const before = lines.length;
+// Так сторінка бачить перемикання на іншу вкладку: visibilityState стає hidden і приходить подія visibilitychange.
+await page.evaluate(
+  `Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange"))`,
+);
+await page.sleep(500);
+console.log("після того, як вкладку сховали:");
+for (const l of lines.slice(before)) console.log("  " + l);
+await page.close();
+process.exit(0);
+```
 
 ```text
+$ node src/lab/f5-d03/docs/chrome-readme.mjs http://127.0.0.1:5190/
 через 1500 мс рядків у консолі: 0
 після клацання: 1
   console.log: {name: LCP, value: 40, rating: good, …}
@@ -145,6 +191,9 @@ npx vite preview --config src/lab/f5-d03/vite.config.ts --mode docs
   console.log: {name: INP, value: 0, rating: good, …}
   console.log: {name: CLS, value: 0, rating: good, …}
 ```
+
+Повторні запуски дали INP 8 і 16 замість 0, а решта рядків збіглася. Значення INP тут — тривалість єдиного короткого
+клацання, і вона від запуску до запуску різна.
 
 Усе відбулося так, як описує абзац під прикладом. Поки сторінка просто відкрита, у консолі нічого немає. Після
 клацання прийшов LCP: людина взаємодіяла, тож кандидатів більше не буде, і значення стало остаточним. INP і CLS
@@ -160,9 +209,174 @@ npx vite preview --config src/lab/f5-d03/vite.config.ts --mode docs
 під ним уточнює, що бібліотека повідомляє лише тоді, коли значення метрики змінилося: новий зсув, що не збільшив CLS,
 повідомлення не дасть. Саме тому в загадці теорії другий, менший сплеск не дав нового рядка CLS.
 
-`Send the results to an analytics endpoint` показує, як відправляти виміри на сервер через `navigator.sendBeacon`,
-який працює навіть тоді, коли сторінку закривають. Сьогодні це не потрібно, але саме так польові дані збирають у
-справжніх застосунках.
+`Send the results to an analytics endpoint` показує, як відправляти виміри на сервер через `navigator.sendBeacon`.
+Цей метод браузера надсилає невеликий запит POST і працює навіть тоді, коли сторінку закривають. Сьогодні це не
+потрібно, але саме так польові дані збирають у справжніх застосунках. Ми запустили і цей приклад дослівно.
+
+Файл `spa/src/lab/f5-d03/docs/analytics/main.js`:
+
+```js
+import {onCLS, onINP, onLCP} from 'web-vitals';
+
+function sendToAnalytics(metric) {
+  const body = JSON.stringify({
+    name: metric.name,
+    value: metric.value,
+    id: metric.id,
+
+    // Override the page location for soft nav support
+    page_location: navigationURL,
+
+    // Include additional data as needed...
+  });
+
+  // Use `navigator.sendBeacon()` to send the data, which supports
+  // sending while the page is unloading.
+  navigator.sendBeacon('/analytics', body);
+}
+
+onCLS(sendToAnalytics);
+onINP(sendToAnalytics);
+onLCP(sendToAnalytics);
+```
+
+Змінна `navigationURL` у прикладі ніде не оголошена. Абзац README про переходи без перезавантаження сторінки,
+`Report metrics for soft navigations`, пояснює, що адреса, до якої належить вимір, лежить у полі `navigationURL`
+самого виміру, тобто в `metric.navigationURL`. Щоб перевірити саме це, ми зробили копію прикладу, де змінено лише один
+рядок:
+
+Файл `spa/src/lab/f5-d03/docs/analytics/fixed.js`, той самий приклад з `metric.navigationURL`:
+
+```js
+import {onCLS, onINP, onLCP} from 'web-vitals';
+
+function sendToAnalytics(metric) {
+  const body = JSON.stringify({
+    name: metric.name,
+    value: metric.value,
+    id: metric.id,
+
+    // Override the page location for soft nav support
+    page_location: metric.navigationURL,
+
+    // Include additional data as needed...
+  });
+
+  // Use `navigator.sendBeacon()` to send the data, which supports
+  // sending while the page is unloading.
+  navigator.sendBeacon('/analytics', body);
+}
+
+onCLS(sendToAnalytics);
+onINP(sendToAnalytics);
+onLCP(sendToAnalytics);
+```
+
+Сторінки до обох варіантів однакові, різняться лише заголовком і файлом скрипта.
+
+Файл `spa/src/lab/f5-d03/docs/analytics/index.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Send the results to an analytics endpoint</title>
+  </head>
+  <body>
+    <h1>Приклад з README дослівно</h1>
+    <button>Клацніть мене</button>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
+```
+
+Файл `spa/src/lab/f5-d03/docs/analytics/fixed.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Send the results to an analytics endpoint</title>
+  </head>
+  <body>
+    <h1>Приклад з README з metric.navigationURL</h1>
+    <button>Клацніть мене</button>
+    <script type="module" src="./fixed.js"></script>
+  </body>
+</html>
+```
+
+Сервера, який приймає `/analytics`, у прикладі немає, і він не потрібен: скрипт для Chromium дивиться не на відповідь,
+а на сам запит. Кожен запит сторінки браузер описує подією `Network.requestWillBeSent`, а тіло запиту лежить у її полі
+`postData`. Помилку, яку ніхто не перехопив, браузер повідомляє подією `Runtime.exceptionThrown`. Сторінки віддає
+сервер розробки Vite: команда `npx vite` з теки `spa` відкриває його на `http://localhost:5173/`, і він сам знаходить
+пакет `web-vitals` за коротким іменем з `import`.
+
+Файл `spa/src/lab/f5-d03/docs/analytics/chrome-beacon.mjs`, запуск з теки `spa`: `node src/lab/f5-d03/docs/analytics/chrome-beacon.mjs http://localhost:5173/src/lab/f5-d03/docs/analytics/index.html`:
+
+```js
+// Приклад Send the results to an analytics endpoint з README web-vitals у Chrome: які запити на /analytics
+// пішли з тілом і які помилки впали на сторінці. Скрипт клацає кнопку і ховає вкладку, як людина, що пішла.
+// Chrome з відкритим протоколом і сервер розробки Vite (npx vite, порт 5173) мають уже працювати.
+// Запуск з теки spa: node src/lab/f5-d03/docs/analytics/chrome-beacon.mjs http://localhost:5173/src/lab/f5-d03/docs/analytics/index.html
+import { openPage } from "../../cdp.mjs";
+
+const page = await openPage();
+const lines = [];
+page.on((m) => {
+  // Кожен запит сторінки браузер описує подією Network.requestWillBeSent; тіло POST лежить у postData.
+  if (m.method === "Network.requestWillBeSent" && m.params.request.url.endsWith("/analytics"))
+    lines.push(`запит ${m.params.request.method} /analytics: ${m.params.request.postData}`);
+  // Помилку, яку ніхто не перехопив, браузер повідомляє подією Runtime.exceptionThrown.
+  if (m.method === "Runtime.exceptionThrown")
+    lines.push(`помилка: ${m.params.exceptionDetails.exception?.description?.split("\n")[0]}`);
+});
+await page.goto(process.argv[2]);
+await page.sleep(1500);
+const box = await page.evaluate(
+  `(() => { const r = document.querySelector("button").getBoundingClientRect(); return [r.x + 5, r.y + 5]; })()`,
+);
+for (const type of ["mousePressed", "mouseReleased"])
+  await page.send("Input.dispatchMouseEvent", { type, x: box[0], y: box[1], button: "left", clickCount: 1 });
+await page.sleep(1500);
+await page.evaluate(
+  `Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange"))`,
+);
+await page.sleep(1000);
+for (const l of lines) console.log(l);
+console.log(`усього рядків: ${lines.length}`);
+await page.close();
+process.exit(0);
+```
+
+```text
+$ node src/lab/f5-d03/docs/analytics/chrome-beacon.mjs http://localhost:5173/src/lab/f5-d03/docs/analytics/index.html
+помилка: ReferenceError: navigationURL is not defined
+помилка: ReferenceError: navigationURL is not defined
+усього рядків: 2
+```
+
+Дослівний приклад не відправив нічого. Кожен вимір, який бібліотека встигла повідомити, закінчився тією самою
+помилкою ще до виклику `sendBeacon`. Помилка не видна, поки не відкрити консоль, тож на справжньому сайті такий код
+мовчки не збирав би жодного виміру.
+
+Той самий файл `chrome-beacon.mjs` з адресою копії, запуск з теки `spa`: `node src/lab/f5-d03/docs/analytics/chrome-beacon.mjs http://localhost:5173/src/lab/f5-d03/docs/analytics/fixed.html`:
+
+```text
+$ node src/lab/f5-d03/docs/analytics/chrome-beacon.mjs http://localhost:5173/src/lab/f5-d03/docs/analytics/fixed.html
+запит POST /analytics: {"name":"LCP","value":32,"id":"v6-1797307256842-1054188067981","page_location":"http://localhost:5173/src/lab/f5-d03/docs/analytics/fixed.html"}
+запит POST /analytics: {"name":"INP","value":16,"id":"v6-1797307256841-9603547626000","page_location":"http://localhost:5173/src/lab/f5-d03/docs/analytics/fixed.html"}
+запит POST /analytics: {"name":"CLS","value":0,"id":"v6-1797307256851-4995482634422","page_location":"http://localhost:5173/src/lab/f5-d03/docs/analytics/fixed.html"}
+усього рядків: 3
+```
+
+З `metric.navigationURL` пішли три запити, по одному на метрику, з адресою сторінки в полі `page_location`. LCP пішов
+після клацання, INP і CLS — коли вкладку сховали. Поле `id` від запуску до запуску інше: бібліотека дає кожному
+виміру нове ім'я, щоб сервер міг відрізнити повторні повідомлення того самого виміру від нових. Значення теж різні,
+як і в першому прикладі. Скрипт чекає півтори секунди після клацання: з паузою в одну секунду запис про клацання ще не
+встигав дійти до бібліотеки, і запиту з INP не було.
 
 ## web.dev: `Why lab and field data can be different (and what to do about it)`
 
@@ -224,7 +438,16 @@ INP і CLS — коли вкладку ховають.
 
 </details>
 
-**5. Що радить стаття про лабораторію і поле, коли числа розходяться?**
+**5. Чому дослівний приклад `Send the results to an analytics endpoint` нічого не відправляє?**
+
+<details><summary>Відповідь</summary>
+
+Він звертається до змінної `navigationURL`, якої ніде немає, і падає з `ReferenceError` ще до `sendBeacon`. Адреса
+виміру лежить у полі `metric.navigationURL`; з ним приклад відправляє три запити.
+
+</details>
+
+**6. Що радить стаття про лабораторію і поле, коли числа розходяться?**
 
 <details><summary>Відповідь</summary>
 
