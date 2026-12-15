@@ -4,7 +4,7 @@
 штовхали текст униз, і LCP, який чекав великої обкладинки. Сьогодні ви виправите саме це. Найбільший елемент сторінки
 — зазвичай зображення, а найчастіша причина стрибків макета — зображення без розмірів і шрифти, що підміняються. Ви
 навчитеся резервувати місце під зображення, казати браузеру, що вантажити першим, а що можна відкласти, і давати йому
-підказки наперед: до якого сервера підключитися, який шрифт почати вантажити. Читання займе близько 45 хвилин у
+підказки наперед: до якого сервера підключитися, який шрифт почати вантажити. Читання займе близько 55 хвилин у
 двох частинах.
 
 Числа й вивід у лекції отримано на React 19.3.1, Vite 8.3.6, web-vitals 6.2.3, Lighthouse 13.8.0, Playwright 1.66.0 і
@@ -40,7 +40,7 @@ Node 24.22.0. Сторінки ми відкривали в Chromium 160 без 
 | Частина | Назва | Про що вона | Час | Що ви вмієте після неї |
 |---|---|---|---|---|
 | 1 | Зображення | розміри наперед; пріоритет завантаження; ліниве завантаження і де воно шкодить; дві версії дослідної сторінки | 25 хвилин | прибрати зсув від зображення і пришвидшити зображення LCP |
-| 2 | Шрифти й підказки | `font-display`; `preconnect`, `prefetchDNS`, `preload`; підказки з компонента в React 19; `crossorigin` для шрифтів; заміри до й після; запитання за всю лекцію | 20 хвилин | показати текст без очікування шрифту, дати браузеру підказки і записати пару чисел у журнал |
+| 2 | Шрифти й підказки | `font-display`; `preconnect`, `prefetchDNS`, `preload`; підказки з компонента в React 19; `crossorigin` для шрифтів; заміри до й після; запитання за всю лекцію | 30 хвилин | показати текст без очікування шрифту, дати браузеру підказки і записати пару чисел у журнал |
 
 ## Частина 1 з 2. Зображення
 
@@ -50,7 +50,8 @@ Node 24.22.0. Сторінки ми відкривали в Chromium 160 без 
 дванадцятьма мініатюрами нижче першого екрана. Обкладинка, мініатюри і шрифт тепер лежать на окремому сервері, як на
 CDN. CDN, від content delivery network, — мережа серверів, що віддає статичні файли: зображення, шрифти, скрипти. У
 справжньому проєкті це окремий домен, тож браузер мусить підключитися до ще одного сервера, і це підключення коштує
-часу.
+часу. Для браузера окремий сервер — це інше джерело. Джерело складається з протоколу, імені сервера і порту, тож
+`http://127.0.0.1:5191` і `http://127.0.0.1:5192` — два різні джерела, хоча комп'ютер один.
 
 Версія `before` — сторінка як є, без жодних виправлень. Версія `after` — та сама сторінка з усім, про що ця лекція.
 Третя версія, `lazy`, — це `after` з однією помилкою з плану дня, до неї повернемося нижче.
@@ -137,7 +138,10 @@ createRoot(document.getElementById("root")!).render(<Home />);
 ```
 
 Функцію `startVitals` взято з дня 61: вона друкує LCP, INP і CLS у консоль. Список книжок `books.ts` теж той самий.
-Сервер дослідів тепер має дві адреси: на порту 5191 він віддає сторінку, на порту 5192 — зображення й шрифт.
+Сервер дослідів тепер має дві адреси: на порту 5191 він віддає сторінку, на порту 5192 — зображення й шрифт. Як і вчора,
+`/// <reference types="node" />` підключає описи типів Node, `Buffer` — шматок сирих байтів, а `import.meta.dirname` —
+тека самого файла сервера. Запис `return void вираз` виконує вираз і виходить з функції, нічого не повертаючи: так
+обробник запиту закінчується одним рядком.
 
 Файл `spa/src/lab/f5-d04/server.ts`, запуск з теки `spa` після збірки: `node src/lab/f5-d04/server.ts after` (або `before`, `lazy`):
 
@@ -233,6 +237,11 @@ export default defineConfig(({ mode }) => {
 });
 ```
 
+Ключ `define` просить Vite під час збірки замінити в коді ім'я `__LAZY_COVER__` на значення: `true` у режимі `lazy`
+і `false` в інших. У зібраному файлі такого імені вже немає, лишається саме значення. Щоб TypeScript не скаржився на
+невідоме ім'я, у `after/Home.tsx` стоїть `declare const __LAZY_COVER__: boolean;`: цей рядок лише описує тип і нічого
+не створює.
+
 ```text
 $ npx vite build --config src/lab/f5-d04/vite.config.ts --mode before
 src/lab/f5-d04/dist/before/index.html                  0.59 kB │ gzip:  0.42 kB
@@ -243,6 +252,9 @@ src/lab/f5-d04/dist/after/index.html                  1.05 kB │ gzip:  0.69 kB
 src/lab/f5-d04/dist/after/assets/index-BdYe6xD0.js  228.59 kB │ gzip: 71.96 kB
 ✓ built in 158ms
 ```
+
+Тут показано лише рядки з файлами і часом; рядки про перетворення модулів такі самі, як учора. Повторна збірка дала ті
+самі файли й розміри, змінився лише час збирання.
 
 ## Розміри наперед: `width` і `height`
 
@@ -272,10 +284,14 @@ src/lab/f5-d04/dist/after/assets/index-BdYe6xD0.js  228.59 kB │ gzip: 71.96 kB
 Пріоритет — відносна річ: він каже «це важливіше за інше». Якщо поставити `high` усім зображенням, вони знову рівні
 між собою, і виграшу немає. Пастка практики показує саме цей випадок.
 
+У JSX цей атрибут пишуть `fetchPriority`, з великою P, як і інші атрибути з кількох слів; React сам перетворює його
+на HTML-атрибут `fetchpriority`.
+
 Блок теорії «Високий пріоритет» показує, як змінюється порядок: на повільній мережі фото зали без пріоритету браузер
 запитав сьомим із семи зображень, а з `fetchpriority="high"` — другим. LCP при цьому покращився лише на 84 мс, з 3964
-до 3880. Чому так мало: локальний сервер працює за протоколом HTTP/1.1, і сім зображень однаково ділять одну повільну
-смугу. Пріоритет змінює порядок, а скільки він дасть, залежить від мережі й сервера.
+до 3880. Чому так мало: сповільнена мережа досліду пропускає задану кількість байтів на секунду на всі запити разом.
+Сім зображень, що вантажаться одночасно, ділять цю швидкість між собою, і раніше поставлений запит не робить мережу
+швидшою. Пріоритет змінює порядок, а скільки він дасть, залежить від мережі й сервера.
 
 ## Ліниве завантаження: `loading="lazy"`
 
@@ -457,9 +473,11 @@ LCP.
 компоненти, з компонентів зображення. Кожен крок чекає попереднього. Підказки браузеру — це спосіб сказати наперед:
 «скоро знадобиться це, починай».
 
-`preconnect` — підключитися до сервера заздалегідь. Підключення до нового сервера — це пошук адреси за ім'ям,
-з'єднання і для HTTPS ще домовленість про шифрування. На повільній мережі це кілька поїздок туди й назад. З
-`preconnect` браузер робить це, поки ще розбирає сторінку, і перший запит до сервера вже не чекає.
+`preconnect` — підключитися до сервера заздалегідь. Підключення до нового сервера складається з трьох кроків. Спершу
+браузер питає DNS, систему, що перетворює ім'я сервера на його числову адресу. Потім встановлює з'єднання. Для HTTPS
+він ще домовляється із сервером про шифрування. Кожен крок — обмін повідомленнями, і кожне повідомлення на повільній
+мережі чекає повну затримку. З `preconnect` браузер робить усе це, поки ще розбирає сторінку, і перший запит до
+сервера вже не чекає.
 
 `prefetchDNS` — лише знайти адресу за ім'ям, без з'єднання. Це дешевше, і довідник React радить його, коли серверів
 багато і невідомо, до яких справді дійде.
@@ -470,7 +488,8 @@ LCP.
 ## Підказки з компонента в React 19
 
 Звичайне місце для підказок — `<head>` у `index.html`. React 19 дозволяє дати їх з будь-якого компонента функціями з
-`react-dom`: `preconnect`, `prefetchDNS`, `preload`, `preinit`. Компонент, якому потрібен сервер зображень, сам про це
+`react-dom`: `preconnect`, `prefetchDNS`, `preload`, `preinit`. Останній не лише вантажить файл стилів чи скрипта, а
+й одразу застосовує чи виконує його. Компонент, якому потрібен сервер зображень, сам про це
 каже, і підказка з'явиться, лише коли цей компонент рендериться. Так само React 19 піднімає в `<head>` елементи
 `<title>`, `<meta>` і `<link>`, відрендерені будь-де в дереві. Блок теорії «Підказки з компонента» показує це на
 сторінці афіші:
@@ -501,12 +520,95 @@ rel="preload" as="font">` без атрибута `crossorigin` робить з�
 
 Під час дослідів ми натрапили ще на одну річ. Спершу версія `after` давала підказку шрифту функцією `preload` з React,
 з тим самим `crossorigin=""`. Шрифт з сервера на порту 5192 все одно поїхав двічі. Коли ту саму підказку поставили в
-`index.html`, запит став один:
+`index.html`, запит став один. Ту першу спробу ми зберегли окремою маленькою сторінкою: правило шрифту те саме, а
+підказку дає компонент.
+
+Файл `spa/src/lab/f5-d04/font-js/index.html`:
+
+```html
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Підказка шрифту з React</title>
+    <!-- Те саме правило шрифту, що у версії after, але без <link rel="preload"> у HTML. -->
+    <style>
+      @font-face { font-family: Bookish; src: url(http://127.0.0.1:5192/fonts/bookish.ttf); font-display: swap; }
+      body { font: 16px/1.4 Bookish, serif; margin: 16px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
+```
+
+Файл `spa/src/lab/f5-d04/font-js/Home.tsx`:
+
+```tsx
+// Перша спроба версії after: підказку шрифту дає компонент функцією preload з React 19, а не <link> в index.html.
+import { preload } from "react-dom";
+
+export function Home() {
+  preload("http://127.0.0.1:5192/fonts/bookish.ttf", { as: "font", type: "font/ttf", crossOrigin: "" });
+  return <h1>Книжки</h1>;
+}
+```
+
+Файл `spa/src/lab/f5-d04/font-js/main.tsx`:
+
+```tsx
+// Сторінку віддає сервер розробки Vite (npx vite з теки spa), шрифт — сервер дослідів на порту 5192.
+import { createRoot } from "react-dom/client";
+import { Home } from "./Home.tsx";
+
+createRoot(document.getElementById("root")!).render(<Home />);
+```
+
+Скільки разів шрифт поїхав, рахує скрипт для Chrome. Він слухає подію `Network.requestWillBeSent`, якою браузер
+описує кожен запит, і записує для запитів шрифту два поля: що це за файл і що спричинило запит. `parser` означає, що
+запит почав розбір HTML, `script` — що його почав скрипт, `other` — що його почало правило `@font-face` у CSS. Сторінку
+`font-js` віддає сервер розробки Vite, команда `npx vite` з теки `spa`, а шрифт — сервер дослідів.
+
+Файл `spa/src/lab/f5-d04/chrome-font.mjs`, запуск з теки `spa`: `node src/lab/f5-d04/chrome-font.mjs http://localhost:5173/src/lab/f5-d04/font-js/index.html "підказка функцією preload з React"`:
+
+```js
+// Скільки разів Chrome вантажить шрифт bookish.ttf і хто кожен раз почав запит: parser — підказка в HTML,
+// script — підказка, додана скриптом, other — правило @font-face у CSS.
+// Chrome з відкритим протоколом і сервер дослідів мають уже працювати.
+// Запуск з теки spa: node src/lab/f5-d04/chrome-font.mjs http://127.0.0.1:5191/ "версія after"
+import { openPage } from "./cdp.mjs";
+
+const [url, label] = process.argv.slice(2);
+const page = await openPage();
+const reqs = [];
+page.on((m) => {
+  // type — що це за файл з погляду браузера, initiator.type — що спричинило запит.
+  if (m.method === "Network.requestWillBeSent" && m.params.request.url.includes("bookish"))
+    reqs.push([m.params.type, m.params.initiator?.type]);
+});
+await page.send("Network.setCacheDisabled", { cacheDisabled: true });
+await page.goto(url);
+await page.sleep(3000);
+const count = ["жодного завантаження", "одне завантаження", "два завантаження", "три завантаження"][reqs.length];
+console.log(`${label}:`);
+console.log(`  запити шрифту: ${JSON.stringify(reqs)} — ${count}`);
+await page.close();
+process.exit(0);
+```
 
 ```text
-версія after з preload шрифту функцією preload з React:
+$ node src/lab/f5-d04/chrome-font.mjs http://localhost:5173/src/lab/f5-d04/font-js/index.html "підказка функцією preload з React"
+підказка функцією preload з React:
   запити шрифту: [["Font","script"],["Font","other"]] — два завантаження
-та сама версія з <link rel="preload" … crossorigin> в index.html:
+```
+
+Той самий файл `chrome-font.mjs` для версії `after`, запуск з теки `spa`: `node src/lab/f5-d04/chrome-font.mjs http://127.0.0.1:5191/ "версія after"`:
+
+```text
+$ node src/lab/f5-d04/chrome-font.mjs http://127.0.0.1:5191/ "версія after"
+версія after:
   запити шрифту: [["Font","parser"]] — одне завантаження
 ```
 
@@ -517,7 +619,11 @@ rel="preload" as="font">` без атрибута `crossorigin` робить з�
 
 ## Заміри до й після
 
-Тепер усе разом. Lighthouse у режимі mobile, по три прогони кожної версії, скриптом з дня 61:
+Тепер усе разом. Lighthouse у режимі mobile, по три прогони кожної версії, скриптом з дня 61. Команда та сама, а
+версію вибирає сервер: перед кожним блоком сервер запускали з назвою версії, `node src/lab/f5-d04/server.ts before`,
+потім `after`, потім `lazy`. Змінна `CHROME_PATH` задана так само, як у лекції «Метрики».
+
+Версія `before`:
 
 ```text
 $ node src/lab/f5-d03/lighthouse.ts http://127.0.0.1:5191/ mobile
@@ -527,6 +633,8 @@ $ node src/lab/f5-d03/lighthouse.ts http://127.0.0.1:5191/ mobile
 медіана: LCP 6235 мс, CLS 0.509, TBT 0 мс
 ```
 
+Версія `after`:
+
 ```text
 $ node src/lab/f5-d03/lighthouse.ts http://127.0.0.1:5191/ mobile
 прогін 1 (mobile): LCP 4486 мс, CLS 0.024, TBT 0 мс
@@ -534,6 +642,8 @@ $ node src/lab/f5-d03/lighthouse.ts http://127.0.0.1:5191/ mobile
 прогін 3 (mobile): LCP 4480 мс, CLS 0.024, TBT 0 мс
 медіана: LCP 4480 мс, CLS 0.024, TBT 0 мс
 ```
+
+Версія `lazy`:
 
 ```text
 $ node src/lab/f5-d03/lighthouse.ts http://127.0.0.1:5191/ mobile
@@ -543,10 +653,114 @@ $ node src/lab/f5-d03/lighthouse.ts http://127.0.0.1:5191/ mobile
 медіана: LCP 4059 мс, CLS 0.024, TBT 0 мс
 ```
 
+Повторний запуск дав медіани 6283, 4363 і 4059 мс; CLS той самий. TBT у кількох прогонах був 1–14 мс замість нуля:
+це короткі завдання, що в ту мить ледь перевищили 50 мс. Зверніть увагу, що в Lighthouse `lazy` обидва рази вийшов
+трохи кращим за `after`, тоді як у Chrome на повільній мережі нижче вони однакові. Причину цієї різниці в розрахунку
+Lighthouse ми не перевіряли, тож висновок про `lazy` спирається на польовий замір.
+
 Скрипт для Chromium відкривав кожну версію на повільній мережі, з затримкою 150 мс і швидкістю 200 КБ на секунду, і
-записував остаточні LCP і CLS з web-vitals і час завантаження файлів:
+записував остаточні LCP і CLS з web-vitals і час завантаження файлів. Час завантаження скрипт бере з
+`performance.getEntriesByType("resource")`: браузер веде запис про кожен завантажений файл, і поля `startTime` та
+`responseEnd` кажуть, коли запит почався і коли прийшов останній байт. Скрипт користується тим самим клієнтом
+`cdp.mjs`, що й скрипти лекції «Метрики»; він лежить і в теці цього дня. Перед запуском мають працювати Chrome з
+відкритим протоколом і сервер дослідів з потрібною версією.
+
+Файл `spa/src/lab/f5-d04/cdp.mjs`:
+
+```js
+// Мінімальний клієнт протоколу інструментів розробника Chrome для скриптів цієї лабораторії.
+// Chrome треба запустити заздалегідь, наприклад: google-chrome --headless=new --remote-debugging-port=9222
+const port = process.env.CDP_PORT ?? '9222'
+
+// Відкриває нову порожню вкладку й повертає функції для роботи з нею.
+export async function openPage() {
+  const res = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
+  const target = await res.json()
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }))
+  let id = 0
+  const pending = new Map()
+  const listeners = []
+  // Відповідь на нашу команду має номер id, а подія браузера має назву method.
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data)
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg)
+      pending.delete(msg.id)
+    } else if (msg.method) listeners.forEach((f) => f(msg))
+  })
+  // send надсилає браузеру команду протоколу й чекає відповіді.
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const n = ++id
+      pending.set(n, resolve)
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // evaluate виконує рядок коду на сторінці й повертає результат.
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    return r.result?.result?.value ?? r.result?.exceptionDetails?.exception?.description
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  // goto відкриває адресу й дає сторінці 800 мс, щоб завантажитися й відрендеритися.
+  const goto = async (url) => {
+    await send('Page.navigate', { url })
+    await sleep(800)
+  }
+  const close = async () => {
+    ws.close()
+    await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`)
+  }
+  await send('Page.enable')
+  await send('Runtime.enable')
+  await send('Network.enable')
+  return { send, evaluate, goto, sleep, close, on: (f) => listeners.push(f) }
+}
+```
+
+Файл `spa/src/lab/f5-d04/chrome-slow.mjs`, запуск з теки `spa`: `node src/lab/f5-d04/chrome-slow.mjs http://127.0.0.1:5191/ before`:
+
+```js
+// Одна версія сторінки бібліотеки в Chrome на повільній мережі (затримка 150 мс, 200 КБ на секунду): остаточні LCP
+// і CLS з web-vitals і коли почався й закінчився запит обкладинки, шрифту і двох мініатюр.
+// Chrome з відкритим протоколом і сервер дослідів з потрібною версією мають уже працювати.
+// Запуск з теки spa: node src/lab/f5-d04/chrome-slow.mjs http://127.0.0.1:5191/ before
+import { openPage } from "./cdp.mjs";
+
+const [url, version] = process.argv.slice(2);
+const page = await openPage();
+const lines = [];
+page.on((m) => {
+  if (m.method === "Runtime.consoleAPICalled") lines.push(m.params.args.map((a) => a.value).join(" "));
+});
+// Без кешу і з повільною мережею: затримка в мілісекундах, швидкість у байтах на секунду.
+await page.send("Network.setCacheDisabled", { cacheDisabled: true });
+await page.send("Network.emulateNetworkConditions", {
+  offline: false,
+  latency: 150,
+  downloadThroughput: 200_000,
+  uploadThroughput: 100_000,
+});
+await page.goto(url);
+await page.sleep(9000);
+// performance.getEntriesByType("resource") — записи браузера про кожен завантажений файл: адреса, початок, кінець.
+const res = JSON.parse(
+  await page.evaluate(
+    `JSON.stringify(performance.getEntriesByType("resource").map((e) => [e.name.replace(/^http:\\/\\/127\\.0\\.0\\.1:(\\d+)/, ":$1"), Math.round(e.startTime), Math.round(e.responseEnd)]))`,
+  ),
+);
+const last = (name) => lines.filter((l) => l.startsWith(name)).at(-1);
+console.log(`версія ${version}:`);
+console.log(`  остаточні: ${last("LCP")}, ${last("CLS")}`);
+for (const [name, start, end] of res.filter(([n]) => /cover|bookish|thumbs\/1\.png|thumbs\/12/.test(n)))
+  console.log(`  ${name.padEnd(26)} від ${String(start).padStart(5)} до ${String(end).padStart(5)} мс`);
+console.log(`  мініатюр завантажено: ${res.filter(([n]) => n.includes("/thumbs/")).length} з 12`);
+await page.close();
+process.exit(0);
+```
 
 ```text
+$ node src/lab/f5-d04/chrome-slow.mjs http://127.0.0.1:5191/ before
 версія before:
   остаточні: LCP 7064 мс (poor), CLS 0.419 (poor)
   :5192/cover.png            від   699 до  7055 мс
@@ -556,7 +770,10 @@ $ node src/lab/f5-d03/lighthouse.ts http://127.0.0.1:5191/ mobile
   мініатюр завантажено: 12 з 12
 ```
 
+Той самий файл `chrome-slow.mjs` для версії `after`, сервер запущено з `after`, запуск з теки `spa`: `node src/lab/f5-d04/chrome-slow.mjs http://127.0.0.1:5191/ after`:
+
 ```text
+$ node src/lab/f5-d04/chrome-slow.mjs http://127.0.0.1:5191/ after
 версія after:
   остаточні: LCP 3988 мс (needs-improvement), CLS 0.000 (good)
   :5192/fonts/bookish.ttf    від   161 до   463 мс
@@ -564,13 +781,19 @@ $ node src/lab/f5-d03/lighthouse.ts http://127.0.0.1:5191/ mobile
   мініатюр завантажено: 0 з 12
 ```
 
+Той самий файл `chrome-slow.mjs` для версії `lazy`, сервер запущено з `lazy`, запуск з теки `spa`: `node src/lab/f5-d04/chrome-slow.mjs http://127.0.0.1:5191/ lazy`:
+
 ```text
+$ node src/lab/f5-d04/chrome-slow.mjs http://127.0.0.1:5191/ lazy
 версія lazy:
   остаточні: LCP 4000 мс (needs-improvement), CLS 0.000 (good)
   :5192/fonts/bookish.ttf    від   162 до   464 мс
   :5192/cover.png            від   792 до  3996 мс
   мініатюр завантажено: 0 з 12
 ```
+
+Повторний запуск дав ті самі рядки з різницею в кілька мілісекунд. Лише `lazy` отримав LCP 4004 мс, і оцінка стала
+`poor`, бо межа «погано» — 4000 мс: так одна межа ділить майже однакові числа.
 
 Розберемо, звідки виграш. CLS упав з 0,509 до 0,024 у Lighthouse і з 0,419 до нуля в полі: обкладинка має розміри,
 банер має місце. LCP покращився з 6235 до 4480 мс у Lighthouse і з 7064 до 3988 мс у полі, і тут працюють три речі
@@ -621,6 +844,9 @@ npx vite build --config src/lab/f5-d04/vite.config.ts --mode after
 npx vite build --config src/lab/f5-d04/vite.config.ts --mode lazy
 node src/lab/f5-d04/server.ts before
 node src/lab/f5-d03/lighthouse.ts http://127.0.0.1:5191/ mobile
+node src/lab/f5-d04/chrome-slow.mjs http://127.0.0.1:5191/ before
+npx vite
+node src/lab/f5-d04/chrome-font.mjs http://localhost:5173/src/lab/f5-d04/font-js/index.html "підказка функцією preload з React"
 npx vitest run theory/f5-d04 --reporter=verbose --disable-console-intercept
 npx tsc --noEmit -p tsconfig.app.json
 npx eslint src/lab/f5-d04
@@ -629,8 +855,14 @@ npx eslint src/lab/f5-d04
 Сервер працює на `http://127.0.0.1:5191/`. Скрипт Lighthouse запускайте в другому терміналі, поки сервер працює; щоб
 заміряти іншу версію, зупиніть сервер клавішами Ctrl+C і запустіть його з назвою `after` чи `lazy`. У Chrome з вікном
 відкрийте вкладку Network, увімкніть «Disable cache» і сповільнення мережі і подивіться колонку Priority: в `after`
-обкладинка має High, а мініатюри в списку не з'являються, доки ви не прокрутите. Команда `tsc` перевіряє весь
-`spa/src`, тож помилки з файлів інших днів у її виводі теж будуть.
+обкладинка має High, а мініатюри в списку не з'являються, доки ви не прокрутите. Скрипти `chrome-slow.mjs` і
+`chrome-font.mjs` роблять ті самі заміри без рук, поки працюють Chrome з відкритим протоколом і сервер дослідів; для
+сторінки `font-js` потрібен ще сервер розробки `npx vite`. Команду `npx vitest` для теорії можна запускати без
+серверів.
+
+Команда `tsc` перевіряє типи всього `spa/src`, тож помилки з файлів інших днів у її виводі теж будуть: `--noEmit`
+просить лише перевірити, нічого не записуючи на диск, а `-p tsconfig.app.json` каже, яким файлом налаштувань
+користуватися. Команда `eslint` запускає лінтер, тобто програму, що шукає в коді типові помилки й порушення правил.
 
 ## Типові хибні уявлення
 
@@ -718,6 +950,8 @@ npx eslint src/lab/f5-d04
 | Термін | Що означає |
 |---|---|
 | CDN | мережа серверів, що віддає статичні файли; для браузера — окремий сервер |
+| джерело | протокол, ім'я сервера і порт разом; інший порт — інше джерело |
+| DNS | система, що перетворює ім'я сервера на його числову адресу |
 | зсув макета | елементи сторінки посунулися без дії людини |
 | `fetchpriority` | атрибут, що просить браузер вантажити файл раніше чи пізніше за інші |
 | ліниве завантаження | зображення вантажиться, лише коли наближається до видимої частини |
