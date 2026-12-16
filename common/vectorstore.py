@@ -193,8 +193,14 @@ def ensure_collection(dim: int, name: str = COLLECTION) -> bool:
                 f"{dim}; нічого не змінюю — приберіть стару колекцію самі "
                 f"або залийте під іншим іменем")
         return False
+    # Рівень пам'яті `cold` для векторів і графа HNSW (Qdrant 1.19+): дані лежать у файлах,
+    # відображених у пам'ять, і Qdrant не читає їх наперед при старті, а бере з диска лише
+    # те, чого торкнувся запит. За замовчуванням (`cached`) він при кожному старті вантажив
+    # у кеш сторінок усі вектори всіх колекцій: 16.12.2026 це 6,2 млн точок, ~9,5 ГБ, і 51 с
+    # до першої відповіді. Документація: сторінка «Storage», розділ «Configuring Memmap storage».
     _request("PUT", f"/collections/{name}",
-             {"vectors": {"size": dim, "distance": "Cosine"}})
+             {"vectors": {"size": dim, "distance": "Cosine", "memory": "cold"},
+              "hnsw_config": {"memory": "cold"}})
     return True
 
 
