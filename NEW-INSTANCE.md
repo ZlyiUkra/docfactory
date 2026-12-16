@@ -206,6 +206,17 @@ What building sixty-odd instances taught. Each line once cost a re-fetch or a wr
   or links to a page that `llms.txt` does not list (`AccessibleOptions`). The first build dropped these too and lost
   638 descriptions (`accessible`, `cullArea`); after any build with `skip_inherited`, compare the origins of the
   dropped members with the list of pages.
+- **Markdown twins where only some pages have a title** (qdrant.tech: the documentation and the blog start with «# Title»,
+  the articles do not) — reader `sitemap-md-h1`: for a page without «# » it takes the title from `<h1>` of the HTML page,
+  and without `<h1>` from `<title>` minus `title_strip` (« - Qdrant$»); `exclude` drops the listing pages of a section.
+  `sitemap-md-suffix` would name such an article after its first subheading and cut that subheading out of the text.
+- **A configuration file of tens of thousands of characters** (`config/config.yaml` of Qdrant 1.20: 25 565 characters
+  in one fragment) — `ghcode-history` with `outline: ["yaml"]`: a section per top-level key and per key one level
+  below it, each with the comments above it. Short nested sections stick to their parent, top-level keys never do.
+- **An OpenAPI file per version** (Qdrant: 29 minor lines) — one `openapi` source per version, all of them in one
+  `families` entry, and `slug_rewrite` that cuts the version out of the document name
+  (`^qdrant-\d+(?:-\d+){1,2}-rest-api-` → `rest-api-`): without the common name the editions never merge, and with it
+  identical sections of different versions become one fragment (12 243 → 10 652).
 - **A TypeDoc reference built inside a Starlight site, HTML only** (fabricjs.com/api, plugin starlight-typedoc: no
   markdown pages in the repository or on the site) — reader `sitemap-starlight-typedoc`, the same two fields as
   `llms-typedoc` applied to HTML. A member is dropped only when its «Inherited from» line links to the parent: a
@@ -1501,6 +1512,17 @@ and what a taken port and a failed connection look like. A domain list in the ro
   (`PixiMixins`) або посиланням на сторінку, якої `llms.txt` не перелічує (`AccessibleOptions`). Перше збирання
   прибирало й ці члени і втратило 638 описів (`accessible`, `cullArea`); після будь-якого збирання зі
   `skip_inherited` звірте походження прибраних членів із переліком сторінок.
+- **Markdown-двійники, де назву має лише частина сторінок** (qdrant.tech: документація й блог починаються з «# Назва»,
+  статті — ні) — читач `sitemap-md-h1`: сторінка без «# » бере назву з `<h1>` HTML-сторінки, а без `<h1>` — з `<title>`
+  без `title_strip` (« - Qdrant$»); `exclude` прибирає сторінки-переліки розділу. `sitemap-md-suffix` назвав би таку
+  статтю її першим підзаголовком і вирізав би той підзаголовок із тексту.
+- **Файл налаштувань на десятки тисяч символів** (`config/config.yaml` Qdrant 1.20: 25 565 символів одним фрагментом) —
+  `ghcode-history` з `outline: ["yaml"]`: розділ на кожен ключ верхнього рівня й на кожен ключ рівнем нижче, разом із
+  коментарями над ним. Короткі вкладені розділи приклеюються до батька, ключі верхнього рівня — ніколи.
+- **Файл OpenAPI на кожну версію** (Qdrant: 29 мінорних ліній) — по джерелу `openapi` на версію, усі в одному записі
+  `families`, і `slug_rewrite`, що вирізає версію з імені документа (`^qdrant-\d+(?:-\d+){1,2}-rest-api-` →
+  `rest-api-`): без спільного імені редакції не зливаються, а з ним однакові розділи різних версій стають одним
+  фрагментом (12 243 → 10 652).
 - **Довідник TypeDoc усередині сайту Starlight, лише HTML** (fabricjs.com/api, плагін starlight-typedoc: markdown-
   сторінок немає ні в репозиторії, ні на сайті) — читач `sitemap-starlight-typedoc`, ті самі два поля, що в
   `llms-typedoc`, але над HTML. Член викидається лише тоді, коли в рядку «Inherited from» предок названий
@@ -2771,6 +2793,17 @@ errada.
   (`PixiMixins`) ou liga a uma página que o `llms.txt` não lista (`AccessibleOptions`). A primeira construção retirava
   também estes membros e perdeu 638 descrições (`accessible`, `cullArea`); depois de qualquer construção com
   `skip_inherited`, compare as origens dos membros retirados com a lista de páginas.
+- **Gémeos markdown em que só parte das páginas tem título** (qdrant.tech: a documentação e o blog começam com «# Título»,
+  os artigos não) — leitor `sitemap-md-h1`: uma página sem «# » tira o título do `<h1>` da página HTML e, sem `<h1>`, do
+  `<title>` sem `title_strip` (« - Qdrant$»); `exclude` retira as páginas-lista de uma secção. `sitemap-md-suffix` daria a
+  esse artigo o nome do primeiro subtítulo e cortaria esse subtítulo do texto.
+- **Um ficheiro de configuração com dezenas de milhares de caracteres** (`config/config.yaml` do Qdrant 1.20: 25 565
+  caracteres num só fragmento) — `ghcode-history` com `outline: ["yaml"]`: uma secção por chave de topo e por chave um
+  nível abaixo, cada uma com os comentários por cima. Secções curtas aninhadas colam-se ao pai; chaves de topo nunca.
+- **Um ficheiro OpenAPI por versão** (Qdrant: 29 linhas menores) — uma fonte `openapi` por versão, todas numa entrada de
+  `families`, e `slug_rewrite` que corta a versão do nome do documento (`^qdrant-\d+(?:-\d+){1,2}-rest-api-` →
+  `rest-api-`): sem nome comum as edições não se fundem; com ele, secções iguais de versões diferentes tornam-se um
+  fragmento (12 243 → 10 652).
 - **Uma referência TypeDoc gerada dentro de um site Starlight, só em HTML** (fabricjs.com/api, plugin
   starlight-typedoc: não há páginas markdown nem no repositório nem no site) — leitor `sitemap-starlight-typedoc`,
   os mesmos dois campos de `llms-typedoc` aplicados ao HTML. Um membro só é retirado quando a linha «Inherited from»

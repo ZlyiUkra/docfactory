@@ -3,9 +3,9 @@
 Цей файл збирає `python3 tools/catalog.py`, руками його не правлять. Рядки «Коли піднімати» лежать у
 `docs/instance-topics.json`, а все інше береться з теки кожного примірника.
 
-Примірників: 244. Кожен має власний порт, власну назву сервера й власну колекцію Qdrant, тому
+Примірників: 245. Кожен має власний порт, власну назву сервера й власну колекцію Qdrant, тому
 їх можна піднімати в будь-якому поєднанні. Скрипт перевіряє це щоразу й без цього файл не запише.
-Зайняті порти: 8760–9004, вільний усередині: 8769. Наступний новий: 9005.
+Зайняті порти: 8760–9005, вільний усередині: 8769. Наступний новий: 9006.
 
 ## Як обирати
 
@@ -198,6 +198,7 @@
 | [`node-redis`](#node-redis) | 8847 | Звертаєтеся до Redis із Node.js через офіційний клієнт node-redis. |
 | [`bullmq`](#bullmq) | 8848 | Робите черги завдань через BullMQ або Bull, зокрема в NestJS. |
 | [`upstash`](#upstash) | 8849 | Використовуєте керовані сервіси Upstash: Redis, QStash, Vector. |
+| [`qdrant`](#qdrant) | 9005 | Працюєте з векторною базою Qdrant чи рахуєте вектори FastEmbed: запуск і налаштування сервера (config.yaml кожної мінорної 0.2–1.20, змінні QDRANT__…), перевірки готовності /healthz, /livez, /readyz, колекції, точки, пошук і фільтри, індекси HNSW і payload, квантування, зберігання на диску, знімки, безпека й ключі API, масштабування; REST API кожної мінорної 0.4–1.20; клієнти qdrant-client і @qdrant/js-client-*; моделі й GPU у FastEmbed. |
 
 ### Черги повідомлень
 
@@ -5085,6 +5086,42 @@ member, name its server.
 **Далі в [README](../instances/upstash/README.md):** Навіщо окремий примірник; Скільки цього; Що в цій теці; Звідки
 документація; Межі, про які треба пам'ятати; Родина Redis: піднімати разом; Архівний режим: сервер без корпусу;
 Установка venv; Збирання корпусу; Сервер під Claude Code.
+
+### qdrant
+
+**Коли піднімати.** Працюєте з векторною базою Qdrant чи рахуєте вектори FastEmbed: запуск і налаштування сервера (config.yaml кожної мінорної 0.2–1.20, змінні QDRANT__…), перевірки готовності /healthz, /livez, /readyz, колекції, точки, пошук і фільтри, індекси HNSW і payload, квантування, зберігання на диску, знімки, безпека й ключі API, масштабування; REST API кожної мінорної 0.4–1.20; клієнти qdrant-client і @qdrant/js-client-*; моделі й GPU у FastEmbed.
+
+**Порт** 9005, сервер `qdrant-docs`. Підняти: `./df qdrant serve`. Адреса: `http://127.0.0.1:9005/mcp`.
+
+**Обсяг.** Документів: 1 436, фрагментів: 10 730.
+
+**Опис.**
+
+Захищений MCP-сервер, що відповідає на питання про Qdrant і FastEmbed за їхньою документацією. Код спільний і лежить у
+`../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
+[../../README.md](../README.md). **Що таке Qdrant.** Звичайна база даних шукає рядок, у якому поле дорівнює заданому
+значенню. Векторна база шукає інакше: кожен текст заздалегідь перетворюють на вектор, тобто на список із кількох
+сотень чисел, і близькі за змістом тексти дають близькі вектори. Запит теж перетворюють на вектор, і база повертає
+записи, чиї вектори найближчі до нього. Qdrant ([qdrant/qdrant](https://github.com/qdrant/qdrant)) — така база,
+написана на Rust. Вона тримає **точки** (вектор разом із довільними даними JSON, які Qdrant називає payload) у
+**колекціях** і відповідає через REST API на порту 6333 та gRPC на порту 6334. **Що таке FastEmbed.** Щоб покласти
+текст у Qdrant, його спершу треба перетворити на вектор моделлю. FastEmbed
+([qdrant/fastembed](https://github.com/qdrant/fastembed)) — бібліотека Python тієї самої команди, яка робить це рушієм
+ONNX Runtime на процесорі чи на відеокарті.
+
+**Склад (так його описано моделі, англійською).**
+
+Documents of the Qdrant documentation -- the vector search engine (repository qdrant/qdrant) and FastEmbed: the site
+qdrant.tech as a snapshot of 16.12.2026 (documentation, technical articles, blog, courses), the REST API specification
+of the server for every minor line 0.4 to 1.20, its configuration files for every minor line 0.2 to 1.20, the GitHub
+releases of the server, qdrant-client, qdrant-js and FastEmbed, the PyPI and npm records with README of every stable
+version of the clients and of FastEmbed, the tags of the Docker image qdrant/qdrant, the FastEmbed documentation and
+the code of fastembed 0.10.0. The documentation of Python, Rust, Docker, Kubernetes, ONNX Runtime and the integrated
+frameworks as their own projects is not here; if something about Qdrant is not found in these documents, it is
+unlikely to be anywhere in its official documentation.
+
+**Далі в [README](../instances/qdrant/README.md):** Навіщо окремий примірник; Скільки цього; Звідки документація;
+Версії; Що не входить; Корпус лише локально; Установка venv; Сервер під Claude Code.
 
 <!-- тема: Черги повідомлень -->
 

@@ -5218,6 +5218,30 @@ Disqus, WordPress і Commento, перенесення адрес, посібни
 - корпус і сховище сирого — в архіві від самого початку;
 - докладніше — у [instances/remark42/README.md](instances/remark42/README.md).
 
+### qdrant
+
+Документація Qdrant англійською — векторної бази на Rust, на якій стоїть пошук за змістом самої фабрики, — і FastEmbed,
+бібліотеки Python, що рахує для неї вектори. Сайт qdrant.tech знімком на 16.12.2026: документація, технічні статті, блог
+і курси; специфікація REST API (OpenAPI) сервера для останньої редакції кожної мінорної 0.4–1.20; файли налаштувань
+сервера (`config.yaml`, `production.yaml`, `development.yaml`) з останнього тегу кожної мінорної 0.2–1.20; випуски
+GitHub сервера, `qdrant-client`, `qdrant-js` і FastEmbed; записи PyPI (`qdrant-client`, `fastembed`, `fastembed-gpu`) і
+npm (`@qdrant/js-client-rest`, `@qdrant/js-client-grpc`) з README кожної стабільної версії; теги образу Docker
+`qdrant/qdrant`; документація FastEmbed і код пакета `fastembed` 0.10.0. 1436 документів, 10 730 фрагментів.
+
+- порт `9005`; запис у Claude Code — `qdrant-docs`, адреса `http://127.0.0.1:9005/mcp`; інструменти `search_docs` і
+  `read_section`;
+- колекція у Qdrant — `docs-qdrant`, модель векторів — `bge-small`; родина `openapi` згортає 29 редакцій API в одне
+  місце видачі;
+- версія сервера — номер лінії чи випуску (`"1.20"`, `"1.19.2"`); клієнти й FastEmbed — зі своїм префіксом
+  (`"client-1.20"`, `"js-1.20"`, `"fastembed-0.10"`, `"fastembed-gpu-0.10"`); сторінки сайту версії не несуть;
+- нове в читачах: `sitemap-md-h1` (markdown-двійники, назва з `<h1>` чи `<title>`, коли двійник її не має) і
+  `outline: ["yaml"]` у `ghcode-history` (YAML ділиться на розділи за ключами першого й другого рівня);
+- не входять: приклади коду мовами, крім HTTP (сторінки `snippets` сайту), код сервера на Rust, документація
+  фреймворків інтеграцій;
+- приклад питання агентові: `./df qdrant ask "What is the difference between /readyz and /healthz?"`;
+- корпус і індекс поза git (у репозиторії сайту немає ліцензії); тексти й сховище сирого — в архіві;
+- докладніше — у [instances/qdrant/README.md](instances/qdrant/README.md).
+
 ## Захист
 
 - Серверний санітар видачі — розтяжка на очевидні формулювання вшитих указівок, не класифікатор: зачеплений
