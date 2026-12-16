@@ -7,8 +7,8 @@
                    `name_prefix` — рядок перед іменем документа; `outline: true` — файл
                    JavaScript ділиться на розділи (див. `_outline`), файл Solidity — так само
                    (див. `_outline_sol`); `outline` переліком мов (`["go"]`, `["python"]`,
-                   `["csharp"]`) — на розділи ділиться лише код цих мов (див. `_outline_go`,
-                   `_outline_py`, `_outline_cs`);
+                   `["csharp"]`, `["yaml"]`) — на розділи ділиться лише код цих мов (див.
+                   `_outline_go`, `_outline_py`, `_outline_cs`, `_outline_yaml`);
                    `max_file` — межа розміру файла в байтах замість спільної (40 000);
                    `html_pages: true` — файли `.html` беруться як код (приклади Paper.js —
                    сторінки з вбудованим скриптом PaperScript); без поля файл, що починається з
@@ -455,6 +455,45 @@ def _outline_cs(text: str, auto: bool = False) -> str:
     return _join(parts, "csharp", glue=lambda heading: heading.startswith("### "))
 
 
+# YAML: ключ верхнього рівня (`storage:`) і ключ першого вкладеного рівня під ним (`  performance:`).
+# Коментарі впритул над ключем належать йому: файл налаштувань Qdrant пояснює кожне поле саме так.
+_YAML_KEY = re.compile(r"^( *)([A-Za-z_][\w.-]*)\s*:(?:\s|$)")
+
+
+def _outline_yaml(text: str) -> str:
+    """Файл YAML з розділами: «## ключ» на кожен ключ верхнього рівня і «### ключ.підключ» на
+    кожен ключ першого вкладеного рівня, разом з коментарями над ними.
+
+    Навіщо. config/config.yaml сервера Qdrant 1.20 — 25 тисяч символів, і цілим фрагментом
+    вектор бачив би лише його початок (`log_level`, `storage_path`), а пошук по словах розбавляв
+    би будь-яке налаштування довжиною всього файла. Глибше другого рівня файл не ділиться:
+    `storage.performance` з усіма своїми полями — одна думка, і її пояснення стоять поруч."""
+    lines = text.rstrip().split("\n")
+    parts: list = [["", []]]
+    top, child = "", None
+    for line in lines:
+        heading = ""
+        m = _YAML_KEY.match(line)
+        if m:
+            indent = len(m[1])
+            if indent == 0:
+                top, child = m[2], None
+                heading = f"## {top}"
+            elif top and (child is None or indent == child):
+                child = indent
+                heading = f"### {top}.{m[2]}"
+        if heading:
+            prev = parts[-1][1]
+            lead = []
+            while prev and prev[-1].lstrip().startswith("#"):
+                lead.insert(0, prev.pop())
+            parts.append([heading, lead])
+        parts[-1][1].append(line)
+    # Короткий вкладений розділ приклеюється до попереднього, а ключ верхнього рівня — ніколи:
+    # інакше `storage:` ліг би під «## log_level», і розділ сховища лишився б без заголовка.
+    return _join(parts, "yaml", glue=lambda heading: heading.startswith("### "))
+
+
 def _join(parts: list, lang: str, glue) -> str:
     """Розділи в текст; куций розділ, якому `glue` дозволяє, приклеюється до попереднього."""
     merged: list = []
@@ -487,9 +526,9 @@ def ghcode_history(source: dict, ctx) -> list[Item]:
     lead = f"{_markup.slug(source['name_prefix'])}-" if source.get("name_prefix") else ""
     outline = source.get("outline") is True
     langs = source.get("outline") if isinstance(source.get("outline"), list) else []
-    if set(langs) - {"go", "python", "csharp"}:
-        raise SystemExit(f"{source['id']}: `outline` переліком знає лише мови «go», «python» "
-                         f"і «csharp».")
+    if set(langs) - {"go", "python", "csharp", "yaml"}:
+        raise SystemExit(f"{source['id']}: `outline` переліком знає лише мови «go», «python», "
+                         f"«csharp» і «yaml».")
     max_file = int(source.get("max_file") or _MAX_FILE)
 
     # ім'я документа → [шлях, [теги]]; порядок — від найновішого тегу, як оголошено в `tags`
@@ -536,6 +575,8 @@ def ghcode_history(source: dict, ctx) -> list[Item]:
                 body = _outline_go(text)
             elif "python" in langs and lang == "python":
                 body = _outline_py(text)
+            elif "yaml" in langs and path.endswith((".yaml", ".yml")):
+                body = _outline_yaml(text)
             elif "csharp" in langs and path.endswith(".cs"):
                 # `outline_tabs: true` — відступ табуляцією (xUnit.net, bUnit) стає пробілами до
                 # поділу: розбір бачить відступ лише в пробілах, і клас із членами на табуляції
