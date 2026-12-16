@@ -56,6 +56,7 @@ import pathlib
 import re
 import sys
 import threading
+import time
 
 # Сервер запускають файлом («python server/spec_mcp.py»), і клієнт (Mode A,
 # Inspector) робить це зі своєї поточної теки. Тому корінь коду фабрики
@@ -208,13 +209,30 @@ _VECTORS_ASKED = _MODE.get("search") == "vectors"
 _VECTORS_READY = False
 _VECTORS_WHY = "" if _VECTORS_ASKED else "не просили при підготовці"
 
+# Повторна спроба. Невдача при старті не остаточна: Qdrant міг стартувати довше
+# за очікування (контейнер із 253 колекціями — 35,6 с) чи його підняли вручну вже
+# після сервера. Тоді пошук, який застав вектори неготовими, раз на хвилину
+# запускає у фоні нову перевірку, а сам відповідає по словах, не чекаючи її.
+# Замок тримає одну спробу за раз: запити приходять паралельно, і без нього кожен
+# запустив би свою. Час — time.monotonic: годинник системи може стрибнути.
+VECTORS_RETRY_SEC = 60
+_VECTORS_LOCK = threading.Lock()
+_VECTORS_TRIED = 0.0
 
-def _prepare_vectors() -> None:
+
+def _prepare_vectors(start: bool = True) -> None:
+    """Перевіряє Qdrant і прогріває модель. `start` — чи піднімати контейнер.
+
+    Контейнер піднімає лише спроба при старті сервера. Повторна тільки питає,
+    чи Qdrant відповідає: якщо його зупинили навмисно, щоб звільнити пам'ять,
+    кожен запущений сервер документації інакше знову піднімав би його щохвилини.
+    """
     global _VECTORS_READY, _VECTORS_WHY
     try:
         from common import embed, vectorstore
-        if not vectorstore.ensure_running():
-            _VECTORS_WHY = "Qdrant не відповідає і контейнер не піднявся"
+        if not (vectorstore.ensure_running() if start else vectorstore.alive()):
+            _VECTORS_WHY = ("Qdrant не відповідає і контейнер не піднявся" if start
+                            else "Qdrant досі не відповідає")
         elif vectorstore.count() == 0:
             _VECTORS_WHY = (f"колекція {vectorstore.COLLECTION} порожня — "
                             f"запустіть python -m server.setup --vectors")
@@ -242,8 +260,35 @@ def _prepare_vectors() -> None:
             return
     except Exception as exc:                      # noqa: BLE001 - причина в stderr
         _VECTORS_WHY = f"{type(exc).__name__}: {exc}"
-    print(f"spec_mcp: пошук за змістом недоступний ({_VECTORS_WHY}); "
-          f"працюю по словах", file=sys.stderr)
+    # Повторна спроба не пише щохвилини те саме: причину знає й видача пошуку.
+    if start:
+        print(f"spec_mcp: пошук за змістом недоступний ({_VECTORS_WHY}); "
+              f"працюю по словах; перевірятиму знову раз на {VECTORS_RETRY_SEC} с, "
+              f"поки йдуть запити", file=sys.stderr)
+
+
+def _vectors_attempt(start: bool) -> None:
+    """Одна спроба під замком: позначає час і відпускає замок, хоч би чим скінчилася."""
+    global _VECTORS_TRIED
+    try:
+        _prepare_vectors(start)
+    finally:
+        _VECTORS_TRIED = time.monotonic()
+        _VECTORS_LOCK.release()
+
+
+def _retry_vectors() -> None:
+    """Запускає у фоні повторну спробу, якщо вектори не готові, остання спроба була
+    понад VECTORS_RETRY_SEC тому і жодна інша зараз не йде. Нічого не чекає."""
+    if (not _VECTORS_ASKED or _VECTORS_READY
+            or time.monotonic() - _VECTORS_TRIED < VECTORS_RETRY_SEC
+            or not _VECTORS_LOCK.acquire(blocking=False)):
+        return
+    if _VECTORS_READY:                    # інша спроба встигла раніше за замок
+        _VECTORS_LOCK.release()
+        return
+    threading.Thread(target=_vectors_attempt, args=(False,), name="vectors-retry",
+                     daemon=True).start()
 
 
 if _VECTORS_ASKED:
@@ -252,10 +297,12 @@ if _VECTORS_ASKED:
     # якості це не годиться — перші питання прогону шукали б по словах, пізніші
     # за змістом, і число залежало б від того, що встигло раніше. DF_VECTORS_WAIT
     # робить прогрів синхронним: сервер відповідає лише коли вектори готові.
+    # Замок узято до спроби: повторна не почнеться, поки йде перша.
+    _VECTORS_LOCK.acquire()
     if os.getenv("DF_VECTORS_WAIT"):
-        _prepare_vectors()
+        _vectors_attempt(True)
     else:
-        threading.Thread(target=_prepare_vectors, name="vectors",
+        threading.Thread(target=_vectors_attempt, args=(True,), name="vectors",
                          daemon=True).start()
 
 
@@ -660,6 +707,8 @@ def _find_ranked(query: str, k: int, keep) -> tuple[list[Passage], str]:
     fuse = profile.FUSION_DEPTH or k
     deep = max(k * DEPTH, fuse)
     words = _ranked(_INDEX.retrieve(query, deep, keep), fuse, deep, query)
+    if not _VECTORS_READY:
+        _retry_vectors()
     # Кириличний запит примірника з cyrillic_words іде лише по словах: модель векторів
     # англійська, і для такого запиту найближчі сусіди знайшлися б навмання.
     if not _VECTORS_READY or (CYRILLIC_WORDS and not has_latin(query)):
