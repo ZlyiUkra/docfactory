@@ -3331,7 +3331,7 @@ Code.
 
 **Порт** 8791, сервер `express-docs`. Підняти: `./df express serve`. Адреса: `http://127.0.0.1:8791/mcp`.
 
-**Обсяг.** Документів: 842, фрагментів: 4 823.
+**Обсяг.** Документів: 866, фрагментів: 5 035.
 
 **Опис.**
 
@@ -3349,11 +3349,12 @@ middleware, блог, журнал змін `History.md`, README кожної с
 Documents of the Express documentation in English -- the expressjs.com site for Express 5.x and 4.x (getting started,
 routing, writing and using middleware, error handling, template engines, behind proxies, debugging, overriding the
 API, and the API reference of express(), app, req, res and router), the API reference of 3.x, the 2.x documentation
-from the old site, the pages shared by all versions (best practices for security and performance, health checks and
-graceful shutdown, security updates, database integration, the migration guides to 4 and to 5, and the official
-middleware: body-parser, cors, cookie-parser, cookie-session, compression, morgan, multer, express-session,
-serve-static and others), the Express blog, the History.md changelog, the README of every stable version, the GitHub
-release notes and the npm registry list. Node.js itself, Koa, Fastify, NestJS and the databases are not here.
+from the old site, the pages shared by all versions (the security section, performance best practices, health checks
+and graceful shutdown, database integration, two older security pages the site removed in December 2026, the migration
+guides to 4 and to 5, and the official middleware: body-parser, cors, cookie-parser, cookie-session, compression,
+morgan, multer, express-session, serve-static and others), the Express blog, the History.md changelog, the README of
+every stable version, the GitHub release notes and the npm registry list. Node.js itself, Koa, Fastify, NestJS and the
+databases are not here.
 
 **Межі.**
 
