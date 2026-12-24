@@ -10,27 +10,27 @@
 
 README helmet вже є в примірнику express (як одна з супутніх бібліотек), але там воно одне з багатьох, а Helmet —
 окремий предмет питань: що ввімкнено за замовчуванням у кожній мажорній лінії, які заголовки прибрано (`hpkp`,
-`nocache`, `expect-ct`, `feature-policy`), як міняється `Content-Security-Policy` від 3.x до 8.x. Тут корпус повний і
+`nocache`, `expect-ct`, `feature-policy`), як міняється `Content-Security-Policy` від 3.x до 9.x. Тут корпус повний і
 самодостатній: сайт, README, типи, журнал змін і реєстр — усе по версіях, незалежно від express.
 
 ## Скільки цього
 
-Усього 128 стабільних версій (0.0.1–8.3.0); передрелізи (`4.0.0-alpha/rc`, `4.1.0-rc`, `4.5.0-rc`, `5.0.0-beta`) не
+Усього 130 стабільних версій (0.0.1–9.0.0); передрелізи (`4.0.0-alpha/rc`, `4.1.0-rc`, `4.5.0-rc`, `5.0.0-beta`) не
 беруться, крім як у переліку реєстру npm.
 
 | Шар | Документів | Версій | Звідки |
 |-----|-----------:|-------:|--------|
-| Сайт helmetjs.github.io: знімки на кожну стабільну версію | 153 | 2.1.2–8.3.0 (74) | репозиторій `helmetjs/helmetjs.github.io` |
-| README: кожен неповторний текст один раз, з усіма версіями | 73 | 0.0.1–8.3.0 (128) | tarball кожної версії npm |
-| `SECURITY.md` | 7 | 3.13.0–8.3.0 | tarball |
+| Сайт helmetjs.github.io: знімки на кожну стабільну версію | 153 | 2.1.2–9.0.0 (76) | репозиторій `helmetjs/helmetjs.github.io` |
+| README: кожен неповторний текст один раз, з усіма версіями | 74 | 0.0.1–9.0.0 (130) | tarball кожної версії npm |
+| `SECURITY.md` | 7 | 3.13.0–9.0.0 | tarball |
 | `CONTRIBUTING.md` | 2 | 4.3.1–4.4.0 | tarball |
-| Типи: головний файл і Content-Security-Policy 4.x–6.0 | 18 + 7 | 4.0.0–8.3.0 | tarball |
-| Журнал змін, по документу на версію | 104 | 0.3.2–8.3.0 | `CHANGELOG.md` гілки main |
-| Реєстр npm: огляд і лінії 0–8, з вимогами до Node (`engines`) | 10 | усі | registry.npmjs.org |
+| Типи: головний файл і Content-Security-Policy 4.x–6.0 | 20 + 7 | 4.0.0–9.0.0 | tarball |
+| Журнал змін, по документу на версію | 106 | 0.3.2–9.0.0 | `CHANGELOG.md` гілки main |
+| Реєстр npm: огляд і лінії 0–9, з вимогами до Node (`engines`) | 11 | усі | registry.npmjs.org |
 
-Разом 374 документи; фрагментів в індексі — 1138 (`expected_passages` у `checks.json`).
+Разом 380 документів; фрагментів в індексі — 1181 (`expected_passages` у `checks.json`).
 
-Замір `quality` на першому корпусі: по словах 5 із 10, за змістом 3, разом 5; десятка «як модель» — 10 із 10. Пошук за
+Замір `quality` на першому корпусі, і такий самий після оновлення 24.12.2026: по словах 5 із 10, за змістом 3, разом 5; десятка «як модель» — 10 із 10. Пошук за
 змістом тут нічого не додає: назви заголовків і опцій у Helmet унікальні слова, і пошук по словах їх знаходить.
 
 ## Що в цій теці
@@ -71,7 +71,7 @@ README helmet вже є в примірнику express (як одна з суп
   потім `dist/types/...`), у 6.1 і новіших — один `index.d.cts`; тому Content-Security-Policy 4.x–6.0 винесено
   окремим джерелом.
 - **Вимога до Node (`engines`)** записана в документах реєстру npm: 3.x — Node 4, 4.x — 10, 5.x — 12, 6.x — 14,
-  7.x — 16, 8.x — 18.
+  7.x — 16, 8.x — 18, 9.x — 22.
 - **Документ — неповторний текст.** Версії, де файл не змінився, ділять один документ; у рядку `# версія:` стоять усі.
 
 ## Межі, про які треба пам'ятати
@@ -86,13 +86,13 @@ helmet порожня (лише рядок привітання), тож у ко
 кешу фрагментів (`index/passages.json`) і колекції Qdrant; відповіді ті самі до символа — кеш тримає повний текст
 кожного фрагмента.
 
-**Де тексти.** В архіві `~/archives/docfactory/helmet-corpus-2026-10-09.tar.gz` (374 тексти і паспорт). В історії git
-текстів немає ніде. Архів лежить лише на цій машині.
+**Де тексти.** В архіві `~/archives/docfactory/helmet-corpus-2026-12-24.tar.gz` (380 текстів, паспорт і сховище сирого `raw/`). В історії git
+текстів немає ніде. Копія під тим самим іменем — у `C:\Distr` (`/mnt/c/Distr` з WSL).
 
 **Як повернути тексти** — перед будь-яким оновленням корпусу:
 
 ```
-tar -xzf ~/archives/docfactory/helmet-corpus-2026-10-09.tar.gz -C instances/helmet
+tar -xzf ~/archives/docfactory/helmet-corpus-2026-12-24.tar.gz -C instances/helmet
 ./df helmet smoke
 ```
 
@@ -100,8 +100,9 @@ tar -xzf ~/archives/docfactory/helmet-corpus-2026-10-09.tar.gz -C instances/helm
 
 ```
 ls -l instances/helmet/index/passages.json           # кеш має бути на місці й свіжий
-tar -czf ~/archives/docfactory/helmet-corpus-РРРР-ММ-ДД.tar.gz -C instances/helmet corpus
+tar -czf ~/archives/docfactory/helmet-corpus-РРРР-ММ-ДД.tar.gz -C instances/helmet corpus raw
 find instances/helmet/corpus -maxdepth 1 -name '*.txt' -delete
+rm -rf instances/helmet/raw
 gzip -9 -c instances/helmet/index/passages.json > instances/helmet/index/passages.json.gz
 ```
 
