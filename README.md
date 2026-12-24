@@ -5263,6 +5263,27 @@ npm (`@qdrant/js-client-rest`, `@qdrant/js-client-grpc`) з README кожної 
 - корпус і сховище сирого — в архіві від самого початку;
 - докладніше — у [instances/kotlin/README.md](instances/kotlin/README.md).
 
+### swift
+
+Документація мови Swift англійською: книга The Swift Programming Language у редакції кожної мінорної версії 1.0–6.4;
+довідник стандартної бібліотеки 2.2–6.4 разом із `Regex`; пояснення повідомлень компілятора; усі пропозиції Swift
+Evolution; посібники й блог swift.org; посібник переходу на Swift 6; Swift Package Manager і Swift Testing кожної
+мінорної; посібники пакетів Apple Collections, Algorithms, Async Algorithms і Argument Parser; журнали змін і випуски
+GitHub. 4 312 документів, 36 944 фрагменти.
+
+- порт `9007`; запис у Claude Code — `swift-docs`, адреса `http://127.0.0.1:9007/mcp`; інструменти `search_docs` і
+  `read_section`;
+- колекція у Qdrant — `docs-swift`, модель векторів — `bge-small`;
+- версія Swift — номер лінії чи випуску (`"5.9"`, `"6.4.4"`); пакети — зі своїм префіксом (`"swiftpm-6.4"`,
+  `"testing-6.4"`, `"collections-1.7"`, `"argument-parser-1.8"`); пропозиції — `"evolution"`, сайт — `"swift.org"`;
+- нові читачі: `ghdocs-history-docc` (розмітка DocC і старі редакції книги), `ghdocs-history-swiftorg` (сайт swift.org),
+  `ghcode-history-swift` (довідник API з коментарів у коді), `changelog-swift` і `ghreleases-swift` (версії Swift у
+  журналах і тегах);
+- не входять: SwiftUI, UIKit, Foundation та решта developer.apple.com, код компілятора, довідник API пакетів Apple;
+- приклад питання агентові: `./df swift ask "How do I group an array by key in Swift?"`;
+- корпус і сховище сирого — в архіві від самого початку;
+- докладніше — у [instances/swift/README.md](instances/swift/README.md).
+
 ## Захист
 
 - Серверний санітар видачі — розтяжка на очевидні формулювання вшитих указівок, не класифікатор: зачеплений

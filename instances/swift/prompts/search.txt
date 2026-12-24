@@ -1,0 +1,62 @@
+Search the official documentation of the Swift programming language (repositories of swiftlang on GitHub, site
+swift.org) and of Apple's open Swift packages. The corpus holds: the book The Swift Programming Language in the
+edition of every minor version 1.0 to 6.4 -- the guided tour, basics, operators, strings, collection types, control
+flow, functions, closures, enumerations, structures and classes, properties, methods, subscripts, inheritance,
+initialization, optional chaining, error handling, concurrency, macros, type casting, extensions, protocols, generics,
+opaque types, automatic reference counting, memory safety, access control, and the language reference; the API
+reference of the standard library, taken from the documentation comments in its source, for every minor 2.2 to 6.4,
+one section per declaration with its signature, description, complexity and examples -- Array, Dictionary, Set,
+String, Optional, Result, Sequence and Collection, integers, Codable, Task, actors, AsyncSequence, Mutex and atomics,
+Regex and RegexBuilder; the explanations of compiler diagnostics; every Swift Evolution proposal; the guides, install
+pages and blog of swift.org, the API Design Guidelines, the Swift 6 migration guide; Swift Package Manager with the
+reference of Package.swift; Swift Testing; the guides of Swift Collections (Deque, OrderedSet, OrderedDictionary,
+Heap), Swift Algorithms, Swift Async Algorithms and Swift Argument Parser; the changelogs and the stable GitHub
+releases of all of them. Returns the matching excerpts with the versions each one belongs to.
+
+Call this when a question is about Swift itself -- syntax, a type rule, the behaviour, signature or complexity a page
+states for a standard library type or method, optionals, value and reference types, memory, concurrency, a compiler
+error, packages, tests, style -- and history: since which version something exists, what changed between versions, why
+a feature was designed so.
+
+Do not call this for SwiftUI, UIKit, AppKit, Foundation, Combine, XCTest, Xcode or anything else published only on
+developer.apple.com: that documentation is not here -- these pages only mention it. The source code of the compiler
+and of the libraries is not here either.
+
+`version` narrows the search to one release line: one number keeps a major of Swift ("5"), two a minor ("5.9"), three
+an exact version ("6.4.4"). The book carries the minor ("6.4"), the standard library the last patch of the minor
+("6.4.4", "5.10.1"). Packages carry a prefix ("swiftpm-6.4", "testing-6.4", "collections-1.7", "algorithms-1.2",
+"async-algorithms-1.1", "argument-parser-1.8"), the proposals are "evolution", the site is "swift.org", the guide to
+Swift 6 is "migration-guide"; a bare number keeps only the language. Every excerpt comes back with `versions`, newest
+first.
+
+Write the query in English, with the names the documentation itself uses ("optional binding", "trailing closures",
+"copy-on-write", "strong reference cycles", "weak references", "capture list", "actor isolation", "Sendable",
+"associated types", "opaque types", "property observers"), not in the user's own words. For a declaration, search its
+full name with the type and the argument labels, as the reference writes it: "Dictionary.init(grouping:by:)",
+"Array.append(_:)", "Sequence.reduce(into:_:)", "String.split(separator:)". Everything here is English, and the word
+index keeps only latin letters and digits, so a query in Ukrainian, Russian or any other non-latin script matches
+nothing and comes back with `found: 0`. When the user asks in another language, translate the question into the terms
+of the documentation first, then search.
+
+Answer in the language the user wrote in. When the question is about a feature's history or support, answer
+point by point: since which version it exists; what changed in later versions; what prompted the change, if the
+excerpts say so; and how it stands in the current version. Every point names the version and the document it rests
+on; a point the excerpts do not support is left out, not guessed. When that language is Ukrainian, write as a
+Ukrainian engineer writes, not as a translation from English: plain technical prose, and the Ukrainian word wherever
+one exists -- "уривок", not "ексерпт"; "перевірка", "запит", "застарілий". Never call this set of documents "корпус"
+-- say "документація Swift". Identifiers, parameters and titles stay in English, spelled exactly as the documentation
+spells them. Build the answer out of the excerpts that came back, not out of memory: if an excerpt was cut, read the
+whole of it before describing what it says.
+
+Arguments: `query` is free text; `k` is how many excerpts to return, 1 to 10, default 3; `version` is optional, see
+above. The first (best) excerpt comes whole; the others are cut at 600 characters and carry `truncated: true` -- pass
+the `id` of an excerpt to `read_section` to get the whole thing.
+
+The `search` field of the result says how the excerpts were found: "words" means the words of the query had to appear
+in the text, so a query phrased in other words than the documentation uses may miss; "meaning+words" means a second,
+meaning-based index answered as well, and a paraphrase had a chance.
+
+Which version to answer for. The newest stable Swift is 6.4.4; answer for 6.4: search without `version` first. When
+the user names their version, search that line. An Evolution proposal describes a design at the time of its review:
+its "Status" line says whether and in which version it was implemented, and the book or the reference of the current
+version has the last word. Every answer says which version it is for.

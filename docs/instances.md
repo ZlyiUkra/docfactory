@@ -3,9 +3,9 @@
 Цей файл збирає `python3 tools/catalog.py`, руками його не правлять. Рядки «Коли піднімати» лежать у
 `docs/instance-topics.json`, а все інше береться з теки кожного примірника.
 
-Примірників: 246. Кожен має власний порт, власну назву сервера й власну колекцію Qdrant, тому
+Примірників: 247. Кожен має власний порт, власну назву сервера й власну колекцію Qdrant, тому
 їх можна піднімати в будь-якому поєднанні. Скрипт перевіряє це щоразу й без цього файл не запише.
-Зайняті порти: 8760–9006, вільний усередині: 8769. Наступний новий: 9007.
+Зайняті порти: 8760–9007, вільний усередині: 8769. Наступний новий: 9008.
 
 ## Як обирати
 
@@ -238,6 +238,12 @@
 | Примірник | Порт | Коли піднімати |
 |---|---:|---|
 | [`kotlin`](#kotlin) | 9006 | Пишете на Kotlin: синтаксис, null-безпека, колекції, класи, корутини й потоки, точна сигнатура функції стандартної бібліотеки, `kotlinx.serialization` і `kotlinx-datetime`, Kotlin Multiplatform, плагін Gradle; або з'ясовуєте, з якої версії (1.0–2.5) щось існує і чому зроблено саме так. |
+
+### Мова Swift
+
+| Примірник | Порт | Коли піднімати |
+|---|---:|---|
+| [`swift`](#swift) | 9007 | Пишете на Swift: синтаксис, `Optional`, колекції, структури й класи, замикання, пам'ять, `async`/`await` та актори, точна сигнатура методу стандартної бібліотеки, повідомлення компілятора, `Package.swift`, Swift Testing, пакети Collections і Algorithms; або з'ясовуєте, з якої версії (1.0–6.4) щось існує і чому зроблено саме так. |
 
 ### .NET
 
@@ -5892,6 +5898,37 @@ npm version lists. Java, Android, Ktor, Spring and the source code are not here;
 not found in these documents, it is unlikely to be anywhere in its official documentation.
 
 **Далі в [README](../instances/kotlin/README.md):** Навіщо окремий примірник; Скільки цього; Що в цій теці; Звідки
+документація; Версії; Архівний режим: сервер без корпусу; Установка venv; Збирання корпусу; Сервер під Claude Code.
+
+<!-- тема: Мова Swift -->
+
+### swift
+
+**Коли піднімати.** Пишете на Swift: синтаксис, `Optional`, колекції, структури й класи, замикання, пам'ять, `async`/`await` та актори, точна сигнатура методу стандартної бібліотеки, повідомлення компілятора, `Package.swift`, Swift Testing, пакети Collections і Algorithms; або з'ясовуєте, з якої версії (1.0–6.4) щось існує і чому зроблено саме так.
+
+**Порт** 9007, сервер `swift-docs`. Підняти: `./df swift serve`. Адреса: `http://127.0.0.1:9007/mcp`.
+
+**Обсяг.** Документів: 4 312, фрагментів: 36 944.
+
+**Опис.**
+
+Захищений MCP-сервер, що відповідає на питання про мову Swift, її стандартну бібліотеку, менеджер пакетів Swift
+Package Manager, бібліотеку тестів Swift Testing і чотири відкриті пакети Apple: Collections, Algorithms, Async
+Algorithms і Argument Parser. Джерела — репозиторії організацій `swiftlang` і `apple` на GitHub, серед них репозиторій
+сайту swift.org. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані
+домену. Загальний устрій фабрики — у [../../README.md](../README.md).
+
+**Склад (так його описано моделі, англійською).**
+
+Documents of the Swift documentation: the book The Swift Programming Language in the edition of every minor version
+1.0 to 6.4; the API reference of the standard library 2.2 to 6.4 with Concurrency, Synchronization and Regex;
+explanations of compiler diagnostics; the Swift Evolution proposals; swift.org with its blog, the API Design
+Guidelines and the Swift 6 migration guide; Swift Package Manager, Swift Testing, Swift Collections, Swift Algorithms,
+Swift Async Algorithms and Swift Argument Parser; changelogs and stable releases. SwiftUI, UIKit, Foundation, Xcode
+and the source code are not here; if something about Swift itself is not found in these documents, it is unlikely to
+be in its open documentation.
+
+**Далі в [README](../instances/swift/README.md):** Навіщо окремий примірник; Скільки цього; Що в цій теці; Звідки
 документація; Версії; Архівний режим: сервер без корпусу; Установка venv; Збирання корпусу; Сервер під Claude Code.
 
 <!-- тема: .NET -->
