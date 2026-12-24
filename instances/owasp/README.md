@@ -21,7 +21,7 @@ Top 10 Proactive Controls редакцій 2024 і 2018 з архівними с
 
 | Шар | Документів | Звідки |
 |-----|-----------:|--------|
-| Cheat Sheet Series: шпаргалки | 137 | `cheatsheets/` репозиторію `OWASP/CheatSheetSeries` |
+| Cheat Sheet Series: шпаргалки | 145 | `cheatsheets/` репозиторію `OWASP/CheatSheetSeries` |
 | Cheat Sheet Series: вступ і покажчики (абетковий, Top 10, ASVS 5 і 4, MASVS, Proactive Controls) | 7 | корінь того ж репозиторію |
 | Cheat Sheet Series: чернетки (React Security, Backend as a Service) | 2 | `cheatsheets_draft/` |
 | Top 10:2025 | 16 | `OWASP/Top10`, `2025/docs/en` |
@@ -32,13 +32,13 @@ Top 10 Proactive Controls редакцій 2024 і 2018 з архівними с
 | ASVS 5.0.0 і 4.0.3 | 27 + 21 | `OWASP/ASVS`, теги релізів |
 | Proactive Controls 2024, 2018, 2016, 2014 | 17 + 17 + 2 + 1 | `OWASP/www-project-proactive-controls` |
 
-Разом 328 документів; фрагментів в індексі — 5 269 (`expected_passages` у `checks.json`). Фрагменти — це шматки
+Разом 336 документів; фрагментів в індексі — 5 244 (`expected_passages` у `checks.json`). Фрагменти — це шматки
 документів між заголовками, по яких іде пошук. Кожна редакція лежить у своїх файлах, тож однакові абзаци різних
 редакцій не зливаються: на питання без названої редакції пошук може повернути той самий текст і з 2021, і з 2025.
 
-Замір `quality` на першому корпусі: перша десятка (питання своїми словами) — по словах 8 із 10, за змістом 10, разом
-10; друга, «як модель» (назви шпаргалок і категорій), — 10 із 10. `max_per_doc` заміряно з 0, 1, 2 і 3: найкраще 1,
-воно й стоїть.
+Замір `quality` після оновлення 24.12.2026: перша десятка (питання своїми словами) — по словах 7 із 10, за змістом 10,
+разом 9 (на першому корпусі — 8, 10 і 10); друга, «як модель» (назви шпаргалок і категорій), — 10 із 10.
+`max_per_doc` заміряно з 0, 1, 2 і 3: найкраще 1, воно й стоїть.
 
 **Версія у відповіді.** Шпаргалки живуть однією редакцією і мають мітку «current», чернетки — «draft». Решта має мітку
 своєї редакції: Top 10 — «2025», «2021», «2017», «2013»; API Security — «2023», «2019»; ASVS — «5.0», «4.0.3»;
@@ -107,16 +107,17 @@ Proactive Controls 2024); старіші згадуються, коли їх н�
 підіймається з кешу фрагментів (`index/passages.json`) і колекції Qdrant; відповіді ті самі до символа — кеш тримає
 повний текст кожного фрагмента.
 
-**Де тексти.** В архіві `~/archives/docfactory/owasp-corpus-2026-10-06.tar.gz` (1,2 МБ, 328 текстів і паспорт; перед
-видаленням розпакований окремо й звірений із диском — нуль розбіжностей). В історії git текстів немає ніде. Архів
-лежить лише на цій машині.
+**Де тексти.** В архіві `~/archives/docfactory/owasp-corpus-2026-12-24.tar.gz` (3,8 МБ: `corpus/` і сховище
+сирого `raw/`; перед видаленням текстів звірений із диском за вмістом кожного файла) і в копії на Windows
+`C:\Distr\owasp-corpus-2026-12-24.tar.gz`. В історії git текстів немає ніде.
 
 **Як винести знову** — після оновлення, коли `vectors` і `smoke` пройшли:
 
 ```
 ls -l instances/owasp/index/passages.json  # кеш має бути на місці й свіжий
-tar -czf ~/archives/docfactory/owasp-corpus-РРРР-ММ-ДД.tar.gz -C instances/owasp corpus
+tar -czf ~/archives/docfactory/owasp-corpus-РРРР-ММ-ДД.tar.gz -C instances/owasp corpus raw
 find instances/owasp/corpus -maxdepth 1 -name '*.txt' -delete
+rm -rf instances/owasp/raw
 gzip -9 -c instances/owasp/index/passages.json > instances/owasp/index/passages.json.gz
 ```
 
