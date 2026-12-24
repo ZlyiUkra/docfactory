@@ -9405,7 +9405,7 @@ Labs 5-6 (Ansible), Lab 7 (Grafana Alloy), Lab 11 (OpenBao, External Secrets Ope
 
 **Порт** 8968, сервер `algorithms-docs`. Підняти: `./df algorithms serve`. Адреса: `http://127.0.0.1:8968/mcp`.
 
-**Обсяг.** Документів: 2 518, фрагментів: 25 141.
+**Обсяг.** Документів: 2 518, фрагментів: 25 139.
 
 **Опис.**
 

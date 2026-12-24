@@ -46,7 +46,7 @@
 | Laaksonen, Competitive Programmer's Handbook (2018) | PDF з cses.fi | 149 |
 | MIT 6.006 Introduction to Algorithms, весна 2020: лекції, семінари, домашні завдання й іспити з розв'язками | PDF з ocw.mit.edu | 90 |
 | MIT 6.046J Design and Analysis of Algorithms, весна 2015: те саме | PDF з ocw.mit.edu | 62 |
-| cp-algorithms: усі статті сайту cp-algorithms.com | markdown репозиторію `cp-algorithms/cp-algorithms`, коміт від 08.11.2026 | 169 |
+| cp-algorithms: усі статті сайту cp-algorithms.com | markdown репозиторію `cp-algorithms/cp-algorithms`, коміт від 14.12.2026 | 169 |
 | Slotin, Algorithms for Modern Hardware | markdown репозиторію `algorithmica-org/algorithmica`, англійська книжка, коміт від 11.12.2022 | 115 |
 | Trekhleb, JavaScript Algorithms and Data Structures: пояснення кожного алгоритму й структури | англійські README репозиторію `trekhleb/javascript-algorithms`, коміт від 26.07.2026 | 112 |
 | Trekhleb, JavaScript Algorithms and Data Structures: код | файли `src/**/*.js` того самого коміту, без тестів | 191 |
@@ -56,11 +56,11 @@ Bloom про фільтр із допустимими помилками (1970);
 HyperLogLog (2007); O'Neil та ін., The Log-Structured Merge-Tree (1996); Ongaro, Ousterhout, Raft (2014). Статтю Myers сайт
 віддає лише через http, тому її взято з файла, завантаженого вручну.
 
-Усього 2518 документів, з них пошук будує 25 141 фрагмент. Фрагмент — це невеликий шматок тексту, який знаходить пошук. Документ
+Усього 2518 документів, з них пошук будує 25 139 фрагментів. Фрагмент — це невеликий шматок тексту, який знаходить пошук. Документ
 книжки — глава чи розділ за закладками PDF. В Okasaki закладок немає, тому його поділено на шматки по чотири сторінки з назвою
 «pp. N–M». Покажчики книжок (сторінки «A», «B», «Index and Glossary») відкинуто: вони містять лише списки слів і номерів сторінок.
 
-Замір `quality` на 15.11.2026 дав такі числа. Запити назвами алгоритмів знаходять потрібне 10 із 10, а модель зазвичай питає саме
+Замір `quality` на 24.12.2026 дав такі числа. Запити назвами алгоритмів знаходять потрібне 10 із 10, а модель зазвичай питає саме
 так. Запити своїми словами («як знайти найдешевший маршрут між містами») знаходять потрібне 8 із 10.
 
 **Чого немає.** Статті Cormode і Muthukrishnan про Count-Min (2005) немає: жоден із чотирьох сайтів не віддав файл. Ту саму
@@ -112,15 +112,15 @@ javascript-algorithms (`README.uk-UA.md` та інші), а з його коду
 **корпус, індекс, файли книжок і розпізнані сторінки в git не потрапляють** (`corpus/`, `index/`, `raw/` і `out/` у
 `.gitignore`). У git лежать лише налаштування примірника, а сервер працює лише на цій машині.
 
-**Де тексти.** Вони лежать в архіві `~/archives/docfactory/algorithms-corpus-2026-11-15.tar.gz` разом із паспортом, сховищем
+**Де тексти.** Вони лежать в архіві `~/archives/docfactory/algorithms-corpus-2026-12-24.tar.gz` разом із паспортом, сховищем
 сирого, файлами книжок у `raw/local/` і розпізнаними сторінками в `out/ocr/`. Копія лежить на Windows:
-`C:\Distr\algorithms-corpus-2026-11-15.tar.gz`. Архів звірено з диском файл за файлом, а копію — за SHA-256. Сервер підіймається з
+`C:\Distr\algorithms-corpus-2026-12-24.tar.gz`. Архів звірено з диском файл за файлом, а копію — за SHA-256. Сервер підіймається з
 кешу `index/passages.json` і колекції Qdrant, тому тексти йому не потрібні.
 
 **Як повернути тексти** перед оновленням:
 
 ```
-tar -xzf ~/archives/docfactory/algorithms-corpus-2026-11-15.tar.gz -C instances/algorithms
+tar -xzf ~/archives/docfactory/algorithms-corpus-2026-12-24.tar.gz -C instances/algorithms
 ./df algorithms smoke
 ```
 
