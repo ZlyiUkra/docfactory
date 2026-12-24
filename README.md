@@ -1378,13 +1378,13 @@ Node.js і npm англійською: довідник API Node.js усіх м�
 стають текстом «Added in / History», поле `yaml_history` читача `ghdocs-history`), розклад ліній (Current, Active LTS,
 Maintenance, End-of-life) і склад кожного релізу з версіями npm, V8, libuv і OpenSSL (читач `node-releases`), Notable
 Changes кожної версії (читач `changelog-node`), сторінки nodejs.org про кінець підтримки й безпеку, doc/contributing,
-undici 5–8, посібники nodejs.org/learn, CLI npm 12–6, журнали змін npm 6–12 і посібники docs.npmjs.com. 2 784
-документи, 30 621 фрагмент (сторінки npm різних версій зливаються, поле `slug_rewrite`).
+undici 5–8, посібники nodejs.org/learn, CLI npm 12–6, журнали змін npm 6–12 і посібники docs.npmjs.com. 2 811
+документів, 31 027 фрагментів (сторінки npm різних версій зливаються, поле `slug_rewrite`).
 
 - порт `8796`; запис у Claude Code — `nodejs-docs`, адреса `http://127.0.0.1:8796/mcp`; інструменти `search_docs` і
   `read_section`;
 - колекція у Qdrant — `docs-nodejs`, модель векторів — `bge-small`;
-- версії: довідник — мажор Node (`24`, `12`), журнал змін Node — повна версія (`24.21.0`), CLI npm — `npm-11`,
+- версії: довідник — мажор Node (`24`, `12`), журнал змін Node — повна версія (`26.15.1`), CLI npm — `npm-11`,
   `npm-6`, undici — `undici-8`, посібники nodejs.org — `learn`, npm — `docs`; без названої версії відповідь — для
   лінії Active LTS за розкладом і npm 11;
 - приклад питання агентові: `./df nodejs ask "Is Node.js 20 still supported and when did it end?"`;
