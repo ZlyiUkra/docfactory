@@ -423,7 +423,7 @@ Next.js дає маршрути, рендер, кеш і сервер. Бази,
 - Drizzle (сайт orm.drizzle.team кожної стабільної версії 0.29–0.45: схема, запити, Relational Queries, міграції й
   drizzle-kit, Drizzle Studio, drizzle-seed, drizzle-zod; README монорепозиторію, журнали змін і таблиці версій npm)
   — `drizzle`;
-- Prisma (сайт prisma.io/docs кожної стабільної версії 2.0–7.10: схема, Prisma Client, Prisma Migrate, CLI,
+- Prisma (сайт prisma.io/docs кожної стабільної версії 2.0–8.0: схема, Prisma Client, Prisma Migrate, CLI,
   `prisma.config.ts`, адаптери драйверів, посібник Next.js; README монорепозиторію, нотатки релізів, таблиці версій
   npm) — `prisma`;
 - GitHub Actions, Dependabot, Container registry (ghcr.io), офіційні дії — `github-actions`;

@@ -389,7 +389,7 @@ Cloudflare; про сам Cloudflare — сервер `cloudflare-docs`, про 
 - Tailwind CSS — `tailwind`; zod (схеми колекцій і дій) — `zod`;
 - Clerk — `clerk`; Supabase Auth — `supabase`; PostgreSQL — `postgresql`;
 - Drizzle (сайт orm.drizzle.team кожної стабільної версії 0.29–0.45, drizzle-kit, журнали змін) — `drizzle`;
-- Prisma (сайт prisma.io/docs кожної стабільної версії 2.0–7.10, Prisma Client, Prisma Migrate, CLI) — `prisma`;
+- Prisma (сайт prisma.io/docs кожної стабільної версії 2.0–8.0, Prisma Client, Prisma Migrate, CLI) — `prisma`;
 - Vitest — `vitest`; Playwright — `playwright`;
 - Docker і `docker compose` — `docker`;
 - Node.js (API усіх мажорів 10–26, розклад LTS і кінця підтримки, що нового в кожній версії, посібники

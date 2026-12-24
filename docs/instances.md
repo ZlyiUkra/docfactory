@@ -3714,7 +3714,7 @@ Claude Code.
 
 **Порт** 8809, сервер `helmet-docs`. Підняти: `./df helmet serve`. Адреса: `http://127.0.0.1:8809/mcp`.
 
-**Обсяг.** Документів: 374, фрагментів: 1 138.
+**Обсяг.** Документів: 380, фрагментів: 1 181.
 
 **Опис.**
 
@@ -4504,7 +4504,7 @@ TypeBox як таких (є `zod`). Сайт до грудня 2023 є лише 
 
 **Порт** 8831, сервер `prisma-docs`. Підняти: `./df prisma serve`. Адреса: `http://127.0.0.1:8831/mcp`.
 
-**Обсяг.** Документів: 13 686, фрагментів: 39 131.
+**Обсяг.** Документів: 14 120, фрагментів: 45 512.
 
 **Опис.**
 
@@ -4519,16 +4519,17 @@ prisma/orm (раніше prisma/prisma), архівний репозиторій
 **Склад (так його описано моделі, англійською).**
 
 Documents of the official Prisma documentation -- the site prisma.io/docs as it stood for every stable Prisma release
-from 2.0.0 to 7.10.0, with getting started, the Prisma schema, Prisma Client, Prisma Migrate, the CLI and
-prisma.config.ts, driver adapters, Prisma Postgres, Accelerate, Optimize, Pulse, Studio, the Console, guides and the
-reference; the markdown of the prisma/prisma repository at every stable tag; the release notes of every stable
+from 2.0.0 to 7.10.1 and for Prisma 8.0.1, with getting started, the Prisma schema, Prisma Client, Prisma Migrate, the
+CLI and prisma.config.ts, driver adapters, Prisma Postgres, Accelerate, Optimize, Pulse, Studio, the Console, guides
+and the reference; the markdown of the prisma/prisma repository at every stable tag; the release notes of every stable
 release; and the npm version table of the CLI, Prisma Client, the driver adapters and the extensions. Only stable
-releases are here: Prisma ORM 8 (its release candidates) and Prisma Next are not. If something about stable Prisma is
-not found in these documents, it is unlikely to be anywhere in its official documentation.
+releases are here: Prisma ORM 8 starts with 8.0.1 (22 December 2026, there is no 8.0.0), its release candidates and
+Prisma Next are not. If something about stable Prisma is not found in these documents, it is unlikely to be anywhere
+in its official documentation.
 
 **Межі.**
 
-Тут немає Prisma ORM 8 (кандидатів 8.0.0-rc) і Prisma Next, блогу prisma.io/blog, Drizzle, TypeORM, Sequelize,
+Тут немає кандидатів 8.0.0-rc і Prisma Next, блогу prisma.io/blog, Drizzle, TypeORM, Sequelize,
 MikroORM, Kysely й Knex поза сторінками порівняння й переходу (є окремий примірник `drizzle`), мови SQL і самих
 серверів баз (є `postgresql`), API драйверів (є `node-postgres`), NestJS і Next.js поза посібниками Prisma (є `nestjs` і
 `nextjs`).
@@ -4769,7 +4770,7 @@ ecosystem) are meant to be connected together -- when a question belongs to anot
 
 **Порт** 8851, сервер `node-mongodb-docs`. Підняти: `./df node-mongodb serve`. Адреса: `http://127.0.0.1:8851/mcp`.
 
-**Обсяг.** Документів: 12 030, фрагментів: 31 286.
+**Обсяг.** Документів: 12 295, фрагментів: 32 767.
 
 **Родина.** Цей примірник відповідає не на все сам, тому разом із ним піднімають: `mongodb-docs` (8850),
 `mongoose-docs` (8852).
@@ -4787,14 +4788,14 @@ TypeScript, шифрування полів, перехід між мажорн�
 **Склад (так його описано моделі, англійською).**
 
 Documents of the MongoDB Node.js driver documentation -- the driver documentation of every minor version from 3.6 to
-7.7 (guides, fundamentals, usage examples, API notes as they stood for that line), the source code with its
-TSDoc/JSDoc comments and the integration and unit tests of every stable release, HISTORY.md and the GitHub release
-notes, the npm registry and README of every version of mongodb, bson, mongodb-legacy, mongodb-client-encryption,
-@mongodb-js/zstd, kerberos and @types/mongodb. The server itself, mongosh and Mongoose are not here; if something
-about the driver is not found in these documents, it is unlikely to be in its official documentation. This set is part
-of the Mongo family: mongodb-docs (the server, mongosh, Database Tools), node-mongodb-docs (this one: the official
-Node.js driver and bson) and mongoose-docs (Mongoose and its ecosystem) are meant to be connected together -- when a
-question belongs to another member, name its server.
+7.10 (guides, fundamentals, usage examples, API notes as they stood for that line), the source code with its
+TSDoc/JSDoc comments and the integration and unit tests of every stable release up to 8.0.0, HISTORY.md and the GitHub
+release notes, the npm registry and README of every version of mongodb, bson, mongodb-legacy,
+mongodb-client-encryption, @mongodb-js/zstd, kerberos and @types/mongodb. The server itself, mongosh and Mongoose are
+not here; if something about the driver is not found in these documents, it is unlikely to be in its official
+documentation. This set is part of the Mongo family: mongodb-docs (the server, mongosh, Database Tools),
+node-mongodb-docs (this one: the official Node.js driver and bson) and mongoose-docs (Mongoose and its ecosystem) are
+meant to be connected together -- when a question belongs to another member, name its server.
 
 **Межі.**
 
@@ -4802,7 +4803,12 @@ question belongs to another member, name its server.
 - Сервер, mongosh, Database Tools — у примірнику `mongodb`; Mongoose — у `mongoose`.
 - `@mongodb-js/zstd`, `@nestjs/*` і DefinitelyTyped не кладуть README у tarball: для zstd є лише реєстр версій, для
   `@types/mongodb` — самі типи.
-- Версія за замовчуванням: за завантаженнями npm 6.x (44 %) і 7.x (34 %) — коли версію не названо, відповідь для обох.
+- **Драйвер 8.0.0 вийшов 21.12.2026, а сайту для нього ще немає.** Станом на 24.12.2026 і `current`, і `upcoming`
+  монорепозиторію описують 7.10. Про 8.0 тут є код із TSDoc, тести, `HISTORY.md`, README і нотатки релізу з повним
+  переліком несумісних змін (потрібен Node.js 22.24, `bson` 8). Сторінки сайту додасть наступне оновлення.
+- Монорепозиторій тримає лише поточний стан сайту: сторінки 7.7 і 6.21, якими вони були в жовтні, замінено на 7.10 і
+  6.22.
+- Версія за замовчуванням: за завантаженнями npm за тиждень до 24.12.2026 7.x (49 %) і 6.x (34 %) — коли версію не названо, відповідь для обох.
 
 **Далі в [README](../instances/node-mongodb/README.md):** Навіщо окремий примірник; Скільки цього; Що в цій теці;
 Звідки документація; Межі, про які треба пам'ятати; Родина Mongo: піднімати разом; Архівний режим: сервер без корпусу;

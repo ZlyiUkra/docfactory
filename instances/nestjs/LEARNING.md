@@ -438,12 +438,12 @@ Nest дає каркас: модулі, DI, маршрути, обгортки. 
   кожного тегу, `@typeorm/codemod`) — `typeorm`;
 - Drizzle (сайт orm.drizzle.team кожної стабільної версії 0.29–0.45, drizzle-kit, журнали змін і таблиці версій npm)
   — `drizzle`;
-- Prisma (сайт prisma.io/docs кожної стабільної версії 2.0–7.10: схема, Prisma Client, Prisma Migrate, CLI,
+- Prisma (сайт prisma.io/docs кожної стабільної версії 2.0–8.0: схема, Prisma Client, Prisma Migrate, CLI,
   `prisma.config.ts`, адаптери драйверів, посібник NestJS; README монорепозиторію, нотатки релізів, таблиці версій
   npm; документація Prisma 1) — `prisma`;
 - MongoDB (посібник сервера кожної лінії 2.2–9.0: CRUD, запити, агрегація, індекси, транзакції, перевірка схеми,
   реплікація; mongosh і Database Tools) — `mongodb`;
-- офіційний драйвер MongoDB для Node.js 3.6–7.7 (документація, код і тести кожного випуску, HISTORY, `bson`, типи) —
+- офіційний драйвер MongoDB для Node.js 3.6–8.0 (документація, код і тести кожного випуску, HISTORY, `bson`, типи) —
   `node-mongodb`;
 - Mongoose (документація від 5.13 і сайти 3.8 та 4.x, код, тести, журнал змін; `@nestjs/mongoose`, Typegoose,
   mongodb-memory-server, плагіни) — `mongoose`;
