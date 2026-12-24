@@ -644,6 +644,8 @@ CHANGELOG по версіях і нотатки всіх релізів на Git
   Angular того ж коміту (поле `route_map`), тож повне перекачування дає ті самі імена й переназивати нічого не
   треба;
 - приклад питання агентові: `./df nestjs ask "How are durable providers configured, and since which version?"`;
+- наприкінці 2026 року сайт перебудовано: `techniques/` розійшовся по `application/`, `data/`, `http/` і `reliability/`,
+  з'явилися `ai/`, `mcp/`, `migrating/` і `tutorials/`; глави зі старими адресами лишаються в корпусі;
 - корпус в архіві з 09.10.2026, як у react і clerk;
 - докладніше — у [instances/nestjs/README.md](instances/nestjs/README.md).
 
