@@ -3,9 +3,9 @@
 Цей файл збирає `python3 tools/catalog.py`, руками його не правлять. Рядки «Коли піднімати» лежать у
 `docs/instance-topics.json`, а все інше береться з теки кожного примірника.
 
-Примірників: 245. Кожен має власний порт, власну назву сервера й власну колекцію Qdrant, тому
+Примірників: 246. Кожен має власний порт, власну назву сервера й власну колекцію Qdrant, тому
 їх можна піднімати в будь-якому поєднанні. Скрипт перевіряє це щоразу й без цього файл не запише.
-Зайняті порти: 8760–9005, вільний усередині: 8769. Наступний новий: 9006.
+Зайняті порти: 8760–9006, вільний усередині: 8769. Наступний новий: 9007.
 
 ## Як обирати
 
@@ -232,6 +232,12 @@
 | [`river`](#river) | 8924 | Робите черги завдань у Go через River. |
 | [`testcontainers-go`](#testcontainers-go) | 8923 | Запускаєте контейнери в тестах Go через Testcontainers. |
 | [`golangci-lint`](#golangci-lint) | 8925 | Налаштовуєте перевірку коду Go через golangci-lint. |
+
+### Мова Kotlin
+
+| Примірник | Порт | Коли піднімати |
+|---|---:|---|
+| [`kotlin`](#kotlin) | 9006 | Пишете на Kotlin: синтаксис, null-безпека, колекції, класи, корутини й потоки, точна сигнатура функції стандартної бібліотеки, `kotlinx.serialization` і `kotlinx-datetime`, Kotlin Multiplatform, плагін Gradle; або з'ясовуєте, з якої версії (1.0–2.5) щось існує і чому зроблено саме так. |
 
 ### .NET
 
@@ -5857,6 +5863,36 @@ not found in these documents, it is unlikely to be in its documentation.
 **Далі в [README](../instances/golangci-lint/README.md):** Навіщо окремий примірник; Скільки цього; Що в цій теці;
 Звідки документація; Версії; Архівний режим: сервер без корпусу; Установка venv; Збирання корпусу; Сервер під Claude
 Code.
+
+<!-- тема: Мова Kotlin -->
+
+### kotlin
+
+**Коли піднімати.** Пишете на Kotlin: синтаксис, null-безпека, колекції, класи, корутини й потоки, точна сигнатура функції стандартної бібліотеки, `kotlinx.serialization` і `kotlinx-datetime`, Kotlin Multiplatform, плагін Gradle; або з'ясовуєте, з якої версії (1.0–2.5) щось існує і чому зроблено саме так.
+
+**Порт** 9006, сервер `kotlin-docs`. Підняти: `./df kotlin serve`. Адреса: `http://127.0.0.1:9006/mcp`.
+
+**Обсяг.** Документів: 11 234, фрагментів: 43 174.
+
+**Опис.**
+
+Захищений MCP-сервер, що відповідає на питання про мову Kotlin, її стандартну бібліотеку, Kotlin Multiplatform і
+чотири бібліотеки kotlinx: coroutines, serialization, datetime і collections.immutable. Джерела — сайт kotlinlang.org,
+репозиторії JetBrains/kotlin, JetBrains/kotlin-web-site, Kotlin/KEEP і репозиторії бібліотек, а також реєстри Maven
+Central і npm. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані
+домену. Загальний устрій фабрики — у [../../README.md](../README.md).
+
+**Склад (так його описано моделі, англійською).**
+
+Documents of the Kotlin documentation: kotlinlang.org/docs for Kotlin 2.5 with Kotlin Multiplatform, and the same site
+at the end of every minor line 1.0 to 2.4; the API reference of kotlin-stdlib, kotlin-test, kotlin-reflect, the Gradle
+plugin, kotlinx.coroutines, kotlinx.serialization, kotlinx-datetime and kotlinx.collections.immutable; the language
+specification; the KEEP proposals; the guides of the kotlinx libraries; changelogs, stable releases, Maven Central and
+npm version lists. Java, Android, Ktor, Spring and the source code are not here; if something about Kotlin itself is
+not found in these documents, it is unlikely to be anywhere in its official documentation.
+
+**Далі в [README](../instances/kotlin/README.md):** Навіщо окремий примірник; Скільки цього; Що в цій теці; Звідки
+документація; Версії; Архівний режим: сервер без корпусу; Установка venv; Збирання корпусу; Сервер під Claude Code.
 
 <!-- тема: .NET -->
 

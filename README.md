@@ -5242,6 +5242,27 @@ npm (`@qdrant/js-client-rest`, `@qdrant/js-client-grpc`) з README кожної 
 - корпус і індекс поза git (у репозиторії сайту немає ліцензії); тексти й сховище сирого — в архіві;
 - докладніше — у [instances/qdrant/README.md](instances/qdrant/README.md).
 
+### kotlin
+
+Документація мови Kotlin англійською: сайт kotlinlang.org для версії 2.5.0 разом із Kotlin Multiplatform; той самий сайт
+наприкінці кожної мінорної лінії 1.0–2.4; довідник API стандартної бібліотеки, плагіна Gradle і бібліотек
+`kotlinx.coroutines`, `kotlinx.serialization`, `kotlinx-datetime` і `kotlinx.collections.immutable`; специфікація мови;
+пропозиції змін KEEP; посібники цих чотирьох бібліотек з останнього тегу кожної мінорної; журнали змін і випуски GitHub;
+версії пакетів у Maven Central і npm. 11 234 документи, 43 174 фрагменти.
+
+- порт `9006`; запис у Claude Code — `kotlin-docs`, адреса `http://127.0.0.1:9006/mcp`; інструменти `search_docs` і
+  `read_section`;
+- колекція у Qdrant — `docs-kotlin`, модель векторів — `bge-small`;
+- версія Kotlin — номер лінії чи випуску (`"1.9"`, `"2.4.21"`); бібліотеки — зі своїм префіксом (`"coroutines-1.11"`,
+  `"serialization-1.13"`, `"datetime-0.9"`, `"immutable-0.5"`); специфікація — `"spec"`, пропозиції — `"keep"`;
+- нові читачі: `writerside-llms` і `ghdocs-history-writerside` (сайт на Writerside), `dokka-html` (довідник Dokka),
+  `html-pages-katex` (сторінки з формулами KaTeX), `changelog-heading-lists` і `ghreleases-lists` (довгі списки змін);
+- не входять: код компілятора й бібліотек, старі редакції довідника API, Android, Ktor, Spring і Gradle як окремі
+  проєкти;
+- приклад питання агентові: `./df kotlin ask "How do I group a list by key in Kotlin?"`;
+- корпус і сховище сирого — в архіві від самого початку;
+- докладніше — у [instances/kotlin/README.md](instances/kotlin/README.md).
+
 ## Захист
 
 - Серверний санітар видачі — розтяжка на очевидні формулювання вшитих указівок, не класифікатор: зачеплений
