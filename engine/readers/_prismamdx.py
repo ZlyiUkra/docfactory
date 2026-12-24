@@ -19,7 +19,9 @@
 десятків сторінок були б порожніми, а вивід команди не відрізнявся б від самої команди.
 
 Назва блоку коду (`file=prisma/schema.prisma` у Gatsby й Docusaurus, `title="prisma.config.ts"` у
-Fumadocs) стає рядком перед кодом: відповідь «у якому файлі» без неї не мала б опори.
+Fumadocs) стає рядком перед кодом: відповідь «у якому файлі» без неї не мала б опори. Так само підпис вкладки
+просто в рядку коду (` ```typescript tab="MongoDB" `): сайт Prisma 8 збирає вкладки з сусідніх блоків коду,
+і без підпису приклади для PostgreSQL і MongoDB стояли б поспіль без назви бази.
 
 Спільний шматок буває з умовою на властивість (`{props.database && (<ul>…</ul>)}`): без властивості
 сайт цей шматок не показує, і тут він теж випадає, а не лишається сирим JSX.
@@ -44,6 +46,7 @@ _FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
 _OPEN = re.compile(r"^\s*<([A-Za-z][\w.]*)\b")
 _CLOSE = re.compile(r"^\s*</([A-Za-z][\w.]*)\s*>")
 _FILE = re.compile(r"""\b(?:file|title)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"']+))""")
+_TAB = re.compile(r"""\btab\s*=\s*(?:"([^"]+)"|'([^']+)')""")
 _TECH = {"node": "Node.js", "typescript": "TypeScript", "postgresql": "PostgreSQL", "mysql": "MySQL",
          "sqlite": "SQLite", "sqlserver": "SQL Server", "mongodb": "MongoDB",
          "cockroachdb": "CockroachDB", "planetscale": "PlanetScale",
@@ -99,10 +102,13 @@ def _tech(tag: str) -> list:
 
 
 def _code_name(rest: str) -> list:
-    """Рядок «File `schema.prisma`:» з `file=` чи `title=` у рядку відкриття коду."""
+    """Рядок «File `schema.prisma`:» з `file=` чи `title=` у рядку відкриття коду, а перед ним —
+    підпис вкладки «MongoDB:» з `tab=`."""
+    t = _TAB.search(rest)
+    tab = _label(t.group(1) or t.group(2)) if t else []
     m = _FILE.search(rest)
     name = next((g for g in m.groups() if g), "") if m else ""
-    return ["", f"File `{name}`:", ""] if name else []
+    return tab + (["", f"File `{name}`:", ""] if name else [])
 
 
 def _uncomment(rows: list) -> list:
