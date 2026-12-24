@@ -984,6 +984,25 @@ What building sixty-odd instances taught. Each line once cost a re-fetch or a wr
   time of its log. A page that always answers 503 costs 21 minutes of retries, so old versions of a large site go into a source
   of their own and are rebuilt with `build`.
 
+- **A site built with Writerside** (kotlinlang.org): the current pages come through `writerside-llms`, which takes the text files
+  `_llms/*.txt` listed in `llms.txt` and cites the ordinary `.html` page; old editions come through `ghdocs-history-writerside`, which
+  fills in the `%name%` variables from `v.list` (fields `vars`, `version_var`) and labels the tabs. When the site repository has no
+  tags, the snapshot of a minor line is the last commit before the day the next minor came out: `git rev-list -1 --first-parent
+  --before=…`. The commits in `tags` get the version of the line.
+- **A Dokka reference** (kotlinlang.org/api): the reader `dokka-html` takes `sitemap.xml` and gives one document per declaration;
+  equal descriptions for different platforms are folded into one. The pages `navigation.html` and `all-types.html` are only lists of
+  links, and `exclude` drops them.
+- **A KaTeX formula three times in the text** (the Kotlin specification): next to the visible formula the HTML keeps a hidden MathML
+  copy with the TeX source. `html-pages-katex` removes it before parsing.
+- **A changelog whose list runs for tens of thousands of characters** (Kotlin 2.0.0: 105 thousand under one heading): passages are cut
+  only at blank lines, so the vector model sees just the beginning. `changelog-heading-lists` and `ghreleases-lists` put a blank line
+  between items every ~1200 characters. Look at the longest passages before `vectors`.
+- **`refresh` with a document name** (`refresh source/document`) also downloads everything else the source lacks, so several such runs
+  side by side fetch the same pages. Run only different sources in parallel.
+- **The GPU is busy with other work** (a model in training took almost all its memory): `vectors` nearly stops and slows that work
+  down too. Check `nvidia-smi` first; when no memory is free, `CUDA_VISIBLE_DEVICES= nice -n 10 ./df <instance> vectors` computes on
+  the CPU, and a run stopped halfway later continues on the GPU from the same place.
+
 ## Anatomy of an instance
 
 Fourteen files, identical in shape across instances, plus five folders that create themselves.
@@ -2261,6 +2280,23 @@ and what a taken port and a failed connection look like. A domain list in the ro
   переносять з `corpus/` перед `manifest`, вибираючи їх за часом початку прогону, а не за часом журналу. Сторінка, що завжди
   відповідає 503, коштує 21 хвилину повторів, тому старі версії великого сайту виносять в окреме джерело і перезбирають через
   `build`.
+
+- **Сайт, зібраний Writerside** (kotlinlang.org): чинні сторінки — `writerside-llms`, що бере текстові файли `_llms/*.txt` з
+  `llms.txt` і цитує звичайну сторінку `.html`; старі редакції — `ghdocs-history-writerside`, що підставляє змінні `%name%` з
+  `v.list` (поля `vars`, `version_var`) і підписує вкладки. Коли в репозиторії сайту немає тегів, знімок мінорної лінії — останній
+  коміт перед днем виходу наступної мінорної: `git rev-list -1 --first-parent --before=…`. Комітам у `tags` дають версію лінії.
+- **Довідник Dokka** (kotlinlang.org/api): читач `dokka-html` бере `sitemap.xml` і дає документ на оголошення; однакові описи різних
+  платформ згортаються. Сторінки `navigation.html` і `all-types.html` — лише переліки посилань, їх прибирає `exclude`.
+- **Формула KaTeX тричі в тексті** (специфікація Kotlin): поруч із видимою формулою HTML тримає приховану копію MathML з вихідним
+  TeX. `html-pages-katex` прибирає її до розбору.
+- **Журнал змін, де список тягнеться на десятки тисяч символів** (Kotlin 2.0.0: 105 тисяч під одним заголовком): фрагменти ріжуться
+  лише по порожніх рядках, тож модель векторів бачить тільки початок. `changelog-heading-lists` і `ghreleases-lists` ставлять порожній
+  рядок між пунктами кожні ~1200 символів. Перед `vectors` дивіться найдовші фрагменти.
+- **`refresh` з назвою документа** (`refresh джерело/документ`) завантажує й усе інше, чого бракує в джерелі, тому кілька таких
+  прогонів поруч качають ті самі сторінки. Поруч запускають лише різні джерела.
+- **Відеокарта зайнята іншою роботою** (навчання моделі забрало майже всю пам'ять): `vectors` майже стоїть і сповільнює й ту роботу.
+  Спершу `nvidia-smi`; якщо вільної пам'яті немає — `CUDA_VISIBLE_DEVICES= nice -n 10 ./df <примірник> vectors` рахує на процесорі, а
+  прогін, зупинений на півдорозі, потім продовжується на відеокарті з того самого місця.
 
 ## З чого складається примірник
 
@@ -3590,6 +3626,25 @@ errada.
   assinatura. Um título novo muda o hash do documento: tire os arquivos antigos de `corpus/` antes do `manifest`, escolhendo-os
   pela hora de início da execução, não pela hora do log. Uma página que sempre responde 503 custa 21 minutos de novas tentativas,
   então as versões antigas de um site grande vão para uma fonte própria e são reconstruídas com `build`.
+
+- **Um site montado com Writerside** (kotlinlang.org): as páginas atuais vêm por `writerside-llms`, que pega os arquivos de texto
+  `_llms/*.txt` listados em `llms.txt` e cita a página `.html` comum; as edições antigas vêm por `ghdocs-history-writerside`, que
+  preenche as variáveis `%name%` a partir de `v.list` (campos `vars`, `version_var`) e rotula as abas. Quando o repositório do site não
+  tem tags, o instantâneo de uma linha menor é o último commit antes do dia em que saiu a menor seguinte: `git rev-list -1
+  --first-parent --before=…`. Os commits em `tags` recebem a versão da linha.
+- **Uma referência Dokka** (kotlinlang.org/api): o leitor `dokka-html` pega `sitemap.xml` e dá um documento por declaração; descrições
+  iguais de plataformas diferentes são reunidas em uma. As páginas `navigation.html` e `all-types.html` são só listas de links, e
+  `exclude` as retira.
+- **Uma fórmula KaTeX três vezes no texto** (a especificação do Kotlin): ao lado da fórmula visível, o HTML guarda uma cópia MathML
+  oculta com o TeX de origem. `html-pages-katex` a remove antes da análise.
+- **Um changelog cuja lista passa de dezenas de milhares de caracteres** (Kotlin 2.0.0: 105 mil sob um só título): os trechos são
+  cortados apenas em linhas vazias, então o modelo de vetores vê só o começo. `changelog-heading-lists` e `ghreleases-lists` põem uma
+  linha vazia entre os itens a cada ~1200 caracteres. Olhe os trechos mais longos antes de `vectors`.
+- **`refresh` com o nome de um documento** (`refresh fonte/documento`) também baixa tudo o que falta na fonte, então várias execuções
+  assim, lado a lado, baixam as mesmas páginas. Rode em paralelo apenas fontes diferentes.
+- **A placa de vídeo ocupada com outro trabalho** (um modelo em treino tomou quase toda a memória): `vectors` quase para e também
+  atrasa aquele trabalho. Veja `nvidia-smi` primeiro; sem memória livre, `CUDA_VISIBLE_DEVICES= nice -n 10 ./df <instância> vectors`
+  calcula no processador, e uma execução interrompida no meio continua depois na placa a partir do mesmo ponto.
 
 ## Anatomia de uma instância
 
