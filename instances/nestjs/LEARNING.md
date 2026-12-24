@@ -160,8 +160,8 @@ Node v22.22.3+, v24.15+ або v26+; найпростіше — поточна L
 важлива.
 
 **Обережно зі статтями.** Більшість статей і відповідей про Nest написані для 8–10: там Jest замість Vitest, Joi
-замість zod, `prisma-client-js` замість нового генератора, `ttl` кешу в секундах. Усе, що стосується валідації,
-конфігу, Prisma, кешу й перевірок стану, звіряйте з корпусом на лінії 12.
+замість zod, `PrismaClient` замість клієнта Prisma 8, `ttl` кешу в секундах. Усе, що стосується валідації, конфігу,
+кешу й перевірок стану, звіряйте з корпусом на лінії 12, а Prisma — з примірником `prisma`, версія 8.
 
 ## Режим наставника
 
@@ -350,7 +350,7 @@ Node v22.22.3+, v24.15+ або v26+; найпростіше — поточна L
   сервіс, шукаючи запис разом із власником. Без цього будь-який увійшлий користувач редагує чужі дані, підставивши
   ідентифікатор.
 - **Відповідь залежить від версії.** Між лініями 10, 11 і 12 змінилися валідація конфігу (Joi → Standard Schema),
-  одиниці `ttl` кешу, API перевірок стану, генератор Prisma і формат модулів. Те саме речення коду зі статті
+  одиниці `ttl` кешу, API перевірок стану і формат модулів; Prisma 8 змінила і налаштування, і запити. Те саме речення коду зі статті
   поводиться по-різному у вашому проєкті — питайте сервер документації з версією.
 
 ## Екосистема: бібліотеки, які треба знати
@@ -369,7 +369,7 @@ Nest дає каркас: модулі, DI, маршрути, обгортки. 
 | `@nestjs/config` | змінні оточення з перевіркою схемою на старті | Ф2 Д3 |
 | `@nestjs/swagger` і CLI plugin | документ OpenAPI, сторінка `/docs`, джерело клієнта для SPA | Ф2 Д6–7 |
 | PostgreSQL | база даних | Ф0 Д13–18, Ф3; є примірник `postgresql` |
-| TypeORM або Prisma | ORM: сутності чи схема, міграції, запити | Ф3 Д1–12; є примірники `typeorm` і `prisma` |
+| TypeORM або Prisma | ORM: сутності чи контракт, міграції, запити | Ф3 Д1–12; є примірники `typeorm` і `prisma` |
 | `@nestjs/jwt`, Passport | токени й стратегії входу | Ф4 Д2–5; є примірник `passport` (Passport і тринадцять стратегій: local, JWT, OAuth 2.0, Google, GitHub, Facebook, Bearer, OpenID Connect, SAML, Azure AD, Twitter, Discord; `@nestjs/jwt` — поза корпусом) |
 | bcrypt або argon2 | хешування паролів | Ф4 Д1; є примірники `argon2` (argon2 і `@node-rs/argon2`) і `bcrypt` (bcrypt і `bcryptjs`) |
 | Vitest і supertest | юніт- і наскрізні тести | Ф5 Д3–4; є примірники `vitest` і `supertest` |
@@ -438,7 +438,7 @@ Nest дає каркас: модулі, DI, маршрути, обгортки. 
   кожного тегу, `@typeorm/codemod`) — `typeorm`;
 - Drizzle (сайт orm.drizzle.team кожної стабільної версії 0.29–0.45, drizzle-kit, журнали змін і таблиці версій npm)
   — `drizzle`;
-- Prisma (сайт prisma.io/docs кожної стабільної версії 2.0–8.0: схема, Prisma Client, Prisma Migrate, CLI,
+- Prisma (сайт prisma.io/docs кожної стабільної версії 2.0–8.0: контракт і схема, запити, міграції, CLI,
   `prisma.config.ts`, адаптери драйверів, посібник NestJS; README монорепозиторію, нотатки релізів, таблиці версій
   npm; документація Prisma 1) — `prisma`;
 - MongoDB (посібник сервера кожної лінії 2.2–9.0: CRUD, запити, агрегація, індекси, транзакції, перевірка схеми,
@@ -1284,8 +1284,8 @@ Nest тут ще немає: джерела — TypeScript Handbook (примі�
   `find`, `findOne`, `save`, `remove`, умови `where`. Відповідь не повинна містити того, що клієнтові не треба, —
   передусім хеша пароля (фаза 4, день 1).
 - **Читати:** розділ Techniques, глава `Database`, розділ Repository pattern; у примірнику `typeorm` — `Repository`,
-  `Find Options`, `Repository APIs`; для Prisma — у примірнику `prisma` — `CRUD`.
-- **Сервери MCP:** `nestjs-docs`, `typeorm-docs`, `prisma-docs`.
+  `Find Options`, `Repository APIs`.
+- **Сервери MCP:** `nestjs-docs`, `typeorm-docs`.
 - **Зробити:** 1) `PostsService` на репозиторії замість масиву; 2) 404 з кодом, коли запису немає; 3) прогнати
   ті самі `curl` і SPA, що в фазі 2.
 - **Перевірити себе:** жоден маршрут ззовні не змінився: SPA працює без правок, згенерований клієнт той самий.
@@ -1343,73 +1343,136 @@ Nest тут ще немає: джерела — TypeScript Handbook (примі�
 
 ## Блок B. Prisma — дні 7–10
 
-### День 7. Prisma 7: налаштування
+Блок іде на Prisma 8, що вийшла 22.12.2026. Вона влаштована інакше, ніж Prisma 7: немає ні `schema.prisma`, ні
+`PrismaClient`, ні команд `prisma generate` і `prisma migrate dev`. Проте більшість чинних проєктів ще стоять на 6 і 7,
+тому наприкінці дня 10 є таблиця відповідників: за нею ви прочитаєте чужий код. Глава `Prisma` у розділі Data сайту
+NestJS описує Prisma 7. З неї беріть лише те, що від версії не залежить: як загорнути клієнт у провайдер і модуль.
+Питайте `prisma-docs` із `version: "8"`.
 
-- **Навіщо.** Prisma — друга за поширеністю ORM у проєктах на Nest, і в сьомій версії її налаштування змінилося.
-  Старі статті й документ 11-ї лінії показують те, що вже не працює.
-- **Що це.** `npx prisma init` створює `prisma/schema.prisma`, `prisma.config.ts` і `.env`. Генератор Prisma 7 —
-  `provider = "prisma-client"` з обов'язковим `output` (наприклад `../src/generated/prisma`); клієнт імпортують
-  із цієї теки, а не з `@prisma/client`. Prisma 7 генерує модуль ESM; документ показує ще й
-  `moduleFormat = "cjs"` — це для проєктів CommonJS, у вашому ESM-проєкті рядок не потрібен (висновок із
-  пояснення в документі, перевірте на збірці). З'єднання дає драйвер-адаптер: для PostgreSQL —
-  `@prisma/adapter-pg`. `PrismaService extends PrismaClient` і в конструкторі викликає `super({ adapter })`.
-- **Читати:** розділ Recipes, глава `Prisma` на лінії 12 — розділи Set up Prisma, Set the generator output path,
-  Configure the module format, Install and generate Prisma Client, Use Prisma Client in your NestJS services; у
-  примірнику `prisma` (версія 7) — `NestJS`, `Upgrade to v7`, `Generators`, `Database drivers`, `Config API`,
-  довідник CLI `init` і `generate`.
+### День 7. Prisma 8: налаштування
+
+- **Навіщо.** Prisma — друга за поширеністю ORM у проєктах на Nest. У восьмій версії змінилося саме її налаштування,
+  тому старі статті показують команди, яких уже немає.
+- **Що це.** Моделі описує файл `src/prisma/contract.prisma`; документація називає його контрактом, а в Prisma 7 він
+  мав назву `schema.prisma`. Команда `npx prisma contract emit` читає контракт і пише поруч два файли:
+  `contract.json` потрібен застосунку під час роботи, `contract.d.ts` дає типи. Обидва файли комітять. Клієнт створює
+  функція `postgres({ contract, url })` з пакета `@prisma/orm-postgres` у файлі `src/prisma/db.ts`. Цей файл
+  `npx prisma orm init` пише один раз, далі він ваш. Щоб адреса бази йшла через `ConfigService`, замініть у ньому
+  готовий `db` на функцію:
+
+  ```ts
+  // src/prisma/db.ts — кінець файла; рядок import 'dotenv/config' приберіть
+  export const createDb = (url: string) => postgres({ contract, url });
+  export type Db = ReturnType<typeof createDb>;
+  // тип для методів, що працюють усередині чужої транзакції (день 9)
+  export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+  ```
+
+  `PrismaService` не успадковує клієнт, а тримає його в полі `db`: у конструкторі викликає `createDb`, а в
+  `onModuleDestroy` — `await this.db.close()`. Закривати клієнт в обробнику запиту не можна, бо пул з'єднань спільний
+  для всіх запитів.
+- **Читати:** у примірнику `prisma` (версія 8) — `Core concepts`, `NestJS`, `orm init`, `Supported versions`; у
+  примірнику `nestjs` — розділ Data, глава `Prisma`, розділи PrismaService, Connection lifecycle і PrismaModule.
 - **Сервери MCP:** `nestjs-docs`, `prisma-docs`.
-- **Зробити:** 1) окрема гілка або модуль поруч із TypeORM; 2) `schema.prisma` з `provider = "postgresql"` і
-  новим генератором; 3) `PrismaService` з адаптером `pg`, зареєстрований як звичайний провайдер; 4) `npx prisma
-  generate`.
-- **Перевірити себе:** застосунок стартує; `PrismaService` впроваджується в сервіс, і `prisma.user.count()`
-  повертає число.
-- **Пастка:** скопіювати з документа 11-ї лінії чи статті `provider = "prisma-client-js"` без адаптера — у сьомій
-  версії клієнт без адаптера не створиться. Питайте сервер документації саме про 12.
+- **Зробити:** 1) у тому самому контейнері PostgreSQL створити другу, порожню базу (`CREATE DATABASE`): таблиці
+  TypeORM лишаються у своїй; 2) `npm install --save-dev prisma@8`, далі `npx prisma orm init`; 3) у `.env` записати в
+  `DATABASE_URL` адресу нової бази; 4) у блоці `capabilities` контракту поставити версію свого PostgreSQL, наприклад
+  `+postgres17`; 5) `createDb`, `PrismaService` і `PrismaModule`; 6) `npx prisma contract emit`, потім
+  `npx prisma migration plan --name init` і `npx prisma db migrate` — перші таблиці зі стартового контракту.
+- **Перевірити себе:** застосунок стартує, а запит `db.orm.public.User.aggregate((a) => ({ total: a.count() }))` у
+  сервісі повертає `{ total: 0 }`; після `nest build` у `dist` поруч із `db.js` лежить `contract.json`.
+- **Пастка:** скопіювати зі статті `new PrismaClient()` або запустити `npx prisma generate`. Prisma 8 відповість
+  помилкою `CLI.V7_COMMAND` і назве нову команду. Друга пастка — змінити контракт і забути `contract emit`: редактор
+  далі показує старі типи, а `migration plan` пише «No changes detected».
 
 ### День 8. Модель і CRUD
 
 - **Навіщо.** Та сама модель іншою ORM показує, що в ORM залежить від підходу, а що — від бази.
-- **Що це.** Модель описується в `schema.prisma`, а не класами; `prisma migrate dev` генерує SQL-міграцію й
-  застосовує. Клієнт типізований зі схеми: `findUnique`, `findMany`, `create`, `update`, `delete`. `select`
-  повертає лише перелічені поля — так пароль не виходить за межі сервісу. Сирий SQL — лише тегованим шаблоном
-  `prisma.$queryRaw`, куди значення підставлене через `${q}`: Prisma робить із нього параметр.
-  `$queryRawUnsafe` з вводом користувача — ін'єкція.
-- **Читати:** розділ Recipes, глава `Prisma`, розділ Create two database tables with Prisma Migrate; у примірнику
-  `prisma` — `Models`, `CRUD`, `Select fields`, `Raw queries`, довідник CLI `dev` (`prisma migrate dev`).
-- **Сервери MCP:** `nestjs-docs`, `prisma-docs`.
-- **Зробити:** 1) `User` і `Post` у схемі; 2) `prisma migrate dev --name init`; 3) ті самі маршрути записів на
-  Prisma; 4) звірити згенерований SQL із міграцією TypeORM.
+- **Що це.** Модель описують у контракті, а не класами. Кожну зміну бази роблять трьома командами. `contract emit`
+  оновлює типи. `migration plan --name …` порівнює новий контракт із попереднім і пише теку міграції; до бази вона не
+  звертається. `db migrate` застосовує теку до бази. Запит — це ланцюжок викликів, і останній виклик каже, що
+  повернути: `.where({ id }).first()`, `.all()`, `.create({ … })`, `.where(…).updateFirst({ … })`,
+  `.where(…).deleteFirst()`. Шлях до моделі містить схему PostgreSQL: `db.orm.public.Post`. `.select('id', 'email')`
+  повертає лише названі поля — так хеш пароля не виходить за межі сервісу. Сирий SQL пишуть шаблоном `db.raw.sql`:
+  підставлене через `${q}` значення Prisma передає базі окремим параметром. Типи колонок результату називають самі:
+
+  ```ts
+  const post = db.sql.public.Post;
+  const query = db.raw.sql`SELECT id, title FROM "Post" WHERE title ILIKE ${'%' + q + '%'}`
+    .returnsRow({ id: post.columns.id, title: post.columns.title })
+    .build();
+  const rows = await db.query(query);
+  ```
+
+- **Читати:** у примірнику `prisma` (версія 8) — `Relational data modeling`, `Author in PSL`, `Reading data`,
+  `Writing data`, `Optional filters`, `Raw queries reference`, `Generating a migration`.
+- **Сервери MCP:** `prisma-docs`.
+- **Зробити:** 1) `User` і `Post` у контракті; 2) `contract emit`, `migration plan --name user-post`, прочитати
+  `migration.ts` і SQL під «DDL preview», `db migrate`; 3) ті самі маршрути записів на Prisma; 4) звірити цей SQL із
+  міграцією TypeORM; 5) передати в сирий запит `q = "' OR 1=1 --"` і надрукувати `db.toSql(query)`.
 - **Перевірити себе:** SPA працює без правок; розбіжності двох SQL-міграцій (імена, індекси, типи) записані в
-  README.
-- **Пастка:** `$queryRawUnsafe("SELECT … WHERE title = '" + q + "'")` «бо так коротше» — та сама ін'єкція, що
-  в дні 5.
+  README; `db.toSql` показує `$1` у тексті запиту, а зловмисний рядок — окремо, у `params`.
+- **Пастка:** `.all()` не має межі за замовчуванням: без `.limit(20)` список віддає всю таблицю. Друга пастка —
+  необов'язковий фільтр: `.where({ authorId: undefined })` не пропускає умову, як у Prisma 7, а кидає помилку. Як
+  писати такі фільтри, каже сторінка `Optional filters`.
 
 ### День 9. Зв'язки й транзакції в Prisma
 
 - **Навіщо.** Вкладене створення й транзакції в Prisma пишуться зовсім інакше, ніж у TypeORM, — і це питають.
-- **Що це.** Вкладений `create` і `connect` створюють чи прив'язують пов'язані записи одним викликом. `include`
-  вантажить зв'язки. `$transaction([…])` виконує масив запитів атомарно; інтерактивна
-  `$transaction(async (tx) => …)` дає логіку між запитами — усі виклики всередині через `tx`.
-- **Читати:** у примірнику `prisma` — `Relation queries`, `Transactions and batch queries`.
+- **Що це.** Пов'язані записи створюють тим самим викликом, передавши функцію в поле зв'язку:
+  `User.create({ email, posts: (p) => p.create([{ title }]) })`; `p.connect([{ id }])` прив'язує наявний запис.
+  `.include('author')` вантажить зв'язок одним SQL-запитом. Транзакція — `db.transaction(async (tx) => …)`: усі запити
+  всередині йдуть через `tx.orm`, а помилка у функції скасовує всі зміни. Масиву запитів, як `$transaction([…])` у
+  Prisma 7, немає. Допоміжний метод, який має працювати в чужій транзакції, отримує `tx` параметром. Порушення
+  унікальності приходить помилкою PostgreSQL: `error.sqlState === '23505'`; коду `P2002` у Prisma 8 немає.
+- **Читати:** у примірнику `prisma` (версія 8) — `Relations and joins`, `Transactions`, у `Writing data` — розділ
+  Create a record and its related records.
 - **Сервери MCP:** `prisma-docs`.
-- **Зробити:** 1) користувач разом із першим записом одним викликом; 2) операція з дня 6 на `$transaction`;
-  3) порівняння коду двох транзакцій у README.
-- **Перевірити себе:** падіння посередині інтерактивної транзакції не лишає в базі жодної з двох змін.
-- **Пастка:** у інтерактивній транзакції викликати `this.prisma` замість `tx` — запит іде поза транзакцією.
+- **Зробити:** 1) користувач разом із першим записом одним викликом; 2) операція з дня 6 на `db.transaction`;
+  3) `sqlState` `23505` на зайнятий email стає відповіддю 409; 4) порівняння коду двох транзакцій у README.
+- **Перевірити себе:** помилка посередині транзакції не лишає в базі жодної з двох змін.
+- **Пастка:** у транзакції викликати `this.prisma.db` замість `tx` — запит іде поза транзакцією, і його зміна
+  лишається в базі навіть після скасування. Перевірте це навмисно: створіть так запис і киньте помилку.
 
 ### День 10. Наповнення, викот міграцій і висновок
 
 - **Навіщо.** У продакшні міграції накочують інакше, ніж на ноутбуці, а порожню базу наповнюють однією командою.
-- **Що це.** `prisma migrate dev` — для розробки: створює міграції й може скинути базу. `prisma migrate deploy`
-  — для продакшну: лише застосовує вже створені, нічого не генерує й не скидає. Seed-скрипт наповнює порожню базу
-  тестовими даними. Prisma Studio — переглядач бази в браузері.
-- **Читати:** у примірнику `prisma` — `Seeding`, `Deploying database changes with Prisma Migrate`, `Development and
-  production`, `Prisma Studio`.
+- **Що це.** У Prisma 8 базу змінюють дві різні команди. `prisma db migrate` застосовує лише теки міграцій, що лежать
+  у репозиторії, — вона і для продакшну. `prisma db update` підганяє базу під контракт напряму, без файлів міграцій;
+  вона годиться лише для чернеткової бази на ноутбуці. Перед викотом є дві перевірки: `prisma migration check` дивиться,
+  чи файлів міграцій не правили й не видаляли, а `prisma db migrate --dry-run` показує, які міграції підуть. Команда
+  `db migrate` не питає підтвердження навіть тоді, коли міграція видаляє дані, тому кожну міграцію читають
+  заздалегідь: `prisma migration show <тека>`. Окремої команди для наповнення бази немає: це звичайний скрипт на
+  TypeScript. Prisma Studio — переглядач бази в браузері.
+- **Читати:** у примірнику `prisma` (версія 8) — `Applying a migration`, `Rollbacks and recovery`, `Expand-and-contract
+  migrations`, `Prisma Studio`, `Coming from Prisma ORM 7`.
 - **Сервери MCP:** `prisma-docs`.
-- **Зробити:** 1) seed: три користувачі, по десять записів; 2) `migrate deploy` на чистій базі; 3) абзац у README:
-  де Prisma зручніша, де виграє TypeORM, — на матеріалі власного коду; 4) вибрати одну ORM для решти плану.
-- **Перевірити себе:** `docker compose down -v`, `up`, `migrate deploy`, seed — і SPA показує записи.
-- **Пастка:** `migrate dev` на продакшн-базі — вона може запропонувати скинути дані.
+- **Зробити:** 1) `src/seed.ts`: клієнт через `createDb`, три користувачі, по десять записів, наприкінці
+  `await db.close()`; 2) на чистій базі `migration check`, `db migrate --dry-run`, `db migrate`, потім скрипт;
+  3) абзац у README: де Prisma зручніша, де виграє TypeORM, — на матеріалі власного коду; 4) вибрати одну ORM для
+  решти плану.
+- **Перевірити себе:** `docker compose down -v`, `up`, створення бази, `db migrate`, скрипт наповнення — і SPA показує
+  записи; повторний `db migrate` нічого не змінює.
+- **Пастка:** `db update` на продакшн-базі. Він зробить зміни, яких немає в жодній міграції, а погоджена втрата даних
+  — остаточна.
+
+**Як прочитати чужий проєкт на Prisma 7.** Prisma 7 підтримують до 22.06.2028. Команда `npm install prisma` без версії
+ставить уже 8, тому в проєкті на 7 пишуть `prisma@7` і `@prisma/client@7`.
+
+| Prisma 7 | Prisma 8 |
+|----------|----------|
+| `schema.prisma` | `contract.prisma`, перший рядок — `// use prisma-8` |
+| `prisma generate` | `prisma contract emit` |
+| `prisma migrate dev` | `prisma migration plan`, потім `prisma db migrate` |
+| `prisma migrate deploy` | `prisma db migrate` |
+| `prisma db push` | `prisma db update` |
+| `class PrismaService extends PrismaClient`, адаптер `@prisma/adapter-pg` | `postgres({ contract, url })` з `@prisma/orm-postgres` |
+| `prisma.post.findMany({ where, take: 20 })` | `db.orm.public.Post.where(…).limit(20).all()` |
+| `findUnique({ where: { id } })` | `.whereUnique({ id }).first()` |
+| `update({ where, data })` | `.where(…).updateFirst({ … })` |
+| `$transaction(async (tx) => …)` | `db.transaction(async (tx) => …)` |
+| `$queryRaw` | `db.raw.sql` і `db.query(…)` |
+| помилка `P2002` | `error.sqlState === '23505'` |
 
 ## Блок C. Продуктивність запитів — дні 11–12
 
@@ -1417,12 +1480,13 @@ Nest тут ще немає: джерела — TypeScript Handbook (примі�
 
 - **Навіщо.** Різниця між джуном і мідлом — саме тут. Список, що на десяти записах літає, на тисячі лягає.
 - **Що це.** N+1 — один запит за списком і ще по одному на кожен елемент. Видно його лише в лозі SQL: TypeORM —
-  `logging: true`, Prisma — `log: ['query']`. Лікується приєднанням (`relations`,
-  `leftJoinAndSelect`, `include`) або одним запитом з `IN (…)`. NestJS Observe показує те саме згорнутим:
+  `logging: true`; у Prisma 8 такого перемикача немає, лог пишуть самі — об'єктом у масиві `middleware` клієнта, чий
+  метод `beforeEncode(plan)` друкує `plan.sql`. Лікується приєднанням (`relations`, `leftJoinAndSelect`, `include`)
+  або одним запитом з `IN (…)`. NestJS Observe показує те саме згорнутим:
   «an N+1 reads as `SELECT order_items ×47`».
 - **Читати:** у розділі Observability — глава `SDK`, розділ Database queries and outbound HTTP; про завантаження
-  зв'язків у Prisma — у примірнику `prisma` `Query optimization`, `Relation queries`, `Logging`; у TypeORM — у
-  примірнику `typeorm` `Logging`, `Performance optimization: Lazy and Eager Loading`, `Eager and Lazy Relations`.
+  зв'язків і власний лог у Prisma — у примірнику `prisma` (версія 8) `Relations and joins`, `How middleware works`,
+  `Authoring custom middleware`; у TypeORM — у примірнику `typeorm` `Logging`, `Performance optimization: Lazy and Eager Loading`, `Eager and Lazy Relations`.
 - **Сервери MCP:** `nestjs-docs`, `typeorm-docs`, `prisma-docs`.
 - **Зробити:** 1) список із п'ятдесяти записів, автор кожного — окремим запитом; 2) порахувати SQL у лозі;
   3) autocannon `-c 50 -d 20` — req/s і p99; 4) полагодити приєднанням і заміряти знову; 5) те саме на другій ORM;
@@ -1433,16 +1497,16 @@ Nest тут ще немає: джерела — TypeScript Handbook (примі�
 ### День 12. Індекси й пагінація
 
 - **Навіщо.** Індекс з фази 0 тепер треба поставити через ORM і довести, що база ним користується.
-- **Що це.** Індекс оголошують у моделі: `@Index()` у TypeORM, `@@index([authorId])` у Prisma — і він потрапляє в
-  міграцію. `EXPLAIN ANALYZE` на запиті, який згенерувала ORM, показує Seq Scan чи Index Scan. `OFFSET 90000`
+- **Що це.** Індекс оголошують у моделі: `@Index()` у TypeORM, `@@index([authorId, sort(createdAt, Desc)])` у
+  Prisma — і він потрапляє в міграцію. На колонку зовнішнього ключа Prisma 8 ставить індекс сама, TypeORM — ні. `EXPLAIN ANALYZE` на запиті, який згенерувала ORM, показує Seq Scan чи Index Scan. `OFFSET 90000`
   змушує базу пройти й викинути дев'яносто тисяч рядків; пагінація за ключем («keyset»: `WHERE id < :last ORDER
   BY id DESC LIMIT 20`) іде індексом одразу до місця.
 - **Читати:** у примірнику `postgresql` — `Indexes`; `Performance Tips`, розділ Using EXPLAIN; у примірнику
-  `prisma` — `Indexes`, `Pagination`; у примірнику `typeorm` — `Indexes`, `Performance optimization: Using indexes`,
+  `prisma` (версія 8) — `Author in PSL` (індекси), `Reading data`, розділ Cursor pagination; у примірнику `typeorm` — `Indexes`, `Performance optimization: Using indexes`,
   `Performance optimization: Pagination`.
 - **Сервери MCP:** `postgresql-docs`, `typeorm-docs`, `prisma-docs`.
 - **Зробити:** 1) сто тисяч записів seed-скриптом; 2) запит списку автора з логу ORM — `EXPLAIN ANALYZE` без
-  індексу й з ним; 3) остання сторінка через `OFFSET` і через keyset — час обох; 4) рядки в журнал.
+  індексу й з ним (на базі TypeORM: у базі Prisma індекс на `authorId` вже є); 3) остання сторінка через `OFFSET` і через keyset — час обох; 4) рядки в журнал.
 - **Перевірити себе:** у журналі Seq Scan → Index Scan з мілісекундами й два часи пагінації, що відрізняються в
   рази.
 - **Пастка:** індекс на кожну колонку «про запас» — кожна вставка й зміна сповільнюються, а половину індексів
@@ -1483,7 +1547,7 @@ Nest тут ще немає: джерела — TypeScript Handbook (примі�
 - **Що це.** Пароль не зберігають і не шифрують — його хешують повільним алгоритмом із сіллю: bcrypt або argon2.
   Сіль робить однакові паролі різними хешами; повільність робить перебір дорогим. sha256 не годиться: він
   швидкий, мільярди спроб за секунду. Хеш не повинен виходити за межі сервісу: у TypeORM — `@Exclude()` на полі
-  й `ClassSerializerInterceptor` (працює лише з екземпляром класу), у Prisma — `select` без пароля. Реєстрація на
+  й `ClassSerializerInterceptor` (працює лише з екземпляром класу), у Prisma — `.select(…)` без пароля. Реєстрація на
   зайнятий email дає 409 — це свідомий компроміс: так можна перевірити, чи зареєстрована адреса, тому обмеження
   частоти на реєстрацію обов'язкове (день 12).
 - **Читати:** розділ Security, глава `Encryption and Hashing`, розділ Hashing; розділ Techniques, глава
@@ -1674,7 +1738,7 @@ Nest тут ще немає: джерела — TypeScript Handbook (примі�
   реєстрації й схема `PATCH /users/me` без `role`; 4) `curl` на реєстрацію з `"role":"admin"`.
 - **Перевірити себе:** користувач на адмінський маршрут — 403; реєстрація з `role` — 400, а не адмін і не «тихо
   зрізано».
-- **Пастка:** `repository.save({ ...body, id })` чи `prisma.post.update({ data: body })` — будь-яке поле тіла
+- **Пастка:** `repository.save({ ...body, id })` чи `Post.where({ id }).updateFirst(body)` — будь-яке поле тіла
   стає полем запису.
 
 ### День 11. Права на конкретний запис
@@ -1767,9 +1831,9 @@ Nest тут ще немає: джерела — TypeScript Handbook (примі�
   звичайний клас. Guard тестують окремо: створюють контекст виконання з потрібним користувачем і дивляться, що
   повертає `canActivate`.
 - **Читати:** розділ Fundamentals, глава `Testing` — розділи Unit testing, Auto mocking, Overriding globally
-  registered enhancers; розділ Techniques, глава `Database`, розділ Testing; у примірнику `prisma` — `Unit testing`
-  (підміна Prisma Client).
-- **Сервери MCP:** `nestjs-docs`, `prisma-docs`.
+  registered enhancers; розділ Techniques, глава `Database`, розділ Testing; у примірнику `nestjs` — розділ
+  Data, глава `Prisma`, розділ Testing (підміна `PrismaService`; методи в прикладі — з Prisma 7).
+- **Сервери MCP:** `nestjs-docs`.
 - **Зробити:** 1) тест сервісу записів із підміненим репозиторієм: «не знайдено» → 404; 2) тест `RolesGuard`:
   користувач без ролі отримує `false`.
 - **Перевірити себе:** тести проходять із вимкненою базою (`docker compose stop db`).
@@ -1905,16 +1969,16 @@ Nest тут ще немає: джерела — TypeScript Handbook (примі�
 - **Навіщо.** Бекенд без бази й без фронта не живе. Однією командою треба піднімати все — і саме цей файл план
   Next.js розширить своїм застосунком.
 - **Що це.** `compose.yml` описує сервіси: `db` (PostgreSQL з томом і перевіркою стану, порт назовні не
-  відкритий), `migrate` — окремий короткий сервіс, що виконує `migration:run` чи `prisma migrate deploy` і
-  завершується, `api` — стартує лише після успішного `migrate` (`depends_on` з `condition:
+  відкритий), `migrate` — окремий короткий сервіс, що виконує `migration:run` чи
+  `prisma db migrate --no-advance-ref` і завершується, `api` — стартує лише після успішного `migrate` (`depends_on` з `condition:
   service_completed_successfully`), `web` — образ SPA з nginx (план React, фаза 5, день 7), що віддає зібраний
   SPA і пересилає `/api` на `api`. Для браузера SPA й API — одне походження, як із проксі Vite: кука refresh
   працює, CORS не потрібен. API за nginx вмикає `trust proxy`. Міграції не запускають на старті застосунку: два
   екземпляри API почнуть накочувати їх одночасно, а невдала міграція покладе застосунок у цикл перезапусків.
 - **Читати:** у примірнику `docker` — `Docker Compose`, `Compose file reference`, `Networking in Compose`; у
   примірнику `nginx` — `NGINX Reverse Proxy`, `Module ngx_http_proxy_module` (директиви `proxy_pass` і
-  `proxy_set_header`); розділ Security, глава `Rate limiting`, розділ Proxies; у примірнику `prisma` — `Deploying
-  database changes with Prisma Migrate`, `Docker`.
+  `proxy_set_header`); розділ Security, глава `Rate limiting`, розділ Proxies; у примірнику `prisma` (версія 8) —
+  `Applying a migration`, `Docker`.
 - **Сервери MCP:** `nestjs-docs`, `docker-docs`, `nginx-docs`, `prisma-docs`.
 - **Зробити:** 1) чотири сервіси; 2) `docker compose up` на чистій машині; 3) SPA на `http://localhost` входить,
   оновлює токен і створює запис; 4) повторити вправу з обмеженням частоти з фази 4, дня 12, з `trust proxy` і без.
