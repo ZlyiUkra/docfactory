@@ -184,6 +184,16 @@ _RS_EXPR = re.compile(r"^[ \t]*(?:<PageDescription>)?\{docs\.exports\.[\w.]+\}"
 _RS_HIGHLIGHT = re.compile(r"^[ \t]*\{?/\*- (?:begin|end) highlight -\*/\}?[ \t]*\n"
                            r"|\{?/\*- (?:begin|end) highlight -\*/\}?", re.M)
 _IMAGE_LINE = re.compile(r"^[ \t]*(?:!\[[^\]]*\]\([^)]*\)[ \t]*(\{:[^}]*\})?|<img\b[^<>]*>)[ \t]*$", re.M)
+# Те саме з блоком коду попереду: приклад із `<img …/>` чи `![…](…)` — зміст сторінки, а не її
+# оздоба. Блок збігається першим і лишається як був (24.12.2026: довідник тверджень vitest
+# губив розмітку, про яку говорять сусідні рядки тесту).
+_FENCED_OR_IMAGE = re.compile(r"^(?P<code>[ \t]*(?P<mark>`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*(?P=mark)[`~]*[ \t]*$)|"
+                              + _IMAGE_LINE.pattern, re.M)
+
+
+def _drop_image_lines(text: str) -> str:
+    """Текст без рядків із самою картинкою; блоки коду не змінюються."""
+    return _FENCED_OR_IMAGE.sub(lambda m: m["code"] or "", text)
 
 
 def _versions(value) -> str:
@@ -1210,7 +1220,7 @@ def ghdocs_history(source: dict, ctx) -> list[Item]:
             # першим, ховав від _split_title справжню назву сторінки.
             if source.get("yaml_history") is True:
                 rest = _yaml_history(rest)
-            rest = _atx(_IMAGE_LINE.sub("", rest))
+            rest = _atx(_drop_image_lines(rest))
             if source.get("html_headings") is True:
                 rest = _html_headings(rest)
             title = (meta.get("title", "") if meta else "") or named

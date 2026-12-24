@@ -29,7 +29,7 @@ from html import unescape
 from urllib.parse import quote, urlsplit
 
 from engine.readers import Item, _markup, register
-from engine.readers.ghhistory import _ATTRS, _IMAGE, _IMAGE_LINE, _atx, _split_title
+from engine.readers.ghhistory import _ATTRS, _IMAGE, _drop_image_lines, _atx, _split_title
 
 _TREES = re.compile(r"^/repos/([^/]+)/([^/]+)/git/trees/$")
 
@@ -100,7 +100,7 @@ def ghdocs_folders(source: dict, ctx) -> list[Item]:
             text = ctx.text(raw)
             _markup.refuse_html(text, raw)
             meta, rest = _markup.front_matter(text)
-            rest = _atx(_IMAGE_LINE.sub("", rest))
+            rest = _atx(_drop_image_lines(rest))
             title = (meta.get("title", "") if meta else "")
             if not title and source.get("title_from") == "path":
                 title = _path_title(rel)
