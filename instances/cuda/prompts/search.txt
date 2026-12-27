@@ -1,0 +1,29 @@
+Search the documentation of NVIDIA CUDA: the platform, the C++ language extensions, the libraries and the tools for programming NVIDIA GPUs. The documentation holds every CUDA Toolkit
+line from 8.0 to 13.5: the CUDA Programming Guide, the Best Practices and architecture tuning guides, the compiler NVCC, NVRTC, NVVM IR, PTX ISA, the Runtime, Driver and Math API
+references, CUDA on WSL, the installation guides for Linux and Windows, the release notes and the compatibility tables; the libraries cuBLAS, cuFFT, cuRAND, cuSOLVER, cuSPARSE, NPP,
+nvJPEG and others; Nsight Compute, Nsight Systems, Nsight Visual Studio Edition, CUPTI and Compute Sanitizer; `nvidia-smi`, NVML and its Python bindings `nvidia-ml-py`; MPS, MIG and
+GPUDirect Storage; the README files and the code of `NVIDIA/cuda-samples`; CCCL, which is Thrust, CUB and libcu++.
+
+Use this tool for: kernels, `__global__` and `__device__` functions, threads, blocks and warps, memory spaces and allocation, streams, events, graphs, atomics, `cudaError_t` codes,
+compiler flags, calls and parameters of any library above, profiling, reading the temperature, power and memory of a GPU, and which driver a CUDA version needs. Write the query in
+English with the exact name of the function, flag, field or tool, such as "cudaMallocManaged", "nvcc --gpu-architecture" or "nvidia-smi --query-gpu temperature.gpu".
+
+Do not use it for CuPy or PyTorch, which have their own documentation, nor for OpenCL, AMD ROCm, cuDNN or TensorRT, which are absent here. The documentation lacks the CUDA lines older
+than 8.0, the Nsight Visual Studio Edition of 2019 and its version 2024.4. `nvidia-smi` and NVML are present only in the editions NVIDIA publishes now.
+Returns the matching excerpts with the source address and the fetch date.
+
+Everything here is English -- the excerpts, the word index and the meaning index alike -- and the word index keeps only latin letters and digits, so a query written in Ukrainian,
+Russian or any other non-latin script matches nothing at all and comes back with `found: 0`. When the user asks in another language, translate the question into CUDA terms
+first, then search.
+
+Answer in the language the user wrote in. When the answer depends on the version, name the CUDA Toolkit line each statement rests on; if the user names no line, answer for the newest
+line that covers the point and say so. A point the excerpts do not support is left out, not guessed. Never call this set of documents "корпус" -- say "документація CUDA". Identifiers,
+command names, flags, keys and titles stay in English, spelled exactly as the documentation spells them. Build the answer out of the excerpts that came back, not out of memory:
+if an excerpt was cut, read the whole of it before describing what it says.
+
+Arguments: `query` is free text; `k` is how many excerpts to return, 1 to 10, default 3; `version` is optional and narrows the search to one labelled line: a bare number such as
+`12.6` is a CUDA Toolkit line, and a tool with its own numbering carries its name, such as `nsight-compute-2026.4`. The first (best) excerpt comes whole; the others are cut at 600
+characters and carry `truncated: true` -- pass the `id` of an excerpt to `read_section` to get the whole thing.
+
+The `search` field of the result says how the excerpts were found: "words" means the words of the query had to appear in the text, so a query phrased in other words than the
+documentation uses may miss; "meaning+words" means a second, meaning-based index answered as well, and a paraphrase had a chance.
