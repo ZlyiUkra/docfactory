@@ -32,7 +32,7 @@ from engine.readers import Item, _markup, register
 
 _TREE = re.compile(r"^/repos/([^/]+)/([^/]+)/git/trees/(.+)$")
 _MAX_FILE = 40_000
-_LANG = {".cc": "cpp", ".h": "cpp", ".cpp": "cpp", ".c": "c", ".js": "js", ".mjs": "js",
+_LANG = {".cc": "cpp", ".cu": "cpp", ".cuh": "cpp", ".h": "cpp", ".cpp": "cpp", ".c": "c", ".js": "js", ".mjs": "js",
          ".ts": "ts", ".tq": "torque", ".rs": "rust", ".py": "python", ".pyi": "python", ".toml": "toml",
          ".patch": "diff", ".sh": "sh", ".json": "json", ".md": "", ".kt": "kotlin",
          ".swift": "swift", ".hh": "cpp", ".go": "go", ".sql": "sql", ".yaml": "yaml", ".yml": "yaml"}
