@@ -7,7 +7,7 @@
 Стан на 14.11.2026. Примірники: agent-harness-course, algorithms, alpine, amqp-connection-manager, amqplib, angular,
 anthropic-api, argocd, argon2, aspnetcore, astro, astro-markdown-pipeline, auth, backtesting, bcrypt, binance-spot,
 biome, bullmq, bun, cares, casl, certbot, chrome-extensions, civicrm, class-transformer, class-validator, claude-code,
-clerk, cloudflare, coder-websocket, confluent-kafka-javascript, contentful, csharp, csrf-csrf, cupy, d3, d3rlpy,
+clerk, cloudflare, coder-websocket, confluent-kafka-javascript, contentful, csharp, csrf-csrf, cuda, cupy, d3, d3rlpy,
 data-cleaning, deep-learning-theory, deno, devops-core-course, doc-tools, docker, dotnet, dotnet-testing, drizzle,
 dukascopy-node, ecmascript, electron, emberjs, entityframework, eslint, expo, express, express-rate-limit, fastify,
 ffmpeg, flux, foundry, frontend-architecture, github-actions, go, golang-jwt, golang-migrate, golang-x, golangci-lint,

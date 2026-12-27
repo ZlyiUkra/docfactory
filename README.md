@@ -5287,6 +5287,27 @@ GitHub. 4 312 документів, 36 944 фрагменти.
 - корпус і сховище сирого — в архіві від самого початку;
 - докладніше — у [instances/swift/README.md](instances/swift/README.md).
 
+### cuda
+
+Документація NVIDIA CUDA англійською: повний набір посібників і довідників CUDA Toolkit кожної мінорної лінії 8.0–13.5
+(Programming Guide, `nvcc`, NVRTC, PTX, Runtime, Driver і Math API, встановлення, нотатки випусків) разом із
+бібліотеками cuBLAS, cuFFT, cuRAND, cuSOLVER, cuSPARSE, NPP і nvJPEG; Nsight Compute, Systems і Visual Studio Edition;
+CUPTI, Compute Sanitizer, NVML, `nvidia-smi` з повним переліком полів `--query-gpu`, `nvidia-ml-py`; MPS, MIG, GPUDirect
+Storage; приклади `cuda-samples` і CCCL (Thrust, CUB, libcu++). 43 411 документів, 159 672 фрагменти.
+
+- порт `9008`; запис у Claude Code — `cuda-docs`, адреса `http://127.0.0.1:9008/mcp`; інструменти `search_docs` і
+  `read_section`;
+- колекція у Qdrant — `docs-cuda`, модель векторів — `bge-small`; родина `toolkit` згортає редакції однієї сторінки;
+- версія CUDA Toolkit — номер лінії чи випуску (`"12.6"`, `"13.5.1"`); решта — зі своїм префіксом
+  (`"nsight-compute-2026.4"`, `"cupti-13.5.0"`, `"nvml-620"`, `"cuda-samples-13.5"`, `"cccl-3.6.1"`);
+- нові читачі: `cuda-docs` (набір документації файлом zip або обходом сайту; DITA, Sphinx і Doxygen) і `smi-help`
+  (довідка, яку друкує сама програма `nvidia-smi`);
+- не входять: CUDA до 8.0, Nsight Visual Studio Edition 2019 року й 2024.4, cuDNN, TensorRT, OpenCL;
+- приклад питання агентові: `./df cuda ask "How do I read the GPU temperature with nvidia-smi?"`;
+- корпус і індекс поза git (NVIDIA дозволяє відтворювати тексти лише з письмового дозволу); тексти й сховище сирого —
+  в архіві;
+- докладніше — у [instances/cuda/README.md](instances/cuda/README.md).
+
 ## Захист
 
 - Серверний санітар видачі — розтяжка на очевидні формулювання вшитих указівок, не класифікатор: зачеплений

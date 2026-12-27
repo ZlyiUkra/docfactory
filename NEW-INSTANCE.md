@@ -1002,6 +1002,11 @@ What building sixty-odd instances taught. Each line once cost a re-fetch or a wr
 - **The GPU is busy with other work** (a model in training took almost all its memory): `vectors` nearly stops and slows that work
   down too. Check `nvidia-smi` first; when no memory is free, `CUDA_VISIBLE_DEVICES= nice -n 10 ./df <instance> vectors` computes on
   the CPU, and a run stopped halfway later continues on the GPU from the same place.
+- **A site that answers "see the program's help"** (nvidia-smi): the web manual names the switch `--query-gpu` but not its fields.
+  Take the output of the program itself (`--help-query-gpu`), keep it in `raw/local/` and read it with `smi-help`. Before `smoke`,
+  search the texts for the exact words of the question the instance is built for: here `temperature.gpu` was found nowhere.
+- **One guide on one huge page** (CUDA Toolkit): the first `<h1>` is "Introduction", so the document takes its name from `<title>`,
+  otherwise every chapter is signed "Introduction". The same page under two addresses is recognised by the hash of its text.
 
 ## Anatomy of an instance
 
@@ -2297,6 +2302,11 @@ and what a taken port and a failed connection look like. A domain list in the ro
 - **Відеокарта зайнята іншою роботою** (навчання моделі забрало майже всю пам'ять): `vectors` майже стоїть і сповільнює й ту роботу.
   Спершу `nvidia-smi`; якщо вільної пам'яті немає — `CUDA_VISIBLE_DEVICES= nice -n 10 ./df <примірник> vectors` рахує на процесорі, а
   прогін, зупинений на півдорозі, потім продовжується на відеокарті з того самого місця.
+- **Сайт відсилає до довідки самої програми** (nvidia-smi): вебпосібник називає ключ `--query-gpu`, але не його поля. Беруть вивід
+  самої програми (`--help-query-gpu`), кладуть у `raw/local/` і читають читачем `smi-help`. Перед `smoke` шукайте в текстах точні
+  слова питання, заради якого збирається примірник: тут `temperature.gpu` не було ніде.
+- **Посібник однією величезною сторінкою** (CUDA Toolkit): перший `<h1>` — «Introduction», тому назву документа беруть із `<title>`,
+  інакше кожна глава підписана «Introduction». Ту саму сторінку за двома адресами впізнають за хешем тексту.
 
 ## З чого складається примірник
 
@@ -3645,6 +3655,11 @@ errada.
 - **A placa de vídeo ocupada com outro trabalho** (um modelo em treino tomou quase toda a memória): `vectors` quase para e também
   atrasa aquele trabalho. Veja `nvidia-smi` primeiro; sem memória livre, `CUDA_VISIBLE_DEVICES= nice -n 10 ./df <instância> vectors`
   calcula no processador, e uma execução interrompida no meio continua depois na placa a partir do mesmo ponto.
+- **Um site que remete à ajuda do próprio programa** (nvidia-smi): o manual na web cita a opção `--query-gpu`, mas não os seus campos.
+  Pegue a saída do próprio programa (`--help-query-gpu`), guarde-a em `raw/local/` e leia-a com `smi-help`. Antes de `smoke`, procure
+  nos textos as palavras exatas da pergunta que motivou a instância: aqui `temperature.gpu` não estava em lugar nenhum.
+- **Um guia numa única página enorme** (CUDA Toolkit): o primeiro `<h1>` é "Introduction", por isso o nome do documento vem de
+  `<title>`; senão cada capítulo fica assinado "Introduction". A mesma página em dois endereços é reconhecida pelo hash do texto.
 
 ## Anatomia de uma instância
 
