@@ -30,7 +30,7 @@ your code`.
 
 `Specifying the Node.js version` показує дію `actions/setup-node` з полем `node-version`. Там же стоїть матриця,
 англійською matrix: список версій, для кожної з яких GitHub запускає окрему копію роботи. Нам матриця не потрібна, бо
-проєкт живе на одній версії, Node 24. `Installing dependencies`, приклад `Example using npm`, пояснює `npm ci`: він
+проєкт живе на одній версії, Node 26. `Installing dependencies`, приклад `Example using npm`, пояснює `npm ci`: він
 ставить версії з `package-lock.json` і не дає оновити файл замка. Сусідній приклад `Example caching dependencies`
 вмикає `cache: 'npm'`, але після нього пише `npm install`, а не `npm ci`. Ми беремо `npm ci`: кеш працює з обома
 командами, а файл замка в CI має лишатися незмінним.

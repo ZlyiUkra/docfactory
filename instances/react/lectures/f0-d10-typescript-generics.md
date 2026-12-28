@@ -1221,6 +1221,6 @@ $ npx tsc --noEmit --strict --target es2022 --jsx react-jsx --pretty false arrow
 
 Лекцію написано для цього плану. Вона спирається на TypeScript Handbook, довідник параметрів `tsconfig`, примітки до
 TypeScript 4.4 про `exactOptionalPropertyTypes`, оголошення службових типів у `lib.es5.d.ts` і сторінки useState,
-useRef та Using TypeScript документації React, переказані своїми словами. Код запущено на Node 24.22 і перевірено
+useRef та Using TypeScript документації React, переказані своїми словами. Код запущено на Node 26.15 і перевірено
 компілятором TypeScript 7.0.2, найновішою стабільною версією в реєстрі npm на 22.11.2026; файли для React перевірено з
 пакетом `@types/react` 19.3.0.
