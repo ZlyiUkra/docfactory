@@ -2882,21 +2882,21 @@ dotnet/samples at the commit of the snapshot's day; there are 1,880 `slug_rewrit
 vectors are computed on the GPU. 253,774 documents, 503,464 excerpts (before 22 October 2026, with C#, there were
 274,390 and 541,504).
 
-- **The documentation of the C# language is only in this instance**: the language reference and guide, the standard,
-  the feature specifications and Roslyn are on the server `dotnet-docs`; there is no separate C# instance;
+- **The documentation of the C# language is not here**: the language reference and guide, the standard ECMA-334, the
+  feature specifications and the documentation of the Roslyn compiler are in the instance `csharp` (server
+  `csharp-docs`, port 8878); here C# appears only as the language of the examples in the API reference;
 - port `8866`; the Claude Code entry is `dotnet-docs`, address `http://127.0.0.1:8866/mcp`; the tools are
   `search_docs` and `read_section`;
 - Qdrant collection `docs-dotnet`, embedding model `bge-small`;
 - the version is a bare number for .NET (`version: "8.0"`, and `"8.0.5"` for a release), the monthly minors of the
-  dotnet/extensions packages (`"9.5"`, `"10.11"`), the package name for a package's own numbering (`"azure-1.14"`,
-  `"ml-5.0"`), and `csharp-` for the language (`"csharp-7"` is an edition of the standard, `"csharp-12.0"` is the
-  feature specifications); the documentation of runtime, sdk and Roslyn is searched without a version; when no version
-  is named, the answer is for .NET 10.0 and C# 14;
+  dotnet/extensions packages (`"9.5"`, `"10.11"`), and the package name for a package's own numbering (`"azure-1.14"`,
+  `"ml-5.0"`); the documentation of runtime and sdk and the Visual Basic specification are searched without a version;
+  when no version is named, the answer is for .NET 10.0;
 - the server holds about 7 GB in memory and builds the word index from the cache in about a minute;
 - example question for the agent:
   `./df dotnet ask "How do I validate options at startup with ValidateOnStart in .NET 8?"`;
 - the corpus, the excerpt cache and the raw store are local only, as in `patterns`: the passport and the cache outgrow
-  GitHub's limit of 100 MiB; the archive is `C:\Distr\dotnet-corpus-2026-10-19.tar.gz`;
+  GitHub's limit of 100 MiB; the archive is `C:\Distr\dotnet-corpus-2026-10-22.tar.gz`;
 - more detail in [instances/dotnet/README.md](instances/dotnet/README.md).
 
 ### typeorm

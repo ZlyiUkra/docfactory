@@ -2896,22 +2896,21 @@ exemplos de código dos instantâneos 1.1–3.1 vêm de dotnet/samples, no commi
 `slug_rewrite` para as páginas que mudaram de nome. Os vetores são calculados na placa gráfica. 253 774 documentos,
 503 464 excertos (antes de 22.10.2026, com o C#, eram 274 390 e 541 504).
 
-- **A documentação da linguagem C# existe apenas nesta instância**: a referência e o guia da linguagem, a norma, as
-  especificações de funcionalidades e o Roslyn estão no servidor `dotnet-docs`; não há uma instância separada para o
-  C#;
+- **A documentação da linguagem C# não está aqui**: a referência e o guia da linguagem, a norma ECMA-334, as
+  especificações de funcionalidades e a documentação do compilador Roslyn estão na instância `csharp` (servidor
+  `csharp-docs`, porta 8878); aqui o C# aparece apenas como linguagem dos exemplos da referência da API;
 - porta `8866`; registo no Claude Code — `dotnet-docs`, endereço `http://127.0.0.1:8866/mcp`; ferramentas
   `search_docs` e `read_section`;
 - coleção no Qdrant — `docs-dotnet`, modelo de vetores — `bge-small`;
 - a versão é apenas o número para o .NET (`version: "8.0"`, e `"8.0.5"` para uma versão concreta), as versões minor
-  mensais dos pacotes de dotnet/extensions (`"9.5"`, `"10.11"`), o nome do pacote para a numeração própria de um
-  pacote (`"azure-1.14"`, `"ml-5.0"`) e `csharp-` para a linguagem (`"csharp-7"` é uma edição da norma,
-  `"csharp-12.0"` são as especificações de funcionalidades); a documentação de runtime, sdk e Roslyn pesquisa-se sem
-  versão; sem versão indicada, a resposta é para o .NET 10.0 e o C# 14;
+  mensais dos pacotes de dotnet/extensions (`"9.5"`, `"10.11"`) e o nome do pacote para a numeração própria de um
+  pacote (`"azure-1.14"`, `"ml-5.0"`); a documentação de runtime e sdk e a especificação do Visual Basic pesquisam-se
+  sem versão; sem versão indicada, a resposta é para o .NET 10.0;
 - o servidor ocupa cerca de 7 GB de memória e constrói o índice por palavras a partir da cache em cerca de um minuto;
 - exemplo de pergunta ao agente:
   `./df dotnet ask "How do I validate options at startup with ValidateOnStart in .NET 8?"`;
 - o corpus, a cache de excertos e o armazém em bruto existem apenas localmente, como em `patterns`: o passaporte e a
-  cache ultrapassam o limite de 100 MiB do GitHub; o arquivo é `C:\Distr\dotnet-corpus-2026-10-19.tar.gz`;
+  cache ultrapassam o limite de 100 MiB do GitHub; o arquivo é `C:\Distr\dotnet-corpus-2026-10-22.tar.gz`;
 - mais pormenores em [instances/dotnet/README.md](instances/dotnet/README.md).
 
 ### typeorm
