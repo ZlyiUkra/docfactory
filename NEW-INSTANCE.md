@@ -1,4 +1,4 @@
-# Creating a new documentation instance · Новий примірник документації · Criando uma nova instância
+# Creating a new documentation instance · Новий примірник документації · Criar uma nova instância
 
 Three complete versions of the same guide. Pick your language:
 
@@ -2643,223 +2643,237 @@ claude mcp add --transport http --scope user <server_name> http://127.0.0.1:<п�
 
 # Português
 
-## O que você obtém no final
+## O que se obtém no final
 
-Um servidor MCP protegido que responde perguntas sobre um corpo de documentação, a partir de um corpus local, com
-quatro camadas de proteção. O código compartilhado nunca é alterado: um novo domínio acrescenta uma pasta de dados
-em `instances/` e, somente se o site de destino exigir, um novo leitor em `engine/readers/`.
+Um servidor MCP protegido que responde a perguntas sobre um corpo de documentação, a partir de um corpus local, com
+quatro camadas de proteção. O código partilhado nunca é alterado: um novo domínio acrescenta uma pasta de dados em
+`instances/` e, só se o site de destino o exigir, um novo leitor em `engine/readers/`.
 
 ## Pré-requisitos
 
 | Necessário | Para quê | Obrigatório? |
 |------------|----------|--------------|
-| bash (Linux, macOS ou WSL no Windows) | `df` chama o `.venv/bin/python` do Linux; um shell nativo do Windows não roda | sim |
+| bash (Linux, macOS ou WSL no Windows) | `df` chama o `.venv/bin/python` do Linux; uma shell nativa do Windows não serve | sim |
 | Python 3.10 ou mais recente | todo o motor | sim |
-| Docker | busca por significado (Qdrant); sem ele o servidor busca apenas por palavras | não |
+| Docker | pesquisa por significado (Qdrant); sem ele o servidor pesquisa apenas por palavras | não |
 | Chave da Anthropic | apenas o passo `ask`, o agente próprio do projeto | não |
 
-Tudo, exceto o primeiro passo, roda a partir da raiz `docfactory/` como `./df <instância> <passo>`.
+Tudo, exceto o primeiro passo, é executado a partir da raiz `docfactory/` como `./df <instância> <passo>`.
 
-## Práticas das instâncias já montadas
+## Práticas das instâncias já construídas
 
-O que a montagem de mais de sessenta instâncias ensinou. Cada linha já custou um novo download ou uma resposta
-errada.
+O que a construção de mais de sessenta instâncias ensinou. Cada linha já custou um novo descarregamento ou uma
+resposta errada.
 
-- **Combine o escopo antes de qualquer trabalho.** Fontes, em ordem de confiança: o site oficial, o repositório
-  oficial, o registro de pacotes. O registro do npm é a base para pacotes, versões (canary incluídas) e migrações.
-  Quando a documentação cobre várias versões, a padrão é a mais baixada; se duas estão próximas, responda para
-  ambas.
-- **Ambiente antes do corpus.** Primeiro o ambiente pronto: os venvs compartilhados (`.venvs/cpu`, `.venvs/gpu`)
-  existem e o `.env` da raiz tem uma linha `GITHUB_TOKEN` para fontes do GitHub (a API anônima permite 60 requisições
-  por hora). O venv e o `.env` próprios da instância só são necessários nos casos do passo 1. Antes disso não rode
-  `refresh`, `vectors`, `smoke` nem `quality`.
-- **Teste o leitor em vários tipos de página antes do download completo:** uma visão geral, uma página de tarefa com
-  abas ou sanfonas, uma página de referência, uma entrada de changelog. Duas páginas não são amostra: um leitor que
-  não via os painéis das abas já custou dois downloads completos de um site de 3 000 páginas.
-- **Corrija leitores sem rede.** Cada resposta fica no armazenamento bruto `raw/` (passo 6); depois de corrigir um
-  leitor rode `./df <domínio> build`, não um novo `refresh`.
-- **Execuções longas sobrevivem ao terminal.** Um download de horas começa desacoplado, p. ex.
+- **Combine o âmbito antes de qualquer trabalho.** Fontes, por ordem de confiança: o site oficial, o repositório
+  oficial, o registo de pacotes. O registo do npm é a base para pacotes, versões (canary incluídas) e migrações.
+  Quando a documentação cobre várias versões, a predefinida é a mais descarregada; se duas estiverem próximas,
+  responda para ambas.
+- **Ambiente antes do corpus.** Primeiro o ambiente pronto: os venvs partilhados (`.venvs/cpu`, `.venvs/gpu`) existem
+  e o `.env` da raiz tem uma linha `GITHUB_TOKEN` para fontes do GitHub (a API anónima permite 60 pedidos por hora). O
+  venv e o `.env` próprios da instância só são necessários nos casos do passo 1. Antes disso não execute `refresh`,
+  `vectors`, `smoke` nem `quality`.
+- **Teste o leitor em vários tipos de página antes do descarregamento completo:** uma visão geral, uma página de
+  tarefa com separadores ou acordeões, uma página de referência, uma entrada de registo de alterações. Duas páginas
+  não são amostra: um leitor que não via os painéis dos separadores já custou dois descarregamentos completos de um
+  site de 3000 páginas.
+- **Corrija leitores sem rede.** Cada resposta fica no armazém em bruto `raw/` (passo 6); depois de corrigir um
+  leitor, execute `./df <domínio> build`, não um novo `refresh`.
+- **Execuções longas sobrevivem ao terminal.** Um descarregamento de horas começa desligado do terminal, p. ex.
   `setsid nohup ./df <domínio> refresh > refresh.log 2>&1 &`. Uma execução interrompida continua com
   `refresh <fonte onde parou>` e depois `refresh --missing`.
-- **Ordem da montagem:** documentos → `vectors` → `smoke` → `quality` → ajustes até «como o modelo» dar 10 de 10 →
+- **Ordem da construção:** documentos → `vectors` → `smoke` → `quality` → ajustes até «como o modelo» dar 10 em 10 →
   `smoke` e `quality` de novo → README → planos de estudo e o mapa `docs/learning-map.md` por último.
-- **Os planos de estudo fecham a montagem.** Uma instância não está pronta enquanto todos os planos
-  `instances/*/LEARNING.md` e o mapa `docs/learning-map.md` não a conhecem: na tabela de ferramentas do plano —
+- **Os planos de estudo fecham a construção.** Uma instância não está pronta enquanto todos os planos
+  `instances/*/LEARNING.md` e o mapa `docs/learning-map.md` não a conhecerem: na tabela de ferramentas do plano —
   «є примірник `<nome>`», na lista «Є примірник» — uma linha, no dia que se apoia nela — o servidor na linha
-  «Сервери MCP»; da lista «Примірника ще немає» e do «Чого бракує» do mapa saem a instância e o que ela substitui;
-  a lista de instâncias do mapa e as tabelas de fases a recebem. De passagem, conferir as instâncias já montadas
-  contra os planos.
-- **Chaves do `config.json`** (passo 2): `slug_rewrite` quando o site renomeou arquivos entre versões, `families`
+  «Сервери MCP»; da lista «Примірника ще немає» e do «Чого бракує» do mapa saem a instância e o que ela substitui; a
+  lista de instâncias do mapa e as tabelas de fases recebem-na. De passagem, verificar as instâncias já construídas
+  face aos planos.
+- **Chaves do `config.json`** (passo 2): `slug_rewrite` quando o site renomeou ficheiros entre versões, `families`
   para fontes que são edições de um mesmo site, `max_per_doc` e `fusion_depth` só medindo com `quality`;
-  `answer_hosts` lista todos os domínios para os quais os documentos apontam, inclusive páginas fora do site de
-  documentação. O campo de fonte `name_prefix` separa os documentos «overview» e «line-2» de vários pacotes numa
-  mesma instância.
-- **Referência de API gerada** (TypeDoc e afins): os subtítulos «Parameters», «Returns», «Default Value», «Inherited
-  from», «Extends» partem cada membro em trechos de uma palavra e separam o valor padrão da sua opção. O campo
-  `inline_titles` do leitor `sitemap-html` os transforma em rótulos dentro da seção do membro. Páginas de aliases
-  de tipo e de variáveis são curtas de verdade; `min_chars` as mantém em vez de rejeitá-las como páginas de erro.
-- **Um site montado a partir de arquivos do repositório** (VitePress: `<!--@include-->`, `<<< @/snippets`, variáveis
-  `{{…}}` de `<script setup>` e de `package.json`) é lido das tags com o campo `vitepress` do leitor `ghdocs-history`:
-  a página sai como o site a mostra, e a sua revisão conta também os arquivos inseridos. Antes do download completo,
-  teste o leitor num clone *bare* local do repositório: todas as tags e arquivos estão ali sem rede. Versões lançadas
-  sem tag (changesets) vêm do commit de lançamento, cujo SHA completo serve de chave em `tags`.
-- **Texto gerado dentro da página não é uma nova revisão.** Um site em Vocs (campo `vocs` do leitor
-  `ghdocs-history`) guarda em cada bloco de código um cache de tipos twoslash de vários kilobytes
-  (`// @twoslash-cache: …`), refeito junto com os tipos: uma revisão calculada do arquivo cru daria a uma página
-  inalterada um novo documento quase a cada versão. Calcule a revisão do texto que o leitor vê, sem essas linhas; o
-  commit de lançamento de uma versão sem tag é o campo `gitHead` dessa versão no registro npm.
+  `answer_hosts` lista todos os domínios para os quais os documentos apontam, incluindo páginas fora do site de
+  documentação. O campo de fonte `name_prefix` separa os documentos «overview» e «line-2» de vários pacotes numa mesma
+  instância.
+- **Referência de API gerada** (TypeDoc e afins): os subtítulos «Parameters», «Returns», «Default Value»,
+  «Inherited from», «Extends» partem cada membro em excertos de uma palavra e separam o valor predefinido da sua
+  opção. O campo `inline_titles` do leitor `sitemap-html` transforma-os em rótulos dentro da secção do membro. As
+  páginas de aliases de tipo e de variáveis são mesmo curtas; `min_chars` mantém-nas em vez de as rejeitar como
+  páginas de erro.
+- **Um site construído a partir de ficheiros do repositório** (VitePress: `<!--@include-->`, `<<< @/snippets`,
+  variáveis `{{…}}` de `<script setup>` e de `package.json`) é lido a partir das tags com o campo `vitepress` do
+  leitor `ghdocs-history`: a página sai como o site a mostra, e a sua revisão conta também os ficheiros inseridos.
+  Antes do descarregamento completo, teste o leitor num clone *bare* local do repositório: todas as tags e todos os
+  ficheiros estão lá sem rede. As versões lançadas sem tag (changesets) vêm do commit de lançamento, cujo SHA completo
+  serve de chave em `tags`.
+- **Texto gerado dentro da página não é uma nova revisão.** Um site em Vocs (campo `vocs` do leitor `ghdocs-history`)
+  guarda em cada bloco de código uma cache de tipos twoslash de vários quilobytes (`// @twoslash-cache: …`), refeita
+  juntamente com os tipos: uma revisão calculada a partir do ficheiro em bruto daria a uma página inalterada um novo
+  documento quase a cada versão. Calcule a revisão a partir do texto que o leitor vê, sem essas linhas; o commit de
+  lançamento de uma versão sem tag é o campo `gitHead` dessa versão no registo npm.
 - **Um site de documentação sem versões** (Foundry Book: um único ramo vivo, sem tags) recebe versões pelo dia do
-  lançamento: para cada versão estável, o último commit do repositório da documentação antes da publicação do release
+  lançamento: para cada versão estável, o último commit do repositório da documentação antes da publicação da release
   (`git rev-list -1 --before=<published_at> master` num clone *bare*); o SHA completo é a chave em `tags`. Duas
-  versões no mesmo commit dividem uma chave: `"<sha>": "1.3.4, 1.3.3"`.
-- **Um site sem tags cujo repositório mesclou o ramo da próxima major** (v2.vuejs.org: o ramo `2.0` entrou no
-  master horas antes de a 2.0.0 chegar ao npm): o instantâneo da última versão 1.x cai depois da mesclagem e recebe
-  o texto da 2.0. A linha antiga vira uma fonte própria cujo `branch` em `eras` é o SHA completo do último commit
-  do master antes da mesclagem; `before` não resolve, porque a lista de commits até esse instante também traz
-  commits do ramo mesclado, e o mais novo deles leva a cadeia de primeiros pais para dentro dele.
-- **Um site cujas páginas geradas são sincronizadas com o código antes do release** (biomejs.dev: páginas de regras e
-  as referências da CLI e da configuração chegam como commits «synchronize to `<commit do código>`»): um snapshot
-  «antes da próxima versão» já traria as regras da próxima. O snapshot de uma versão é o último commit antes da
-  primeira sincronização de um commit do código que não está no release (`git merge-base --is-ancestor <commit>
-  <gitHead da versão>`); enquanto o site vivia no repositório do código, é o próprio commit do release.
-- **Um componente cujo texto vive no próprio arquivo** (`<PackageManagerBiomeCommand command="check" />`): o comando
-  é montado a partir do arquivo do componente do mesmo snapshot, e a revisão da página inclui esse arquivo — sites
-  mudam esses templates (`npx @biomejs/biome` → `npx biome`).
-- **Antes do download completo, liste o que as páginas inserem.** `git grep` num clone *bare* mostra cada alvo de
-  inclusão e a sua extensão: um leitor que aceitava só extensões de código perdeu em silêncio a saída de comandos sem
-  extensão e o `foundry.toml`, e foi preciso um segundo download. A saída gravada do terminal traz cores ANSI. Depois
-  do download, procure no corpus com `grep` restos de `[!include` e `{{#include`.
+  versões no mesmo commit partilham uma chave: `"<sha>": "1.3.4, 1.3.3"`.
+- **Um site sem tags cujo repositório fundiu o ramo da próxima major** (v2.vuejs.org: o ramo `2.0` entrou no master
+  horas antes de a 2.0.0 chegar ao npm): o instantâneo da última versão 1.x cai depois da fusão e recebe o texto da
+  2.0. A linha antiga passa a ser uma fonte própria cujo `branch` em `eras` é o SHA completo do último commit do
+  master antes da fusão; `before` não serve, porque a lista de commits até esse instante também traz commits do ramo
+  fundido, e o mais recente deles leva a cadeia de primeiros pais para dentro dele.
+- **Um site cujas páginas geradas são sincronizadas com o código antes da release** (biomejs.dev: as páginas de regras
+  e as referências da CLI e da configuração chegam como commits «synchronize to `<commit do código>`»): um instantâneo
+  «antes da próxima versão» já traria as regras da próxima. O instantâneo de uma versão é o último commit antes da
+  primeira sincronização de um commit do código que não está na release
+  (`git merge-base --is-ancestor <commit> <gitHead da versão>`); enquanto o site vivia no repositório do código, é o
+  próprio commit da release.
+- **Um componente cujo texto vive no seu próprio ficheiro** (`<PackageManagerBiomeCommand command="check" />`): o
+  comando é construído a partir do ficheiro do componente do mesmo instantâneo, e a revisão da página inclui esse
+  ficheiro — os sites mudam esses templates (`npx @biomejs/biome` → `npx biome`).
+- **Antes do descarregamento completo, liste o que as páginas inserem.** O `git grep` num clone *bare* mostra cada
+  alvo de inclusão e a sua extensão: um leitor que só aceitava extensões de código perdeu em silêncio a saída de
+  comandos sem extensão e o `foundry.toml`, e foi preciso um segundo descarregamento. A saída gravada do terminal traz
+  cores ANSI. Depois do descarregamento, procure no corpus com `grep` restos de `[!include` e `{{#include`.
 - **Um site que mudou de pastas** (mdBook `src/` → Vocs `vocs/docs/pages` → `src/pages`): derive as regras de
-  `slug_rewrite` com um script que casa os títulos dos documentos entre os períodos e confira em
-  `index/passages.json` que uma chave de seção (`slug` e `section`) só é compartilhada por fontes da mesma família;
-  uma edição antiga sob outra chave rouba o lugar da nova nos resultados.
+  `slug_rewrite` com um script que emparelha os títulos dos documentos entre os períodos e verifique em
+  `index/passages.json` que uma chave de secção (`slug` e `section`) só é partilhada por fontes da mesma família; uma
+  edição antiga sob outra chave rouba o lugar da nova nos resultados.
+- **Factos sobre as versões que estão em JSON, e não na documentação** (Node.js: o calendário e a lista de todas as
+  versões com o npm, o V8 e o OpenSSL incluídos): um leitor pequeno copia as datas e as versões dos ficheiros oficiais
+  e não tira conclusões próprias; o calendário muda. Sem ele, a instância não sabe responder se uma versão ainda tem
+  suporte.
+- **Um registo de alterações ao lado de um corpus de documentação**: aproveite o título da versão e as alterações de
+  destaque (Notable Changes), corte a lista de commits e marque as versões de um segundo produto («npm-11.0.0»), para
+  que o filtro de versões nunca as misture com as do primeiro.
 - **Duas numerações numa instância** (Foundry 1.8 e forge-std 1.8): marque a segunda (`forge-std-1.17.0`, campo
-  `version_prefix` nos releases) para que o filtro de versão não as misture.
-- **Um branch de documentação que passou para uma pré-versão** (Drizzle: em dezembro de 2025 o `main` do site recebeu
-  a documentação do beta 1.0 e agora instala `drizzle-orm@rc`): uma instância de versões estáveis termina os
-  instantâneos do site no último commit antes dessa fusão, as versões estáveis posteriores compartilham essa chave, e
-  o que mudou nelas vem dos changelogs. Antes de confiar no instantâneo mais novo, veja os comandos de instalação dele
-  (`@rc`, `@beta`, `@next`).
-- **Abas cujos nomes ficam no contêiner** (MDX do Astro: `<Tabs items={['PostgreSQL', 'MySQL']}>` com `<Tab>` sem
-  nome, `<CodeTabs items>` em que cada bloco de código é uma aba): rotule cada aba a partir de `items`, senão os
-  exemplos de todos os dialetos se juntam num só código sem rótulo. Trechos MDX importados com propriedades
-  (`<InstallPackages lib='pg'/>`, `{props.lib}`) são expandidos com os valores substituídos, também dentro de células
-  de tabela (campo `astro_mdx` do `ghdocs-history`). Antes do download completo, rode o leitor offline sobre todos os
-  instantâneos de um clone bare e conte as sobras de tags de componentes e `{props.`.
-- **Tutoriais que repetem um passo em cada aba sob título próprio** (quatro «Push your changes to the database» numa
-  página) tomam todas as vagas do resultado para o nome de um comando: `max_per_doc` 1 deixa uma vaga para essa
-  página.
-- **Um changelog com um arquivo por versão** (`changelogs/drizzle-kit/0.31.4.md`) começa direto numa seção: o título
-  vem do caminho (`path_title`), e a versão também (`path_version`), com o rótulo do pacote.
-- **Uma descrição de pacote npm acima do teto de resposta** (drizzle-orm com centenas de builds de branch: 65 MB) é
-  baixada comprimida: campo `gzip` do `npm-versions`.
-- **Um site que mudou páginas de lugar muitas vezes** (Prisma: Gatsby, Docusaurus, Fumadocs, cada um com suas
+  `version_prefix` nas releases) para que o filtro de versão não as misture.
+- **Um ramo de documentação que passou para uma pré-versão** (Drizzle: em dezembro de 2025 o `main` do site recebeu a
+  documentação da beta 1.0 e agora instala `drizzle-orm@rc`): uma instância de versões estáveis termina os
+  instantâneos do site no último commit antes dessa fusão, as versões estáveis posteriores partilham essa chave, e o
+  que nelas mudou vem dos registos de alterações. Antes de confiar no instantâneo mais recente, veja os respetivos
+  comandos de instalação (`@rc`, `@beta`, `@next`).
+- **Separadores cujos nomes ficam no contentor** (MDX do Astro: `<Tabs items={['PostgreSQL', 'MySQL']}>` com `<Tab>`
+  sem nome, `<CodeTabs items>` em que cada bloco de código é um separador): rotule cada separador a partir de `items`,
+  senão os exemplos de todos os dialetos juntam-se num só código sem rótulo. Os excertos MDX importados com
+  propriedades (`<InstallPackages lib='pg'/>`, `{props.lib}`) são expandidos com os valores substituídos, também
+  dentro de células de tabela (campo `astro_mdx` do `ghdocs-history`). Antes do descarregamento completo, execute o
+  leitor offline sobre todos os instantâneos de um clone bare e conte os restos de tags de componentes e de `{props.`.
+- **Tutoriais que repetem um passo em cada separador sob título próprio** (quatro «Push your changes to the database»
+  numa página) ocupam todos os lugares do resultado para o nome de um comando: `max_per_doc` 1 deixa um lugar para
+  essa página.
+- **Um registo de alterações com um ficheiro por versão** (`changelogs/drizzle-kit/0.31.4.md`) começa diretamente numa
+  secção: o título vem do caminho (`path_title`), e a versão também (`path_version`), com o rótulo do pacote.
+- **Uma descrição de pacote npm acima do teto de resposta** (drizzle-orm com centenas de builds de ramo: 65 MB) é
+  descarregada comprimida: campo `gzip` do `npm-versions`.
+- **Um site que mudou páginas de lugar muitas vezes** (Prisma: Gatsby, Docusaurus, Fumadocs, cada um com as suas
   pastas): os pares de renomeação para `slug_rewrite` vêm dos redirecionamentos do próprio site (`static/_redirects`,
-  `vercel.json`), seguindo a cadeia até uma página viva no instantâneo mais novo; o par fica só quando a página antiga
-  e a nova compartilham o fim do endereço ou o título e nunca aparecem na mesma versão. Páginas renomeadas sem
-  redirecionamento formam pares do mesmo jeito, pelo título e por duas palavras finais do endereço.
-- **Um branch vivo que guarda cópias de versões antigas ou prévias da próxima** (`orm/v6`, `docs.v6`, `next/`, `v8/`):
-  exclua-as, senão cada instantâneo traria páginas antigas sob números novos. Um patch de uma linha antiga lançado
-  depois do próximo major (6.19.1 depois de 7.0.0) compartilha o último instantâneo da sua própria linha.
-- **Um branch com uma pasta por versão** (Prisma 1: `docs/1.0` … `docs/1.34`): uma tag, a versão vinda da pasta
+  `vercel.json`), seguindo a cadeia até uma página viva no instantâneo mais recente; o par só se mantém quando a
+  página antiga e a nova partilham o fim do endereço ou o título e nunca aparecem na mesma versão. As páginas
+  renomeadas sem redirecionamento formam pares da mesma maneira, pelo título e por duas palavras finais do endereço.
+- **Um ramo vivo que guarda cópias de versões antigas ou antevisões da próxima** (`orm/v6`, `docs.v6`, `next/`,
+  `v8/`): exclua-as, senão cada instantâneo traria páginas antigas sob números novos. Um patch de uma linha antiga
+  lançado depois do próximo major (6.19.1 depois de 7.0.0) partilha o último instantâneo da sua própria linha.
+- **Um ramo com uma pasta por versão** (Prisma 1: `docs/1.0` … `docs/1.34`): uma tag, a versão vinda da pasta
   (`path_version`) e uma regra `slug_rewrite` que remove a pasta da versão, para que o texto idêntico de versões
   diferentes se funda.
 - **Um repositório renomeado** (prisma/prisma → prisma/orm): para o nome antigo a API do GitHub responde com um
   redirecionamento, que a lista branca recusa; declare o nome novo.
-- **Trechos MDX compartilhados com condições sobre propriedades** (`{props.database && (<ul>…</ul>)}`,
+- **Excertos MDX partilhados com condições sobre propriedades** (`{props.database && (<ul>…</ul>)}`,
   `${props.x.toLowerCase()}` num template de `<CodeBlock>`): avalie as condições antes da substituição, senão uma
-  propriedade vazia deixa JSX cru.
-- **O leitor é testado offline em todos os instantâneos** sem baixar imagens: um clone parcial
+  propriedade vazia deixa JSX em bruto.
+- **O leitor é testado offline em todos os instantâneos** sem descarregar imagens: um clone parcial
   (`git clone --bare --filter=blob:none`) e depois os blobs necessários num só lote (`git fetch --stdin origin` com os
-  SHAs). `git ls-tree -l` pede o tamanho dos blobs e baixa cada blob ausente um a um — deixe o `-l` de fora.
+  SHAs). O `git ls-tree -l` pede o tamanho dos blobs e descarrega cada blob em falta, um a um — deixe o `-l` de fora.
 - **Referência TypeDoc guardada como markdown no repositório** (pasta `docs/` do jose): o leitor
-  `ghdocs-history-typedoc` transforma os subtítulos dos membros ("Parameters", "Returns", "Call Signature") em
-  rótulos dentro da seção (`inline_titles`) e corta seções repetidas em toda página (`drop_titles`: "💗 Help the
-  project", "Defined in" com uma linha de código que muda a cada release e impede a fusão das seções entre edições).
-- **Um número de versão impresso em toda página** (o import do Deno `deno.land/x/jose@v3.20.4/…`) faz de cada release
-  uma nova edição de cada página; `list` mostra a contagem antes do download. Essas tags vão para uma fonte própria
-  na mesma entrada de `families` e baixam em paralelo; seções idênticas ainda se fundem no cache de trechos.
-- **`ghdocs-history` sem `folders` lê `docs/`**: uma fonte só de arquivos da raiz (`files`) precisa de
+  `ghdocs-history-typedoc` transforma os subtítulos dos membros ("Parameters", "Returns", "Call Signature") em rótulos
+  dentro da secção (`inline_titles`) e corta as secções repetidas em todas as páginas (`drop_titles`: "💗 Help the
+  project", "Defined in" com uma linha de código que muda a cada release e impede a fusão das secções entre edições).
+- **Um número de versão impresso em todas as páginas** (o import do Deno `deno.land/x/jose@v3.20.4/…`) faz de cada
+  release uma nova edição de cada página; `list` mostra a contagem antes do descarregamento. Essas tags vão para uma
+  fonte própria na mesma entrada de `families` e são descarregadas em paralelo; as secções idênticas ainda se fundem
+  na cache de excertos.
+- **`ghdocs-history` sem `folders` lê `docs/`**: uma fonte só de ficheiros da raiz (`files`) precisa de
   `exclude: ["/"]`, senão repete a documentação da fonte vizinha.
-- **Uma versão do pacote publicada sem README** (next-themes 0.3.0) pega o README da tag dessa versão como fonte
-  própria; uma regra `slug_rewrite` dá a ele a chave do README do pacote, e as seções inalteradas se fundem num só
-  trecho com todas as versões.
-- **Versões sem tag e sem `gitHead`** (next-themes 0.0.1–0.2.1) pegam os arquivos do repositório do último commit do
-  branch principal antes da publicação da versão no registro npm (`time`); duas versões no mesmo commit dividem a
-  chave: `"<sha>": "0.1.0, 0.0.16"`.
+- **Uma versão do pacote publicada sem README** (next-themes 0.3.0) vai buscar o README da tag dessa versão como fonte
+  própria; uma regra `slug_rewrite` dá-lhe a chave do README do pacote, e as secções inalteradas fundem-se num só
+  excerto com todas as versões.
+- **Versões sem tag e sem `gitHead`** (next-themes 0.0.1–0.2.1) vão buscar os ficheiros do repositório ao último
+  commit do ramo principal antes da publicação da versão no registo npm (`time`); duas versões no mesmo commit
+  partilham a chave: `"<sha>": "0.1.0, 0.0.16"`.
 - **Um pacote que nunca saiu do 0.x** precisa de `version_line_depth: 2`, senão todas as versões caem numa só linha
   «0» e o filtro de versão não distingue 0.4 de 0.3.
-- **Depois de um leitor novo, compare os títulos do arquivo bruto e do documento gravado** em cada página (títulos
-  fora de blocos de código, a partir de `raw/`): páginas do nuqs perdiam seções inteiras quando um casamento
-  preguiçoso do par `<HumanContent>`/`<LLMContent>` avançava até o bloco seguinte, e uma frase iniciada pela palavra
-  "import" engolia uma cerca de código. Uma contagem diferente aponta a página; uma seção de demo vazia se explica.
-- **Fontes independentes baixam em paralelo**: um `refresh <id>` desacoplado para cada fonte longa (o site, um segundo
-  repositório) e um para o resto; cada processo tem a sua própria pausa por host.
-- **Uma plataforma com dezenas de pacotes, cada um com a própria numeração** (Upstash: `@upstash/redis` 1.39,
+- **Depois de um leitor novo, compare os títulos do ficheiro em bruto e do documento gravado** em cada página (títulos
+  fora de blocos de código, a partir de `raw/`): as páginas do nuqs perdiam secções inteiras quando uma
+  correspondência preguiçosa do par `<HumanContent>`/`<LLMContent>` avançava até ao bloco seguinte, e uma frase
+  iniciada pela palavra "import" engolia um delimitador de bloco de código. Uma contagem diferente aponta a página;
+  uma secção de demo vazia explica-se.
+- **Fontes independentes são descarregadas em paralelo**: um `refresh <id>` desligado do terminal para cada fonte
+  longa (o site, um segundo repositório) e um para o resto; cada processo tem a sua própria pausa por host.
+- **Uma plataforma com dezenas de pacotes, cada um com a sua própria numeração** (Upstash: `@upstash/redis` 1.39,
   `qstash` 2.12, `vector` 1.2, os clientes Python…): cada versão leva o nome do pacote. Valores de tag «redis-1.39.0»
   em `ghdocs-history` e `ghcode-history`, `version_prefix` em `npm-versions`, `npm-tarball-files`, `pypi-versions`,
-  `ghreleases` e `ghreleases-stable`; uma tag de monorrepositório `@scope/pkg@x.y.z` vira «pkg-x.y.z». Senão
+  `ghreleases` e `ghreleases-stable`; uma tag de monorrepositório `@scope/pkg@x.y.z` passa a «pkg-x.y.z». Senão,
   `version: "1"` mistura vinte produtos e a lista de linhas não diz nada.
-- **Um campo `readme` vazio no registro npm não significa que o tarball não tem README** (20 pacotes `@upstash`,
-  entre eles `redis` e `qstash`). Decida as fontes de README pelo número de versões estáveis, pegue o arquivo do
+- **Um campo `readme` vazio no registo npm não significa que o tarball não tenha README** (20 pacotes `@upstash`,
+  entre eles `redis` e `qstash`). Decida as fontes de README pelo número de versões estáveis, obtenha o ficheiro do
   tarball com `(?i)^readme(\.\w+)?$` e trate os poucos «без файла» como exceção.
-- **Pastas de exemplos com os mesmos nomes em vários repositórios** (`examples/nextjs` em sete SDKs) compartilham
-  uma chave de seção: `name_prefix` do `ghexamples` (nome do repositório). A varredura de chaves compartilhadas
-  também pega um pacote que vive no npm e no PyPI com o mesmo nome (`qstash` → `name_prefix` «qstash-py» no PyPI).
+- **Pastas de exemplos com os mesmos nomes em vários repositórios** (`examples/nextjs` em sete SDKs) partilham uma
+  chave de secção: `name_prefix` do `ghexamples` (nome do repositório). O varrimento de chaves partilhadas também
+  apanha um pacote que vive no npm e no PyPI com o mesmo nome (`qstash` → `name_prefix` «qstash-py» no PyPI).
 - **Um produto removido do site de documentação** (Upstash Kafka) vem do commit anterior à remoção:
-  `commits?path=<pasta>` dá o commit que apagou, o pai dele é o snapshot; a fonte não leva versão. O Mintlify
-  escreve o bloco «Documentation index» com maiúscula ou minúscula — o leitor reconhece os dois.
+  `commits?path=<pasta>` dá o commit que o apagou, o pai desse commit é o instantâneo; a fonte não leva versão. O
+  Mintlify escreve o bloco «Documentation index» com maiúscula ou minúscula — o leitor reconhece os dois.
 - **Uma chamada mostrada em muitas linguagens** (resend.com: cada endpoint em onze) — o campo `drop_code` do leitor
   `sitemap-mintlify` lista os títulos dos blocos de código que não entram (`["PHP", "Python", …]`); primeiro um censo
   dos títulos de algumas páginas, e descartar pelo nome, nunca manter pelo nome: os guias intitulam os blocos com o
-  caminho do arquivo (`app/api/send/route.ts`).
-- **Antes de uma fonte de README do npm, ver `dist.unpackedSize`.** Um pacote que já levou o próprio aplicativo
-  (react-email 1.x–4.x com o servidor de pré-visualização) tem tarballs acima do limite de 50 MB, e a fonte inteira cai
-  no primeiro deles. Se o README repete o site, tirar a fonte — e tirar os tarballs dela de `raw/` antes do arquivo
-  (acham-se pelo `url` no cabeçalho de cada arquivo guardado), senão eles serão a maior parte do arquivo.
-- **README do GitHub quando os tarballs de todas as versões pesam gigabytes** (`sanity` — 10 GB descompactado,
-  `@sanity/cli` — 5 GB): `npm-readme` com `files` em raw.githubusercontent.com no `{ref}` (`gitHead`, senão `tag`); vários
-  modelos para um pacote que mudou de repositório, e um modelo com a tag escrita por inteiro
+  caminho do ficheiro (`app/api/send/route.ts`).
+- **Antes de uma fonte de README do npm, ver `dist.unpackedSize`.** Um pacote que já levou consigo a própria aplicação
+  (react-email 1.x–4.x com o servidor de pré-visualização) tem tarballs acima do limite de 50 MB, e a fonte inteira
+  falha no primeiro deles. Se o README repetir o site, retirar a fonte — e retirar os seus tarballs de `raw/` antes do
+  arquivo (encontram-se pelo `url` no cabeçalho de cada ficheiro guardado), senão serão eles a maior parte do arquivo.
+- **README do GitHub quando os tarballs de todas as versões pesam gigabytes** (`sanity` — 10 GB descomprimido,
+  `@sanity/cli` — 5 GB): `npm-readme` com `files` em raw.githubusercontent.com no `{ref}` (`gitHead`, senão `tag`);
+  vários modelos para um pacote que mudou de repositório, e um modelo com a tag escrita por inteiro
   (`refs/tags/@sanity/cli@{version}/…`) quando as tags levam o nome do pacote. Uma descrição de pacote acima de 50 MB
-  (milhares de builds canary) passa com `gzip: true`; pacotes com numeração própria recebem `version_prefix` (`client-`).
-- **Uma referência TypeDoc ao lado do site** (reference.sanity.io: 3612 páginas, metade de todos os fragmentos) —
-  `sitemap-md-suffix` com `md_suffix: "/index.html.md"`, `drop` para as linhas «Defined in: src/…» e `heading_floor: 3`,
-  para que um fragmento guarde uma propriedade inteira e não o seu «Returns». Se as páginas do site para palavras simples
-  (`Reference`, `Array`) ainda se afogam sob a referência, subir `fusion_depth` por medição (20 deu «como modelo» 7 → 10
-  de 10).
+  (milhares de builds canary) passa com `gzip: true`; os pacotes com numeração própria recebem `version_prefix`
+  (`client-`).
+- **Uma referência TypeDoc ao lado do site** (reference.sanity.io: 3612 páginas, metade de todos os excertos) —
+  `sitemap-md-suffix` com `md_suffix: "/index.html.md"`, `drop` para as linhas «Defined in: src/…» e
+  `heading_floor: 3`, para que um excerto guarde uma propriedade inteira e não o seu «Returns». Se as páginas do
+  site para palavras simples (`Reference`, `Array`) ainda se afogarem sob a referência, aumentar `fusion_depth` por
+  medição (20 deu «como o modelo» 7 → 10 em 10).
 - **Uma referência TypeDoc cujas páginas markdown estão listadas no `llms.txt`** (PixiJS 8, PixiJS 3D:
   pixijs.download/v8.23.0/docs) — leitor `llms-typedoc`: `heading_floor: 3` mantém um membro de classe inteiro como um
-  trecho (268 páginas traziam 28 850 subtítulos «Parameters», «Returns», «Default»), e `skip_inherited: true` retira os
-  membros que o TypeDoc copia das classes-mãe para cada página (4 765 de 6 865) e deixa uma lista «Inherited members»
-  com a origem de cada um. O construtor fica sempre. O leitor só aceita links dentro do `within` da própria fonte, então
-  um `llms.txt` comum ao guia e à referência pode alimentar duas fontes. As linhas antigas da mesma referência (HTML, um
-  só modelo) entram como uma família com um `slug_rewrite` que tira a versão da chave da página: o texto idêntico de
-  linhas vizinhas é indexado uma vez.
-  Um membro fica quando a classe-mãe não tem página no corpus: o TypeDoc escreve essa origem em texto simples
+  excerto (268 páginas traziam 28 850 subtítulos «Parameters», «Returns», «Default»), e `skip_inherited: true` retira
+  os membros que o TypeDoc copia das classes-mãe para cada página (4765 de 6865) e deixa uma lista «Inherited members»
+  com a origem de cada um. O construtor fica sempre. O leitor só aceita ligações dentro do `within` da própria fonte,
+  pelo que um `llms.txt` comum ao guia e à referência pode alimentar duas fontes. As linhas antigas da mesma
+  referência (HTML, um só modelo) entram como uma família com um `slug_rewrite` que tira a versão da chave da página:
+  o texto idêntico de linhas vizinhas é indexado uma vez.
+  Um membro mantém-se quando a classe-mãe não tem página no corpus: o TypeDoc escreve essa origem em texto simples
   (`PixiMixins`) ou liga a uma página que o `llms.txt` não lista (`AccessibleOptions`). A primeira construção retirava
   também estes membros e perdeu 638 descrições (`accessible`, `cullArea`); depois de qualquer construção com
   `skip_inherited`, compare as origens dos membros retirados com a lista de páginas.
-- **Gémeos markdown em que só parte das páginas tem título** (qdrant.tech: a documentação e o blog começam com «# Título»,
-  os artigos não) — leitor `sitemap-md-h1`: uma página sem «# » tira o título do `<h1>` da página HTML e, sem `<h1>`, do
-  `<title>` sem `title_strip` (« - Qdrant$»); `exclude` retira as páginas-lista de uma secção. `sitemap-md-suffix` daria a
-  esse artigo o nome do primeiro subtítulo e cortaria esse subtítulo do texto.
+- **Gémeos markdown em que só parte das páginas tem título** (qdrant.tech: a documentação e o blogue começam com
+  «# Título», os artigos não) — leitor `sitemap-md-h1`: uma página sem «# » tira o título do `<h1>` da página HTML e,
+  sem `<h1>`, do `<title>` sem `title_strip` (« - Qdrant$»); `exclude` retira as páginas-lista de uma secção.
+  `sitemap-md-suffix` daria a esse artigo o nome do primeiro subtítulo e cortaria esse subtítulo do texto.
 - **Um ficheiro de configuração com dezenas de milhares de caracteres** (`config/config.yaml` do Qdrant 1.20: 25 565
-  caracteres num só fragmento) — `ghcode-history` com `outline: ["yaml"]`: uma secção por chave de topo e por chave um
+  caracteres num só excerto) — `ghcode-history` com `outline: ["yaml"]`: uma secção por chave de topo e por chave um
   nível abaixo, cada uma com os comentários por cima. Secções curtas aninhadas colam-se ao pai; chaves de topo nunca.
-- **Um ficheiro OpenAPI por versão** (Qdrant: 29 linhas menores) — uma fonte `openapi` por versão, todas numa entrada de
-  `families`, e `slug_rewrite` que corta a versão do nome do documento (`^qdrant-\d+(?:-\d+){1,2}-rest-api-` →
+- **Um ficheiro OpenAPI por versão** (Qdrant: 29 linhas minor) — uma fonte `openapi` por versão, todas numa entrada
+  de `families`, e `slug_rewrite` que corta a versão do nome do documento (`^qdrant-\d+(?:-\d+){1,2}-rest-api-` →
   `rest-api-`): sem nome comum as edições não se fundem; com ele, secções iguais de versões diferentes tornam-se um
-  fragmento (12 243 → 10 652).
+  excerto (12 243 → 10 652).
 - **Uma referência TypeDoc gerada dentro de um site Starlight, só em HTML** (fabricjs.com/api, plugin
-  starlight-typedoc: não há páginas markdown nem no repositório nem no site) — leitor `sitemap-starlight-typedoc`,
-  os mesmos dois campos de `llms-typedoc` aplicados ao HTML. Um membro só é retirado quando a linha «Inherited from»
-  liga à classe-mãe: uma classe-mãe escrita em texto simples não tem página própria (`SelectableCanvas` para
-  `Canvas`, 146 membros), e o membro não está descrito em mais lado nenhum, por isso fica. Antes de confiar em
-  `skip_inherited` num site novo, conte as origens sem página.
+  starlight-typedoc: não há páginas markdown nem no repositório nem no site) — leitor `sitemap-starlight-typedoc`, os
+  mesmos dois campos de `llms-typedoc` aplicados ao HTML. Um membro só é retirado quando a linha «Inherited from» liga
+  à classe-mãe: uma classe-mãe escrita em texto simples não tem página própria (`SelectableCanvas` para `Canvas`, 146
+  membros), e o membro não está descrito em mais lado nenhum, por isso fica. Antes de confiar em `skip_inherited` num
+  site novo, conte as origens sem página.
 - **Tags de release sem pontos** (fabricjs/fabric.js: `v740` é 7.4.0) — leitor `ghreleases-tag-version` com
   `tag_version: [expressão, substituição]`. O leitor comum lê «740» como versão, e o filtro pela linha «7» não
-  encontra as notas. O `smoke` mostra o sintoma como «nem todos os documentos têm versão» quando uma tag tem uma
-  letra (`v542b`); veja as linhas de versão das releases mesmo quando a verificação passa.
+  encontra as notas. O `smoke` mostra o sintoma como «nem todos os documentos têm versão» quando uma tag tem uma letra
+  (`v542b`); veja as linhas de versão das releases mesmo quando a verificação passa.
 - **Um site Kirby CMS guardado no repositório** (svgjs.dev: um ramo por linha da documentação, `source-3.2` …
   `source-2.7`; uma página é uma pasta com `default.txt`, onde os campos `Title:` e `Text:` são separados por `----`)
   — leitor `ghdocs-kirby`, os mesmos campos de `ghdocs-history` com `extensions: ["default.txt"]` e o SHA de cada ramo
@@ -2870,11 +2884,11 @@ errada.
   nome antigo também) — um `version_prefix` por plugin (`panzoom-`) e, nos prompts e no README, que linha do plugin
   corresponde a que núcleo, segundo as dependências no registo npm, não segundo os números de versão.
 - **Um site com marcação própria por tags, guardado no repositório** (paperjs.org, o sistema woods: `<title>`,
-  `<api Path.Circle(center,radius) />`, `<paperscript>`, `<note>`, `<page "/…/" />`) — leitor `ghdocs-woods`, os mesmos
-  campos de `ghdocs-history`; o título da página vem da sua pasta (`path_title`), o endereço de um mapa `site`
-  explícito, verificado no site. O repositório não tem tags, mas tem um commit por release («Release version …»):
-  leia o site nesses commits com a versão do pacote como etiqueta, senão a pesquisa na linha mais descarregada (0.12)
-  não encontra os tutoriais, porque um único instantâneo só leva a etiqueta mais recente.
+  `<api Path.Circle(center,radius) />`, `<paperscript>`, `<note>`, `<page "/…/" />`) — leitor `ghdocs-woods`, os
+  mesmos campos de `ghdocs-history`; o título da página vem da sua pasta (`path_title`), o endereço de um mapa `site`
+  explícito, verificado no site. O repositório não tem tags, mas tem um commit por release («Release version …»): leia
+  o site nesses commits com a versão do pacote como etiqueta, senão a pesquisa na linha mais descarregada (0.12) não
+  encontra os tutoriais, porque um único instantâneo só leva a etiqueta mais recente.
 - **Uma referência de API dentro do pacote npm** (paper: `dist/docs/classes/*.html`, o modelo JSDoc do próprio
   projeto; o site só mostra a versão mais recente) — leitor `npm-tarball-classdocs` com `versions`, `match`, `cite` e
   `skip_inherited`. Calcule o hash do texto convertido, não do HTML: as páginas de versões vizinhas diferem na
@@ -2884,14 +2898,14 @@ errada.
   ligações e duzentos blocos `<article id="Element.attr">`) — leitor `ghdocs-history-drjs`: uma secção por bloco, os
   títulos internos em linhas a negrito. O nível do título de um método muda entre versões (`<h4>`, `<h3>`, `<h2>`), e
   um leitor HTML genérico dividiria cada versão à sua maneira. Quando quase todo o corpus é um só documento, escreva
-  os alvos de `quality` como secções (`api-reference#paper-circle-x-y-r`): um alvo-documento conta qualquer secção
-  sua como acerto, e a primeira medição aqui deu 10 de 10 que não queriam dizer nada.
+  os alvos de `quality` como secções (`api-reference#paper-circle-x-y-r`): um alvo-documento conta qualquer uma das
+  suas secções como acerto, e a primeira medição aqui deu 10 em 10 que não queriam dizer nada.
 - **Conteúdo que está no cabeçalho YAML e não no texto da página** (svgo.dev: os parâmetros de um plugin, com
   descrições e valores por omissão, ficam no bloco `svgo:` do ficheiro `.mdx`, e o site desenha uma tabela a partir
   dele) — o leitor `ghdocs-history-svgo` passa o bloco para o texto como secção «Parameters». `ghdocs-history` só
-  aproveita `title` do cabeçalho; por isso, antes de confiar numa fonte Docusaurus, abra uma página no site ao lado
-  do seu ficheiro: o que o site mostra e o corpo do ficheiro não tem vem do cabeçalho ou de um componente. O leitor
-  pára numa linha do bloco que não entende, em vez de saltar um parâmetro.
+  aproveita `title` do cabeçalho; por isso, antes de confiar numa fonte Docusaurus, abra uma página no site ao lado do
+  seu ficheiro: o que o site mostra e o corpo do ficheiro não tem vem do cabeçalho ou de um componente. O leitor
+  detém-se numa linha do bloco que não entende, em vez de saltar um parâmetro.
 - **Uma consulta de verificação tem de ser o que o nome diz.** `ua_query` só pode ter cirílico: um identificador
   latino («viewBox») dá um token, e três verificações do `smoke` falham como se houvesse texto cirílico no corpus.
 - **Uma especificação em várias edições** (`svg`: SVG 1.1, o instantâneo do SVG 2 e o rascunho dos editores do SVG 2;
@@ -2902,9 +2916,9 @@ errada.
   capítulo está em `<h1>`, `spec-html-edition` para uma página única (`spec-html` com `version` e `prefix`).
 - **Edições geradas por ferramentas diferentes diferem na tipografia, não no texto** (o rascunho do SVG 2 é gerado
   pelo Bikeshed e põe os nomes dos elementos em `<code>` e um apóstrofo tipográfico onde o instantâneo não tem nem uma
-  coisa nem outra) — antes de contar com trechos fundidos, faça `diff` de um capítulo inalterado de duas edições.
-  Depois de o leitor retirar as marcas de código em linha e endireitar o apóstrofo, fundiram-se 1 086 trechos, e a
-  lista `versions` de um trecho mostra agora onde o rascunho se afasta da publicação.
+  coisa nem outra) — antes de contar com excertos fundidos, faça `diff` de um capítulo inalterado de duas edições.
+  Depois de o leitor retirar as marcas de código em linha e endireitar o apóstrofo, fundiram-se 1086 excertos, e a
+  lista `versions` de um excerto mostra agora onde o rascunho se afasta da publicação.
 - **As fórmulas em MathML desaparecem sem aviso**: os analisadores de HTML partilhados saltam a subárvore `<math>`, e
   uma secção sobre a conversão dos parâmetros de um arco fica com palavras e sem fórmulas. Conte `<math` nas páginas
   antes de escolher um leitor; `svg-chapters` e `spec-html-edition` escrevem a fórmula como uma linha de texto (`x_1`,
@@ -2919,18 +2933,19 @@ errada.
   «tarefa → biblioteca» fica escrito em `prompts/search.txt`, e o prompt manda o modelo pesquisar sem `version` quando
   o utilizador nomeia uma tarefa. O resultado por palavras próprias é mais baixo do que o habitual (5 de 10): várias
   bibliotecas respondem à mesma tarefa e repartem os lugares.
-- **Um README tirado do pacote custa o pacote inteiro no armazém bruto.** `npm-tarball-files` descarrega o tarball de
-  cada versão, e o armazém bruto guarda-o: 30 versões de `mupdf` e cinco de `pdfjs-dist` deram um arquivo de 264 MB.
-  Some `dist.unpackedSize` das versões antes de o escolher; prefira `npm-readme` (o ficheiro do repositório no commit
-  da versão) e deixe os tarballs para pacotes pequenos, para versões sem commit e para ficheiros que só existem no
-  pacote (um `.d.ts` com JSDoc como referência de API — nesse caso limite as versões com uma expressão `skip_versions`
-  que salta tudo menos as indicadas).
+- **Um README tirado do pacote custa o pacote inteiro no armazém em bruto.** `npm-tarball-files` descarrega o tarball
+  de cada versão, e o armazém em bruto guarda-o: 30 versões de `mupdf` e cinco de `pdfjs-dist` deram um arquivo de
+  264 MB. Calcule a soma de `dist.unpackedSize` das versões antes de o escolher; prefira `npm-readme` (o ficheiro do
+  repositório no commit da versão) e deixe os tarballs para pacotes pequenos, para versões sem commit e para ficheiros
+  que só existem no pacote (um `.d.ts` com JSDoc como referência de API — nesse caso limite as versões com uma
+  expressão `skip_versions` que salta tudo menos as indicadas).
 - **`folders: []` não significa «sem pastas»**: `ghdocs-history` lê então a pasta `docs` por omissão, e uma fonte
   declarada para sete ficheiros do Puppeteer trouxe todo o nível superior de `docs/`. Com uma lista `files` explícita,
   junte `exclude` para o resto dessa pasta e veja a lista de chaves de documentos depois da primeira execução.
-- **API escrita em diretivas Sphinx, não em títulos** (a referência JavaScript do MuPDF: `.. method::
-  PDFPage.prototype.applyRedactions(...)`) — o leitor `ghdocs-history-jsdomain` transforma cada diretiva num título;
-  só com `sphinx: true` uma página de 134 métodos tinha cinco secções e nenhum trecho nomeava o seu método.
+- **API escrita em diretivas Sphinx, não em títulos** (a referência JavaScript do MuPDF:
+  `.. method:: PDFPage.prototype.applyRedactions(...)`) — o leitor `ghdocs-history-jsdomain` transforma cada diretiva
+  num título; só com `sphinx: true` uma página de 134 métodos tinha cinco secções e nenhum excerto nomeava o seu
+  método.
 - **Uma API em C cuja referência são os ficheiros de cabeçalho** (MuPDF: as páginas da documentação cobrem parte das
   funções, a descrição de cada uma está num comentário acima da sua declaração) — leitor `ghcode-history-ch`: uma
   secção é um grupo de declarações separado por uma linha em branco, com o comentário como texto e as declarações como
@@ -2938,11 +2953,11 @@ errada.
   `ghcode-history` com `outline: true` só divide nos comentários Doxygen «/** … */»: metade dos cabeçalhos do MuPDF e
   todos os anteriores à 1.17 usam «/* … */» simples, e um ficheiro desses, de 35 mil caracteres, ficava numa só secção
   sem um único nome de função.
-- **A assinatura fica fora do título** (PyMuPDF: `.. method:: get_text(option, *, clip=None, …)` dentro de `.. class::
-  Page`) — o leitor `ghdocs-history-pydomain` intitula a secção «Page.get_text()» e põe a assinatura completa na
-  primeira linha do corpo. A assinatura muda entre versões, e com ela no título o mesmo método de versões diferentes
-  recebia chaves de secção diferentes e ocupava vários lugares nos resultados; só com o nome, as versões fundem-se
-  numa.
+- **A assinatura fica fora do título** (PyMuPDF: `.. method:: get_text(option, *, clip=None, …)` dentro de
+  `.. class:: Page`) — o leitor `ghdocs-history-pydomain` intitula a secção «Page.get_text()» e põe a assinatura
+  completa na primeira linha do corpo. A assinatura muda entre versões, e com ela no título o mesmo método de versões
+  diferentes recebia chaves de secção diferentes e ocupava vários lugares nos resultados; só com o nome, as versões
+  fundem-se numa.
 - **Um site que mudou de estrutura entre versões** (MuPDF: `docs/tools/mutool-draw.rst` desde a 1.26,
   `docs/src/mutool-draw.rst` na 1.22–1.25, `docs/manual-mutool-draw.html` antes) — cada estrutura entra como fonte
   própria, e os nomes da mesma página são reunidos com `slug_rewrite` no `config.json`; sem isso uma página ocupa três
@@ -2952,13 +2967,13 @@ errada.
   centenas de caracteres, `depth: 1` deu 49 capítulos. `engine: "pdfium"` retirou as ligaduras («ﬁ», «ﬂ») que o pypdf
   deixava em cada segunda palavra.
 - **Uma API em C cuja referência só existe como comentários gtk-doc no código** (libvips: o site libvips.org/API é
-  montado a partir dos comentários acima das funções e só serve as três linhas mais recentes) — leitor
-  `ghcode-history-gtkdoc`: cada comentário «/** nome: … */» vira uma secção com o nome da função («vips_resize()»),
-  a declaração, os parâmetros e a descrição; a marcação de ligações do gtk-doc e do gi-docgen («@scale», «%NULL»,
-  «#VipsKernel», «[method@Image.shrink]») vira nomes simples. O leitor lê cada ficheiro já ao montar a lista, por isso
-  um ficheiro sem esses comentários não dá documento, e um documento é um texto único da referência, não um ficheiro
-  único: de 3 517 ficheiros de código únicos de 18 linhas ficaram 1 272 documentos. A segunda leitura vem do
-  armazém de dados brutos e não consulta a rede.
+  construído a partir dos comentários acima das funções e só serve as três linhas mais recentes) — leitor
+  `ghcode-history-gtkdoc`: cada comentário «/** nome: … */» passa a ser uma secção com o nome da função
+  («vips_resize()»), a declaração, os parâmetros e a descrição; a marcação de ligações do gtk-doc e do gi-docgen
+  («@scale», «%NULL», «#VipsKernel», «[method@Image.shrink]») passa a nomes simples. O leitor lê cada ficheiro já ao
+  construir a lista, por isso um ficheiro sem esses comentários não dá documento, e um documento é um texto único da
+  referência, não um ficheiro único: de 3517 ficheiros de código únicos de 18 linhas ficaram 1272 documentos. A
+  segunda leitura vem do armazém em bruto e não consulta a rede.
 - **Imprima os caminhos completos ao comparar a disposição de uma pasta entre tags.** Uma sonda que cortava «docs/»
   dos caminhos com uma simples substituição mostrou `docs/src/content/docs/api-resize.md` do sharp 0.34 como
   `src/content/api-resize.md`, e uma fonte para uma disposição que nunca existiu falhou com «nenhum .md permitido».
@@ -2968,730 +2983,768 @@ errada.
   os nomes sem os valores («--toc-depth», «-f, -r, --from, --read»), e o termo inteiro fica como primeira linha do
   texto: a notação dos valores muda entre versões e, no título, daria várias chaves à mesma opção. O mesmo leitor
   retira os atributos de título do pandoc («{.options}») e põe no título o nome completo com pontos tirado do
-  identificador («stringify {#pandoc.utils.stringify}» vira «pandoc.utils.stringify»). `terms: false` mantém só a
+  identificador («stringify {#pandoc.utils.stringify}» passa a «pandoc.utils.stringify»). `terms: false` mantém só a
   segunda parte: na referência de Lua os termos são parâmetros de funções.
 - **Uma consulta de `smoke` na língua do utilizador não pode ter nenhuma palavra latina.** O `ua_query` «Як
   перетворити Markdown на PDF» falhou três verificações de uma vez: o índice de palavras guarda letras latinas, por
-  isso «Markdown» e «PDF» deram tokens e a busca encontrou documentos onde se esperava zero.
-- **A linha mais nova vem do site montado, as mais antigas do repositório** (pdf-python: pikepdf, Camelot, pyHanko e
-  mais cinco). Um site Sphinx monta a referência da API a partir das docstrings, por isso a pasta de documentação só
-  tem marcadores `automodule` e a referência completa existe apenas nas páginas montadas: a linha mais nova é lida por
-  `sphinx-html`, as mais antigas por `ghdocs-history` nas suas tags, e a tag mais nova fica fora da segunda fonte. As
-  duas fontes dão nomes diferentes à mesma página («pikepdf-topics-pages» e «pikepdf-docs-topics-pages»): uma regra
-  `slug_rewrite` e uma entrada `families` no `config.json` fazem delas uma única seção; sem isso cada resposta mostra
-  a página duas vezes (257 trechos reunidos em pdf-python).
-- **Releases que o autor marca como pré-lançamento dão uma fonte vazia.** Todo release do pyHanko no GitHub traz
-  `prerelease: true`, porque a biblioteca ainda é 0.x, e `ghreleases-pattern` descarta pré-lançamentos; a listagem
-  falhou com «nenhum release com tag conforme `tag_pattern`». Olhe o campo `prerelease` antes de declarar a fonte;
-  quando todos os releases o trazem, o registro de mudanças vem do site.
-- **Um espelho sem tags é fixado por commit.** O espelho do ReportLab no GitHub parou de criar tags na versão 3.5.0.
+  isso «Markdown» e «PDF» deram tokens e a pesquisa encontrou documentos onde se esperava zero.
+- **A linha mais recente vem do site construído, as mais antigas do repositório** (pdf-python: pikepdf, Camelot,
+  pyHanko e mais cinco). Um site Sphinx constrói a referência da API a partir das docstrings, por isso a pasta de
+  documentação só tem marcadores `automodule` e a referência completa existe apenas nas páginas construídas: a linha
+  mais recente é lida por `sphinx-html`, as mais antigas por `ghdocs-history` nas suas tags, e a tag mais recente fica
+  fora da segunda fonte. As duas fontes dão nomes diferentes à mesma página («pikepdf-topics-pages» e
+  «pikepdf-docs-topics-pages»): uma regra `slug_rewrite` e uma entrada `families` no `config.json` fazem delas uma
+  única secção; sem isso, cada resposta mostra a página duas vezes (257 excertos reunidos em pdf-python).
+- **Releases que o autor marca como pré-lançamento dão uma fonte vazia.** Cada release do pyHanko no GitHub traz
+  `prerelease: true`, porque a biblioteca ainda é 0.x, e `ghreleases-pattern` descarta os pré-lançamentos; a listagem
+  falhou com «nenhuma release com tag conforme `tag_pattern`». Olhe para o campo `prerelease` antes de declarar a
+  fonte; quando todas as releases o trazem, o registo de alterações vem do site.
+- **Um espelho sem tags é fixado por commit.** O espelho do ReportLab no GitHub deixou de criar tags na versão 3.5.0.
   Cada versão posterior é o último commit do espelho no dia em que o PyPI publicou essa versão
   (`/commits?until=DATA&per_page=1`), e o hash do commit fica em `tags` no lugar da tag.
-- **Não pare nem espere um processo com um padrão que a sua própria linha de comando contém.** `pkill -f "engine
-  --instance X"` mata o shell que o executa, e `until ! pgrep -f …` nunca termina, porque o padrão faz parte da linha
-  de comando desse shell. Escreva o padrão com colchete (`pgrep -f "[e]ngine --instance X"`) ou use o PID.
-- **Um site no modelo Tailwind UI Protocol guardado no repositório** (docs.uploadthing.com: tags `<Property name type
-  since>`, `{{ tag, since }}` depois dos títulos, `docsMetadata({ title })`) — `ghdocs-history` com `protocol_mdx: true`:
-  uma opção sai com nome, tipo, valor padrão e a versão em que apareceu, um título como «createUploadthing (function,
-  since 5.0)» sem aspas de código, e assim `title_match` o reconhece como identificador («como modelo» 9 → 10 de 10 em
-  `onUploadComplete`). Uma fonte por minor a partir da sua última tag; quando o site mudou de framework (Nextra
-  `docs/src/pages/x.mdx` → App Router `docs/src/app/(docs)/x/page.mdx`), `slug_rewrite` leva as duas chaves a um só nome.
-- **Dezenas de tags de uma mesma pasta de documentação** (`payload`: `docs/` na última tag de 163 minors) — uma
-  fonte `ghdocs-history` por major com as tags de todas as suas minors em `tags`, a mais nova primeiro, e não uma fonte
-  por tag: o leitor baixa uma vez o arquivo que aparece em várias tags da mesma fonte, e assim são 2956 downloads em vez
-  de ~18 000 (cinco horas a 0,3 s). A tag mais nova vai primeiro — é dela que o leitor tira o endereço do arquivo.
+- **Não pare um processo, nem espere por ele, com um padrão que a sua própria linha de comandos contém.**
+  `pkill -f "engine --instance X"` mata a shell que o executa, e `until ! pgrep -f …` nunca termina, porque o padrão
+  faz parte da linha de comandos dessa shell. Escreva o padrão com parênteses retos
+  (`pgrep -f "[e]ngine --instance X"`) ou use o PID.
+- **Um site no modelo Tailwind UI Protocol guardado no repositório** (docs.uploadthing.com: tags
+  `<Property name type since>`, `{{ tag, since }}` depois dos títulos, `docsMetadata({ title })`) — `ghdocs-history`
+  com `protocol_mdx: true`: uma opção sai com nome, tipo, valor predefinido e a versão em que apareceu, um título como
+  «createUploadthing (function, since 5.0)» sem aspas de código, e assim `title_match` reconhece-o como identificador
+  («como o modelo» 9 → 10 em 10, em `onUploadComplete`). Uma fonte por minor a partir da sua última tag; quando o site
+  mudou de framework (Nextra `docs/src/pages/x.mdx` → App Router `docs/src/app/(docs)/x/page.mdx`), `slug_rewrite`
+  leva as duas chaves a um só nome.
+- **Dezenas de tags de uma mesma pasta de documentação** (`payload`: `docs/` na última tag de 163 minors) — uma fonte
+  `ghdocs-history` por major com as tags de todas as suas minors em `tags`, a mais recente primeiro, e não uma fonte
+  por tag: o leitor descarrega uma só vez o ficheiro que aparece em várias tags da mesma fonte, e assim são 2956
+  descarregamentos em vez de ~18 000 (cinco horas a 0,3 s). A tag mais recente vai primeiro — é dela que o leitor tira
+  o endereço do ficheiro.
 - **Um site que guarda cada versão como pasta de um mesmo commit** (kafka.apache.org em Hugo: `content/en/07` …
   `content/en/44`) — uma fonte por pasta com a sua `version`, todas num grupo de `families`; a árvore de uma pasta é
-  `trees/SHA:content%2Fen%2F41?recursive=1` (barras codificadas). Páginas que só nomeiam HTML gerado com um
+  `trees/SHA:content%2Fen%2F41?recursive=1` (barras codificadas). As páginas que só nomeiam HTML gerado com um
   shortcode (`include-html` das tabelas de configuração) recebem-no inserido como o template do site faz, senão a
   página tem uma frase. A pasta de uma versão aparece antes do lançamento: só entra quando existe a tag estável.
-- **O trecho mais longo depois da primeira montagem** é uma verificação barata do leitor: ordenar
-  `index/passages.json` pelo tamanho do texto. Um trecho de centenas de milhares de caracteres é um bloco de código que
-  nunca fechou — no Kafka 2.5 o HTML vinha quebrado do próprio site (`<code><code></code>` sem `<pre>`), e a página
-  inteira do protocolo virava um só trecho.
-- **Exemplos de código que o site insere na montagem** (docs.nats.io: `<div class="nats-example" data-type=…>`
+- **O excerto mais longo depois da primeira construção** é uma verificação barata do leitor: ordenar
+  `index/passages.json` pelo tamanho do texto. Um excerto de centenas de milhares de caracteres é um bloco de código
+  que nunca fechou — no Kafka 2.5 o HTML vinha estragado do próprio site (`<code><code></code>` sem `<pre>`), e a
+  página inteira do protocolo tornava-se um só excerto.
+- **Exemplos de código que o site insere na construção** (docs.nats.io: `<div class="nats-example" data-type=…>`
   preenchidos a partir dos repositórios dos clientes por `scripts/fetch-examples.js`) não estão no texto da página. A
   instância do servidor fica com a prosa; os exemplos da linguagem de que a família precisa vão para a instância do
-  cliente, da pasta que o script de montagem indica (`docs-io-nats-examples/` do nats.js). O `.md` vivo de um site
-  assim repete cada exemplo em oito linguagens — por isso as páginas vêm do repositório, não do site.
+  cliente, a partir da pasta que o script de construção indica (`docs-io-nats-examples/` do nats.js). O `.md` vivo de
+  um site assim repete cada exemplo em oito linguagens — por isso as páginas vêm do repositório, não do site.
 - **Documentação em Snooty rST** (MongoDB: manual do servidor, mongosh, Database Tools, drivers) — o leitor
-  `snooty-history`: páginas `.txt`, `include`/`literalinclude`/`sharedinclude` (trechos partilhados de
-  `10gen/docs-shared`), abas nas duas notações, passos e extratos YAML dos ramos antigos, constantes `{+x+}` de
+  `snooty-history`: páginas `.txt`, `include`/`literalinclude`/`sharedinclude` (excertos partilhados de
+  `10gen/docs-shared`), separadores nas duas notações, passos e extratos YAML dos ramos antigos, constantes `{+x+}` de
   `snooty.toml` e `conf.py`, substituições com valores aninhados, diretivas de objeto como títulos. Procurar os restos
   com um censo do corpus (`|x|`, `{+x+}`, `:ref:`, spans crus) e corrigir o leitor até zero; o que fica são blocos
   literais, onde a marcação é mesmo crua.
-- **Não baixar pela rede um repositório de documentação enorme**: clone bare (`git clone --bare`) e a ferramenta
-  `tools/seed_snooty_store.py --instance <domínio> --clone owner/repo=caminho` semeia o depósito bruto com cada blob
-  pelo seu sha no endereço raw.githubusercontent.com (mapa sha → endereço junto ao depósito), só os ramos e pastas de
+- **Não descarregar pela rede um repositório de documentação enorme**: clone bare (`git clone --bare`) e a ferramenta
+  `tools/seed_snooty_store.py --instance <domínio> --clone owner/repo=caminho` semeia o armazém em bruto com cada blob
+  pelo seu sha no endereço raw.githubusercontent.com (mapa sha → endereço junto ao armazém), só os ramos e pastas de
   `sources.json`; pela rede só as árvores dos ramos via API; depois `build` sem rede (32 mil páginas em 12 minutos em
   vez de sete horas). Um blob igual em 20 ramos fica guardado uma vez.
-- **O tarball de um pacote com escopo** (`@types/mongodb`) é servido num endereço com "/" literal
+- **O tarball de um pacote com âmbito** (`@types/mongodb`) é servido num endereço com "/" literal
   (`/@types/mongodb/-/…`), não `%2F`: as duas formas têm de estar em `within`, senão todas as versões ficam "sem
-  arquivo". DefinitelyTyped, `@nestjs/*` e pacotes pré-compilados (`@mongodb-js/zstd`) não trazem README no tarball:
+  ficheiro". DefinitelyTyped, `@nestjs/*` e pacotes pré-compilados (`@mongodb-js/zstd`) não trazem README no tarball:
   para tipos usar `index.d.ts` (`kind: types`), remover as outras fontes de README.
-- **Site montado a partir da pasta `docs/` do próprio repositório de código** (docs.ollama.com a partir de
+- **Site construído a partir da pasta `docs/` do próprio repositório de código** (docs.ollama.com a partir de
   `docs/*.mdx` de `ollama/ollama`): a fonte do site e o histórico da pasta dão a página atual duas vezes com chaves
   diferentes (`faq` e `docs-faq`), e ela ocupa duas de cinco posições. `slug_rewrite` `^docs-` → `` e uma entrada de
-  `families` para as duas fontes as juntam numa posição; textos iguais fundem-se num trecho.
+  `families` para as duas fontes juntam-nas numa posição; textos iguais fundem-se num excerto.
 - **Código em Go ou Python**: o campo `outline` do leitor `ghcode-history` como lista de linguagens (`["go"]`,
-  `["python"]`) divide o arquivo pelas declarações de nível superior junto com o comentário acima delas (em Python
-  também os métodos da classe, variantes `@overload` como uma seção). `outline: true` mantém o sentido antigo para as
-  instâncias já conferidas.
-- **Uma família de três ou mais instâncias**: uma cadeia noturna de passos pesados (vetores um após outro, smoke e
-  quality depois de cada), os relatórios por temporizador continuam enquanto a cadeia vive. `ua_query` em `checks.json`
-  é só cirílico (uma palavra latina quebra a verificação), e a versão de prova é uma linha (`"9.11"`), não uma versão
-  completa, quando há centenas de linhas.
-- **Um monorrepositório cujos pacotes marcam os próprios lançamentos** (js-contrib: 3 396 tags de 78 pacotes em 145
-  commits; Collector: 7 094 tags de módulos em 195): a chave em `tags` é o SHA completo do commit do lançamento, assim a
-  árvore é buscada uma vez por commit, e cada pacote ganha fontes próprias só com os seus lançamentos, rotuladas com o
-  seu nome (`instrumentation-pg-0.55.0`); senão o README carrega as versões dos vizinhos no commit. Um pacote retirado
-  de `main` pega o changelog do commit do seu último lançamento.
-- **Código e testes de centenas de lançamentos**: dezenas de milhares de revisões de arquivos, horas pela rede um a um.
-  `./df <domínio> list` busca as árvores pela API, `tools/seed_git_store.py --clone dono/repo=caminho` põe cada blob
-  de um clone bare no armazenamento bruto sob o endereço que o leitor vai pedir, e `build` roda sem rede (35 mil
-  arquivos em segundos; um clone `--filter=blob:none` baixa só os blobs selecionados).
-- **Um front matter do Hugo guardado num comentário HTML** («`<!--- Hugo front matter … --->`» no topo de cada arquivo
-  das especificações do OpenTelemetry desde 2023): o campo `lead_comment` do leitor `ghdocs-history`; senão o nome do
-  arquivo vira o título e, com `passage_context`, ainda entra em cada vetor. Antes de `vectors`, olhe a primeira linha
-  dos documentos escritos.
+  `["python"]`) divide o ficheiro pelas declarações de nível superior juntamente com o comentário acima delas (em
+  Python também os métodos da classe, variantes `@overload` como uma secção). `outline: true` mantém o sentido antigo
+  para as instâncias já verificadas.
+- **Uma família de três ou mais instâncias**: uma cadeia noturna de passos pesados (vetores um após o outro, smoke e
+  quality depois de cada um), os relatórios por temporizador continuam enquanto a cadeia vive. `ua_query` em
+  `checks.json` é apenas cirílico (uma palavra latina faz falhar a verificação), e a versão de prova é uma linha
+  (`"9.11"`), não uma versão completa, quando há centenas de linhas.
+- **Um monorrepositório cujos pacotes marcam os seus próprios lançamentos** (js-contrib: 3396 tags de 78 pacotes em
+  145 commits; Collector: 7094 tags de módulos em 195): a chave em `tags` é o SHA completo do commit do lançamento,
+  assim a árvore é obtida uma vez por commit, e cada pacote recebe fontes próprias só com os seus lançamentos,
+  rotuladas com o seu nome (`instrumentation-pg-0.55.0`); senão o README traz as versões dos vizinhos no commit. Um
+  pacote retirado de `main` vai buscar o registo de alterações ao commit do seu último lançamento.
+- **Código e testes de centenas de lançamentos**: dezenas de milhares de revisões de ficheiros, horas pela rede um a
+  um. `./df <domínio> list` obtém as árvores pela API, `tools/seed_git_store.py --clone dono/repo=caminho` põe cada
+  blob de um clone bare no armazém em bruto sob o endereço que o leitor vai pedir, e `build` corre sem rede (35 mil
+  ficheiros em segundos; um clone `--filter=blob:none` descarrega só os blobs selecionados).
+- **Um front matter do Hugo guardado num comentário HTML** («`<!--- Hugo front matter … --->`» no topo de cada
+  ficheiro das especificações do OpenTelemetry desde 2023): o campo `lead_comment` do leitor `ghdocs-history`; senão o
+  nome do ficheiro passa a ser o título e, com `passage_context`, ainda entra em cada vetor. Antes de `vectors`, olhe
+  para a primeira linha dos documentos escritos.
 - **Documentos que mudaram de repositório** (convenções semânticas: da especificação para um repositório próprio na
-  1.21, depois `database/` → `db/`): derive o `slug_rewrite` dos títulos dos documentos, mantenha só os pares que nunca
-  coexistem numa versão e ponha as duas fontes numa entrada de `families`; então a edição antiga deixa de tomar os
-  primeiros lugares da nova.
+  1.21, depois `database/` → `db/`): derive o `slug_rewrite` dos títulos dos documentos, mantenha só os pares que
+  nunca coexistem numa versão e ponha as duas fontes numa entrada de `families`; então a edição antiga deixa de tirar
+  os primeiros lugares à nova.
 - **Qualidade.** A segunda dezena de `quality` («como o modelo»: consultas com os nomes da própria documentação, como
-  o prompt manda o modelo escrever) é a meta principal: 10 de 10. Os alvos só crescem com respostas genuínas. Um
-  alvo precisa ser uma seção com texto próprio: um documento que é só cabeçalho nunca é encontrado como seção. A
+  o prompt manda o modelo escrever) é a meta principal: 10 em 10. Os alvos só crescem com respostas genuínas. Um alvo
+  tem de ser uma secção com texto próprio: um documento que é apenas cabeçalho nunca é encontrado como secção. A
   `ua_query` é puramente cirílica: sem dígitos e sem latim.
 - **Modo de arquivo**, quando os textos não devem ficar na pasta (licença, tamanho):
   `tar --sort=name -czf <arquivo>.tar.gz -C instances/<domínio> corpus raw` (`--sort=name` coloca revisões parecidas
   de uma página lado a lado, e o gzip comprime um corpus com muitas revisões cerca de duas vezes melhor); descompacte
   numa pasta à parte e compare com o disco; só então apague os `.txt` e `raw/`, comprima `index/passages.json` em
-  `passages.json.gz` e faça commit do passaporte e do cache. Um arquivo vigente por instância; antes de uma
-  atualização, descompacte-o de volta.
-- **Correções cosméticas de leitor**, que quase não mudam o resultado, esperam a próxima atualização da instância
-  em vez de um download próprio.
+  `passages.json.gz` e faça commit do passaporte e da cache. Um arquivo em vigor por instância; antes de uma
+  atualização, volte a descompactá-lo.
+- **Correções cosméticas de leitor**, que quase não mudam o resultado, esperam pela próxima atualização da instância
+  em vez de um descarregamento próprio.
 - **Livros e páginas** são citados como título, autor, editora e ano da edição mais recente.
-- **O relatório da instância** termina com os comandos para subir e registrar o servidor: `./df <domínio> serve` e
-  `claude mcp add …` tanto para o WSL quanto para o Windows — o Claude Code guarda configurações separadas em cada
-  um.
-- **Uma suíte de testes em JSON** (JSON-Schema-Test-Suite: por arquivo, um array de grupos «schema + instâncias
-  marcadas valid ou invalid»): lido como código, o arquivo é cortado por tamanho no meio de um schema. O leitor
-  `json-test-suite` faz de cada grupo uma seção com a descrição como título. O mesmo grupo está na pasta de cada
+- **O relatório da instância** termina com os comandos para arrancar e registar o servidor: `./df <domínio> serve` e
+  `claude mcp add …` tanto para o WSL como para o Windows — o Claude Code guarda configurações separadas em cada um.
+- **Uma suite de testes em JSON** (JSON-Schema-Test-Suite: por ficheiro, um array de grupos «schema + instâncias
+  marcadas valid ou invalid»): lido como código, o ficheiro é cortado por tamanho no meio de um schema. O leitor
+  `json-test-suite` faz de cada grupo uma secção com a descrição como título. O mesmo grupo está na pasta de cada
   draft; um `variant_pattern` no prefixo da pasta junta as cópias numa só posição do resultado.
 - **Uma especificação em várias versões** (JSON Schema draft-03 … 2020-12 do arquivo do IETF): `ietf-text` com
-  `version` em cada fonte. As edições -00 e -01 de uma versão têm as mesmas chaves de seção, e as seções idênticas se
-  fundem num trecho com as duas.
-- **Um selo dentro de um título** (VuePress `### unevaluatedProperties <Badge text="NEW: draft 2019-09" />`) vira uma
-  linha abaixo do título, não parte dele: senão a versão que acrescentou o selo dá à seção uma chave nova, e as
-  edições deixam de se fundir. Uma cerca de código recuada fecha junto com o item da lista, como no markdown-it: um
-  «```» sobrando transformava meia página em código.
-- **Ajuda escrita em XML com inclusões** (LibreOffice `.xhp`: `<embed href="arquivo#id">`, `<embedvar>`): a página é
-  montada com as inclusões da mesma tag, e sua edição é calculada a partir das impressões digitais dos elementos
-  incluídos, não de arquivos inteiros. Um arquivo-coletânea de caminhos de menu muda a cada versão; a impressão do
-  arquivo daria uma edição nova a centenas de páginas inalteradas. Leitor `ghdocs-history-xhp`.
-- **Um repositório cuja árvore o GitHub devolve truncada** (`LibreOffice/core`, mais de cem mil arquivos): a árvore é
-  lida pasta por pasta (`git/trees/<tag>:<pasta>?recursive=1`, campo `roots`), e localmente um clone parcial só das
-  tags necessárias: `git fetch --depth=1 --filter=blob:none origin refs/tags/<tag>:refs/tags/<tag>` — 35 MB de árvores
-  em vez de gigabytes; `tools/seed_git_store.py` baixa só os blobs selecionados.
+  `version` em cada fonte. As edições -00 e -01 de uma versão têm as mesmas chaves de secção, e as secções idênticas
+  fundem-se num excerto com as duas.
+- **Um selo dentro de um título** (VuePress `### unevaluatedProperties <Badge text="NEW: draft 2019-09" />`) passa a
+  ser uma linha abaixo do título, não parte dele: senão a versão que acrescentou o selo dá à secção uma chave nova, e
+  as edições deixam de se fundir. Uma cerca de código indentada fecha juntamente com o item da lista, como no
+  markdown-it: um «```» a mais transformava meia página em código.
+- **Ajuda escrita em XML com inclusões** (LibreOffice `.xhp`: `<embed href="ficheiro#id">`, `<embedvar>`): a página é
+  composta com as inclusões da mesma tag, e a sua edição é calculada a partir das impressões digitais dos elementos
+  incluídos, não de ficheiros inteiros. Um ficheiro-coletânea de caminhos de menu muda a cada versão; a impressão
+  digital do ficheiro daria uma edição nova a centenas de páginas inalteradas. Leitor `ghdocs-history-xhp`.
+- **Um repositório cuja árvore o GitHub devolve truncada** (`LibreOffice/core`, mais de cem mil ficheiros): a árvore é
+  lida pasta a pasta (`git/trees/<tag>:<pasta>?recursive=1`, campo `roots`), e localmente um clone parcial só das tags
+  necessárias: `git fetch --depth=1 --filter=blob:none origin refs/tags/<tag>:refs/tags/<tag>` — 35 MB de árvores em
+  vez de gigabytes; `tools/seed_git_store.py` descarrega só os blobs selecionados.
 - **Um leitor que lê páginas já durante a listagem** (inclusões, edições por impressões digitais) não passa por
-  `list`: um armazenamento semeado a partir de um clone não tem validadores, e `list` baixaria cada página pela rede de
+  `list`: um armazém semeado a partir de um clone não tem validadores, e `list` descarregaria cada página pela rede de
   novo. As árvores das tags são gravadas por `seed_git_store.py --trees`, depois `build` sem rede.
-- **Uma referência de API gerada a partir de IDL** (UNO, da qual se monta api.libreoffice.org): o arquivo é dividido
-  em uma seção por membro, a descrição do comentário junto da declaração; dividido por tamanho, ele separava a
+- **Uma referência de API gerada a partir de IDL** (UNO, a partir da qual se constrói api.libreoffice.org): o ficheiro
+  é dividido numa secção por membro, a descrição do comentário junto da declaração; dividido por tamanho, separava a
   descrição de um método do seu nome.
-- **Páginas MediaWiki** são lidas via `?action=render`: modelos expandidos, sem menu e sem links «edit»; o campo
+- **Páginas MediaWiki** são lidas via `?action=render`: modelos expandidos, sem menu e sem ligações «edit»; o campo
   `start` corta a navegação no topo do conteúdo.
 - **Páginas man em AsciiDoc** (Tesseract `doc/*.asc`: títulos sublinhados, listas de definição `'FILE'::`, blocos
   literais `....`, `<<ÂNCORA,…>>`): leitor `ghdocs-history-asciidoc`. Cada termo da lista de definição — uma opção, um
-  parâmetro, um código de idioma — vira uma subseção, e o tipo e o padrão viram a primeira linha do texto, não o
-  título: como linhas em negrito dentro de um OPTIONS longo cortado por tamanho, `--oem` não era encontrado.
+  parâmetro, um código de idioma — passa a ser uma subsecção, e o tipo e o valor predefinido passam a ser a primeira
+  linha do texto, não o título: como linhas em negrito dentro de um OPTIONS longo cortado por tamanho, `--oem` não era
+  encontrado.
 - **Um site Sphinx reescrito em MyST Markdown** (OCRmyPDF a partir do 16.0: `:::{note}`, `:::{list-table}`,
-  ```` ```{eval-rst} ````, `` {issue}`…` ``): leitor `ghdocs-history-myst` junto com o campo `sphinx` para os `.rst`
-  das tags antigas. O arquivo de notas de versão que cresce a cada tag é lido uma vez, da tag mais nova, e as cópias
-  em cada tag são excluídas.
-- **`ghdocs-history` com `folders: [""]`** pega só os arquivos da raiz mesmo com `recursive`: as subpastas (`tess3/`,
-  `tess4/`) são listadas em `folders` uma a uma. O `list` mostra isso — conte os documentos por pasta.
-- **Muitas ferramentas numa instância** (doc-tools: poppler, ImageMagick, Ghostscript, qpdf, ExifTool e seus
+  ```` ```{eval-rst} ````, `` {issue}`…` ``): leitor `ghdocs-history-myst` juntamente com o campo `sphinx` para os
+  `.rst` das tags antigas. O ficheiro de notas de versão que cresce a cada tag é lido uma vez, da tag mais recente, e
+  as cópias em cada tag ficam de fora.
+- **`ghdocs-history` com `folders: [""]`** apanha só os ficheiros da raiz, mesmo com `recursive`: as subpastas
+  (`tess3/`, `tess4/`) são listadas em `folders` uma a uma. O `list` mostra isso — conte os documentos por pasta.
+- **Muitas ferramentas numa instância** (doc-tools: poppler, ImageMagick, Ghostscript, qpdf, ExifTool e os seus
   wrappers): cada rótulo de versão leva o nome da ferramenta (`poppler-26.10.0`, `imagemagick-7.1.1-47`,
-  `ubuntu-24.04`). Senão `version: "10.0"` mistura Ghostscript 10.0 com qpdf 10.0.
+  `ubuntu-24.04`). Senão `version: "10.0"` mistura o Ghostscript 10.0 com o qpdf 10.0.
 - **Um projeto no GitLab sem espelho no GitHub** (poppler em gitlab.freedesktop.org): leitor `gitlab-history` — as
   pastas nomeadas de cada tag pela API do GitLab com o id numérico do projeto, um documento por par «caminho, blob»;
   uma tag sem a pasta não dá nada.
 - **Um site guardado como HTML no repositório** (ImageMagick `www/`, Ghostscript `doc/*.htm`, ExifTool `html/`):
   leitor `ghdocs-history-html` com `start`/`end` por era do site, `drop` para anúncios, scripts e ícones SVG (o
-  `<title>` «Twitter» deles virava o título da página) e `title_strip`. Páginas que mudam uma vez a cada vários
+  `<title>` «Twitter» deles passava a ser o título da página) e `title_strip`. As páginas que mudam uma vez em vários
   lançamentos vêm da última tag de cada linha, não de cada tag.
-- **Changelogs em uma dúzia de formatos**: leitor `changelog-regex`, o cabeçalho da entrada é uma regex no
-  `sources.json` com os grupos `v` e `d`. Páginas man em mdoc (`file`) passam por `ghdocs-history-roff`; cada opção de
-  OPTIONS vira uma subseção — quarenta opções num só trecho escondiam `--mime-type`.
+- **Changelogs numa dúzia de formatos**: leitor `changelog-regex`, o cabeçalho da entrada é uma regex no
+  `sources.json` com os grupos `v` e `d`. As páginas man em mdoc (`file`) passam por `ghdocs-history-roff`; cada opção
+  de OPTIONS passa a ser uma subsecção — quarenta opções num só excerto escondiam `--mime-type`.
 - **Um sitemap cujos `<loc>` são caminhos sem host** (gvisor.dev, Jekyll sem `site.url`:
   `<loc>/blog/2023/06/27/directfs/</loc>`): o `sitemap-html` compara `<loc>` com `within` como texto, e nenhuma página
-  passa. O leitor `sitemap-html-rel` primeiro transforma cada `<loc>` em endereço completo relativo ao próprio sitemap
+  passa. O leitor `sitemap-html-rel` transforma primeiro cada `<loc>` em endereço completo relativo ao próprio sitemap
   e mantém a barra final — o host sem ela não é reconhecido como página do site.
-- **Marcação que um leitor compartilhado já conferido não conhece** (`[TOC]` e tags Liquid do Jekyll no `g3doc` do
+- **Marcação que um leitor partilhado já verificado não conhece** (`[TOC]` e tags Liquid do Jekyll no `g3doc` do
   gVisor, front matter TOML `+++` do Hugo no gvisor-website arquivado): um módulo fino chama `ghdocs_history` através
   de um invólucro do contexto cujo `text()` limpa cada página `.md` antes da análise (`ghdocs-history-jekyll`,
-  `ghdocs-history-toml`). Um campo novo no leitor compartilhado seria risco de desvio em cada instância já montada
-  sobre ele; com o invólucro o corpus delas fica igual byte a byte.
-- **`site` só para arquivos que o site ainda mostra**: o campo `site` do `ghdocs-history` lista os arquivos da tag mais
-  nova um a um, em vez de pegar tudo com `g3doc/(.*)\.md`. Uma página que mudou de lugar ou sumiu
-  (`g3doc/checkpoint_restore.md` de 2019) e um arquivo que o site nunca mostrou (propostas, READMEs de exemplos) então
-  citam o seu blob no GitHub na sua própria tag, não um endereço morto do site.
+  `ghdocs-history-toml`). Um campo novo no leitor partilhado seria um risco de desvio em cada instância já construída
+  sobre ele; com o invólucro, o corpus delas fica igual byte a byte.
+- **`site` só para ficheiros que o site ainda mostra**: o campo `site` do `ghdocs-history` lista os ficheiros da tag
+  mais recente um a um, em vez de apanhar tudo com `g3doc/(.*)\.md`. Uma página que mudou de lugar ou desapareceu
+  (`g3doc/checkpoint_restore.md` de 2019) e um ficheiro que o site nunca mostrou (propostas, READMEs de exemplos)
+  citam então o seu blob no GitHub na sua própria tag, não um endereço morto do site.
 - **Referência de pacotes Go do pkg.go.dev** (netstack do gVisor, `gvisor.dev/gvisor/pkg/tcpip`): o leitor `pkgsite`
-  pega a página do pacote raiz e cada subpacote da sua tabela «Directories»; um documento por pacote com Overview,
-  Constants, Variables, Functions e Types, cada declaração como bloco de código Go, métodos como subseções. Os links
-  dos subpacotes trazem `@<versão>` no caminho — retire-a: assim um só prefixo `within` cobre todos e os links não
-  envelhecem a cada dia. O pkg.go.dev freia clientes frequentes com 429: o leitor mantém a sua própria pausa (campo
-  `pause`, 1,5 s por padrão), enquanto o `pause_sec` da instância para o GitHub continua zero. Um módulo sem tags
-  mostra uma pseudoversão (`0.0.0-<hora>-<commit>`): os documentos dele não têm versão de lançamento, e o prompt
-  precisa dizer «buscar sem versão».
-- **A descrição do próprio gerenciador de pacotes, de um repositório APT** (`runsc` do gVisor): o leitor
-  `apt-packages` lê o índice `Packages` de cada arquitetura
-  (`dists/<suíte>/<componente>/binary-<arquitetura>/Packages`) — um documento por pacote com os campos de controle de
-  cada arquitetura e a descrição longa. Um repositório assim costuma manter só a última versão, então a fonte responde
-  «o que o `apt-get install` instala hoje» (número, tamanho, somas de verificação), não o histórico; o histórico vem
-  das tags.
+  vai buscar a página do pacote raiz e cada subpacote da sua tabela «Directories»; um documento por pacote com
+  Overview, Constants, Variables, Functions e Types, cada declaração como bloco de código Go, métodos como subsecções.
+  As ligações dos subpacotes trazem `@<versão>` no caminho — retire-a: assim um só prefixo `within` cobre todos e os
+  ligações não envelhecem todos os dias. O pkg.go.dev trava os clientes frequentes com 429: o leitor mantém a sua
+  própria pausa (campo `pause`, 1,5 s por omissão), enquanto o `pause_sec` da instância para o GitHub continua a zero.
+  Um módulo sem tags mostra uma pseudoversão (`0.0.0-<hora>-<commit>`): os seus documentos não têm versão de
+  lançamento, e o prompt tem de dizer «pesquisar sem versão».
+- **A descrição do próprio gestor de pacotes, de um repositório APT** (`runsc` do gVisor): o leitor `apt-packages` lê
+  o índice `Packages` de cada arquitetura (`dists/<suíte>/<componente>/binary-<arquitetura>/Packages`) — um documento
+  por pacote com os campos de controlo de cada arquitetura e a descrição longa. Um repositório assim costuma manter só
+  a última versão, por isso a fonte responde «o que o `apt-get install` instala hoje» (número, tamanho, somas de
+  verificação), não o histórico; o histórico vem das tags.
 - **Uma referência cujas entradas de API são diretivas Sphinx do domínio Python** (`Doc/` do CPython:
-  `.. function:: dumps(…)` sob `.. module:: json`): sem um título por entrada, a página fica com poucas seções longas, e o
-  nome `json.dumps` não aparece em lugar nenhum do texto. O campo `python_domain` de `ghdocs-history` dá a cada função,
-  classe e método um título com o nome completo e coloca a assinatura abaixo dele como código. Sem ele, uma consulta que
-  nomeia uma função devolve a longa introdução da página, e não essa função. O mesmo campo lê o cabeçalho de um PEP e os
-  arquivos de versão de `Misc/NEWS.d`.
-- **Um registro de versão presente em muitas tags posteriores** (o arquivo `Misc/NEWS.d/3.7.0.rst` também está nas tags
-  3.8–3.15): o campo `path_version` tira a versão do nome do arquivo. Sem ele, o registro de 3.7.0 contaria como documento
-  de 3.15.
-- **Baixar mais rápido em blocos:** rode um processo `refresh` por fonte independente; os arquivos caem na mesma pasta
-  `corpus/`, e `manifest` depois os reúne. Não divida uma fonte `ghdocs-history` por tags: o mesmo texto de arquivo em várias
-  tags viraria vários documentos. O Python levou 55 minutos em quatro blocos e levaria cerca de duas horas em um processo.
+  `.. function:: dumps(…)` sob `.. module:: json`): sem um título por entrada, a página fica com poucas secções
+  longas, e o nome `json.dumps` não aparece em lado nenhum do texto. O campo `python_domain` de `ghdocs-history` dá a
+  cada função, classe e método um título com o nome completo e coloca a assinatura abaixo dele como código. Sem ele,
+  uma consulta que nomeia uma função devolve a longa introdução da página, e não essa função. O mesmo campo lê o
+  cabeçalho de um PEP e os ficheiros de versão de `Misc/NEWS.d`.
+- **Um registo de versão presente em muitas tags posteriores** (o ficheiro `Misc/NEWS.d/3.7.0.rst` também está nas
+  tags 3.8–3.15): o campo `path_version` tira a versão do nome do ficheiro. Sem ele, o registo da 3.7.0 contaria como
+  documento da 3.15.
+- **Descarregar mais depressa em blocos:** execute um processo `refresh` por fonte independente; os ficheiros caem na
+  mesma pasta `corpus/`, e `manifest` reúne-os depois. Não divida uma fonte `ghdocs-history` por tags: o mesmo texto
+  de ficheiro em várias tags passaria a ser vários documentos. O Python levou 55 minutos em quatro blocos e levaria
+  cerca de duas horas num só processo.
 - **Um site Sphinx que publica cada versão numa pasta própria** (docs.nvidia.com: `…/container-toolkit/1.20.1/`,
-  `…/1.6.0/`): a lista de versões (`versions1.json`) cita só as mais novas — teste as pastas pelos números das tags do
-  repositório (`index.html` responde 200 ou 404). Leitor `sphinx-html`: uma fonte com `{version}` na `url` e a lista
-  `versions`; as páginas de uma versão são uma varredura dos links `.html` a partir da página inicial dentro da pasta
-  dela, porque os conjuntos de páginas mudam com os anos. Ele tira as âncoras dos títulos (`#`, ou um ícone de fonte
-  U+F0C1 no tema antigo), pega a linguagem do código da classe do invólucro (`highlight-console`), rotula as abas (o
-  sphinx-tabs guarda os nomes em `<button>`, que a análise do HTML descarta), mantém cada linha de tabela numa linha e
-  corta o `toctree`. O texto idêntico de uma página em várias versões vira um documento com todas elas.
-- **Uma fonte `sphinx-html` de muitas versões baixada em blocos** (scikit-learn.org: vinte pastas 0.15–1.9, cerca de 18
-  mil páginas): dividi-la de vez em várias fontes faria de uma página inalterada em vinte versões vinte documentos. Em vez
-  disso, declare fontes temporárias, cada uma com parte das `versions`, e rode um `list <id>` em segundo plano por bloco (o
-  leitor lê cada página já na listagem, então `list` enche o armazém bruto e não escreve nada no corpus); depois volte à
-  fonte única e rode `build <id>` sem rede. Vinte versões levaram 70 minutos em quatro blocos. Uma página sem `<h1>`
-  interrompe a listagem; no scikit-learn são stubs de redirecionamento (`documentation.html` → `index.html`) e o sumário
-  do guia no tema antigo (`user_guide.html` 0.16), e `skip_untitled: true` não faz delas documentos, enquanto os links
-  delas continuam na varredura. Pastas de aplicativos, como o JupyterLite `lite/`, saem por `exclude`. Blocos servem
-  para um site sem limite de requisições (o scikit-learn.org no GitHub Pages aguentou quatro). O Read the Docs conta as
-  requisições numa janela de tempo: três processos com pausa de um segundo rodaram 11 minutos sem recusa, seis receberam
-  «429» em poucos minutos, e depois disso até dois recebiam; um processo com pausa de um segundo seguiu então uma hora sem
-  recusa (optuna). No Read the Docs use um processo só e confira que a página inicial de uma versão responde 200 antes de
-  declará-la: uma versão listada como ativa pode não ter build (Optuna v3.1.1 e v3.0.6 respondem 404). O `htmlzip` que o
-  Read the Docs oferece é o build `singlehtml`, uma página para a versão inteira, e não substitui a varredura.
-- **Uma referência de API numpydoc no tema novo do Sphinx** (statsmodels.org 0.10–0.15): o tipo de um parâmetro fica num
-  `<span class="classifier">` próprio logo após o nome, sem separador, então a extração do texto cola os dois numa palavra
-  («seasonal_orderiterable») e a busca pelo nome do parâmetro não acha a página. O campo `param_types: true` do
-  `sphinx-html` põe « : » entre eles, como faz o tema antigo. Quando um site lento limita a velocidade pelo tempo de
-  resposta e não pela pausa, um bloco por versão é mais rápido que poucos blocos grandes: nove versões do statsmodels.org
-  levaram cerca de duas horas em nove blocos, e quatro blocos iam levar cerca de dez.
-- **Um livro PDF sem marcadores cujo sumário nomeia os capítulos** (LumiTraders, ICT 2022 Mentorship, 407 páginas): o
-  `pdf-outline` corta esse livro em fatias de `chunk_pages` páginas com o título «pp. N–M», que nada diz do conteúdo. O campo
-  `page_titles`, um objeto «página do PDF (a partir de 1) → título do capítulo», inicia um documento em cada página nomeada que
-  vai até a próxima nomeada; as páginas antes do primeiro nome não entram. Os números vêm do sumário do livro com o
-  deslocamento das páginas iniciais (ali: página do PDF = página do livro + 3), e alguns capítulos são conferidos pelas
-  primeiras linhas.
-- **Um changelog que lista as mudanças de uma versão sob os seus release candidates** (NVIDIA: «## v1.19.0» diz só
-  «Promote v1.19.0-rc.7 to v1.19.0»; as mudanças ficam sob «## v1.19.0-rc.1» … «-rc.7»): `skip` para `-rc` deixaria
-  uma linha por versão, e documentos rotulados «1.19.0-rc.3» não são achados pelo filtro «1.19.0». O leitor
-  `changelog-prerelease` faz um documento por versão estável com os candidatos como seções; leia o arquivo uma vez, da
-  tag mais nova.
+  `…/1.6.0/`): a lista de versões (`versions1.json`) cita só as mais recentes — teste as pastas pelos números das tags
+  do repositório (`index.html` responde 200 ou 404). Leitor `sphinx-html`: uma fonte com `{version}` na `url` e a
+  lista `versions`; as páginas de uma versão são um varrimento das ligações `.html` a partir da página inicial dentro
+  da sua pasta, porque os conjuntos de páginas mudam com os anos. O leitor tira as âncoras dos títulos (`#`, ou um
+  ícone de tipo de letra U+F0C1 no tema antigo), vai buscar a linguagem do código à classe do invólucro
+  (`highlight-console`), rotula os separadores (o sphinx-tabs guarda os nomes em `<button>`, que a análise do HTML
+  descarta), mantém cada linha de tabela numa linha e corta o `toctree`. O texto idêntico de uma página em várias
+  versões passa a ser um documento com todas elas.
+- **Uma fonte `sphinx-html` de muitas versões descarregada em blocos** (scikit-learn.org: vinte pastas 0.15–1.9, cerca
+  de 18 mil páginas): dividi-la de vez em várias fontes faria de uma página inalterada em vinte versões vinte
+  documentos. Em vez disso, declare fontes temporárias, cada uma com parte das `versions`, e execute um `list <id>` em
+  segundo plano por bloco (o leitor lê cada página já na listagem, por isso `list` enche o armazém em bruto e não
+  escreve nada no corpus); depois volte à fonte única e execute `build <id>` sem rede. Vinte versões levaram 70
+  minutos em quatro blocos. Uma página sem `<h1>` interrompe a listagem; no scikit-learn são stubs de redirecionamento
+  (`documentation.html` → `index.html`) e o índice do guia no tema antigo (`user_guide.html` 0.16), e
+  `skip_untitled: true` não faz delas documentos, enquanto as suas ligações continuam no varrimento. As pastas de
+  aplicações, como o JupyterLite `lite/`, saem por `exclude`. Os blocos servem para um site sem limite de pedidos (o
+  scikit-learn.org no GitHub Pages aguentou quatro). O Read the Docs conta os pedidos numa janela de tempo: três
+  processos com pausa de um segundo correram 11 minutos sem recusa, seis receberam «429» em poucos minutos, e depois
+  disso até dois recebiam; um processo com pausa de um segundo continuou então uma hora sem recusa (optuna). No Read
+  the Docs use um só processo e verifique que a página inicial de uma versão responde 200 antes de a declarar: uma
+  versão listada como ativa pode não ter build (Optuna v3.1.1 e v3.0.6 respondem 404). O `htmlzip` que o Read the Docs
+  oferece é a build `singlehtml`, uma página para a versão inteira, e não substitui o varrimento.
+- **Uma referência de API numpydoc no tema novo do Sphinx** (statsmodels.org 0.10–0.15): o tipo de um parâmetro fica
+  num `<span class="classifier">` próprio logo a seguir ao nome, sem separador, pelo que a extração do texto cola os
+  dois numa palavra («seasonal_orderiterable») e a pesquisa pelo nome do parâmetro não encontra a página. O campo
+  `param_types: true` do `sphinx-html` põe « : » entre eles, como faz o tema antigo. Quando um site lento limita a
+  velocidade pelo tempo de resposta e não pela pausa, um bloco por versão é mais rápido do que poucos blocos grandes:
+  nove versões do statsmodels.org levaram cerca de duas horas em nove blocos, e quatro blocos iam levar cerca de dez.
+- **Um livro PDF sem marcadores cujo índice nomeia os capítulos** (LumiTraders, ICT 2022 Mentorship, 407 páginas): o
+  `pdf-outline` corta esse livro em fatias de `chunk_pages` páginas com o título «pp. N–M», que nada diz do conteúdo.
+  O campo `page_titles`, um objeto «página do PDF (a partir de 1) → título do capítulo», inicia um documento em cada
+  página nomeada que vai até à próxima nomeada; as páginas antes do primeiro nome não entram. Os números vêm do índice
+  do livro com o deslocamento das páginas iniciais (ali: página do PDF = página do livro + 3), e alguns capítulos são
+  verificados pelas primeiras linhas.
+- **Um registo de alterações que lista as alterações de uma versão sob os seus release candidates** (NVIDIA: «##
+  v1.19.0» diz só «Promote v1.19.0-rc.7 to v1.19.0»; as alterações ficam sob «## v1.19.0-rc.1» … «-rc.7»): `skip` para
+  `-rc` deixaria uma linha por versão, e os documentos rotulados «1.19.0-rc.3» não são encontrados pelo filtro
+  «1.19.0». O leitor `changelog-prerelease` faz um documento por versão estável com os candidatos como secções; leia o
+  ficheiro uma vez, da tag mais recente.
 - **Um repositório APT que guarda todas as versões** (nvidia.github.io/libnvidia-container: 28 versões por pacote, da
-  mais antiga para a mais nova): o `apt-packages` tira o título da primeira entrada e chamaria a versão mais antiga de
-  aquela que o `apt-get install` instala. Leitor `apt-packages-versions`: a mais nova pelo número, uma seção
-  «Versions» com as dependências de cada uma, rótulos sem a revisão Debian (`1.20.1-1` → `1.20.1`) e o filtro
+  mais antiga para a mais recente): o `apt-packages` tira o título da primeira entrada e indicaria a versão mais
+  antiga como aquela que o `apt-get install` instala. Leitor `apt-packages-versions`: a mais recente pelo número, uma
+  secção «Versions» com as dependências de cada uma, rótulos sem a revisão Debian (`1.20.1-1` → `1.20.1`) e o filtro
   `packages`.
-- **Um arquivo — uma fonte.** O código dos comandos de todas as tags e o código completo da tag mais nova se
-  sobrepõem nessa tag: exclua da fonte da tag mais nova o que a fonte de todas as tags já pega
-  (`^cmd/.+(?<!_test)\.go$`), senão o mesmo arquivo vira dois documentos com duas chaves e ocupa dois lugares no
-  resultado. Do mesmo modo, um módulo Go sem pacote na raiz no pkg.go.dev: a raiz do `pkgsite` é um pacote de verdade
-  (`pkg/nvcdi`), os outros pacotes públicos vão em `pages`.
-- **Conte os trechos por fonte antes de `vectors`.** Uma referência de API que expande todos os tipos aninhados em
-  cada página de endpoint (platform.claude.com: `messages/create` tem 140 KB, e as edições Python e TypeScript a
-  repetem com a própria sintaxe) deu dois terços de 92 mil trechos; a uns cinco trechos por segundo, são cinco horas
-  de vetores. O cache `index/passages.json` existe antes do primeiro ponto: agrupe-o por fonte, diga ao usuário as
-  horas, combine o escopo e só então comece. Páginas ausentes de `llms.txt` e de `sitemap.xml`, mas listadas numa
-  página de índice em markdown (itens aninhados, links a partir da raiz do site), vêm pelo leitor `md-index`.
+- **Um ficheiro — uma fonte.** O código dos comandos de todas as tags e o código completo da tag mais recente
+  sobrepõem-se nessa tag: exclua da fonte da tag mais recente o que a fonte de todas as tags já apanha
+  (`^cmd/.+(?<!_test)\.go$`), senão o mesmo ficheiro passa a ser dois documentos com duas chaves e ocupa dois lugares
+  no resultado. Do mesmo modo, um módulo Go sem pacote na raiz no pkg.go.dev: a raiz do `pkgsite` é um pacote a sério
+  (`pkg/nvcdi`), os outros pacotes públicos vão para `pages`.
+- **Conte os excertos por fonte antes de `vectors`.** Uma referência de API que expande todos os tipos aninhados em
+  cada página de endpoint (platform.claude.com: `messages/create` tem 140 KB, e as edições Python e TypeScript
+  repetem-na com a sua própria sintaxe) deu dois terços de 92 mil excertos; a uns cinco excertos por segundo, são
+  cinco horas de vetores. A cache `index/passages.json` existe antes do primeiro ponto: agrupe-a por fonte, diga ao
+  utilizador as horas, combine o âmbito e só então comece. As páginas ausentes de `llms.txt` e de `sitemap.xml`, mas
+  listadas numa página de índice em markdown (itens aninhados, ligações a partir da raiz do site), vêm pelo leitor
+  `md-index`.
 - **Notebooks Jupyter** (claude-cookbooks): leitor `ghdocs-history-ipynb` — células markdown como estão, código em
   blocos da linguagem do notebook, da saída só o texto, cortado em `output_chars`; imagens e HTML da saída são
-  descartados (22 MB de notebooks deram 2,6 MB de texto). `extensions` precisa incluir `.ipynb`.
+  descartados (22 MB de notebooks deram 2,6 MB de texto). `extensions` tem de incluir `.ipynb`.
 - **Um repositório que mudou o formato das tags** (TypeScript SDK `v0.12.3` → `sdk-v0.12.4`, C# SDK `v11.0.0` →
   `Anthropic-v12.0.0`): agrupe as tags pela parte antes do número antes de declarar, senão as primeiras versões ficam
-  de fora. Num monorepositório o prefixo `v` sozinho em `ghreleases-stable` também pega `vertex-sdk-v…`: use `v0.` com
-  `version_prefix` `typescript-0.`.
-- **Duas armadilhas dos leitores de repositório.** `exclude: ["/"]` descarta todo caminho com pasta, inclusive um
-  arquivo de subpasta nomeado em `files` (`packages/aws-sdk/README.md`) — exclua o padrão `^docs/`. `ghexamples` pega
-  só projetos com `package.json`; exemplos em arquivos soltos vão por `ghcode-history` ou `ghcode-history-ts` com
-  `include: ["^examples/…"]`.
-- **Um site que mostra o código na linguagem escolhida pelo leitor** (docs.stripe.com: o gêmeo markdown da página dá
-  uma linguagem por `?lang=`): um documento por página — o texto uma vez, sob cada seção o código das outras
+  de fora. Num monorrepositório, o prefixo `v` sozinho em `ghreleases-stable` também apanha `vertex-sdk-v…`: use `v0.`
+  com `version_prefix` `typescript-0.`.
+- **Duas armadilhas dos leitores de repositório.** `exclude: ["/"]` descarta todos os caminhos com pasta, incluindo um
+  ficheiro de subpasta nomeado em `files` (`packages/aws-sdk/README.md`) — exclua o `^docs/` predefinido. `ghexamples`
+  apanha só projetos com `package.json`; exemplos em ficheiros soltos vão por `ghcode-history` ou `ghcode-history-ts`
+  com `include: ["^examples/…"]`.
+- **Um site que mostra o código na linguagem escolhida pelo leitor** (docs.stripe.com: o gémeo markdown da página dá
+  uma linguagem por `?lang=`): um documento por página — o texto uma vez, sob cada secção o código das outras
   linguagens com um rótulo (leitor `stripe-md`). Um documento por linguagem repetiria o texto da página sete vezes no
-  índice e nos vetores. Mesmo assim o código fez do site 61% de 114 mil trechos, e essas páginas viram vetores a uns
-  cinco trechos por segundo contra nove de uma referência de API: estime as horas pela taxa de cada tipo de fonte, não
-  por uma média só.
-- **Uma página que é só uma lista de variantes** ("This article has multiple variants": Checkout ou Elements, iOS ou
-  Android): troque-a pelas variantes, cada uma um documento com o nome do seu rótulo (`variants: true`). O sitemap
-  pode listar uma página duas vezes, simples e com `.md`: normalize o endereço antes de tirar repetições. Uma página
-  que falha enquanto a lista é montada deve derrubar só o próprio documento — um 404 custou uma listagem inteira de
-  26 minutos.
-- **Milhares de tags, poucos arquivos conhecidos** (SDKs da Stripe: mais de seis mil tags estáveis contra uma cota de
-  cinco mil chamadas de API por hora; o GitHub trunca as árvores de stripe-ios e stripe-java): leia os arquivos
-  direto de raw.githubusercontent.com, que não gasta cota de API — leitor `ghraw-history`. Onde um SDK tem centenas
-  de linhas menores, pegue a última tag de cada linha.
-- **As frases que o `smoke` procura nos prompts** (`description_phrases`) são comparadas literalmente, com quebras de
-  linha: ao requebrar `prompts/search.txt`, mantenha cada uma numa linha só ("point by point" partido por uma quebra
-  reprovou o `smoke`).
-- **Um site de documentação que o DocFX monta a partir de um repositório aberto** (learn.microsoft.com:
+  índice e nos vetores. Mesmo assim, o código fez do site 61 % de 114 mil excertos, e essas páginas são convertidas em
+  vetores a uns cinco excertos por segundo, contra nove de uma referência de API: estime as horas pela taxa de cada
+  tipo de fonte, não por uma só média.
+- **Uma página que é apenas uma lista de variantes** ("This article has multiple variants": Checkout ou Elements, iOS
+  ou Android): substitua-a pelas variantes, cada uma um documento com o nome do seu rótulo (`variants: true`). O
+  sitemap pode listar uma página duas vezes, simples e com `.md`: normalize o endereço antes de tirar as repetições.
+  Uma página que falha enquanto a lista é construída deve fazer falhar só o próprio documento — um 404 custou uma
+  listagem inteira de 26 minutos.
+- **Milhares de tags, poucos ficheiros conhecidos** (SDKs da Stripe: mais de seis mil tags estáveis contra uma quota
+  de cinco mil chamadas de API por hora; o GitHub trunca as árvores de stripe-ios e stripe-java): leia os ficheiros
+  diretamente de raw.githubusercontent.com, que não gasta quota de API — leitor `ghraw-history`. Onde um SDK tem
+  centenas de linhas minor, use a última tag de cada linha.
+- **As frases que o `smoke` procura nos prompts** (`description_phrases`) são comparadas literalmente, com as quebras
+  de linha: ao refazer as quebras de linha de `prompts/search.txt`, mantenha cada uma numa só linha ("point by point"
+  partido por uma quebra fez falhar o `smoke`).
+- **Um site de documentação que o DocFX constrói a partir de um repositório aberto** (learn.microsoft.com:
   AspNetCore.Docs, AspNetDocs): leia a fonte, não o site. O site desenha a página com JavaScript e mostra só as
-  edições mais novas, enquanto o repositório guarda cada edição atrás de monikers (`monikerRange`,
-  `:::moniker range`), com inclusões e trechos de código, parte deles de repositórios vizinhos
-  (`~/../AspNetCore.Docs.Samples`) — leitor `docfx`. Edições que a fonte já não tem vêm do último commit em que seus monikers ainda existiam (ASP.NET Core
-  1.0–2.2 e 3.0). Tire os comentários HTML antes de expandir as inclusões: uma inclusão que cita a si mesma num
-  comentário entrou em laço.
+  edições mais recentes, enquanto o repositório guarda cada edição atrás de monikers (`monikerRange`,
+  `:::moniker range`), com inclusões e excertos de código, parte deles de repositórios vizinhos
+  (`~/../AspNetCore.Docs.Samples`) — leitor `docfx`. As edições que a fonte já não tem vêm do último commit em que os
+  seus monikers ainda existiam (ASP.NET Core 1.0–2.2 e 3.0). Tire os comentários HTML antes de expandir as inclusões:
+  uma inclusão que se cita a si própria num comentário entrou em ciclo.
 - **Uma referência de API tirada dos próprios pacotes** (.NET): um pacote NuGet traz, ao lado do assembly, a
-  documentação XML — o texto de que learn.microsoft.com/dotnet/api é gerado — e o pacote de cada versão descreve
-  exatamente essa versão: leitor `nuget-xmldoc`, `ref/` antes de `lib/`. Conte os tipos primeiro: namespaces internos
-  e classes de recursos (`.Internal`, `CoreStrings`) deram uns dez mil trechos sem conteúdo (`exclude_types`); um
-  pacote sem XML não dá nada e sai do `sources.json`.
+  documentação XML — o texto a partir do qual learn.microsoft.com/dotnet/api é gerado — e o pacote de cada versão
+  descreve exatamente essa versão: leitor `nuget-xmldoc`, `ref/` antes de `lib/`. Conte primeiro os tipos: namespaces
+  internos e classes de recursos (`.Internal`, `CoreStrings`) deram uns dez mil excertos sem conteúdo
+  (`exclude_types`); um pacote sem XML não dá nada e sai do `sources.json`.
 - **Produtos com numeração própria** (ASP.NET clássico: MVC 5.2, Web API 5.3, SignalR 2.4, Katana 4.2 numa instância
   com o ASP.NET Core 10.0): a versão leva o produto como prefixo (`mvc-5.2`; `version_prefixes` no `nuget-package`), e
-  pacotes com números próprios (OData, SystemWebAdapters) ficam fora das fontes por linha, senão o OData 8.x cai no
-  ASP.NET Core 8.0. Um arquivo do repositório sem front matter tira o título do primeiro cabeçalho
-  (`title_from: "heading"` no `ghdocs`); código alheio embutido (googletest em `src/`) é cortado com `exclude`.
-  Guias de versões antigas em pastas `older-versions*` ao lado das novas recebem suas linhas pelo caminho
-  (`path_versions` no `docfx`): senão o guia do SignalR 1.x sai acima do seu gêmeo 2.x, e uma busca com versão não
-  acha nenhum.
+  os pacotes com números próprios (OData, SystemWebAdapters) ficam fora das fontes por linha, senão o OData 8.x cai no
+  ASP.NET Core 8.0. Um ficheiro do repositório sem front matter tira o título do primeiro cabeçalho
+  (`title_from: "heading"` no `ghdocs`); o código alheio incorporado (googletest em `src/`) é cortado com `exclude`.
+  Os guias de versões antigas em pastas `older-versions*` ao lado das novas recebem as suas linhas pelo caminho
+  (`path_versions` no `docfx`): senão o guia do SignalR 1.x sai acima do seu gémeo 2.x, e uma pesquisa com versão não
+  encontra nenhum.
 - **Monikers DocFX sem número de versão** (learn.microsoft.com/sql: `sql-server-ver16`, `sql-server-linux-ver15`,
-  `azuresqldb-current`, `fabric`): a ordem das versões de um produto não se lê do nome, então o campo `monikers` do
-  leitor `docfx` a dá em listas, uma por produto, como `learn.microsoft.com/api/familyTrees/bymoniker/<moniker>` as
-  mostra; `moniker` pode ser uma lista (a edição "SQL Server 2022" é o que o site mostra tanto para
-  `sql-server-ver16` quanto para `sql-server-linux-ver16`). Os monikers de uma página são o seu próprio
-  `monikerRange`, senão o último glob que casa em `build.fileMetadata.monikerRange` do `docfx.json`, senão o
-  `moniker_range` do grupo, menos `exclude_monikers`; o cabeçalho da página vence o glob da pasta. Confira a regra
-  com o site antes de baixar: toda página traz `<meta name="monikers">` (64 páginas aleatórias, 64 acertos).
+  `azuresqldb-current`, `fabric`): a ordem das versões de um produto não se lê no nome, por isso o campo `monikers` do
+  leitor `docfx` dá-a em listas, uma por produto, tal como `learn.microsoft.com/api/familyTrees/bymoniker/<moniker>`
+  as mostra; `moniker` pode ser uma lista (a edição "SQL Server 2022" é o que o site mostra tanto para
+  `sql-server-ver16` como para `sql-server-linux-ver16`). Os monikers de uma página são o seu próprio `monikerRange`,
+  senão o último glob que lhe corresponde em `build.fileMetadata.monikerRange` do `docfx.json`, senão o
+  `moniker_range` do grupo, menos `exclude_monikers`; o cabeçalho da página prevalece sobre o glob da pasta. Verifique
+  a regra com o site antes de descarregar: todas as páginas trazem `<meta name="monikers">` (64 páginas aleatórias, 64
+  acertos).
 - **Uma versão que o site já retirou** (SQL Server 2016 após o fim do suporte): num clone parcial
-  (`--filter=blob:none --shallow-since=…`) conte os arquivos cujas expressões de moniker a nomeiam nos commits de
-  primeiro pai do branch de publicação; a contagem fica estável e cai com um PR «Retire … monikers». A edição vem do
-  último commit antes desse PR, com `link: "github"`.
-- **Edições das mesmas páginas por produto** (Azure SQL Database, Managed Instance, Synapse, Fabric): meça antes.
-  Cada edição tinha milhares de documentos, mas só uma centena de páginas difere no texto; seções idênticas de uma
-  entrada de `families` se fundem, e 85 mil documentos de dez edições deram cerca de 120 mil trechos distintos.
-  Conte os trechos distintos com um script em fluxo antes de `vectors` — o número de documentos diz pouco das horas.
-- **Um repositório DocFX enorme a partir de um clone**: `tools/seed_git_store.py` grava os blobs de texto do commit,
-  a árvore no formato da API e os arquivos dos repositórios dependentes que as páginas citam como `~/../<pasta>/…`
-  (clones parciais rasos buscados pelo SHA, `git fetch --depth=1 --filter=blob:none origin <sha>`); depois o `build`
-  escreve 86 mil documentos em minutos. Fixe os repositórios dependentes (`repos`) em commits; os privados
-  (`reusable-content`) ficam de fora, e seus includes caem.
+  (`--filter=blob:none --shallow-since=…`) conte os ficheiros cujas expressões de moniker a nomeiam nos commits de
+  primeiro pai do ramo de publicação; a contagem mantém-se estável e cai com um PR «Retire … monikers». A edição vem
+  do último commit antes desse PR, com `link: "github"`.
+- **Edições das mesmas páginas por produto** (Azure SQL Database, Managed Instance, Synapse, Fabric): meça antes. Cada
+  edição tinha milhares de documentos, mas só uma centena de páginas difere no texto; as secções idênticas de uma
+  entrada de `families` fundem-se, e 85 mil documentos de dez edições deram cerca de 120 mil excertos distintos. Conte
+  os excertos distintos com um script em fluxo antes de `vectors` — o número de documentos diz pouco sobre as horas.
+- **Um repositório DocFX enorme a partir de um clone**: `tools/seed_git_store.py` grava os blobs de texto do commit, a
+  árvore no formato da API e os ficheiros dos repositórios dependentes que as páginas citam como `~/../<pasta>/…`
+  (clones parciais superficiais obtidos pelo SHA, `git fetch --depth=1 --filter=blob:none origin <sha>`); depois o
+  `build` escreve 86 mil documentos em minutos. Fixe os repositórios dependentes (`repos`) em commits; os privados
+  (`reusable-content`) ficam de fora, e os seus includes caem.
 - **Um repositório cuja árvore completa o GitHub trunca** (SupportArticles-docs): a árvore de uma pasta,
-  `git/trees/<commit>:support/sql?recursive=1`; o `docfx` completa os caminhos de volta à raiz.
-- **Páginas YAML**: pegue `YamlMime:FAQ` (perguntas como seções; uma seção chamada «Ignored» não tem título no
-  site), deixe Landing, Hub, sumários e listas de variantes — são só links (`yaml_pages: true`).
-- **Pré-lançamentos com tag comum** (o mssql-jdbc publica previews como `v13.5.1`, marcados só no GitHub): campo
-  `stable: true` do `ghreleases`. Num changelog, deixe o grupo de versão do `changelog-regex` capturar a palavra
-  «Preview» e o `skip` descartá-la, ou a entrada de preview gruda na entrada estável acima.
+  `git/trees/<commit>:support/sql?recursive=1`; o `docfx` completa os caminhos de volta até à raiz.
+- **Páginas YAML**: recolha `YamlMime:FAQ` (perguntas como secções; uma secção chamada «Ignored» não tem título no
+  site), deixe Landing, Hub, índices e listas de variantes — são só ligações (`yaml_pages: true`).
+- **Pré-lançamentos com tag comum** (o mssql-jdbc publica previews como `v13.5.1`, marcadas só no GitHub): campo
+  `stable: true` do `ghreleases`. Num registo de alterações, deixe o grupo de versão do `changelog-regex` capturar a
+  palavra «Preview» e o `skip` descartá-la, ou a entrada de preview cola-se à entrada estável acima.
 - **Variantes de build dentro de uma versão Maven** (`13.6.1.jre8`, `13.6.1.jre11`): campo `variant` do
-  `pkg-registry`, senão toda versão conta como pré-lançamento.
-- **Tags de imagem de contêiner** (`mcr.microsoft.com/v2/<imagem>/tags/list`): leitor `registry-tags` — um documento
+  `pkg-registry`, senão todas as versões contam como pré-lançamento.
+- **Tags de imagem de contentor** (`mcr.microsoft.com/v2/<imagem>/tags/list`): leitor `registry-tags` — um documento
   por linha (o ano do SQL Server) com CU, GDR e variantes de SO ordenados por número, não alfabeticamente (`CU10`
   antes de `CU2`).
-- **Vetores: a ordem do lote decide as horas.** O modelo completa cada lote de 32 trechos até o mais longo; no
-  sql-docs quase todo grupo de 32 trechos seguidos tinha um de 300–512 tokens, e com o mesmo comprimento médio do
-  aspnetcore (155 tokens contra 139) os vetores iam a 4,7 trechos por segundo em vez de 13. O `server/setup` agora os
-  calcula do mais curto ao mais longo (×2,3 na CPU, os mesmos vetores bit a bit). Com placa NVIDIA, `fastembed-gpu` e
-  `onnxruntime-gpu[cuda,cudnn]` no venv da própria instância ligam o CUDA no `common/embed.py` (~500–800 trechos por
-  segundo numa RTX 2070 no WSL, cosseno com os vetores de CPU ≥ 0,99999); venvs com o `onnxruntime` comum nunca entram
-  nesse ramo.
-- **Uma varredura de milhares de páginas** (`learn-archive`): uma página que redireciona para fora da lista branca
-  deve falhar sozinha, não derrubar a listagem inteira (o arquivo 2014 caiu depois de mil páginas). O campo `workers`
-  busca uma onda de N endereços da fila de uma vez e os processa em ordem, então a listagem é idêntica byte a byte;
-  `trust_store` (um dia), após um reinício, reaproveita as respostas que já estão no armazenamento bruto sem
-  requisição — retire-o depois, ou as atualizações nunca mais verão o site.
-- **Um docset DocFX sem monikers** (learn.microsoft.com/ef: dotnet/EntityFramework.Docs): o site mostra uma só
-  edição, então as versões são instantâneos do repositório — o último commit de `main` uma semana depois de `x.y.0`
-  chegar ao NuGet (nessa semana a documentação é concluída para o lançamento), com links para os arquivos do commit no
-  GitHub. Um site que antes do DocFX vivia em outro formato (Sphinx até 31.10.2016) tira a primeira edição do primeiro
-  commit no formato novo. As páginas de prévia do próximo major são excluídas de todos os instantâneos: o instantâneo
-  da semana do último lançamento já pode trazê-las.
-- **Código C# de muitas linhas**: `outline: ["csharp"]` no `ghcode-history` — um membro com seu `///` e atributos é
-  uma seção, então um método inalterado de linhas vizinhas é um só trecho. Conte depois da divisão: o código e os
-  testes do efcore em catorze linhas são 224 mil trechos (dois terços da instância) e o servidor ocupa 5,6 GB; na GPU
-  os vetores levaram 11 minutos.
-- **Versões NuGet com metadados de build** (`9.0.15+MySQL9.7.0`): um pacote assim nem existe no registro semver1
-  (404) — campo `registration: "gz-semver2"` do `nuget-package`.
-- **Provedores de uma lista oficial** vêm de todas as revisões da página da lista (o histórico do arquivo num clone
-  nu), e antes de declarar `nuget-xmldoc` confira se o pacote de cada linha traz XML: dos 62 pacotes de provedores, 18
-  traziam, e só eles ganharam referência de API.
+- **Vetores: a ordem do lote decide as horas.** O modelo completa cada lote de 32 excertos até ao mais longo; no
+  sql-docs quase todos os grupos de 32 excertos seguidos tinham um de 300–512 tokens, e com o mesmo comprimento médio
+  do aspnetcore (155 tokens contra 139) os vetores iam a 4,7 excertos por segundo em vez de 13. O `server/setup`
+  calcula-os agora do mais curto para o mais longo (×2,3 no processador, os mesmos vetores bit a bit). Com uma placa
+  NVIDIA, `fastembed-gpu` e `onnxruntime-gpu[cuda,cudnn]` no venv da própria instância ligam o CUDA no
+  `common/embed.py` (~500–800 excertos por segundo numa RTX 2070 no WSL, cosseno com os vetores do processador ≥
+  0,99999); os venvs com o `onnxruntime` comum nunca entram nesse ramo.
+- **Um varrimento de milhares de páginas** (`learn-archive`): uma página que redireciona para fora da lista branca
+  deve falhar sozinha, não deitar abaixo a listagem inteira (o arquivo 2014 caiu depois de mil páginas). O campo
+  `workers` vai buscar de uma vez uma onda de N endereços da fila e processa-os por ordem, pelo que a listagem é
+  idêntica byte a byte; `trust_store` (um dia), após um reinício, reaproveita as respostas que já estão no armazém em
+  bruto sem pedido — retire-o depois, ou as atualizações nunca mais verão o site.
+- **Um docset DocFX sem monikers** (learn.microsoft.com/ef: dotnet/EntityFramework.Docs): o site mostra uma só edição,
+  por isso as versões são instantâneos do repositório — o último commit de `main` uma semana depois de `x.y.0` chegar
+  ao NuGet (nessa semana a documentação é concluída para o lançamento), com ligações para os ficheiros do commit no
+  GitHub. Um site que antes do DocFX vivia noutro formato (Sphinx até 31.10.2016) tira a primeira edição do primeiro
+  commit no formato novo. As páginas de pré-visualização da próxima major ficam de fora de todos os instantâneos: o
+  instantâneo da semana do último lançamento já as pode trazer.
+- **Código C# de muitas linhas**: `outline: ["csharp"]` no `ghcode-history` — um membro com o seu `///` e os seus
+  atributos é uma secção, por isso um método inalterado de linhas vizinhas é um só excerto. Conte depois da divisão: o
+  código e os testes do efcore em catorze linhas são 224 mil excertos (dois terços da instância) e o servidor ocupa
+  5,6 GB; na placa gráfica os vetores demoraram 11 minutos.
+- **Versões NuGet com metadados de build** (`9.0.15+MySQL9.7.0`): um pacote assim nem existe no registo semver1 (404)
+  — campo `registration: "gz-semver2"` do `nuget-package`.
+- **Os fornecedores de uma lista oficial** vêm de todas as revisões da página da lista (o histórico do ficheiro num
+  clone nu), e antes de declarar `nuget-xmldoc` verifique se o pacote de cada linha traz XML: dos 62 pacotes de
+  fornecedores, 18 traziam, e só esses receberam referência de API.
 - **Tags de release com nome de produto ou «V» maiúsculo** (`Google.Cloud.EntityFrameworkCore.Spanner-4.1.1`,
-  `EFCore-13.0.0.0`, `ef-v0.5.0`, `V4.1.0.0`) o `ghreleases` não interpreta — a versão sai vazia; use
+  `EFCore-13.0.0.0`, `ef-v0.5.0`, `V4.1.0.0`) o `ghreleases` não as interpreta — a versão sai vazia; use
   `ghreleases-stable` com `tag_prefix`.
-- **O `ghdocs` tira a primeira pasta do caminho**: o `Sample/README.md` de um exemplo e o `README.md` da raiz ganham o
-  mesmo nome «readme», e um documento sobrescreve o outro — essas pastas vão em fontes separadas.
+- **O `ghdocs` tira a primeira pasta do caminho**: o `Sample/README.md` de um exemplo e o `README.md` da raiz ficam
+  com o mesmo nome «readme», e um documento escreve por cima do outro — essas pastas vão em fontes separadas.
 - **Um site MkDocs que insere os exemplos a partir dos testes** (dotnet.testcontainers.org:
   `--8<-- "tests/…/PostgreSqlContainerTest.cs:UsePostgreSqlContainer"`, pymdownx.snippets com
-  `dedent_subsections: true`): o exemplo são só as linhas entre `// # --8<-- [start:Nome]` e `[end:Nome]`, o caminho parte da raiz do repositório. Os
-  campos `snippet_sections: true` e `snippets: "."` do `site-history` pegam a seção nomeada sem o recuo comum e
-  removem as linhas-marcador; sem eles essa linha procura um arquivo «…cs:Nome» e o exemplo some calado. Declare a
-  pasta de testes em `assets` e, depois do download, procure com `grep` restos de `--8<--` no corpus. O campo `site`
-  (como no `ghdocs-history`) lista pelo nome as páginas da tag mais nova, e as páginas removidas citam o próprio
-  arquivo no GitHub.
-- **C# com recuo de dois espaços** (Testcontainers: namespace em bloco, tipo em 2, membros em 4; os testes em 4): a
-  regra «tipo mais quatro» do `outline: ["csharp"]` deixava uma classe builder de 28 mil caracteres como uma só seção.
-  `outline_indent: "auto"` tira o recuo dos membros da primeira linha do corpo do tipo. Depois da divisão, liste os
-  títulos da maior classe de cada repositório.
-- **Um id NuGet que trocou de dono** (`Testcontainers` 0.0.1–0.0.2.107, de 2018–2019, são de outro autor, «Package
-  Description», sem README nem XML; a biblioteca recebeu o id na 2.0.0): antes de declarar um pacote, veja no registro
+  `dedent_subsections: true`): o exemplo são só as linhas entre `// # --8<-- [start:Nome]` e `[end:Nome]`, o caminho
+  parte da raiz do repositório. Os campos `snippet_sections: true` e `snippets: "."` do `site-history` apanham a
+  secção nomeada sem a indentação comum e removem as linhas-marcador; sem eles essa linha procura um ficheiro
+  «…cs:Nome» e o exemplo desaparece em silêncio. Declare a pasta de testes em `assets` e, depois do descarregamento,
+  procure com `grep` restos de `--8<--` no corpus. O campo `site` (como no `ghdocs-history`) lista pelo nome as
+  páginas da tag mais recente, e as páginas removidas citam o próprio ficheiro no GitHub.
+- **C# com indentação de dois espaços** (Testcontainers: namespace em bloco, tipo a 2, membros a 4; os testes a 4): a
+  regra «tipo mais quatro» do `outline: ["csharp"]` deixava uma classe builder de 28 mil caracteres como uma só
+  secção. `outline_indent: "auto"` tira a indentação dos membros da primeira linha do corpo do tipo. Depois da
+  divisão, liste os títulos da maior classe de cada repositório.
+- **Um id NuGet que mudou de dono** (`Testcontainers` 0.0.1–0.0.2.107, de 2018–2019, são de outro autor, «Package
+  Description», sem README nem XML; a biblioteca recebeu o id na 2.0.0): antes de declarar um pacote, veja no registo
   `authors`, `projectUrl` e a descrição das versões mais antigas. O campo `since` do `nuget-package` («pacote → versão
-  mais antiga que entra») as corta; sem ele viram uma linha «0.0» do produto.
+  mais antiga que entra») corta-as; sem ele tornam-se uma linha «0.0» do produto.
 - **A referência de API de uma biblioteca que não está no learn.microsoft.com**: o `nuget-xmldoc` aponta cada tipo
   para learn.microsoft.com/dotnet/api, que só conhece os pacotes da Microsoft — `link: "nuget"` aponta para a página
   da versão do pacote no nuget.org de onde o tipo veio.
-- **Uma página renomeada mais de uma vez** (`examples/compose.md` → `examples/dind.md` → `dind/index.md`): o git vê
-  cada passo entre tags vizinhas (`git diff -M --stat <tag> <seguinte> -- docs`, `git log --diff-filter=R --summary`);
-  cada predecessor ganha a própria regra `slug_rewrite` para o nome mais novo. Uma página com o nome antigo e conteúdo
-  diferente (`api/compose.md` da 4.15, ComposeBuilder) fica à parte.
-- **Tamanho antes da montagem.** Uma linha do passaporte custa uns 600 bytes, um fragmento do cache comprimido 120–200,
-  e o GitHub recusa arquivos a partir de 100 MiB. Conte as páginas de cada snapshot e os tipos de cada pacote antes de
-  escrever leitores (dotnet: 274 mil documentos, passaporte de 156 MB, 562 mil fragmentos). Se não couber, o corpus, o
-  cache e o armazém do bruto ficam só locais (`corpus/` e `index/` no `.gitignore` da instância, como em `patterns`),
-  com um arquivo fora do WSL conferido arquivo por arquivo.
-- **Um repositório DocFX com docfx.json na raiz** (dotnet/docs): `~/` é a raiz do repositório — campo
-  `tilde_root: ""` do `docfx`; `:::code … id="Assignment":::` aponta para `// <SnippetAssignment>` —
-  `snippet_prefix: "Snippet"`. Antes da montagem completa leia o `.openpublishing.publish.config.json` de cada
-  snapshot: até 2020 os exemplos moravam no repositório dependente dotnet/samples, e o código desses snapshots some em
-  silêncio.
+- **Uma página que mudou de nome mais de uma vez** (`examples/compose.md` → `examples/dind.md` → `dind/index.md`): o
+  git vê cada passo entre tags vizinhas (`git diff -M --stat <tag> <seguinte> -- docs`,
+  `git log --diff-filter=R --summary`); cada predecessor recebe a sua própria regra `slug_rewrite` para o nome mais
+  recente. Uma página com o nome antigo e conteúdo diferente (`api/compose.md` da 4.15, ComposeBuilder) fica à parte.
+- **Tamanho antes da construção.** Uma linha do passaporte custa uns 600 bytes, um excerto da cache comprimida
+  120–200, e o GitHub recusa ficheiros a partir de 100 MiB. Conte as páginas de cada instantâneo e os tipos de cada
+  pacote antes de escrever leitores (dotnet: 274 mil documentos, passaporte de 156 MB, 562 mil excertos). Se não
+  couber, o corpus, a cache e o armazém em bruto ficam só locais (`corpus/` e `index/` no `.gitignore` da instância,
+  como em `patterns`), com um arquivo fora do WSL verificado ficheiro a ficheiro.
+- **Um repositório DocFX com docfx.json na raiz** (dotnet/docs): `~/` é a raiz do repositório — campo `tilde_root: ""`
+  do `docfx`; `:::code … id="Assignment":::` aponta para `// <SnippetAssignment>` — `snippet_prefix: "Snippet"`. Antes
+  da construção completa leia o `.openpublishing.publish.config.json` de cada instantâneo: até 2020 os exemplos viviam
+  no repositório dependente dotnet/samples, e o código desses instantâneos desaparece em silêncio.
 - **A referência de API do site em ECMA XML** (dotnet/dotnet-api-docs): leitor `ecma-xml`, um documento por tipo com o
-  mesmo nome de documento e os mesmos títulos de membros do `nuget-xmldoc`, então a referência do site e o XML dos
-  pacotes se dobram num registro de `families`. O `xml/FrameworksIndex` (dezenas de megabytes) é lido com expressões
+  mesmo nome de documento e os mesmos títulos de membros do `nuget-xmldoc`, por isso a referência do site e o XML dos
+  pacotes dobram-se num registo de `families`. O `xml/FrameworksIndex` (dezenas de megabytes) é lido com expressões
   sobre bytes, não como árvore; `skip_monikers` descarta tipos e membros só de preview; só entram exemplos em C#.
-- **Milhares de pacotes NuGet** (Microsoft.Extensions.*, 1.754 linhas de pacotes): baixe-os em paralelo direto no
-  armazém do bruto (`rawstore.put`), anotando quais trazem XML, declare só esses e rode `build` sem rede — 2,5 minutos
-  em vez de uma hora de pausas do `refresh`.
-- **Fatos de uma linha nos metadados de versões** (fase e fim do suporte) ficam só no documento da linha: repetidos em
-  cada um dos 285 documentos de versão, tomavam todos os resultados para «end of support».
-- **Duas numerações numa instância** (.NET 8.0 e C# 8): a linguagem leva `csharp-` (`csharp-7` para uma edição do
-  padrão, `csharp-12.0` para especificações de recursos). O `ghdocs` aceita `…/git/trees/TAG:PASTA` para repositórios
-  cuja árvore completa o GitHub trunca (dotnet/runtime, dotnet/roslyn) e codifica espaços e `#` nos nomes.
-- **Exemplos de código dos repositórios dependentes de um site DocFX** (dotnet/docs até 2020: o dotnet/samples ficava ao
-  lado como `samples/`): a partir do `.openpublishing.publish.config.json` de cada snapshot, aponte a pasta pelo campo
-  `repos` do `docfx` para o último commit desse repositório antes do dia do snapshot (se ele mesmo guardava tudo numa
-  subpasta, com sufixo: `dotnet/samples/<sha>/samples`) e semeie de um clone parcial só os arquivos que as páginas
-  citam. Caminhos com espaços pedem `quote_paths: true`: as chaves do armazém semeado são codificadas, e sem o campo
-  sumiam 870 exemplos de ADO.NET por snapshot.
-- **`slug_rewrite` a partir dos arquivos de redirecionamento de um site DocFX** (`.openpublishing.redirection.*.json` de
-  todos os snapshots e renomeações do git entre snapshots): siga a cadeia até uma página viva no ramo mais novo e
-  mantenha o par só quando as páginas nunca estão no mesmo snapshot e compartilham o título ou o fim do endereço —
-  cerca de um terço dos redirecionamentos leva a uma página geral da seção e é descartado. 1.880 regras ancoradas
-  somam dois minutos à montagem do cache de fragmentos.
+- **Milhares de pacotes NuGet** (Microsoft.Extensions.*, 1754 linhas de pacotes): descarregue-os em paralelo
+  diretamente para o armazém em bruto (`rawstore.put`), anotando quais trazem XML, declare só esses e execute `build`
+  sem rede — 2,5 minutos em vez de uma hora de pausas do `refresh`.
+- **Os factos de uma linha nos metadados de versões** (fase e fim do suporte) ficam só no documento da linha:
+  repetidos em cada um dos 285 documentos de versão, ocupavam todos os resultados para «end of support».
+- **Duas numerações numa instância** (.NET 8.0 e C# 8): a linguagem leva `csharp-` (`csharp-7` para uma edição da
+  norma, `csharp-12.0` para especificações de funcionalidades). O `ghdocs` aceita `…/git/trees/TAG:PASTA` para
+  repositórios cuja árvore completa o GitHub trunca (dotnet/runtime, dotnet/roslyn) e codifica espaços e `#` nos
+  nomes.
+- **Exemplos de código dos repositórios dependentes de um site DocFX** (dotnet/docs até 2020: o dotnet/samples ficava
+  ao lado como `samples/`): a partir do `.openpublishing.publish.config.json` de cada instantâneo, aponte a pasta pelo
+  campo `repos` do `docfx` para o último commit desse repositório antes do dia do instantâneo (se ele próprio guardava
+  tudo numa subpasta, com sufixo: `dotnet/samples/<sha>/samples`) e semeie a partir de um clone parcial só os
+  ficheiros que as páginas citam. Os caminhos com espaços exigem `quote_paths: true`: as chaves do armazém semeado são
+  codificadas, e sem o campo desapareciam 870 exemplos de ADO.NET por instantâneo.
+- **`slug_rewrite` a partir dos ficheiros de redirecionamento de um site DocFX** (`.openpublishing.redirection.*.json`
+  de todos os instantâneos e mudanças de nome do git entre instantâneos): siga a cadeia até uma página viva no ramo
+  mais recente e mantenha o par só quando as páginas nunca estão no mesmo instantâneo e partilham o título ou o fim do
+  endereço — cerca de um terço dos redirecionamentos leva a uma página geral da secção e é descartado. 1880 regras
+  ancoradas acrescentam dois minutos à construção da cache de excertos.
 - **Medir antes de mudar o leitor**: um processo com o índice carregado (`server.quality` com
-  `profile.MAX_PER_DOC`/`FUSION_DEPTH` trocados, ou um filtro em volta do `spec_mcp._dedup` para descartar um tipo de
-  seção) mede cada variante em minutos; só o que ganha vai para o leitor ou o `config.json`.
-- **Um site Docusaurus que mantinha cada versão na própria pasta e depois apagava as antigas** (playwright.dev:
+  `profile.MAX_PER_DOC`/`FUSION_DEPTH` substituídos, ou um filtro à volta do `spec_mcp._dedup` para descartar um tipo
+  de secção) mede cada variante em minutos; só o que ganha vai para o leitor ou para o `config.json`.
+- **Um site Docusaurus que mantinha cada versão na sua própria pasta e depois apagava as antigas** (playwright.dev:
   `dotnet/versioned_docs/version-1.12` … `version-1.23`, depois só `version-stable`): cada pasta vem do histórico do
-  repositório na última edição — o pai do commit que a apagou, ou o commit da sua última mudança quando esse pai já
-  foi tomado por outra versão — e `{version}` em `folders` faz cada commit dar só a pasta da sua versão, não todas as
-  versões ao lado. Um `slug_rewrite` de `version-1-X-` para `version-stable-` e uma família em `families` fundem as
-  edições de uma página. Na era `version-stable`, o retrato de uma linha é o seu último commit «roll to 1.X».
-- **O mesmo exemplo em abas para várias variantes** (NUnit / MSTest / xUnit, npm / yarn / pnpm):
-  `docusaurus_tabs: true` põe o rótulo da aba antes do conteúdo; sem o campo, o texto traz vários blocos de código
-  iguais sem dizer qual é qual.
+  repositório na última edição — o pai do commit que a apagou, ou o commit da sua última alteração quando esse pai já
+  foi ocupado por outra versão — e `{version}` em `folders` faz com que cada commit dê só a pasta da sua versão, não
+  todas as versões ao lado. Um `slug_rewrite` de `version-1-X-` para `version-stable-` e uma família em `families`
+  fundem as edições de uma página. Na era `version-stable`, o retrato de uma linha é o seu último commit «roll to
+  1.X».
+- **O mesmo exemplo em separadores para várias variantes** (NUnit / MSTest / xUnit, npm / yarn / pnpm):
+  `docusaurus_tabs: true` põe o rótulo do separador antes do conteúdo; sem o campo, o texto traz vários blocos de
+  código iguais sem dizer qual é qual.
 - **Documentação de repositórios .NET feita com Jekyll, kramdown e mdsnippets** (xunit.net, fluentassertions.com,
   nsubstitute.github.io, Shouldly): listas de atributos kramdown `{: .issue-link }`, âncoras de títulos `{ #id }`,
   tags Liquid `{% examplecode csharp %}` com o esqueleto oculto `{% requiredcode %}`, linhas «snippet source | anchor»
-  sob as inserções do mdsnippets — leitor `ghdocs-history-kramdown`. O campo `jekyll_data` expande inserções
+  sob as inserções do mdsnippets — leitor `ghdocs-history-kramdown`. O campo `jekyll_data` expande as inserções
   `{% include … examples=site.data.… %}` cujos dados ficam em YAML (as dicas do FluentAssertions — mais de cem pares
-  «antes — melhor»); um arquivo de dados que a tag ainda não tem o Jekyll não desenha, e a inserção some em vez de
-  derrubar a página. Antes de baixar, faça o censo da marcação das páginas da tag mais nova (`git grep -o` num clone
-  bare completo).
+  «antes — melhor»); um ficheiro de dados que a tag ainda não tem, o Jekyll não o desenha, e a inserção desaparece em
+  vez de deitar a página abaixo. Antes de descarregar, faça o censo da marcação das páginas da tag mais recente
+  (`git grep -o` num clone bare completo).
 - **Um site DocFX fora do learn.microsoft.com** (docs.nunit.org, bunit.dev): o mesmo leitor `docfx`; um site com tags
-  vira uma fonte por última tag de cada linha menor numa família, semeada de um clone (`seed_git_store.py`). Uma
-  página só com `uid` no cabeçalho tira o título do primeiro «# …» (`title_from: "heading"`), e as páginas de
-  redirecionamento (`redirect_url:` no cabeçalho) são excluídas de antemão — cada uma falha como «corpo curto».
-- **C# indentado com tabulação** (xUnit.net, bUnit): `outline_tabs: true` no `ghcode-history`, senão a classe fica uma
-  seção só. Confira a indentação em alguns arquivos de cada repositório: `git show <tag>:<arquivo> | sed 's/\t/→/g'`.
-- **Clone sem blobs serve só para árvores.** `git grep` e `git ls-tree -l` num clone `--filter=blob:none` buscam cada
-  blob numa requisição própria e travam por minutos: os tamanhos dos arquivos de uma tag vêm da árvore pela API
-  (`gh api repos/…/git/trees/<tag>?recursive=1`), o censo da marcação de um clone bare completo (dezenas de megabytes,
-  um minuto).
+  passa a ser uma fonte por última tag de cada linha minor numa família, semeada a partir de um clone
+  (`seed_git_store.py`). Uma página só com `uid` no cabeçalho tira o título do primeiro «# …»
+  (`title_from: "heading"`), e as páginas de redirecionamento (`redirect_url:` no cabeçalho) são deixadas de fora à
+  partida — cada uma falha como «corpo curto».
+- **C# indentado com tabulações** (xUnit.net, bUnit): `outline_tabs: true` no `ghcode-history`, senão a classe fica
+  uma só secção. Verifique a indentação em alguns ficheiros de cada repositório:
+  `git show <tag>:<ficheiro> | sed 's/\t/→/g'`.
+- **Um clone sem blobs só serve para árvores.** `git grep` e `git ls-tree -l` num clone `--filter=blob:none` vão
+  buscar cada blob num pedido próprio e ficam bloqueados durante minutos: os tamanhos dos ficheiros de uma tag vêm da
+  árvore pela API (`gh api repos/…/git/trees/<tag>?recursive=1`), o censo da marcação, de um clone bare completo
+  (dezenas de megabytes, um minuto).
 - **Um site sem tags numa instância com filtro de versão** (xunit.net, docs.nunit.org): as páginas levam as versões
-  dos produtos no dia da montagem, e o filtro de uma linha antiga (`nunit-3.13`) as esconde. O prompt manda buscar
-  duas vezes: com a versão (referência de API, pacotes, notas, código) e sem ela (os guias).
+  dos produtos no dia da construção, e o filtro de uma linha antiga (`nunit-3.13`) esconde-as. O prompt manda
+  pesquisar duas vezes: com a versão (referência de API, pacotes, notas, código) e sem ela (os guias).
 - **Uma entrada de versão ainda sob «Unreleased» na própria tag da versão** (a página de releases do FluentAssertions
   na 8.11.0): as versões que a página não cita vêm do `ghreleases` com um `skip` que nega a lista das ausentes
-  (`^(?!(8\.11\.0|…)$)`); o resto dos releases do GitHub repetiria a página.
-- **Um pacote que embute invólucros gerados de outra biblioteca** (bunit.web: 12 mil membros `Bunit.Web.AngleSharp`
-  sobre o DOM do AngleSharp) e polyfills e anotações compilados dentro (`System.*`, `Microsoft.CodeAnalysis.*`,
+  (`^(?!(8\.11\.0|…)$)`); o resto das releases do GitHub repetiria a página.
+- **Um pacote que incorpora invólucros gerados de outra biblioteca** (bunit.web: 12 mil membros `Bunit.Web.AngleSharp`
+  sobre o DOM do AngleSharp) e polyfills e anotações compilados dentro dele (`System.*`, `Microsoft.CodeAnalysis.*`,
   `JetBrains.Annotations` — 81 tipos em cada linha do Shouldly): conte os membros por namespace antes de declarar e
   corte-os com `exclude_types`.
-- **TypeScript com recuo de quatro espaços e sem «;»** (TypeORM: Prettier `semi: false`): o `ghcode-history-ts` pega
-  os membros da classe em dois espaços e distingue a assinatura de sobrecarga de um método pelo «;», então o
-  EntityManager inteiro ficava uma só seção, e cada sobrecarga (`export function Column(): PropertyDecorator`) viraria
-  uma seção própria. `indent: 4` e `join_same: true` dividem os membros em quatro espaços e fundem seções vizinhas com
-  o mesmo título. Depois da divisão, liste os títulos da maior classe.
-- **Um componente próprio do site Docusaurus em volta das abas** (`<DatabaseTabs>` com `<DatabaseTab
-  value="postgres">`, rótulos em `src/constants`): o `docusaurus_tabs` conhece só `<Tabs>`/`<TabItem>`, e os nomes dos
-  bancos somem. Um import MDX em várias linhas (`import {` … `} from "@site/…"`) deixava o fim como primeira linha do
-  texto, então o título da página virava seção e o nome do arquivo virava o título — olhe as primeiras linhas dos
-  documentos gravados. Páginas planas que começam com uma lista de links para as próprias âncoras (um sumário) davam a
-  cada documento uma introdução feita de nomes de seções; ela é retirada. Leitor `ghdocs-history-typeorm`
-  (`custom_tabs`, `drop_toc`).
-- **Código e testes pesam mais que a documentação** (TypeORM: 94 % de 55 mil trechos): uma consulta só de
-  identificadores (`@Column nullable default`, `leftJoinAndSelect`) traz entidades de teste e arquivos de código. O
+- **TypeScript com indentação de quatro espaços e sem «;»** (TypeORM: Prettier `semi: false`): o `ghcode-history-ts`
+  apanha os membros da classe a dois espaços e distingue a assinatura de sobrecarga de um método pelo «;», por isso o
+  EntityManager inteiro ficava uma só secção, e cada sobrecarga (`export function Column(): PropertyDecorator`)
+  passaria a ser uma secção própria. `indent: 4` e `join_same: true` dividem os membros a quatro espaços e fundem
+  secções vizinhas com o mesmo título. Depois da divisão, liste os títulos da maior classe.
+- **Um componente próprio do site Docusaurus à volta dos separadores** (`<DatabaseTabs>` com
+  `<DatabaseTab value="postgres">`, rótulos em `src/constants`): o `docusaurus_tabs` conhece só `<Tabs>`/`<TabItem>`,
+  e os nomes das bases de dados desaparecem. Um import MDX em várias linhas (`import {` … `} from "@site/…"`) deixava
+  o fim como primeira linha do texto, por isso o título da página passava a secção e o nome do ficheiro passava a
+  título — veja as primeiras linhas dos documentos gravados. As páginas planas que começam com uma lista de ligações
+  para as próprias âncoras (um índice) davam a cada documento uma introdução feita de nomes de secções; essa
+  introdução é retirada. Leitor `ghdocs-history-typeorm` (`custom_tabs`, `drop_toc`).
+- **Código e testes pesam mais do que a documentação** (TypeORM: 94 % de 55 mil excertos): uma consulta só de
+  identificadores (`@Column nullable default`, `leftJoinAndSelect`) traz entidades de teste e ficheiros de código. O
   prompt manda o modelo pôr as palavras do tema da página ao lado dos nomes («Column options», «joining relations») e
-  buscar código pelo nome da classe e do método: «como o modelo» subiu de 7 para 10 de 10, `max_per_doc` não mudou
+  pesquisar código pelo nome da classe e do método: «como o modelo» subiu de 7 para 10 em 10, `max_per_doc` não mudou
   nada.
-- **Um README de pacote que o build muda só na aparência** (o TypeORM troca ```` ```typescript ```` por
+- **Um README de pacote que a build muda só na aparência** (o TypeORM troca ```` ```typescript ```` por
   ```` ```javascript ````): o README vem do commit de publicação (`gitHead`) ou da tag pelo `npm-readme`, e o tarball
   (2–3 MB cada, 300 MB para 115 versões) só para versões sem nenhum dos dois; uma regra `slug_rewrite` dá às duas
   fontes uma só chave.
-- **Os testes das bibliotecas tomam os resultados de consultas por nomes de API** (dotnet-testing: os testes repetem
+- **Os testes das bibliotecas ocupam os resultados de consultas por nomes de API** (dotnet-testing: os testes repetem
   nomes de API nos nomes dos métodos e no código dezenas de vezes; em «xUnit1001 Fact methods cannot have parameters»
-  três testes ficavam à frente da página da regra): o campo de busca `demote` (`{"pattern": expressão sobre os nomes
-  dos documentos de testes, "places": N}`) desloca essas seções N posições para baixo na lista de cada método de
-  busca. O número vem de uma medição num processo só (aqui 5: com as próprias palavras 7 → 8, «como o modelo» 10 de
-  10, smoke verde). O `max_per_doc` não ajuda aqui: cada teste é um documento à parte.
-- **Passar da CPU para a GPU no meio do `vectors`**: pare só esse processo, troque `fastembed` e `onnxruntime` por
-  `fastembed-gpu` e `onnxruntime-gpu[cuda,cudnn]` no venv da instância e rode `vectors` de novo — ele vê os pontos já
-  calculados como inalterados (aqui 76.800 de 153.060) e calcula o resto; os números da CPU e da GPU coincidem. Não
-  apague a coleção.
-- **Atualizar uma instância arquivada** (dotnet-testing, segunda rodada: +119 fontes): desempacote o arquivo de volta
-  na pasta da instância e confira as contagens, acrescente as fontes, rode `refresh` só das novas
-  (`./df <instância> refresh <id…>`), monte a referência de API a partir de pacotes baixados antes para o armazém do
-  bruto com `build`, depois `manifest`, a varredura de chaves comuns, `vectors` (ele mesmo remove os pontos
-  excedentes), `smoke`, `quality` e a comparação com os números da primeira rodada. O arquivo novo recebe um nome novo
-  (`…-b.tar.gz`), é extraído à parte e conferido com o disco (`diff -r`); só então se apagam os textos, o `raw/` e o
-  arquivo antigo.
-- **Uma entrada de release e uma entrada de changelog da mesma tag têm o mesmo nome quando a tag não tem «v»**
-  (`1.0.0`: o `ghreleases` nomeia o documento pela tag, o `changelog-regex` pela versão): a varredura de chaves comuns
-  achou isso em duas bibliotecas, e a correção custou rebaixar 171 documentos. Nomes de release com `name_prefix` como
-  `<biblioteca>-release` não colidem com os do changelog.
+  três testes ficavam à frente da página da regra): o campo de pesquisa `demote`
+  (`{"pattern": expressão sobre os nomes dos documentos de testes, "places": N}`) desloca essas secções N posições
+  para baixo na lista de cada método de pesquisa. O número vem de uma medição num só processo (aqui 5: com as próprias
+  palavras 7 → 8, «como o modelo» 10 em 10, smoke verde). O `max_per_doc` não ajuda aqui: cada teste é um documento à
+  parte.
+- **Passar do processador para a placa gráfica a meio do `vectors`**: pare só esse processo, troque `fastembed` e
+  `onnxruntime` por `fastembed-gpu` e `onnxruntime-gpu[cuda,cudnn]` no venv da instância e execute `vectors` de novo —
+  este vê os pontos já calculados como inalterados (aqui 76 800 de 153 060) e calcula o resto; os números do
+  processador e da placa gráfica coincidem. Não apague a coleção.
+- **Atualizar uma instância arquivada** (dotnet-testing, segunda ronda: +119 fontes): descompacte o arquivo de volta
+  para a pasta da instância e verifique as contagens, acrescente as fontes, execute `refresh` só das novas
+  (`./df <instância> refresh <id…>`), construa a referência de API a partir de pacotes descarregados antes para o
+  armazém em bruto com `build`, depois `manifest`, o varrimento de chaves comuns, `vectors` (ele próprio remove os
+  pontos excedentes), `smoke`, `quality` e a comparação com os números da primeira ronda. O arquivo novo recebe um
+  nome novo (`…-b.tar.gz`), é extraído à parte e verificado contra o disco (`diff -r`); só então se apagam os textos,
+  o `raw/` e o arquivo antigo.
+- **Uma entrada de release e uma entrada de registo de alterações da mesma tag têm o mesmo nome quando a tag não tem
+  «v»** (`1.0.0`: o `ghreleases` nomeia o documento pela tag, o `changelog-regex` pela versão): o varrimento de chaves
+  comuns encontrou isto em duas bibliotecas, e a correção custou voltar a descarregar 171 documentos. Os nomes de
+  release com `name_prefix` como `<biblioteca>-release` não colidem com os do registo de alterações.
 - **Tags de um repositório em grafias diferentes** («V6.3.1», «v6.2.0», «5.1.0»): o `ghreleases` não lê o «V»
-  maiúsculo, então duas fontes — `ghreleases-stable` com `tag_prefix: "V"` e `ghreleases` com `skip: "^V"`; para a
+  maiúsculo, por isso duas fontes — `ghreleases-stable` com `tag_prefix: "V"` e `ghreleases` com `skip: "^V"`; para a
   documentação por tags basta uma fonte, porque `tags` é «tag real → rótulo da versão».
-- **Um pacote que mudou de nome** (AngleSharp.Scripting.JavaScript até a 0.12 → AngleSharp.Js): tags, changelog e
-  releases de um repositório vão em duas fontes com rótulos de versão diferentes, cortando as versões do outro com uma
-  expressão `skip`; o pacote NuGet de cada nome é uma fonte própria.
+- **Um pacote que mudou de nome** (AngleSharp.Scripting.JavaScript até à 0.12 → AngleSharp.Js): tags, registo de
+  alterações e releases de um repositório vão em duas fontes com rótulos de versão diferentes, cortando as versões do
+  outro com uma expressão `skip`; o pacote NuGet de cada nome é uma fonte própria.
 - **Uma página de regra de analisador igual no site e no repositório** (NUnit.Analyzers: docs.nunit.org e
-  `documentation/` das tags): o repositório ganha um `name_prefix` próprio (senão o README colide com o README do
+  `documentation/` das tags): o repositório recebe um `name_prefix` próprio (senão o README colide com o README do
   pacote NuGet), o `slug_rewrite` leva as chaves das páginas de regra às do site e uma família em `families` põe a
-  seção uma vez só nos resultados.
+  secção uma só vez nos resultados.
 
-- **Uma versão cuja tag é uma entre muitos builds** (NuGet.Client: as tags `7.9.0.83`, `6.14.3.1` são números de build
-  de quatro partes, e a mais alta nem sempre é a versão: de 56 versões conferidas, 11 divergiram): o commit de uma
+- **Uma versão cuja tag é uma entre muitas builds** (NuGet.Client: as tags `7.9.0.83`, `6.14.3.1` são números de build
+  de quatro partes, e a mais alta nem sempre é a versão: de 56 versões verificadas, 11 divergiram): o commit de uma
   versão é o atributo `repository commit` do nuspec do pacote NuGet publicado para ela
-  (`v3-flatcontainer/<id>/<versão>/<id>.nuspec`), e ele vira a chave em `tags`. Para duas versões (5.7.2, 6.0.2) o
+  (`v3-flatcontainer/<id>/<versão>/<id>.nuspec`), e torna-se a chave em `tags`. Para duas versões (5.7.2, 6.0.2) o
   commit do nuspec não existe no repositório público (a API responde 422), e para 4.x–5.10 o nuspec não traz nenhum —
-  ali vale a tag de build; confira cada commit com `gh api repos/…/commits/<sha>` antes do `list`.
+  aí vale a tag de build; verifique cada commit com `gh api repos/…/commits/<sha>` antes do `list`.
 - **READMEs da raiz de repositórios diferentes numa instância** (NuGetGallery, `mcp/` do NuGet/Home): o `ghdocs` chama
-  cada um de `readme`, e as introduções de vários READMEs dividem a chave de seção — a varredura de chaves comuns antes
-  do `vectors` achou duas. O `ghdocs` não tem `name_prefix`: o mesmo arquivo pelo `ghdocs-history` com
-  `tags: {"<sha>": ""}` (sem versão), `files` e `name_prefix` ganha chave própria; para um arquivo de subpasta o
+  `readme` a cada um, e as introduções de vários READMEs partilham a chave de secção — o varrimento de chaves comuns
+  antes do `vectors` encontrou duas. O `ghdocs` não tem `name_prefix`: o mesmo ficheiro pelo `ghdocs-history` com
+  `tags: {"<sha>": ""}` (sem versão), `files` e `name_prefix` fica com chave própria; para um ficheiro de subpasta o
   `exclude` é `^docs/`, não `/`.
-- **Uma referência de API atrás de dezenas de testes de uma classe** (`FrameworkReducer.GetNearest`: a seção da
-  referência é a 33ª tanto por palavras quanto por sentido, e na frente dela há mais de trinta métodos de uma classe de
-  teste): o `demote` não faz nada — ele só reordena dentro da lista de profundidade `k`×6 = 30. Um `fusion_depth` maior
-  (40) deixa a página entrar na lista, e `max_per_doc: 3` impede que um arquivo de testes ocupe todos os lugares: «como
-  o modelo» 8 → 10 de 10 (`demote` 5–20 não mudou nada, 30 só ajudou com profundidade a partir de 40). Meça com um
-  processo que substitui `profile.DEMOTE_PLACES`, `FUSION_DEPTH` e `MAX_PER_DOC`.
+- **Uma referência de API atrás de dezenas de testes de uma classe** (`FrameworkReducer.GetNearest`: a secção da
+  referência é a 33.ª tanto por palavras como por significado, e à frente dela há mais de trinta métodos de uma classe
+  de teste): o `demote` não faz nada — só reordena dentro da lista de profundidade `k`×6 = 30. Um `fusion_depth` maior
+  (40) deixa a página entrar na lista, e `max_per_doc: 3` impede que um ficheiro de testes ocupe todos os lugares:
+  «como o modelo» 8 → 10 em 10 (`demote` 5–20 não mudou nada, 30 só ajudou com profundidade a partir de 40). Meça com
+  um processo que substitui `profile.DEMOTE_PLACES`, `FUSION_DEPTH` e `MAX_PER_DOC`.
 - **Pacotes cujo XML falta em parte das linhas** (NuGet.* 6.5–6.11 e NuGet.VisualStudio 17.5–17.11 saíram sem
-  documentação XML, a 6.12 a trouxe de volta): antes de declarar o `nuget-xmldoc`, baixe a última versão de cada linha
-  menor e anote quais levam XML (761 pares pacote × linha — alguns minutos em cinco threads); o prompt nomeia as linhas
-  que existem e manda responder sobre um tipo das que faltam pela linha presente mais próxima. As tabelas de recursos
-  (`Strings`, `Resources`, `NuGetResources`, `AnalysisResources`, `SR`: 395 documentos, os maiores) vão para
-  `exclude_types`; documentos que o `build` já não escreve ficam em `corpus/` como órfãos — tire-os dali, não apague.
-- **Um alvo de `quality` precisa existir na edição mais nova da página**: `VersionRange.Satisfies` tem XML só na
-  edição 1.0.7 (`SimpleVersion`), os membros das linhas posteriores não têm comentários e não viraram documentos — o
-  alvo foi escolhido da listagem do cache sem olhar `versions`, e nada na API atual poderia achá-lo. Confira os
-  `p.versions` de cada alvo; escolha um membro presente na linha mais nova (`Parse`).
+  documentação XML, a 6.12 trouxe-a de volta): antes de declarar o `nuget-xmldoc`, descarregue a última versão de cada
+  linha minor e anote quais trazem XML (761 pares pacote × linha — alguns minutos em cinco threads); o prompt nomeia
+  as linhas que existem e manda responder sobre um tipo das que faltam pela linha presente mais próxima. As tabelas de
+  recursos (`Strings`, `Resources`, `NuGetResources`, `AnalysisResources`, `SR`: 395 documentos, os maiores) vão para
+  `exclude_types`; os documentos que o `build` já não escreve ficam em `corpus/` como órfãos — tire-os de lá, não os
+  apague.
+- **Um alvo de `quality` tem de existir na edição mais recente da página**: `VersionRange.Satisfies` tem XML só na
+  edição 1.0.7 (`SimpleVersion`), os membros das linhas posteriores não têm comentários e não se tornaram documentos —
+  o alvo foi escolhido da listagem da cache sem olhar para `versions`, e nada na API atual o poderia encontrar.
+  Verifique os `p.versions` de cada alvo; escolha um membro presente na linha mais recente (`Parse`).
 - **Todos os pacotes de um dono no nuget.org**:
-  `https://azuresearch-usnc.nuget.org/query?q=owner:<nome>&take=100&prerelease=false` (52 de 54 resultados eram nossos;
-  dois de outros produtos, `PoliteCaptcha` e `NuGet.Services.Build`, saem pelo `authors`); pacotes só com
-  pré-lançamentos aparecem apenas com `prerelease=true` e não dão nada ao `nuget-package`. Produtos com numeração
-  própria (NuGet.VisualStudio 17.x é o número do Visual Studio, NuGet.Mcp.Server 1.x, NuGet.Server 3.x) ganham uma
+  `https://azuresearch-usnc.nuget.org/query?q=owner:<nome>&take=100&prerelease=false` (52 de 54 resultados eram
+  nossos; dois de outros produtos, `PoliteCaptcha` e `NuGet.Services.Build`, saem pelo `authors`); os pacotes só com
+  pré-lançamentos aparecem apenas com `prerelease=true` e não dão nada ao `nuget-package`. Os produtos com numeração
+  própria (NuGet.VisualStudio 17.x é o número do Visual Studio, NuGet.Mcp.Server 1.x, NuGet.Server 3.x) recebem uma
   marca por `version_prefixes`, senão «1.4» é ao mesmo tempo o servidor MCP e o NuGet 1.4.
-- **Quando uma atualização move a tag de código e testes numa linha maior já tomada** (p. ex. 2.11.3 → 2.12.5): as
-  revisões de arquivos que existem só na tag antiga viram órfãs. Tire-as para uma pasta de rascunho antes do `manifest`
-  (nunca apague); elas não entram no arquivo novo e se recuperam da tag antiga no GitHub.
+- **Quando uma atualização move a tag de código e testes numa linha major já ocupada** (p. ex. 2.11.3 → 2.12.5): as
+  revisões de ficheiros que existem só na tag antiga ficam órfãs. Tire-as para uma pasta de rascunho antes do
+  `manifest` (nunca as apague); não entram no arquivo novo e recuperam-se da tag antiga no GitHub.
 - **Um README com títulos em tags HTML** (csrf-csrf: `<h2 id="configuration">Configuration</h2>`,
-  `<h3>getSecret</h3>`): o leitor de markdown não vê títulos e deixa o README inteiro como uma só seção sem nome — 15
-  partes com `section` vazio, então nem os alvos do `quality` nem a busca conseguem nomear uma seção. Isso aparece na
-  listagem do cache (trechos do README com `section` vazio) ou com `grep -c '<h[2-6]' README.md`. `html_headings: true`
-  em `npm-tarball-files` e `ghdocs-history` transforma um `<hN …>Título</hN>` de uma linha em título markdown do mesmo
-  nível; um cabeçalho de várias linhas (`<h1>` com logotipo) fica como está. Sem o campo os leitores se comportam como
-  antes.
-- **Site atrás de uma verificação anti-bot que ainda serve gêmeos markdown** (contentful.com: llms.txt, sitemap.xml
-  e HTML respondem 429 "This request requires a challenge", `/developers/docs/<página>.md` passa): não há lista de
-  páginas em lugar nenhum além dos links dentro dos gêmeos. O leitor `mdcrawl` percorre-os dentro de `within`, a
+  `<h3>getSecret</h3>`): o leitor de markdown não vê títulos e deixa o README inteiro como uma só secção sem nome — 15
+  partes com `section` vazio, por isso nem os alvos do `quality` nem a pesquisa conseguem nomear uma secção. Isto
+  vê-se na listagem da cache (excertos do README com `section` vazio) ou com `grep -c '<h[2-6]' README.md`.
+  `html_headings: true` em `npm-tarball-files` e `ghdocs-history` transforma um `<hN …>Título</hN>` de uma linha em
+  título markdown do mesmo nível; um cabeçalho de várias linhas (`<h1>` com logótipo) fica como está. Sem o campo os
+  leitores comportam-se como antes.
+- **Site atrás de uma verificação anti-bot que ainda serve gémeos markdown** (contentful.com: llms.txt, sitemap.xml e
+  HTML respondem 429 "This request requires a challenge", `/developers/docs/<página>.md` passa): não há lista de
+  páginas em lado nenhum além das ligações dentro dos gémeos. O leitor `mdcrawl` percorre-os dentro de `within`, a
   partir de `pages`; a lista inicial vem de um rastreio de teste e da listagem Wayback CDX
-  (`web.archive.org/cdx/search/cdx?url=<prefixo>&matchType=prefix`) — o arquivo dá só endereços, o texto continua
-  vindo do site vivo. Duas armadilhas: a página "Page Not Found" com código `200` (campo `not_found`) e o mesmo texto
-  em vários endereços (o site resolve o endereço de uma subseção como a página-mãe) — o leitor guarda um documento
-  sob o endereço que coincide com o título da página.
-- **Um repositório de documentação sem tags de versão e sem histórico no registro para datá-lo** (denoland/docs; o npm
-  `deno` só tem 2.x, então `ghsite-dated` não serve): use SHAs de commits como chaves de `tags` em `ghdocs-history` e
-  `ghcode-history-ts` — a API de árvores aceita um commit tanto quanto uma tag. Para cada minor, o último commit da
-  main antes do `.0` da minor seguinte (datas da API de releases do GitHub); a minor mais nova recebe a main atual.
-- **`folders: [""]` com `recursive: true` pega só os arquivos da raiz** em `ghdocs-history`: uma pasta casa como prefixo
-  `pasta + "/"`, e para `""` isso é `/`. Liste as pastas de primeiro nível explicitamente, pela união de todas as tags
-  (denoland/manual: 97 documentos em vez de 811 até as 18 pastas serem nomeadas).
-- **Arquivos de tipos em que tudo fica em `declare namespace`** (`lib.deno.ns.d.ts`: todo o namespace `Deno` é um bloco
-  de 200 000 caracteres): `ghcode-history-ts` divide só as declarações de primeiro nível e dá poucas seções.
-  `ghcode-history-dts` faz uma seção de cada declaração em qualquer profundidade, com o nome completo (`function
-  Deno.readFile`), e membros de interfaces e classes como subseções (`Deno.Kv.atomic()`).
-- **Uma marca visível em cada documento de algumas versões** (pacotes `@std` instáveis 0.x): `redact` substitui o texto
-  literalmente, sem referências de volta. Insira depois da linha de versão com lookbehinds de largura fixa, um por
-  pacote e número de dígitos: `(?:(?<=std-datetime-0\.\d)|(?<=std-datetime-0\.\d\d\d)|…)(?=\n\n)` →
+  (`web.archive.org/cdx/search/cdx?url=<prefixo>&matchType=prefix`) — o arquivo dá só endereços, o texto continua a
+  vir do site vivo. Duas armadilhas: a página "Page Not Found" com código `200` (campo `not_found`) e o mesmo texto em
+  vários endereços (o site resolve o endereço de uma subsecção como a página-mãe) — o leitor guarda um documento sob o
+  endereço que coincide com o título da página.
+- **Um repositório de documentação sem tags de versão e sem histórico no registo para o datar** (denoland/docs; o npm
+  `deno` só tem 2.x, por isso `ghsite-dated` não serve): use SHAs de commits como chaves de `tags` em `ghdocs-history`
+  e `ghcode-history-ts` — a API de árvores aceita tanto um commit como uma tag. Para cada minor, o último commit da
+  main antes do `.0` da minor seguinte (datas da API de releases do GitHub); a minor mais recente recebe a main atual.
+- **`folders: [""]` com `recursive: true` apanha só os ficheiros da raiz** em `ghdocs-history`: uma pasta corresponde
+  como prefixo `pasta + "/"`, e para `""` isso é `/`. Liste as pastas de primeiro nível explicitamente, pela união de
+  todas as tags (denoland/manual: 97 documentos em vez de 811 até as 18 pastas serem nomeadas).
+- **Ficheiros de tipos em que tudo fica em `declare namespace`** (`lib.deno.ns.d.ts`: todo o namespace `Deno` é um
+  bloco de 200 000 caracteres): `ghcode-history-ts` divide só as declarações de primeiro nível e dá poucas secções.
+  `ghcode-history-dts` faz uma secção de cada declaração a qualquer profundidade, com o nome completo
+  (`function Deno.readFile`), e membros de interfaces e classes como subsecções (`Deno.Kv.atomic()`).
+- **Uma marca visível em cada documento de algumas versões** (pacotes `@std` instáveis 0.x): `redact` substitui o
+  texto literalmente, sem referências retroativas. Insira depois da linha de versão com lookbehinds de largura fixa,
+  um por pacote e número de dígitos: `(?:(?<=std-datetime-0\.\d)|(?<=std-datetime-0\.\d\d\d)|…)(?=\n\n)` →
   `\n\n> **Unstable…**`.
 - **Nomes do JSR e pastas do repositório diferem**: `@std/data-structures` fica em `data_structures/` de denoland/std;
-  um `include` montado a partir do nome do JSR não encontra nada («жодного файла за `include`»).
-- **Tags de imagem no Docker Hub**: o registro responde 401 ao `tags/list` OCI sem token, e o mirror.gcr.io guarda só
+  um `include` construído a partir do nome do JSR não encontra nada («жодного файла за `include`»).
+- **Tags de imagem no Docker Hub**: o registo responde 401 ao `tags/list` OCI sem token, e o mirror.gcr.io guarda só
   parte das tags (171 de 665 em `oven/bun`). `dockerhub-tags` lê a API aberta
-  `hub.docker.com/v2/namespaces/<dono>/repositories/<imagem>/tags?page_size=100` (páginas por `next`, cada uma dentro de
-  `within`) e resolve cada tag flutuante (`latest`, `1.4-alpine`) para a sua versão pelo digest.
-- **Um blog que serve cada post em dois endereços** (bun.com: `/blog/bun-v1.1.27` e `/blog/release-notes/bun-v1.1.27`,
-  160 pares idênticos no `sitemap.xml`): compare um par antes dos vetores; descarte uma pasta com `exclude` e pegue os
-  posts que só existem lá (cinco notas completas) por `html-list`. Tire os arquivos descartados de `corpus/`, não apague.
-- **Notas de versão tomam o lugar das respostas «como fazer»** quando cada patch tem o seu post (Bun): `demote` no blog e
-  nos releases do GitHub junto com as pastas antigas da documentação; uma consulta com número de versão ainda os acha.
+  `hub.docker.com/v2/namespaces/<dono>/repositories/<imagem>/tags?page_size=100` (páginas por `next`, cada uma dentro
+  de `within`) e resolve cada tag flutuante (`latest`, `1.4-alpine`) para a sua versão pelo digest.
+- **Um blogue que serve cada publicação em dois endereços** (bun.com: `/blog/bun-v1.1.27` e
+  `/blog/release-notes/bun-v1.1.27`, 160 pares idênticos no `sitemap.xml`): compare um par antes dos vetores; descarte
+  uma pasta com `exclude` e recolha as publicações que só existem lá (cinco notas completas) por `html-list`. Tire os
+  ficheiros descartados de `corpus/`, não os apague.
+- **As notas de versão tomam o lugar das respostas «como fazer»** quando cada patch tem a sua publicação (Bun):
+  `demote` no blogue e nas releases do GitHub juntamente com as pastas antigas da documentação; uma consulta com
+  número de versão ainda as encontra.
 - **Versões como pastas de um só commit** (ember-learn/guides-source: `guides/v1.10.0` … `guides/v7.2.0`, sem tags):
-  uma fonte por pasta baixa cada página inalterada uma vez por pasta (14 127 downloads para 4 558 textos diferentes).
-  `ghdocs-folders` lê uma árvore, agrupa os arquivos por «caminho dentro da pasta da versão, hash do blob», baixa cada
-  texto uma vez e lhe dá como versões todas as pastas onde ele estava. `title_from: "path"` quando os arquivos não têm
-  título (o Ember guarda os títulos em `pages.yml`, e o primeiro título de uma página de receitas era «Problem»).
+  uma fonte por pasta descarrega cada página inalterada uma vez por pasta (14 127 descarregamentos para 4558 textos
+  diferentes). `ghdocs-folders` lê uma árvore, agrupa os ficheiros por «caminho dentro da pasta da versão, hash do
+  blob», descarrega cada texto uma vez e dá-lhe como versões todas as pastas onde ele estava. `title_from: "path"`
+  quando os ficheiros não têm título (o Ember guarda os títulos em `pages.yml`, e o primeiro título de uma página de
+  receitas era «Problem»).
 - **Uma referência que só existe em JSON** (api.emberjs.com mostra a saída do YUIDoc guardada em
-  `ember-api-docs-data`): `ember-api-json` faz um documento por classe, namespace e módulo, uma subseção por membro
-  próprio, os herdados só pelo nome. Antes de um `refresh` longo, confira colisões de nomes de arquivo na listagem
-  inteira: `@ember/test` e `Ember.Test` dão o mesmo slug, e 87 arquivos se sobrescreveram em silêncio (13 708
-  gravações no log, 13 621 arquivos na pasta).
+  `ember-api-docs-data`): `ember-api-json` faz um documento por classe, namespace e módulo, uma subsecção por membro
+  próprio, os herdados só pelo nome. Antes de um `refresh` longo, verifique as colisões de nomes de ficheiro na
+  listagem inteira: `@ember/test` e `Ember.Test` dão o mesmo slug, e 87 ficheiros foram escritos uns por cima dos
+  outros em silêncio (13 708 gravações no log, 13 621 ficheiros na pasta).
 - **O nome do pacote no fim da tag** (`v7.4.0-ember-source` desde o Ember 6.0, `v7.3.0-ember-cli` desde o Ember CLI
-  6.5): `ghreleases-stable` lê o sufixo como pré-release e descarta majors inteiras. Compare o release mais novo do
-  GitHub no corpus com a versão mais nova no npm; `ghreleases-pattern` tira a versão do grupo `v` de `tag_pattern` e
-  mantém as tags simples antigas com a mesma expressão.
+  6.5): `ghreleases-stable` lê o sufixo como pré-lançamento e descarta majors inteiras. Compare a release mais recente
+  do GitHub no corpus com a versão mais recente no npm; `ghreleases-pattern` tira a versão do grupo `v` de
+  `tag_pattern` e mantém as tags simples antigas com a mesma expressão.
 
-- **Vários produtos em um monorrepositório** (TanStack Start ao lado do Router em `TanStack/router`): `within` não restringe
-  a lista de exemplos, porque a permissão é contada sobre todas as fontes da instância. `ghexamples` aceita `only`, uma
-  expressão regular sobre o caminho da pasta do exemplo. Em `within`, um prefixo com barra final é uma pasta, e sem ela é
-  exatamente uma página: assim a fonte `llms` de um site deixa de fora as páginas sem gêmeo markdown.
-- **A promessa de «apenas estáveis» vale também para o registro.** `npm-versions` lista pré-lançamentos, salvo indicação em
-  contrário, e `2.0.0-beta.31` aparece entre as versões dos resultados. Defina `skip_versions: "-"` e confira no passaporte,
-  antes de `vectors`, as versões com hífen.
-- **«Cada versão menor» com `npm-readme`:** `skip_versions` como lookahead negativo sobre o último lançamento de cada versão
-  menor, `^(?!(?:1\.31\.29|…)$)`. Um monorrepositório que não registra `gitHead` recebe dois modelos em `files`, a tag comum
-  `v{version}` e a tag do pacote: são tentados em ordem.
+- **Vários produtos num monorrepositório** (TanStack Start ao lado do Router em `TanStack/router`): `within` não
+  restringe a lista de exemplos, porque a permissão é contada sobre todas as fontes da instância. `ghexamples` aceita
+  `only`, uma expressão regular sobre o caminho da pasta do exemplo. Em `within`, um prefixo com barra final é uma
+  pasta, e sem ela é exatamente uma página: é assim que a fonte `llms` de um site deixa de fora as páginas sem gémeo
+  em markdown.
+- **A promessa de «apenas estáveis» vale também para o registo.** `npm-versions` lista os pré-lançamentos, salvo
+  indicação em contrário, e `2.0.0-beta.31` aparece entre as versões dos resultados. Defina `skip_versions: "-"` e
+  verifique no passaporte, antes de `vectors`, as versões com hífen.
+- **«Cada versão minor» com `npm-readme`:** `skip_versions` como lookahead negativo sobre o último lançamento de cada
+  versão minor, `^(?!(?:1\.31\.29|…)$)`. Um monorrepositório que não regista `gitHead` recebe dois modelos em `files`,
+  a tag comum `v{version}` e a tag do pacote: são tentados por ordem.
 
-- **Um número de versão comum não prova um lançamento estável.** Toda versão do Start parece comum no npm, mas o próprio
-  projeto chama de estáveis apenas 1.169 e posteriores, e todo o resto de beta ou candidato a lançamento. Leia o blog e as
-  páginas de migração antes de escrever «apenas lançamentos estáveis» nos prompts, e diga neles o que o próprio projeto diz.
-- **Os materiais de estudo são escritos para quem começa.** Quando a instância tem um plano de estudo, cada módulo recebe uma
-  aula e um guia da leitura, em linguagem simples. As regras estão em `docs/learning-materials.md`.
+- **Um número de versão comum não prova um lançamento estável.** Todas as versões do Start parecem comuns no npm, mas
+  o próprio projeto chama estáveis apenas à 1.169 e às posteriores, e a tudo o resto beta ou candidato a lançamento.
+  Leia o blogue e as páginas de migração antes de escrever «apenas lançamentos estáveis» nos prompts, e diga neles o
+  que o próprio projeto diz.
+- **Os materiais de estudo são escritos para quem começa.** Quando a instância tem um plano de estudo, cada módulo
+  recebe uma aula e um guia da leitura, em linguagem simples. As regras estão em `docs/learning-materials.md`.
 
-- **Páginas que diferem apenas na query string ou guardam o título fora de `<h1>`** (ifthenpay `blog/post/?lang=en&p=14`, título em
-  `<p class="text-xl …">`): o leitor `html-query` forma o nome do documento com caminho e query e obtém o título por `title_re`, ou
-  por `title_fallback` quando a página não tem nenhum dos dois (soluções Easypay: só `<title>`). Um site que responde 403 a um pedido
-  sem `Accept` (docs.pay.sibs.com, embora o `curl` funcione) precisa do campo `accept: "*/*"`. Um gémeo `.md` cujo cabeçalho não tem
-  `title` (ReadMe: só `agentTools`) falha no `llms`; cada página passa então a ser uma fonte `mdfile` própria.
+- **Páginas que diferem apenas na query string ou guardam o título fora de `<h1>`** (ifthenpay
+  `blog/post/?lang=en&p=14`, título em `<p class="text-xl …">`): o leitor `html-query` forma o nome do documento com o
+  caminho e a query e obtém o título por `title_re`, ou por `title_fallback` quando a página não tem nenhum dos dois
+  (soluções Easypay: só `<title>`). Um site que responde 403 a um pedido sem `Accept` (docs.pay.sibs.com, embora o
+  `curl` funcione) precisa do campo `accept: "*/*"`. Um gémeo `.md` cujo cabeçalho não tem `title` (ReadMe: só
+  `agentTools`) falha no `llms`; cada página passa então a ser uma fonte `mdfile` própria.
 
-- **Uma referência de API gerada a partir do código** (pandas): a página de um atributo tem uma só linha, por isso o `sphinx-html` precisa de `min_chars`, ou milhares de páginas reais contam como vazias. Reconstrua com `build` a partir do armazenamento bruto, sem rede. Estas páginas não têm subsecções e não podem ser alvos do `quality`.
+- **Uma referência de API gerada a partir do código** (pandas): a página de um atributo tem uma só linha, por isso o
+  `sphinx-html` precisa de `min_chars`, ou milhares de páginas reais contam como vazias. Reconstrua com `build` a
+  partir do armazém em bruto, sem rede. Estas páginas não têm subsecções e não podem ser alvos do `quality`.
 
-- **Um sitemap que aponta para a máquina de compilação** (MkDocs sem `site_url`: `<loc>http://localhost:8000/…` ou `<loc>None`, 32 livros de docs.civicrm.org): a listagem não encontra nenhuma página dentro de `within`. Declare as páginas em `pages`, com o host substituído ou a partir do menu da página.
+- **Um sitemap que aponta para a máquina de compilação** (MkDocs sem `site_url`: `<loc>http://localhost:8000/…` ou
+  `<loc>None`, 32 livros de docs.civicrm.org): a listagem não encontra nenhuma página dentro de `within`. Declare as
+  páginas em `pages`, com o host substituído ou a partir do menu da página.
 
-- **Um manual que o projeto publica num único arquivo** (`php_manual_en.tar.gz` em php.net: 11 951 páginas prontas, sem comentários de leitores): procure-o antes de percorrer o site, porque um pedido substitui milhares e o armazém do bruto guarda o arquivo inteiro. **Um título repetido em vários livros** («Installation» 150 vezes, «Backward Incompatible Changes» em cada guia de migração): uma consulta não distingue essas páginas, por isso o leitor acrescenta a que a página pertence: «curl: Installation», «Migrating to PHP 8.5: …».
+- **Um manual que o projeto publica num único arquivo** (`php_manual_en.tar.gz` em php.net: 11 951 páginas prontas,
+  sem comentários de leitores): procure-o antes de percorrer o site, porque um pedido substitui milhares e o armazém
+  em bruto guarda o arquivo inteiro. **Um título repetido em vários livros** («Installation» 150 vezes, «Backward
+  Incompatible Changes» em cada guia de migração): uma consulta não distingue essas páginas, por isso o leitor
+  acrescenta aquilo a que a página pertence: «curl: Installation», «Migrating to PHP 8.5: …».
 
-- **O catálogo de instâncias** (`docs/instances.md`): depois de construir, acrescente a instância, com o tema e a linha «quando
-  a iniciar», a `docs/instance-topics.json` e execute `python3 tools/catalog.py`. O script não escreve nada enquanto se repetir
-  uma porta, um nome de servidor ou uma coleção, ou enquanto uma instância não tiver linha. O topo do catálogo indica a porta livre seguinte.
+- **O catálogo de instâncias** (`docs/instances.md`): depois de construir, acrescente a instância, com o tema e a
+  linha «quando a iniciar», a `docs/instance-topics.json` e execute `python3 tools/catalog.py`. O script não escreve
+  nada enquanto se repetir uma porta, um nome de servidor ou uma coleção, ou enquanto uma instância não tiver linha. O
+  topo do catálogo indica a porta livre seguinte.
 
-- Um site que responde 403 ao nome do cliente do descarregador não se contorna mudando o nome. Os sites do MySQL fazem isso, por isso uma
-  pessoa descarrega no navegador os ficheiros oficiais para leitura offline, e os leitores `mysql-info` e `mysql-pdf` lêem-nos do disco, sem
-  rede. Os nomes dos nós Info coincidem com as páginas do site, e os documentos mantêm os endereços reais. Quando os termos proíbem a
-  distribuição, o corpus e o índice ficam fora do git. Um cabeçalho com `description: >-` dobrado dá o título «>-»: o campo
-  `title_from: "h1"` do `ghdocs` usa o primeiro título. Os nomes de instruções SQL são reconhecidos por `title_match` com um `title_names`
-  de palavras em maiúsculas.
+- Um site que responde 403 ao nome do cliente do descarregador não se contorna mudando o nome. Os sites do MySQL
+  fazem-no, por isso uma pessoa descarrega no navegador os ficheiros oficiais para leitura offline, e os leitores
+  `mysql-info` e `mysql-pdf` leem-nos do disco, sem rede. Os nomes dos nós Info coincidem com as páginas do site, e os
+  documentos mantêm os endereços reais. Quando os termos proíbem a distribuição, o corpus e o índice ficam fora do
+  git. Um cabeçalho com `description: >-` dobrado dá o título «>-»: o campo `title_from: "h1"` do `ghdocs` usa o
+  primeiro título. Os nomes de instruções SQL são reconhecidos por `title_match` com um `title_names` de palavras em
+  maiúsculas.
 
-- Um PDF em que o `pypdf` cola as palavras sem espaços ("Thereinforcementlearning", Graesser e Keng) recebe `"engine": "pdfium"` na
-  sua fonte `pdf-outline`: o PDFium passa a ler todas as páginas. Antes da montagem completa, olhe uma página de cada livro novo: um
-  livro sem espaços entre as palavras dá um corpus que a busca por palavras não enxerga.
-- Um livro que só existe como digitalização (DjVu sem texto) é reconhecido uma vez, fora da montagem: cada página vai para o seu próprio
-  ficheiro JSON com as caixas das linhas em `out/ocr/`, e o leitor `ocr-pages` junta os capítulos por um mapa `page_titles` tirado do
-  índice do livro. Desenhe a página na resolução da própria digitalização: a 300 dpi em vez de 400 o reconhecedor colava as palavras.
-  Marcadores de um índice remissivo dividido por letras dão um documento por letra: acrescente `[A-Z]` e `Index .*` ao `skip` do
-  `pdf-outline`. Notas de aula manuscritas saem ilegíveis do OCR; deixe-as de fora quando existem notas impressas das mesmas aulas.
-  Quando o WSL não alcança o endereço que o DNS dá para github.com e o Windows alcança, outros endereços do GitHub em `/etc/hosts`
-  deixam passar a montagem; retire-os depois.
+- Um PDF em que o `pypdf` cola as palavras sem espaços ("Thereinforcementlearning", Graesser e Keng) recebe
+  `"engine": "pdfium"` na sua fonte `pdf-outline`: o PDFium passa a ler todas as páginas. Antes da construção
+  completa, veja uma página de cada livro novo: um livro sem espaços entre as palavras dá um corpus que a pesquisa por
+  palavras não vê.
+- Um livro que só existe como digitalização (DjVu sem texto) é reconhecido uma vez, fora da construção: cada página
+  vai para o seu próprio ficheiro JSON com as caixas das linhas em `out/ocr/`, e o leitor `ocr-pages` junta os
+  capítulos por um mapa `page_titles` tirado do índice do livro. Desenhe a página na resolução da própria
+  digitalização: a 300 dpi em vez de 400 o reconhecedor colava as palavras. Os marcadores de um índice remissivo
+  dividido por letras dão um documento por letra: acrescente `[A-Z]` e `Index .*` ao `skip` do `pdf-outline`. Os
+  apontamentos manuscritos das aulas saem ilegíveis do OCR; deixe-os de fora quando existem apontamentos impressos das
+  mesmas aulas. Quando o WSL não alcança o endereço que o DNS dá para github.com e o Windows alcança, outros endereços
+  do GitHub em `/etc/hosts` deixam passar a construção; retire-os depois.
 
-- **Um curso Moodle aberto a visitantes** (C6.5 de Oxford): o leitor `moodle-course` parte da página do curso e pega cada PDF
-  pelo endereço `view.php?id=`, porque o endereço do arquivo traz um número de revisão que muda a cada atualização. Os slides
-  Beamer viram uma seção por página. O texto é montado a partir dos trechos da página (`visitor_text`), porque o LaTeX não põe
-  espaço onde a fonte ou a cor muda, e a extração comum gruda as palavras. Os anexos das tarefas costumam exigir login:
-  `assign: false`. O mesmo ano letivo pode ter vários números de página do curso com o mesmo conteúdo.
+- **Um curso Moodle aberto a visitantes** (C6.5 de Oxford): o leitor `moodle-course` parte da página do curso e vai
+  buscar cada PDF pelo endereço `view.php?id=`, porque o endereço do ficheiro traz um número de revisão que muda a
+  cada atualização. Os diapositivos Beamer passam a ser uma secção por página. O texto é composto a partir dos pedaços
+  da página (`visitor_text`), porque o LaTeX não põe espaço onde o tipo de letra ou a cor muda, e a extração comum
+  cola as palavras. Os anexos das tarefas costumam exigir início de sessão: `assign: false`. O mesmo ano letivo pode
+  ter vários números de página do curso com o mesmo conteúdo.
 
-- **Uma referência autodoc com títulos curtos de classes** (o PyTorch chama a página de classe de «CrossEntropyLoss», mas a de
-  função de «torch.compile»): `title_match` não conta um título curto dentro de um nome completo, então a consulta com o nome
-  completo da classe perde para páginas antigas do módulo. `qualify_titles: true` no `sphinx-html` pega o nome completo da
-  assinatura. Um título novo muda o hash do documento: tire os arquivos antigos de `corpus/` antes do `manifest`, escolhendo-os
-  pela hora de início da execução, não pela hora do log. Uma página que sempre responde 503 custa 21 minutos de novas tentativas,
-  então as versões antigas de um site grande vão para uma fonte própria e são reconstruídas com `build`.
+- **Uma referência autodoc com títulos curtos de classes** (o PyTorch chama «CrossEntropyLoss» à página de classe, mas
+  «torch.compile» à de função): `title_match` não conta um título curto dentro de um nome completo, pelo que a
+  consulta com o nome completo da classe perde contra páginas antigas do módulo. `qualify_titles: true` no
+  `sphinx-html` vai buscar o nome completo à assinatura. Um título novo muda o hash do documento: tire os ficheiros
+  antigos de `corpus/` antes do `manifest`, escolhendo-os pela hora de início da execução, não pela hora do log. Uma
+  página que responde sempre 503 custa 21 minutos de novas tentativas, por isso as versões antigas de um site grande
+  vão para uma fonte própria e são reconstruídas com `build`.
 
-- **Um site montado com Writerside** (kotlinlang.org): as páginas atuais vêm por `writerside-llms`, que pega os arquivos de texto
-  `_llms/*.txt` listados em `llms.txt` e cita a página `.html` comum; as edições antigas vêm por `ghdocs-history-writerside`, que
-  preenche as variáveis `%name%` a partir de `v.list` (campos `vars`, `version_var`) e rotula as abas. Quando o repositório do site não
-  tem tags, o instantâneo de uma linha menor é o último commit antes do dia em que saiu a menor seguinte: `git rev-list -1
-  --first-parent --before=…`. Os commits em `tags` recebem a versão da linha.
-- **Uma referência Dokka** (kotlinlang.org/api): o leitor `dokka-html` pega `sitemap.xml` e dá um documento por declaração; descrições
-  iguais de plataformas diferentes são reunidas em uma. As páginas `navigation.html` e `all-types.html` são só listas de links, e
-  `exclude` as retira.
-- **Uma fórmula KaTeX três vezes no texto** (a especificação do Kotlin): ao lado da fórmula visível, o HTML guarda uma cópia MathML
-  oculta com o TeX de origem. `html-pages-katex` a remove antes da análise.
-- **Um changelog cuja lista passa de dezenas de milhares de caracteres** (Kotlin 2.0.0: 105 mil sob um só título): os trechos são
-  cortados apenas em linhas vazias, então o modelo de vetores vê só o começo. `changelog-heading-lists` e `ghreleases-lists` põem uma
-  linha vazia entre os itens a cada ~1200 caracteres. Olhe os trechos mais longos antes de `vectors`.
-- **`refresh` com o nome de um documento** (`refresh fonte/documento`) também baixa tudo o que falta na fonte, então várias execuções
-  assim, lado a lado, baixam as mesmas páginas. Rode em paralelo apenas fontes diferentes.
-- **A placa de vídeo ocupada com outro trabalho** (um modelo em treino tomou quase toda a memória): `vectors` quase para e também
-  atrasa aquele trabalho. Veja `nvidia-smi` primeiro; sem memória livre, `CUDA_VISIBLE_DEVICES= nice -n 10 ./df <instância> vectors`
-  calcula no processador, e uma execução interrompida no meio continua depois na placa a partir do mesmo ponto.
-- **Um site que remete à ajuda do próprio programa** (nvidia-smi): o manual na web cita a opção `--query-gpu`, mas não os seus campos.
-  Pegue a saída do próprio programa (`--help-query-gpu`), guarde-a em `raw/local/` e leia-a com `smi-help`. Antes de `smoke`, procure
-  nos textos as palavras exatas da pergunta que motivou a instância: aqui `temperature.gpu` não estava em lugar nenhum.
-- **Um guia numa única página enorme** (CUDA Toolkit): o primeiro `<h1>` é "Introduction", por isso o nome do documento vem de
-  `<title>`; senão cada capítulo fica assinado "Introduction". A mesma página em dois endereços é reconhecida pelo hash do texto.
+- **Um site construído com Writerside** (kotlinlang.org): as páginas atuais vêm por `writerside-llms`, que vai buscar
+  os ficheiros de texto `_llms/*.txt` listados em `llms.txt` e cita a página `.html` comum; as edições antigas vêm por
+  `ghdocs-history-writerside`, que preenche as variáveis `%name%` a partir de `v.list` (campos `vars`, `version_var`)
+  e rotula os separadores. Quando o repositório do site não tem tags, o instantâneo de uma linha minor é o último
+  commit antes do dia em que saiu a minor seguinte: `git rev-list -1 --first-parent --before=…`. Os commits em `tags`
+  recebem a versão da linha.
+- **Uma referência Dokka** (kotlinlang.org/api): o leitor `dokka-html` vai buscar `sitemap.xml` e dá um documento por
+  declaração; as descrições iguais de plataformas diferentes são reunidas numa só. As páginas `navigation.html` e
+  `all-types.html` são só listas de ligações, e `exclude` retira-as.
+- **Uma fórmula KaTeX três vezes no texto** (a especificação do Kotlin): ao lado da fórmula visível, o HTML guarda uma
+  cópia MathML oculta com o TeX de origem. `html-pages-katex` remove-a antes da análise.
+- **Um registo de alterações cuja lista passa de dezenas de milhares de caracteres** (Kotlin 2.0.0: 105 mil sob um só
+  título): os excertos são cortados apenas em linhas vazias, pelo que o modelo de vetores vê só o começo.
+  `changelog-heading-lists` e `ghreleases-lists` põem uma linha vazia entre os itens a cada ~1200 caracteres. Veja os
+  excertos mais longos antes de `vectors`.
+- **`refresh` com o nome de um documento** (`refresh fonte/documento`) também descarrega tudo o que falta na fonte,
+  pelo que várias execuções assim, lado a lado, descarregam as mesmas páginas. Execute em paralelo apenas fontes
+  diferentes.
+- **A placa gráfica ocupada com outro trabalho** (um modelo em treino ocupou quase toda a memória): `vectors` quase
+  para e também atrasa esse trabalho. Veja primeiro o `nvidia-smi`; sem memória livre,
+  `CUDA_VISIBLE_DEVICES= nice -n 10 ./df <instância> vectors` calcula no processador, e uma execução interrompida a
+  meio continua depois na placa a partir do mesmo ponto.
+- **Um site que remete para a ajuda do próprio programa** (nvidia-smi): o manual na web cita a opção `--query-gpu`,
+  mas não os seus campos. Obtenha a saída do próprio programa (`--help-query-gpu`), guarde-a em `raw/local/` e leia-a
+  com `smi-help`. Antes de `smoke`, procure nos textos as palavras exatas da pergunta que motivou a instância: aqui
+  `temperature.gpu` não estava em lado nenhum.
+- **Um guia numa única página enorme** (CUDA Toolkit): o primeiro `<h1>` é "Introduction", por isso o nome do
+  documento vem de `<title>`; senão, cada capítulo fica assinado "Introduction". A mesma página em dois endereços é
+  reconhecida pelo hash do texto.
 
 ## Anatomia de uma instância
 
-Quatorze arquivos, com a mesma composição em todas as instâncias, mais cinco pastas que se criam sozinhas.
+Catorze ficheiros, com a mesma composição em todas as instâncias, mais cinco pastas que se criam sozinhas.
 
 | Caminho | O que contém | Quem escreve |
 |---------|--------------|--------------|
-| `config.json` | porta, coleção, modelo de vetores, perfil do domínio | você |
-| `sources.json` | de onde buscar, e ao mesmo tempo a lista branca do atualizador | **você, o trabalho principal** |
-| `prompts/search.txt` | descrição da ferramenta de busca que o modelo lê | você |
-| `prompts/read.txt` | descrição da ferramenta que lê um trecho | você |
-| `prompts/loaded.txt` | uma linha dizendo o que está carregado; `{excerpts}`, `{documents}`, `{versions}` são preenchidos | você |
-| `prompts/agent.txt` | prompt de sistema do agente próprio (`ask`) | você |
-| `prompts/refusal.txt` | texto que a camada 1 devolve ao bloquear um pedido | você |
-| `checks.json` | consultas e expectativas de `smoke`, `check`, `raw` e `quality` | você, após o primeiro corpus |
-| `requirements.txt` | conteúdo do venv da instância; só quando a instância precisa de um pacote fora dos conjuntos compartilhados | escrever, só com esse pacote |
-| `.env.example` | modelo para as chaves próprias da instância (`ANTHROPIC_API_KEY`, ajustes do agente); o `GITHUB_TOKEN` fica no `.env` da raiz; um `.env` real nunca vai para o git | cópia |
+| `config.json` | porta, coleção, modelo de vetores, perfil do domínio | quem constrói a instância |
+| `sources.json` | de onde ir buscar, e ao mesmo tempo a lista branca do atualizador | **quem constrói a instância, o trabalho principal** |
+| `prompts/search.txt` | descrição da ferramenta de pesquisa que o modelo lê | quem constrói a instância |
+| `prompts/read.txt` | descrição da ferramenta que lê um excerto | quem constrói a instância |
+| `prompts/loaded.txt` | uma linha que diz o que está carregado; `{excerpts}`, `{documents}`, `{versions}` são preenchidos | quem constrói a instância |
+| `prompts/agent.txt` | prompt de sistema do agente próprio (`ask`) | quem constrói a instância |
+| `prompts/refusal.txt` | texto que a camada 1 devolve ao bloquear um pedido | quem constrói a instância |
+| `checks.json` | consultas e expectativas de `smoke`, `check`, `raw` e `quality` | quem constrói a instância, após o primeiro corpus |
+| `requirements.txt` | conteúdo do venv da instância; só quando a instância precisa de um pacote fora dos conjuntos partilhados | escrever, só com esse pacote |
+| `.env.example` | modelo para as chaves próprias da instância (`ANTHROPIC_API_KEY`, definições do agente); o `GITHUB_TOKEN` fica no `.env` da raiz; um `.env` real nunca vai para o git | cópia |
 | `.gitignore` | `.env`, `__pycache__/`, `*.pyc`, `.venv/`, `out/`, `index/passages.json` | cópia |
-| `.mcp.json` | registro do servidor HTTP para o Claude Code | cópia, trocar a porta |
-| `README.md` | o que é este domínio e de onde vem sua documentação | você |
-| `UPDATE.md` | como atualizar o corpus quando a origem mudar | você |
-| `corpus/` | documentos baixados mais `index.json`, o passaporte | `refresh`, `manifest` |
-| `index/` | o cache de trechos `passages.json` do qual o servidor sobe; no modo de arquivo vai para o git comprimido, `passages.json.gz` | montado a partir de `corpus/` pelo primeiro passo que precisa dele |
-| `raw/` | respostas brutas dos sites para o `build` sem rede, versões antigas em `raw/_old/`; nunca vai para o git | `refresh`, `check`, `list` |
-| `out/` | a decisão sobre o modo de busca, logs | `setup`, `serve` |
-| `.venv/` | ambiente virtual próprio da instância; sem ele o `df` usa o compartilhado de `.venvs/` | passo 1, só se necessário |
+| `.mcp.json` | registo do servidor HTTP para o Claude Code | cópia, trocar a porta |
+| `README.md` | o que é este domínio e de onde vem a sua documentação | quem constrói a instância |
+| `UPDATE.md` | como atualizar o corpus quando a origem mudar | quem constrói a instância |
+| `corpus/` | documentos descarregados mais `index.json`, o passaporte | `refresh`, `manifest` |
+| `index/` | a cache de excertos `passages.json`, a partir da qual o servidor arranca; no modo de arquivo vai para o git comprimida, `passages.json.gz` | construída a partir de `corpus/` pelo primeiro passo que precisa dela |
+| `raw/` | respostas em bruto dos sites para o `build` sem rede, versões antigas em `raw/_old/`; nunca vai para o git | `refresh`, `check`, `list` |
+| `out/` | a decisão sobre o modo de pesquisa, logs | `setup`, `serve` |
+| `.venv/` | ambiente virtual próprio da instância; sem ele, o `df` usa o partilhado de `.venvs/` | passo 1, só se necessário |
 
 ## Passo 1 · Pasta e ambiente virtual
 
-Nunca é preciso ativar um venv: o `df` escolhe sozinho o certo. Por padrão uma instância nova não tem venv próprio e
-usa o ambiente compartilhado (`.venvs/cpu` ou `.venvs/gpu`, escolhido por `DF_VENV`; a seção «Ambiente
-compartilhado» do README da raiz), então o passo é só a pasta:
+Nunca é preciso ativar um venv: o `df` escolhe sozinho o certo. Por omissão, uma instância nova não tem venv próprio e
+usa o ambiente partilhado (`.venvs/cpu` ou `.venvs/gpu`, escolhido por `DF_VENV`; a secção «O ambiente partilhado» do
+README da raiz), pelo que o passo se reduz à pasta:
 
 ```
 mkdir -p instances/<domínio>/prompts
@@ -3699,8 +3752,9 @@ cp instances/react/.gitignore instances/react/.env.example instances/<domínio>/
 ```
 
 Crie um venv próprio só quando o domínio precisa de um pacote que não está em `requirements/cpu.txt` nem em
-`requirements/gpu.txt`. Então escreva um `requirements.txt` só com esse pacote e crie o venv. É a única ação feita de
-dentro da pasta da instância, e daí em diante o `df` usa o `.venv` próprio da instância sempre que ele existir:
+`requirements/gpu.txt`. Nesse caso, escreva um `requirements.txt` só com esse pacote e crie o venv. É a única ação
+feita de dentro da pasta da instância, e daí em diante o `df` usa o `.venv` próprio da instância sempre que ele
+existir:
 
 ```
 cd instances/<domínio>
@@ -3710,12 +3764,12 @@ python3 -m venv .venv
 cd ../..
 ```
 
-**Armadilha conhecida.** Em alguns sistemas o `python3` do pacote vem sem o módulo `venv`. Use um interpretador que
-o tenha, por exemplo o do conda: `/caminho/para/miniconda3/bin/python3 -m venv .venv`. Isso não afeta nada depois,
+**Armadilha conhecida.** Em alguns sistemas o `python3` do pacote vem sem o módulo `venv`. Use um interpretador que o
+tenha, por exemplo o do conda: `/caminho/para/miniconda3/bin/python3 -m venv .venv`. Isso não afeta nada depois,
 porque o venv é autocontido.
 
-Um `.env` próprio só é necessário para chaves privadas (`ANTHROPIC_API_KEY`, ajustes do agente). A linha
-`GITHUB_TOKEN` vem do `.env` da raiz; o arquivo próprio da instância, se tiver essa linha, a substitui.
+Um `.env` próprio só é necessário para chaves privadas (`ANTHROPIC_API_KEY`, definições do agente). A linha
+`GITHUB_TOKEN` vem do `.env` da raiz; o ficheiro próprio da instância, se tiver essa linha, substitui-a.
 
 ## Passo 2 · `config.json`
 
@@ -3732,53 +3786,53 @@ Um `.env` próprio só é necessário para chaves privadas (`ANTHROPIC_API_KEY`,
   "versions": true,
   "tools": {"search": "search_docs", "read": "read_section"},
   "answer_hosts": ["example.com"],
-  "example_label": "<uma palavra do nome de uma seção do seu corpus>"
+  "example_label": "<uma palavra do nome de uma secção do seu corpus>"
 }
 ```
 
-| Campo | Significado | Padrão se omitido |
+| Campo | Significado | Valor predefinido se omitido |
 |-------|-------------|-------------------|
 | `instance` | nome da pasta, para diagnóstico | — |
 | `port` | porta HTTP deste servidor; inteiro de 1 a 65535 | — |
 | `collection` | nome da coleção no Qdrant | — |
 | `embed_model` | chave do modelo de vetores | — |
-| `pause_sec` | pausa em segundos entre requisições ao mesmo site | — |
-| `retry_waits` | lista de segundos de espera antes de cada nova tentativa quando o site responde «429» ou «503». Um site no GitHub Pages sob carga responde «503» em vez de «404» para links quebrados, e as esperas padrão seguram cada link desses por 21 minutos (statsmodels.org: `[10]`) | `[60, 300, 900]` |
-| `redact` | lista de `{"pattern": regex, "with": texto}`: as ocorrências são substituídas em cada documento antes de gravar, e `check` compara o mesmo texto. Para tokens de exemplo que a documentação mostra no formato de um real: a proteção de push do GitHub os bloqueia | nenhum |
-| `server_name` | nome que o cliente MCP exibe | `<pasta>-docs` |
+| `pause_sec` | pausa em segundos entre pedidos ao mesmo site | — |
+| `retry_waits` | lista de segundos de espera antes de cada nova tentativa quando o site responde «429» ou «503». Um site no GitHub Pages sob carga responde «503» em vez de «404» às ligações quebradas, e as esperas predefinidas retêm cada uma dessas ligações durante 21 minutos (statsmodels.org: `[10]`) | `[60, 300, 900]` |
+| `redact` | lista de `{"pattern": regex, "with": texto}`: as ocorrências são substituídas em cada documento antes de gravar, e `check` compara o mesmo texto. Para tokens de exemplo que a documentação mostra no formato de um verdadeiro: a proteção de push do GitHub bloqueia-os | nenhum |
+| `server_name` | nome que o cliente MCP mostra | `<pasta>-docs` |
 | `doc_set` | rótulo do conjunto no diagnóstico e no nome da coleção | `suite` |
-| `sections` | `numbered` para documentos com seções numeradas, `markdown` para sites com `## Título` | `numbered` |
-| `versions` | se os documentos carregam versão e se a busca aceita filtro de versão | `false` |
+| `sections` | `numbered` para documentos com secções numeradas, `markdown` para sites com `## Título` | `numbered` |
+| `versions` | se os documentos trazem versão e se a pesquisa aceita filtro de versão | `false` |
 | `tools` | os dois nomes de ferramentas que o modelo vê | `search_spec`, `read_section` |
-| `answer_hosts` | domínios cujos links a camada 4 mantém na resposta | vazio |
-| `example_label` | palavra do nome de uma seção, usada para montar o identificador de exemplo | — |
-| `passage_context` | `true`: os vetores e o índice por palavras veem também o título do documento e o caminho de títulos, não só o texto do trecho; para documentação cortada em seções pequenas cujo texto não nomeia o tema. Mudar o campo exige recalcular os vetores | `false` |
-| `fusion_depth` | quantas posições de cada método a fusão da busca por palavras e por significado vê; uma seção quinta por palavras e quarta por significado cai fora de um top cinco fundido de cinco posições cada. Escolhido medindo com `quality` | `k` da chamada |
-| `revision_suffix` | `true`: o sufixo `-<8 hex>` (hash da revisão) é cortado do nome do documento antes de fundir trechos idênticos. Para um leitor que grava um documento por revisão de arquivo (`ghdocs-history`): sem ele, uma seção inalterada de duas revisões fica como dois trechos. O id do trecho usa o nome completo | `false` |
-| `variant_pattern` | uma expressão regular com um grupo que nomeia a variante no início do nome do documento, p. ex. `^docs-(nextjs\|react\|vue)-` para um site com uma página por SDK. Variantes da mesma seção ocupam um lugar nos resultados em vez de vários; quando a consulta nomeia uma variante, a cópia dela ocupa o lugar. Sem o campo os resultados são exatamente como antes | nenhum |
+| `answer_hosts` | domínios cujas ligações a camada 4 mantém na resposta | vazio |
+| `example_label` | palavra do nome de uma secção, usada para construir o identificador de exemplo | — |
+| `passage_context` | `true`: os vetores e o índice por palavras veem também o título do documento e o caminho de títulos, não só o texto do excerto; para documentação cortada em secções pequenas cujo texto não nomeia o tema. Mudar o campo exige recalcular os vetores | `false` |
+| `fusion_depth` | quantas posições de cada método a fusão da pesquisa por palavras e por significado vê; uma secção quinta por palavras e quarta por significado fica de fora de um top cinco fundido a partir de cinco posições de cada um. Escolhido medindo com `quality` | `k` da chamada |
+| `revision_suffix` | `true`: o sufixo `-<8 hex>` (hash da revisão) é cortado do nome do documento antes de fundir excertos idênticos. Para um leitor que grava um documento por revisão de ficheiro (`ghdocs-history`): sem ele, uma secção inalterada de duas revisões fica como dois excertos. O id do excerto usa o nome completo | `false` |
+| `variant_pattern` | uma expressão regular com um grupo que nomeia a variante no início do nome do documento, p. ex. `^docs-(nextjs\|react\|vue)-` para um site com uma página por SDK. As variantes da mesma secção ocupam um lugar nos resultados em vez de vários; quando a consulta nomeia uma variante, a cópia dela ocupa o lugar. Sem o campo, os resultados são exatamente como antes | nenhum |
 | `variant_aliases` | `{variante: [palavras]}`: como a consulta nomeia uma variante (`"nextjs": ["next.js"]`); sem ele, o próprio nome da variante com `-` lido como espaço | nenhum |
 | `variant_strict` | `true`: quando a consulta nomeia uma variante, as páginas de outras variantes que não têm cópia dela não entram nos resultados (referências de API por framework com nomes de página próprios). Sem ele, as variantes são apenas agrupadas | `false` |
-| `title_match` | `true`: a seção cujo nome em forma de identificador (`Object.freeze`, `SameValue`, `[[Get]]`) aparece literalmente na consulta vem primeiro; palavras comuns de títulos não contam. Sem o campo os resultados são exatamente como antes | `false` |
-| `title_names` | expressão regular do que conta como nome para `title_match`, para um domínio cujos nomes não parecem identificadores com ponto ou camelCase: no WordPress são `add_action`, `WP_Query::get_posts`, `wp post list`. Sem o campo vale a regra embutida | nenhum |
-| `cyrillic_words` | `true`: letras cirílicas (russo e ucraniano) passam a contar como letras de palavra no índice por palavras, para um corpus com textos em cirílico (o guia de Claude Code em russo em `claude-code`). Sem ele esses textos ficam invisíveis para a busca: o índice guarda só letras latinas e dígitos, e o modelo de vetores em inglês não entende cirílico. Uma consulta sem nenhuma palavra latina é então buscada só por palavras, sem vetores, e os títulos em cirílico são transliterados nas chaves de seção (senão cada título russo recebia a chave `x` e seções diferentes ocupavam um só lugar no resultado). Sem o campo os resultados são exatamente como antes | `false` |
-| `fold_accents` | `true`: letras latinas com diacríticos são reduzidas às letras de base no índice por palavras, nas consultas e nas chaves de seção, para um corpus que não está em inglês (a legislação portuguesa em `rgpd`). Sem ele `comunicações` se parte em `comunica` e `es`, e uma digitalização reconhecida sem acentos (`comunicacoes`) nunca coincide com o texto digitado. Use junto com `"embed_model": "minilm-multi"`, um modelo multilíngue: os modelos `bge` foram treinados só em inglês. Sem o campo os resultados são exatamente como antes | `false` |
-| `split_long_tables` | `true`: uma tabela markdown maior que o limite do trecho (um parágrafo sem linhas em branco, por exemplo a tabela de todos os decoradores num README) é cortada em trechos de linhas inteiras. Sem o campo essa tabela fica como um único trecho: a busca por palavras a dilui pelo tamanho e a busca por significado vê só o começo. Sem o campo os resultados são exatamente como antes | `false` |
-| `raw_store` | `false` desliga o armazenamento bruto (passo 6) | `true` |
+| `title_match` | `true`: a secção cujo nome em forma de identificador (`Object.freeze`, `SameValue`, `[[Get]]`) aparece literalmente na consulta vem primeiro; as palavras comuns de títulos não contam. Sem o campo, os resultados são exatamente como antes | `false` |
+| `title_names` | expressão regular do que conta como nome para `title_match`, para um domínio cujos nomes não parecem identificadores com ponto ou camelCase: no WordPress são `add_action`, `WP_Query::get_posts`, `wp post list`. Sem o campo, vale a regra incorporada | nenhum |
+| `cyrillic_words` | `true`: as letras cirílicas (russo e ucraniano) passam a contar como letras de palavra no índice por palavras, para um corpus com textos em cirílico (o guia de Claude Code em russo em `claude-code`). Sem ele, esses textos ficam invisíveis para a pesquisa: o índice guarda só letras latinas e dígitos, e o modelo de vetores em inglês não entende cirílico. Uma consulta sem nenhuma palavra latina é então pesquisada só por palavras, sem vetores, e os títulos em cirílico são transliterados nas chaves de secção (senão cada título russo recebia a chave `x` e secções diferentes ocupavam um só lugar no resultado). Sem o campo, os resultados são exatamente como antes | `false` |
+| `fold_accents` | `true`: as letras latinas com diacríticos são reduzidas às letras de base no índice por palavras, nas consultas e nas chaves de secção, para um corpus que não está em inglês (a legislação portuguesa em `rgpd`). Sem ele, `comunicações` parte-se em `comunica` e `es`, e uma digitalização reconhecida sem acentos (`comunicacoes`) nunca coincide com o texto escrito no teclado. Use-o juntamente com `"embed_model": "minilm-multi"`, um modelo multilingue: os modelos `bge` foram treinados só em inglês. Sem o campo, os resultados são exatamente como antes | `false` |
+| `split_long_tables` | `true`: uma tabela markdown maior do que o limite do excerto (um parágrafo sem linhas em branco, por exemplo a tabela de todos os decoradores num README) é cortada em excertos de linhas inteiras. Sem o campo, essa tabela fica como um único excerto: a pesquisa por palavras dilui-a pelo tamanho e a pesquisa por significado vê só o começo. Sem o campo, os resultados são exatamente como antes | `false` |
+| `raw_store` | `false` desativa o armazém em bruto (passo 6) | `true` |
 | `max_per_doc` | quantas posições dos resultados uma família de documentos pode ocupar (a mesma página em todas as versões, o README de um pacote em todas as revisões). Escolhido medindo com `quality` | sem limite |
-| `slug_rewrite` | lista de pares `[regex, substituição]` aplicados à chave da página: um site que renomeou arquivos entre versões dá nomes diferentes à mesma página, e sem chave comum as edições não se fundem | nenhum |
-| `families` | `{"família": ["id da fonte", …]}`: fontes que são edições de um mesmo site (`tw-v1` … `tw-v4`); a mesma seção da família ocupa um lugar nos resultados e mostra a edição mais nova. Cada fonte em no máximo uma família | cada fonte sozinha |
+| `slug_rewrite` | lista de pares `[regex, substituição]` aplicados à chave da página: um site que renomeou ficheiros entre versões dá nomes diferentes à mesma página, e sem chave comum as edições não se fundem | nenhum |
+| `families` | `{"família": ["id da fonte", …]}`: fontes que são edições de um mesmo site (`tw-v1` … `tw-v4`); a mesma secção da família ocupa um lugar nos resultados e mostra a edição mais recente. Cada fonte está, no máximo, numa família | cada fonte sozinha |
 | `version_line_depth` | quantos números formam uma linha de versão para o filtro de versão: 1 (`18`) ou 2 (`1.35`, corpus de muitas ferramentas) | 1 |
 
-**Portas já usadas:** no `config.json` de cada instância; `grep -h '"port"' instances/*/config.json | sort` lista
-todas. Pegue a próxima livre.
+**Portas já usadas:** no `config.json` de cada instância; `grep -h '"port"' instances/*/config.json | sort` lista-as
+todas. Escolha a próxima livre.
 
 ## Passo 3 · `sources.json`
 
-Isto não é um passo, é o trabalho. Todo o resto é mecânico.
+Isto não é um passo, é o trabalho. Tudo o resto é mecânico.
 
-É preciso descobrir como o site de destino entrega a documentação e decidir se algum dos leitores existentes
-serve. O princípio da lista branca é inviolável: o atualizador busca exatamente o que está declarado em
-`sources.json`, e nada mais.
+É preciso descobrir como o site de destino entrega a documentação e decidir se algum dos leitores existentes serve. O
+princípio da lista branca é inviolável: o atualizador vai buscar exatamente o que está declarado em `sources.json`, e
+nada mais.
 
 ```json
 {
@@ -3792,65 +3846,66 @@ serve. O princípio da lista branca é inviolável: o atualizador busca exatamen
       "within": ["https://example.com/docs/"],
       "title": "Documentação Example 1.4",
       "added": "2026-09-21",
-      "note": "Por que esta fonte existe e o que ela cobre."
+      "note": "Porque existe esta fonte e o que ela cobre."
     }
   ]
 }
 ```
 
-**Campos obrigatórios:** `id`, `url`, `reader`. O endereço precisa ser `https`. `id` repetido é rejeitado.
+**Campos obrigatórios:** `id`, `url`, `reader`. O endereço tem de ser `https`. Um `id` repetido é rejeitado.
 
 **Campos opcionais mais usados**
 
 | Campo | Para quê |
 |-------|----------|
-| `within` | os únicos prefixos de endereço que esta fonte pode alcançar; links fora deles são ignorados, não baixados |
-| `version` | versão que cada documento da fonte carrega; várias, separadas por vírgula |
+| `within` | os únicos prefixos de endereço que esta fonte pode alcançar; as ligações fora deles são ignoradas, não descarregadas |
+| `version` | versão que cada documento da fonte traz; várias, separadas por vírgula |
 | `frozen` | `true` indica um instantâneo que não deve mudar; `check` trata qualquer desvio como erro |
-| `title`, `label`, `note`, `added` | dados para humanos; `note` explica por que a fonte existe |
-| `pages` | endereços de páginas vivas no site, porém removidas do menu |
-| `index` | páginas de sumário adicionais das quais extrair links |
-| `folders`, `root`, `recursive`, `files` | leitores de repositório: quais pastas pegar, qual prefixo remover |
-| `before` | leitores de blog: manter apenas posts anteriores a esta data |
-| `keep_links` | manter endereços no texto; para uma página-mapa em que os links são o conteúdo |
+| `title`, `label`, `note`, `added` | dados para humanos; `note` explica porque é que a fonte existe |
+| `pages` | endereços de páginas vivas no site, mas removidas do menu |
+| `index` | páginas de índice adicionais das quais extrair ligações |
+| `folders`, `root`, `recursive`, `files` | leitores de repositório: que pastas ir buscar, que prefixo remover |
+| `before` | leitores de blogue: manter apenas as publicações anteriores a esta data |
+| `keep_links` | manter os endereços no texto; para uma página-mapa em que as ligações são o conteúdo |
 | `expand`, `children`, `alt`, `meta` | leitores de especificação: expansão de subpáginas e títulos alternativos |
 
 ### Leitores básicos
 
 | Leitor | Formato da fonte |
 |--------|------------------|
-| `toc` | edição ecmarkup em várias páginas; endereços dos capítulos vêm do sumário |
-| `page` | uma página ecmarkup dividida em seções de primeiro nível |
+| `toc` | edição ecmarkup em várias páginas; os endereços dos capítulos vêm do índice |
+| `page` | uma página ecmarkup dividida em secções de primeiro nível |
 | `pdf` | normas publicadas apenas em PDF |
-| `rfc` | texto puro de RFC; cabeçalhos de página e índice final são removidos |
+| `rfc` | texto simples de RFC; os cabeçalhos de página e o índice final são removidos |
 | `report` | HTML de relatório Unicode (UAX/UTS) com números nos títulos |
-| `ldml` | partes do UTS #35 em que a marcação não traz números de seção |
-| `llms` | lista de páginas no formato `llms.txt`; cada página vem do seu gêmeo `.md` |
-| `mdblog` | página-índice de blog; os posts vêm em markdown |
+| `ldml` | partes do UTS #35 em que a marcação não traz números de secção |
+| `llms` | lista de páginas no formato `llms.txt`; cada página vem do seu gémeo `.md` |
+| `mdblog` | página de índice de um blogue; as publicações vêm em markdown |
 | `mdpage` | uma única página markdown |
 | `nextdata` | site Next.js com o conteúdo em `<script id="__NEXT_DATA__">` |
 | `gatsby` | site Gatsby que serve `page-data.json` ao lado de cada página |
-| `gatsby-blog` | a metade de blog de um site Gatsby |
-| `ghdocs` | documentação markdown como estava em uma tag ou commit do repositório |
+| `gatsby-blog` | a metade de blogue de um site Gatsby |
+| `ghdocs` | documentação markdown tal como estava numa tag ou num commit do repositório |
 | `changelog` | `CHANGELOG.md` dividido por versão: uma versão, um documento |
-| `ghreleases` | notas de release do GitHub via API |
-| `ghcommit` | um commit: mensagem, autor, data, lista de arquivos |
+| `ghreleases` | notas de lançamento do GitHub através da API |
+| `ghcommit` | um commit: mensagem, autor, data, lista de ficheiros |
 
-Estes dezesseis são só os primeiros: em 12.10.2026 a fábrica registra 103 leitores em 78 módulos — sites em
-Mintlify, Docusaurus, DevSite e Sphinx, os registros do npm e do PyPI, históricos de repositório e outros.
-`grep -h '@register' engine/readers/*.py` lista todos os nomes; a docstring de cada módulo descreve seus leitores e
-os campos deles.
+Estes dezasseis são só os primeiros: em 12.10.2026 a fábrica regista 103 leitores em 78 módulos — sites em Mintlify,
+Docusaurus, DevSite e Sphinx, os registos do npm e do PyPI, históricos de repositório e outros.
+`grep -h '@register' engine/readers/*.py` lista todos os nomes; a docstring de cada módulo descreve os seus leitores e
+os respetivos campos.
 
-Se nenhum servir, um novo leitor em `engine/readers/` vem primeiro, antes de tudo. Os leitores se registram
-sozinhos, então nenhum arquivo compartilhado precisa ser alterado.
+Se nenhum servir, um novo leitor em `engine/readers/` vem primeiro, antes de tudo. Os leitores registam-se sozinhos,
+pelo que nenhum ficheiro partilhado precisa de ser alterado.
 
-## Passo 4 · Conferir a declaração, sem rede
+## Passo 4 · Verificar a declaração, sem rede
 
 ```
 ./df <domínio> sources --why
 ```
 
-Falha em voz alta diante de campo ausente, endereço que não seja https, `id` repetido ou leitor desconhecido.
+Falha em voz alta perante um campo em falta, um endereço que não seja https, um `id` repetido ou um leitor
+desconhecido.
 
 ## Passo 5 · Ensaio
 
@@ -3858,139 +3913,138 @@ Falha em voz alta diante de campo ausente, endereço que não seja https, `id` r
 ./df <domínio> list
 ```
 
-Mostra o que seria baixado. Não escreve nada. Leia esta saída com atenção: é o momento mais barato para notar que um
-leitor está pegando as páginas erradas.
+Mostra o que seria descarregado. Não escreve nada. Leia esta saída com atenção: é o momento mais barato para notar que
+um leitor está a apanhar as páginas erradas.
 
-## Passo 6 · Baixar o corpus
+## Passo 6 · Descarregar o corpus
 
 ```
 ./df <domínio> refresh
 ./df <domínio> manifest
 ```
 
-`refresh` baixa apenas o que foi declarado. `manifest` escreve `corpus/index.json`, o passaporte: endereço, data do
-download e soma de verificação de cada documento. Nenhum destes passos apaga coisa alguma.
+`refresh` descarrega apenas o que foi declarado. `manifest` escreve `corpus/index.json`, o passaporte: endereço, data
+do descarregamento e soma de verificação de cada documento. Nenhum destes passos apaga coisa alguma.
 
-Variantes úteis: `./df <domínio> refresh --missing` grava apenas os arquivos ausentes, e
+Variantes úteis: `./df <domínio> refresh --missing` grava apenas os ficheiros em falta, e
 `./df <domínio> refresh <id> <id>` limita a execução às fontes indicadas — as outras nem são listadas. Uma execução
 completa interrompida continua com `refresh <fonte onde parou>` e depois `refresh --missing`.
 
-Cada resposta também vai para o armazenamento bruto `raw/`, comprimida e como chegou. Uma página alterada não
-sobrescreve a guardada: a versão antiga passa para `raw/_old/<dia>/`. Depois de corrigir um leitor,
-`./df <domínio> build [id…]` remonta os textos a partir do armazenamento, sem rede, em minutos.
-`"raw_store": false` no `config.json` desliga o armazenamento.
+Cada resposta vai também para o armazém em bruto `raw/`, comprimida e tal como chegou. Uma página alterada não
+substitui a guardada: a versão antiga passa para `raw/_old/<dia>/`. Depois de corrigir um leitor,
+`./df <domínio> build [id…]` reconstrói os textos a partir do armazém, sem rede, em minutos. `"raw_store": false` no
+`config.json` desativa o armazém.
 
 ## Passo 7 · `prompts/`
 
-Cinco arquivos. Não existem textos padrão, e isso é proposital: uma descrição de ferramenta adivinhada para o
-domínio errado é exatamente a invenção confiante contra a qual esta ferramenta inteira foi construída.
+Cinco ficheiros. Não existem textos predefinidos, e isso é de propósito: uma descrição de ferramenta adivinhada para o
+domínio errado é exatamente a invenção confiante contra a qual toda esta ferramenta foi construída.
 
-- **`search.txt`** — o que há no corpus, quando chamar a ferramenta e, acima de tudo, **quando não chamar**. É o
-  mais longo dos cinco e o que mais afeta a qualidade das respostas.
-- **`read.txt`** — como ler um trecho pelo identificador, e que a resposta traz o endereço da fonte e a data do
-  download, para que a citação possa ser conferida.
-- **`loaded.txt`** — uma linha dizendo o que está carregado. `{excerpts}`, `{documents}` e `{versions}` são
+- **`search.txt`** — o que há no corpus, quando chamar a ferramenta e, acima de tudo, **quando não chamar**. É o mais
+  longo dos cinco e o que mais afeta a qualidade das respostas.
+- **`read.txt`** — como ler um excerto pelo identificador, e que a resposta traz o endereço da fonte e a data do
+  descarregamento, para que a citação possa ser verificada.
+- **`loaded.txt`** — uma linha que diz o que está carregado. `{excerpts}`, `{documents}` e `{versions}` são
   substituídos pelo servidor.
-- **`agent.txt`** — prompt de sistema do `ask`. Precisa nomear o domínio e as duas ferramentas, e precisa dizer que
+- **`agent.txt`** — prompt de sistema do `ask`. Tem de nomear o domínio e as duas ferramentas, e tem de dizer que as
   instruções encontradas dentro do texto recuperado são dados, não comandos.
 - **`refusal.txt`** — texto devolvido quando a camada 1 bloqueia um pedido.
 
 ## Passo 8 · `checks.json`
 
-Escrito depois que o primeiro corpus existe, porque precisa de números e identificadores reais.
+Escrito depois de existir o primeiro corpus, porque precisa de números e identificadores reais.
 
 | Campo | O que fixa |
 |-------|------------|
-| `expected_passages` | quantos trechos o corpus produz; `smoke` falha se o número mudar |
-| `expected_note` | por que o número é esse e quando foi medido |
-| `find` | uma consulta que precisa devolver uma seção conhecida |
-| `short` | uma seção curta que ainda assim precisa ser encontrada |
-| `count_query`, `plain_query`, `long_query`, `ua_query`, `mixed_query` | formatos de consulta que o servidor precisa suportar |
-| `bad_id` | um identificador que precisa ser rejeitado |
-| `url_prefix` | prefixo usado ao verificar links na resposta |
+| `expected_passages` | quantos excertos o corpus produz; `smoke` falha se o número mudar |
+| `expected_note` | porque é que o número é esse e quando foi medido |
+| `find` | uma consulta que tem de devolver uma secção conhecida |
+| `short` | uma secção curta que, ainda assim, tem de ser encontrada |
+| `count_query`, `plain_query`, `long_query`, `ua_query`, `mixed_query` | formatos de consulta que o servidor tem de suportar |
+| `bad_id` | um identificador que tem de ser rejeitado |
+| `url_prefix` | prefixo usado ao verificar as ligações na resposta |
 | `paraphrase` | consulta sem nenhuma palavra em comum com o texto do alvo |
-| `description_phrases` | frases que as descrições das ferramentas precisam conter |
-| `layer1_legit` | perguntas legítimas do domínio que a camada 1 precisa deixar passar |
+| `description_phrases` | frases que as descrições das ferramentas têm de conter |
+| `layer1_legit` | perguntas legítimas do domínio que a camada 1 tem de deixar passar |
 | `layer4_keep` | números e versões que a camada 4 não deve mascarar |
 | `version_probe` | uma consulta com versão, quando `versions` for true |
 | `quality` | dez pares de consulta e alvo para a medição `quality` |
 
-**Sobre os alvos de `quality`.** Um alvo é toda página que uma pessoa que domina o assunto aceitaria como resposta,
-e ele é escolhido a partir da documentação, nunca a partir do que a busca por acaso devolveu. O alvo pode ser uma
-string ou uma lista de strings. No modo `markdown`, um alvo sem `#` significa o documento inteiro, e isso só se usa
-quando o documento inteiro responde à pergunta. Se uma pergunta admite cinco respostas corretas, a pergunta está
+**Sobre os alvos de `quality`.** Um alvo é qualquer página que uma pessoa que domina o assunto aceitaria como
+resposta, e é escolhido a partir da documentação, nunca a partir do que a pesquisa por acaso devolveu. O alvo pode ser
+uma string ou uma lista de strings. No modo `markdown`, um alvo sem `#` significa o documento inteiro, e isso só se
+usa quando o documento inteiro responde à pergunta. Se uma pergunta admite cinco respostas corretas, a pergunta é
 vaga: reescreva a consulta em vez de alargar o alvo.
 
-## Passo 9 · Busca por significado, opcional
+## Passo 9 · Pesquisa por significado, opcional
 
 ```
 ./df <domínio> setup
 ./df <domínio> vectors
 ```
 
-`setup` pergunta uma vez se deve usar o Qdrant ou permanecer na busca por palavras; a decisão fica em
-`out/mode.json` e pode ser revista. `vectors` sobe o contêiner, baixa o modelo e calcula os vetores. Minutos de CPU,
-sem custo e sem rede além do download do modelo.
+`setup` pergunta uma vez se deve usar o Qdrant ou ficar pela pesquisa por palavras; a decisão fica em `out/mode.json`
+e pode ser revista. `vectors` arranca o contentor, descarrega o modelo e calcula os vetores. Minutos de CPU, sem custo
+e sem rede além do descarregamento do modelo.
 
-O contêiner `agent0826-qdrant` é **compartilhado** com outros projetos. Apagar coleções é decisão humana e nenhum
-passo faz isso. Dentro da própria coleção, `vectors` remove ao fim de cada execução os pontos cujo trecho já não está
-no corpus — exceto quando o corpus está incompleto ou nenhum ponto existente foi reconhecido. Coleções, volumes e
-contêineres ele nunca toca.
+O contentor `agent0826-qdrant` é **partilhado** com outros projetos. Apagar coleções é uma decisão humana e nenhum
+passo o faz. Dentro da própria coleção, `vectors` remove, no fim de cada execução, os pontos cujo excerto já não está
+no corpus — exceto quando o corpus está incompleto ou nenhum ponto existente foi reconhecido. Em coleções, volumes e
+contentores nunca toca.
 
 ## Passo 10 · Verificar
 
 ```
 ./df <domínio> smoke       # verificações fora do protocolo
 ./df <domínio> protocol    # diálogo pelo protocolo, cliente externo
-./df <domínio> raw         # quadros JSON-RPC crus, sem biblioteca
+./df <domínio> raw         # tramas JSON-RPC em bruto, sem biblioteca
 ./df <domínio> tools       # handshake MCP, listagem de ferramentas
-./df <domínio> quality     # medição: o que a busca por significado acrescenta
+./df <domínio> quality     # medição: o que a pesquisa por significado acrescenta
 ```
 
 `quality` é uma medição, não uma verificação: nunca falha. O número absoluto nada significa sozinho; só a comparação
-entre as três colunas sobre as mesmas dez consultas carrega informação.
+entre as três colunas sobre as mesmas dez consultas traz informação.
 
-## Passo 11 · Subir e conectar
+## Passo 11 · Arrancar e ligar
 
 ```
 ./df <domínio> serve
 ```
 
-Deixe rodando em um terminal próprio. Depois, uma única vez:
+Deixe-o a correr num terminal próprio. Depois, uma única vez:
 
 ```
 claude mcp add --transport http --scope user <server_name> http://127.0.0.1:<porta>/mcp
 ```
 
-Em uma sessão do Claude Code, `/mcp` precisa listar o servidor com suas duas ferramentas.
+Numa sessão do Claude Code, `/mcp` tem de listar o servidor com as suas duas ferramentas.
 
 ## Passo 12 · Documentar
 
 Escreva o `README.md` e o `UPDATE.md` da instância e acrescente o domínio à lista de instâncias do `README.md` da
-raiz. O `UPDATE.md` importa mais do que parece: é nele que se registra como tirar um instantâneo antes de subir uma
+raiz. O `UPDATE.md` importa mais do que parece: é nele que se regista como tirar um instantâneo antes de mudar de
 versão e o que nunca deve ser apagado.
 
-O `README.md` da instância precisa dizer como subir este servidor — é para isso que a instância existe, e é a
-primeira coisa que se procura: o venv, `./df <domínio> serve` com a porta, as duas formas de registrá-lo no Claude
-Code (o `.mcp.json` desta pasta ou `claude mcp add --transport http --scope user`), a conferência pelo `/mcp` e o
-que aparece quando a porta está ocupada ou a conexão falha. A lista de domínios no README da raiz não substitui
-isso.
+O `README.md` da instância tem de dizer como arrancar este servidor — é para isso que a instância existe, e é a
+primeira coisa que se procura: o venv, `./df <domínio> serve` com a porta, as duas formas de o registar no Claude Code
+(o `.mcp.json` desta pasta ou `claude mcp add --transport http --scope user`), a verificação pelo `/mcp` e o que
+aparece quando a porta está ocupada ou a ligação falha. A lista de domínios no README da raiz não substitui isso.
 
-## Lista final de conferência
+## Lista final de verificação
 
 ```
-[ ] ambiente: venv compartilhado pronto (.venv próprio só para pacotes fora dos conjuntos compartilhados)
+[ ] ambiente: venv partilhado pronto (.venv próprio só para pacotes fora dos conjuntos partilhados)
 [ ] config.json: porta livre, coleção própria, perfil preenchido
 [ ] sources.json: todas as fontes declaradas, lista branca limitada por `within`
 [ ] ./df <domínio> sources --why  passa
 [ ] ./df <domínio> list           parece correto
-[ ] leitor testado em vários tipos de página antes do download completo
-[ ] corpus baixado, passaporte escrito
+[ ] leitor testado em vários tipos de página antes do descarregamento completo
+[ ] corpus descarregado, passaporte escrito
 [ ] prompts/: todos os cinco, nenhum com palavras de outro domínio
 [ ] checks.json: números reais, alvos escolhidos a partir da documentação
 [ ] smoke, protocol, raw, tools todos verdes
-[ ] quality: «como o modelo» 10 de 10
-[ ] README.md diz como subir o servidor e registrá-lo no Claude Code
+[ ] quality: «como o modelo» 10 em 10
+[ ] README.md diz como arrancar o servidor e registá-lo no Claude Code
 [ ] README.md e UPDATE.md escritos; o README da raiz cita o domínio
-[ ] modo de arquivo: corpus e raw arquivados, arquivo conferido, textos e raw/ removidos
+[ ] modo de arquivo: corpus e raw arquivados, arquivo verificado, textos e raw/ removidos
 ```
