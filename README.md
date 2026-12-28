@@ -1,6 +1,6 @@
 # docfactory — фабрика MCP-серверів документації
 
-*English: [README.en.md](README.en.md)*
+*English: [README.en.md](README.en.md) · Português: [README.pt.md](README.pt.md)*
 
 Один рушій, багато ізольованих серверів. Кожен сервер відповідає на питання про свій звід документації — сьогодні
 ECMAScript і React, завтра Vue, потім Go чи .NET — через MCP: пошук по корпусу плюс чотири шари захисту з модуля 6.
