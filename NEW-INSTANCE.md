@@ -1312,9 +1312,11 @@ In a Claude Code session, `/mcp` must list the server with its two tools.
 
 ## Step 12 · Document it
 
-Write the instance `README.md` and `UPDATE.md`, then add the domain to the instance list in the root `README.md`.
-`UPDATE.md` matters more than it looks: it is where you record how to take a snapshot before a version bump, and
-what must never be deleted.
+Write the instance `README.md` and `UPDATE.md`. Then add the card of the domain to the instance list of the root
+README. The root README exists in three languages with the same content: `README.md` (Ukrainian), `README.en.md`
+(English) and `README.pt.md` (European Portuguese, with no Brazilian words or constructions). So the card goes into
+all three files, and every later change to the card goes into all three as well. `UPDATE.md` matters more than it
+looks: it is where you record how to take a snapshot before a version bump, and what must never be deleted.
 
 The instance `README.md` must spell out how to raise this very server — that is the point of the whole instance,
 and it is the first thing looked up: the venv, `./df <domain> serve` with its port, both ways of registering it
@@ -1336,7 +1338,7 @@ and what a taken port and a failed connection look like. A domain list in the ro
 [ ] smoke, protocol, raw, tools all green
 [ ] quality: «as the model» 10 of 10
 [ ] README.md says how to raise the server and register it in Claude Code
-[ ] README.md and UPDATE.md written; root README lists the domain
+[ ] README.md and UPDATE.md written; root README lists the domain in its three languages (uk, en, pt)
 [ ] archive mode: corpus and raw archived, archive verified, texts and raw/ removed
 ```
 
@@ -2608,9 +2610,11 @@ claude mcp add --transport http --scope user <server_name> http://127.0.0.1:<п�
 
 ## Крок 12 · Описати
 
-Напишіть `README.md` і `UPDATE.md` примірника, далі додайте домен у перелік примірників кореневого `README.md`.
-`UPDATE.md` важливіший, ніж здається: саме там записується, як зробити знімок перед підняттям версії і що не можна
-видаляти ніколи.
+Напишіть `README.md` і `UPDATE.md` примірника. Далі додайте картку домену в перелік примірників кореневого README.
+Кореневий README існує трьома мовами з однаковим змістом: `README.md` (українська), `README.en.md` (англійська) і
+`README.pt.md` (європейська португальська, без бразильських слів і зворотів). Тому картку додають в усі три файли, і
+кожну пізнішу зміну картки теж вносять в усі три. `UPDATE.md` важливіший, ніж здається: саме там записується, як
+зробити знімок перед підняттям версії і що не можна видаляти ніколи.
 
 У `README.md` примірника **обов'язково** має бути, як підняти саме цей сервер: заради нього примірник і робиться,
 і шукають це першим. Тобто venv, `./df <домен> serve` із номером порту, обидва способи запису в Claude Code
@@ -2633,7 +2637,7 @@ claude mcp add --transport http --scope user <server_name> http://127.0.0.1:<п�
 [ ] smoke, protocol, raw, tools зелені
 [ ] quality: «як модель» 10 із 10
 [ ] README.md каже, як підняти сервер і записати його в Claude Code
-[ ] README.md і UPDATE.md написані; кореневий README називає домен
+[ ] README.md і UPDATE.md написані; кореневий README називає домен трьома мовами (uk, en, pt)
 [ ] архівний режим: corpus і raw в архіві, архів звірено, тексти й raw/ прибрано
 ```
 
@@ -4021,9 +4025,11 @@ Numa sessão do Claude Code, `/mcp` tem de listar o servidor com as suas duas fe
 
 ## Passo 12 · Documentar
 
-Escreva o `README.md` e o `UPDATE.md` da instância e acrescente o domínio à lista de instâncias do `README.md` da
-raiz. O `UPDATE.md` importa mais do que parece: é nele que se regista como tirar um instantâneo antes de mudar de
-versão e o que nunca deve ser apagado.
+Escreva o `README.md` e o `UPDATE.md` da instância. Depois acrescente a ficha do domínio à lista de instâncias do
+README da raiz. O README da raiz existe em três línguas com o mesmo conteúdo: `README.md` (ucraniano), `README.en.md`
+(inglês) e `README.pt.md` (português europeu, sem palavras nem construções brasileiras). Por isso a ficha entra nos
+três ficheiros, e cada alteração posterior da ficha também. O `UPDATE.md` importa mais do que parece: é nele que se
+regista como tirar um instantâneo antes de mudar de versão e o que nunca deve ser apagado.
 
 O `README.md` da instância tem de dizer como arrancar este servidor — é para isso que a instância existe, e é a
 primeira coisa que se procura: o venv, `./df <domínio> serve` com a porta, as duas formas de o registar no Claude Code
@@ -4045,6 +4051,6 @@ aparece quando a porta está ocupada ou a ligação falha. A lista de domínios 
 [ ] smoke, protocol, raw, tools todos verdes
 [ ] quality: «como o modelo» 10 em 10
 [ ] README.md diz como arrancar o servidor e registá-lo no Claude Code
-[ ] README.md e UPDATE.md escritos; o README da raiz cita o domínio
+[ ] README.md e UPDATE.md escritos; o README da raiz cita o domínio nas suas três línguas (uk, en, pt)
 [ ] modo de arquivo: corpus e raw arquivados, arquivo verificado, textos e raw/ removidos
 ```
