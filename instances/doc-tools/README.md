@@ -6,7 +6,7 @@
 img2pdf, Ghostscript, qpdf і pikepdf, ExifTool, resvg і CairoSVG. До кожного — їхні обгортки для Node.js (npm) і
 Python (PyPI) та сторінки man так, як їх ставить apt в Ubuntu 22.04, 24.04 і 26.04. Код спільний і лежить у
 `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

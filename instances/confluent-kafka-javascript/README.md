@@ -4,7 +4,7 @@
 `@confluentinc/kafka-javascript`, клієнт Kafka для Node.js від Confluent на бібліотеці librdkafka (репозиторій
 confluentinc/confluent-kafka-javascript, посібник на docs.confluent.io) — за документацією всіх стабільних версій. Код
 спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 
@@ -96,7 +96,7 @@ docs.confluent.io — версії сайту, де стояв саме цей �
 | `platformatic-kafka` | `platformatic-kafka-docs` | 8889 | клієнт `@platformatic/kafka` на чистому TypeScript |
 
 `prompts/loaded.txt` каже моделі, що цей набір — частина родини, і які сервери її доповнюють. Повний перелік родин — у
-розділі «Родини примірників» кореневого [README](../../README.md).
+розділі «Родини примірників» кореневого [README](../../README.ua.md).
 
 ## Архівний режим: сервер без корпусу
 

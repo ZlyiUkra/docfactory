@@ -7,7 +7,7 @@
 мажорів, v2.angular.io і code.angularjs.org, репозиторії angular/angular, angular/components, angular/angular-cli,
 angular/angular.js і angular/material2-docs-content, пакети й реєстр npm; лише англійською й лише стабільні версії.
 Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену.
-Загальний устрій фабрики — у [../../README.md](../../README.md).
+Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

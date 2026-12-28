@@ -3,7 +3,7 @@
 Захищений MCP-сервер, що відповідає на питання про Turborepo — систему збирання монорепозиторіїв JavaScript і
 TypeScript від Vercel (сайт turborepo.dev, колишні turbo.build і turborepo.com; репозиторій vercel/turborepo; реєстр npm).
 Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

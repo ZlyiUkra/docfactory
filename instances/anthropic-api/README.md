@@ -8,7 +8,7 @@
 SDK TypeScript, Python, Go, Ruby, C# і CLI `ant` — README, `api.md`, helpers і MIGRATION з репозиторію та нотатки
 релізів; код і приклади найновіших SDK TypeScript і Python; таблиці версій і README з npm і PyPI; рецепти
 claude-cookbooks. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі
-дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

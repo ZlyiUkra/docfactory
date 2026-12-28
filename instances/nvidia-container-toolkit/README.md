@@ -10,7 +10,7 @@ NVIDIA/nvidia-container-toolkit; код команд із прапорцями �
 README, журнал і релізи libnvidia-container; архівні nvidia-docker і nvidia-container-runtime; специфікація Container
 Device Interface; пакети офіційного репозиторію APT і довідник публічних пакетів Go на pkg.go.dev. Код спільний і
 лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики
-— у [../../README.md](../../README.md).
+— у [../../README.ua.md](../../README.ua.md).
 
 Слова, що трапляються нижче:
 

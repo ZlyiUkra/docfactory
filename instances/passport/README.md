@@ -8,7 +8,7 @@ passport-facebook, passport-http-bearer, passport-openidconnect, passport-saml, 
 passport-discord та passport-strategy (базовий клас будь-якої стратегії). Джерела — офіційний сайт passportjs.org,
 README і журнали змін, код і тести кожного тегу репозиторіїв та реєстр npm, лише англійською й лише стабільні версії.
 Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену.
-Загальний устрій фабрики — у [../../README.md](../../README.md).
+Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

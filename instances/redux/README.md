@@ -4,7 +4,7 @@
 Redux Toolkit з RTK Query, React Redux, Reselect, Immer, redux-thunk, redux-saga, redux-persist і Redux DevTools — за
 офіційною документацією всіх їхніх версій, README кожної опублікованої версії пакетів, нотатками релізів і реєстром
 версій npm. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані
-домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

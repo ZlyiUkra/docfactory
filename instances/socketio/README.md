@@ -7,7 +7,7 @@
 специфікації протоколів, README прикладів, адаптери Redis, Redis Streams, Postgres і MongoDB, Admin UI, README кожної
 стабільної версії `socket.io` і `socket.io-client`, нотатки релізів і реєстр npm. Код спільний і лежить у
 `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

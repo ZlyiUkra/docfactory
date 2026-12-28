@@ -5,7 +5,7 @@
 Router, Pages Router, Route Handlers, Server Actions, middleware і proxy), Express, Koa, модулем `http` Node, Bun і
 Deno. Документація — всіх стабільних версій iron-session, його попередника next-iron-session і бібліотеки шифрування
 iron-webcrypto, на якій він стоїть. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця
-тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

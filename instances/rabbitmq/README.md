@@ -4,7 +4,7 @@
 1.0, MQTT, STOMP і потоків RabbitMQ Streams (сайт rabbitmq.com, репозиторії rabbitmq/rabbitmq-website і
 rabbitmq/rabbitmq-server) — за документацією всіх версій, які зберіг сайт, і нотатками кожного релізу. Код спільний і
 лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики —
-у [../../README.md](../../README.md).
+у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 
@@ -96,7 +96,7 @@ RabbitMQ не публікує, тож промпт відповідає для 
 | `golevelup-nestjs-rabbitmq` | `golevelup-nestjs-rabbitmq-docs` | 8893 | модуль NestJS `@golevelup/nestjs-rabbitmq` з `@RabbitSubscribe` і `@RabbitRPC` |
 
 `prompts/loaded.txt` каже моделі, що цей набір — частина родини, і які сервери її доповнюють. Повний перелік родин — у
-розділі «Родини примірників» кореневого [README](../../README.md).
+розділі «Родини примірників» кореневого [README](../../README.ua.md).
 
 ## Архівний режим: сервер без корпусу
 

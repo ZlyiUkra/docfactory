@@ -4,7 +4,7 @@
 чотири бібліотеки kotlinx: coroutines, serialization, datetime і collections.immutable. Джерела — сайт kotlinlang.org,
 репозиторії JetBrains/kotlin, JetBrains/kotlin-web-site, Kotlin/KEEP і репозиторії бібліотек, а також реєстри Maven
 Central і npm. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані
-домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

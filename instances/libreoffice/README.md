@@ -7,7 +7,7 @@ help.libreoffice.org для кінцевого випуску кожної лі�
 api.libreoffice.org), посібник розробника (Developer's Guide), release notes, бюлетені безпеки, а також обгортки
 для конвертації: libreoffice-convert і libreoffice-file-converter (npm), unoserver і unoconv (PyPI) — README кожної
 версії, код, тести й журнали змін. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця
-тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

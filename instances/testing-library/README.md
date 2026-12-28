@@ -6,7 +6,7 @@ React Native, Vue, Angular, Svelte, Preact, Solid, Qwik, Marko, Cypress, Puppete
 WebdriverIO), ядро DOM Testing Library, user-event, jest-dom, правила обох eslint-плагінів, а для пакетів React-лінії
 ще й README кожної опублікованої версії, нотатки релізів і реєстр версій npm. Код спільний і лежить у `../../engine/`,
 `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

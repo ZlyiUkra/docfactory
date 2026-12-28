@@ -7,7 +7,7 @@ Ember 1.0–7.3 і Ember Data 1.13–5.5, гайд застарілого deprec
 (нова Ember Data), усі дописи блогу blog.emberjs.com, 267 RFC, журнали змін Ember і WarpDrive, релізи GitHub
 `ember.js`, `ember-cli` і `warp-drive`, записи npm `ember-source`, `ember-cli` і `ember-data`. Код спільний і лежить у
 `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

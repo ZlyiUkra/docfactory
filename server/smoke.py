@@ -383,7 +383,7 @@ def main(argv: list[str]) -> int:
           + (f"; df не знає: {unknown_steps}" if unknown_steps else ""))
 
     bad_links = []
-    readmes = [root / "README.md", root / "UPDATE.md", root / "engine" / "README.md",
+    readmes = [root / "README.ua.md", root / "UPDATE.md", root / "engine" / "README.md",
                root / "instances" / "ecmascript" / "README.md"]
     own = instance.root() / "README.md"
     if own.exists() and own.resolve() not in {p.resolve() for p in readmes}:

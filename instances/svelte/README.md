@@ -6,7 +6,7 @@
 стабільної мінорної версії 3.0–5.57 і на кожен реліз 1.x–2.x. Джерела — репозиторії sveltejs/svelte,
 sveltejs/v2.svelte.dev, sveltejs/svelte.dev, sveltejs/cli, sveltejs/vite-plugin-svelte, sveltejs/language-tools,
 пакети й реєстр npm; лише англійською. Код спільний і лежить у `../../engine/`, `../../server/` та
-`../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+`../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

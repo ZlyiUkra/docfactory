@@ -3,7 +3,7 @@
 Захищений MCP-сервер, що відповідає на питання про next-safe-action — бібліотеку типобезпечних перевірених Server
 Actions для Next.js (сайт next-safe-action.dev, репозиторій next-safe-action/next-safe-action, реєстр npm). Код спільний і
 лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики —
-у [../../README.md](../../README.md).
+у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

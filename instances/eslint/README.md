@@ -6,7 +6,7 @@ TypeScript-проєкті не обходиться. Тут документац
 на останній версії кожного старшого мажору, блог eslint.org, README кожної стабільної версії, нотатки релізів і реєстр
 версій npm; поруч — README і CHANGELOG `eslint-plugin-react-hooks`, typescript-eslint, `eslint-plugin-react` і
 `eslint-plugin-jsx-a11y`. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає
-самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

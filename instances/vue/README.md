@@ -10,7 +10,7 @@ Utils. Документація — на кожен стабільний рел�
 vuejs/vue-router, vuejs/pinia, vuejs/vuex, vuejs/test-utils, vuejs/vue-test-utils, vuejs/v3-migration-guide,
 vuejs/blog, vuejs/rfcs, пакети й реєстр npm; лише англійською. Код спільний і лежить у `../../engine/`,
 `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

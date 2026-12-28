@@ -7,7 +7,7 @@
 типи TypeScript близько 160 пакетів екосистеми: офіційних плагінів `@fastify/*`, складників ядра (`fastify-plugin`,
 `avvio`, `find-my-way`, `light-my-request`, `fast-json-stringify`, `secure-json-parse`, `fastify-cli`) і старих
 плагінів `fastify-*`. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані
-домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

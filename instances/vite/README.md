@@ -4,7 +4,7 @@
 React (Babel, SWC, Oxc), React Server Components, Vue, Vue JSX, legacy, basic-ssl — і про create-vite за офіційною
 документацією всіх версій, README кожної опублікованої версії пакетів, нотатками релізів і реєстром версій npm. Код
 спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

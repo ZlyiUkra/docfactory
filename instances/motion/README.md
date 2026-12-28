@@ -7,7 +7,7 @@
 пакетів `framer-motion`, `motion`, `framer-motion-3d`, `motion-v` (Motion для Vue) і Motion One (`@motionone/*`), а
 також попередника Framer Motion — бібліотеку Popmotion разом із Pose. Код спільний і лежить у `../../engine/`,
 `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо стільки історії
 

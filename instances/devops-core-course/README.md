@@ -4,7 +4,7 @@
 ([inno-devops-labs/DevOps-Core-Course](https://github.com/inno-devops-labs/DevOps-Core-Course)): один власний
 вебсервіс за шістнадцять тижнів проходить шлях від контейнера й CI через Terraform, Ansible і спостережуваність до
 Kubernetes, GitOps і поступової доставки. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`;
-ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 План вивчення — у [LEARNING.md](LEARNING.md). Він є четвертим етапом лінії Linux → Docker → Kubernetes.
 

@@ -6,7 +6,7 @@
 cert-manager, Helm, Kustomize і книга kubectl, SOPS, age, metrics-server і документація Let's Encrypt, кожен із
 нотатками релізів, і програми сертифікаційних іспитів CNCF (CKA, CKAD, CKS, KCNA та інші). Код спільний і лежить
 у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 
@@ -211,7 +211,7 @@ README того ж іспиту, набраний текстом.
 **Залежності.** Системного нічого (Tesseract не потрібен), усе зі спільного середовища: `pypdf` (~2 МБ) і `pypdfium2`
 (~6 МБ) є в `requirements/cpu.txt` і `gpu.txt`; `rapidocr-onnxruntime` (~14 МБ з моделями, плюс opencv-python ~117 МБ,
 shapely, pyclipper — разом ~145 МБ) є в `cpu.txt`, а в `.venvs/gpu` його ставить другий крок збірки,
-`requirements/gpu-ocr.txt` з `--no-deps` (кореневий README.md, «Спільне середовище»). Розпізнавання потрібне лише
+`requirements/gpu-ocr.txt` з `--no-deps` (кореневий README.ua.md, «Спільне середовище»). Розпізнавання потрібне лише
 кроками `refresh` і `build` одного джерела, `cncf-curriculum`: читач імпортує ці пакети лише тоді, коли до них дійшло.
 rapidocr-onnxruntime новіший за 1.2 на Python 3.13+ не ставиться, тож межа — `<1.3`. Розпізнавання — 8–11 секунд на
 файл, модель вантажиться раз на прогін.
@@ -333,7 +333,7 @@ claude mcp add --transport http --scope user kubernetes-docs http://127.0.0.1:87
 [README примірника nextjs](../nextjs/README.md#сервер-під-claude-code).
 
 Claude Code обрізає опис інструмента до 2 048 символів; як зняти межу і чому обережно — абзац «Межа опису
-інструмента» в [кореневому README](../../README.md#як-підняти-локальний-mcp-сервер).
+інструмента» в [кореневому README](../../README.ua.md#як-підняти-локальний-mcp-сервер).
 
 **3. Перевірити.** `/mcp` — має бути `kubernetes-docs` і два інструменти `search_docs`, `read_section`.
 

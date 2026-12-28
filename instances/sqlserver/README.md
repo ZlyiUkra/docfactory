@@ -13,7 +13,7 @@ Database, Azure SQL Managed Instance, Azure Synapse Analytics, Fabric Data Wareh
 образу `mcr.microsoft.com/mssql/server` і README microsoft/mssql-docker; приклади sql-server-samples; журнали змін,
 нотатки випусків і сталі релізи go-sqlcmd, DacFx, SqlClient, mssql-jdbc, mssql-python (з його вікі), node-mssql,
 tedious і розширення MSSQL для VS Code. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`;
-ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 
@@ -225,7 +225,7 @@ C# впирається в бібліотеку класів, про EF — у S
 для .NET (пакет NuGet `Microsoft.Playwright`) поруч із версіями для Node.js, Python і Java.
 
 `prompts/loaded.txt` каже моделі, що цей набір — частина родини, і які сервери її доповнюють. Повний перелік родин — у
-розділі «Родини примірників» кореневого [README](../../README.md).
+розділі «Родини примірників» кореневого [README](../../README.ua.md).
 
 ## Архівний режим: сервер без корпусу
 

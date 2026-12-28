@@ -6,7 +6,7 @@
 працювати з CLI, SDK і REST API. Джерело — офіційна документація docs.oracle.com/iaas, лише англійською, плюс
 сторінка запитань Free Tier з www.oracle.com і SDK для TypeScript `oci-sdk`. Код спільний і лежить у
 `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

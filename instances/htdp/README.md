@@ -4,7 +4,7 @@
 Findler, Matthew Flatt, Shriram Krishnamurthi; MIT Press, 2018 — за онлайн-виданням авторів на htdp.org, разом із
 довідником мов і бібліотек, якими книжка пише (docs.racket-lang.org). Код спільний і лежить у `../../engine/`,
 `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

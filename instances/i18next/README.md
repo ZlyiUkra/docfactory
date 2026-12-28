@@ -6,7 +6,7 @@
 найпоширеніших (react-i18next, next-i18next, i18next-http-backend, i18next-browser-languagedetector, i18next-cli) і ще
 35 — бекенди, middleware, формати, постпроцесори, інструменти, прив'язки до фреймворків, застарілі пакети. Код
 спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Три епохи сайту
 

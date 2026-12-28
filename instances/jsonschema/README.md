@@ -8,7 +8,7 @@ Suite, сайт ajv.js.org для кожного стабільного тегу
 релізи й версії npm самого Ajv і пакетів ajv-formats, ajv-errors, ajv-keywords, ajv-i18n, ajv-cli, ajv-merge-patch,
 ajv-draft-04, json-schema-traverse, типи @types/json-schema. Код спільний і лежить у `../../engine/`,
 `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

@@ -8,7 +8,7 @@ Electron і математика. Документація — з тегу ко�
 (жести), `@vueuse/sound` і `@vueuse/head`. Джерела — репозиторії vueuse/vueuse (він же сайт vueuse.org),
 vueuse/motion, vueuse/gesture, vueuse/sound і vueuse/head, релізи GitHub і реєстр npm чотирнадцяти пакетів
 `@vueuse/*`; лише англійською. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека
-тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md). Сам Vue, Vue Router, Pinia,
+тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md). Сам Vue, Vue Router, Pinia,
 Vuex і Vue Test Utils — у примірнику [`vue`](../vue/README.md) тієї самої родини Vue.
 
 ## Навіщо окремий примірник

@@ -4,7 +4,7 @@
 Manager, бібліотеку тестів Swift Testing і чотири відкриті пакети Apple: Collections, Algorithms, Async Algorithms і
 Argument Parser. Джерела — репозиторії організацій `swiftlang` і `apple` на GitHub, серед них репозиторій сайту
 swift.org. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену.
-Загальний устрій фабрики — у [../../README.md](../../README.md).
+Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

@@ -1,8 +1,8 @@
 # docfactory — a factory of MCP documentation servers
 
-*Українська: [README.md](README.md) · Português: [README.pt.md](README.pt.md)*
+*Українська: [README.ua.md](README.ua.md) · Português: [README.pt.md](README.pt.md)*
 
-*This page is the full English translation of [README.md](README.md). The other documents it links to —
+*This page is the full English translation of [README.ua.md](README.ua.md). The other documents it links to —
 [UPDATE.md](UPDATE.md), the README of each instance, the instance catalog and the learning map — are written in
 Ukrainian; [NEW-INSTANCE.md](NEW-INSTANCE.md) carries its own English version.*
 

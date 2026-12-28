@@ -5,7 +5,7 @@
 виклики, файли, огляди ядра), admin-guide ядра, systemd, посібники GNU (bash, coreutils, grep, sed, findutils, tar),
 довідка vim, Debian Administrator's Handbook, документація Ubuntu Server і Rocky Linux, і сторінка іспиту LFCS. Код
 спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 
@@ -152,4 +152,4 @@ claude mcp add --transport http --scope user linux-docs http://127.0.0.1:8782/mc
 
 Порт `8782`, колекція у Qdrant — `docs-linux`, модель векторів — `bge-small`, інструменти `search_docs` і
 `read_section`. Опис `search_docs` довший за 2 048 знаків; головні правила стоять у перших 1 431 — див. «Межа опису
-інструмента» в [../../README.md](../../README.md).
+інструмента» в [../../README.ua.md](../../README.ua.md).

@@ -5,7 +5,7 @@
 «100 Go Mistakes and How to Avoid Them» (Teiva Harsanyi; Manning, 2022) у викладі автора на 100go.co і «Go 101»
 (Tapir Liu, go101.org), а також другий підручник — «Go by Example: Programmer's guide to idiomatic and testable code»
 (Inanc Gumus; Manning Publications, 2025). Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає
-самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

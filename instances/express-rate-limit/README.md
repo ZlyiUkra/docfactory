@@ -6,7 +6,7 @@ rate-limit-redis, rate-limit-memcached, @acpr/rate-limit-postgresql, @express-ra
 ratelimit-header-parser. Відповідає за документацією всіх їхніх стабільних версій: сайтом
 express-rate-limit.mintlify.app у стані на кожен реліз, README, типами й журналами змін пакетів, прикладами та
 реєстром npm. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані
-домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

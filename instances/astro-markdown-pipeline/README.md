@@ -4,7 +4,7 @@
 якому його збирає Astro: `unified`, `remark-parse`, `remark-rehype`, `rehype-sanitize` з `hast-util-sanitize`,
 `remark-math` з `rehype-katex` і KaTeX, підсвітка коду Shiki з пакетами `@shikijs/*`, а також увесь сайт unifiedjs.com. Документація — усіх
 стабільних версій пакетів, а не лише останньої. Код спільний і лежить у `../../engine/`, `../../server/` та
-`../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+`../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

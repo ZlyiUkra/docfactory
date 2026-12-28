@@ -4,7 +4,7 @@
 коду Go з документів OpenAPI 3 — і про бібліотеки, на яких стоїть згенерований код: `github.com/oapi-codegen/runtime`,
 middleware перевірки запитів `nethttp-middleware` і kin-openapi (github.com/getkin/kin-openapi), що завантажує й
 перевіряє документ. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі
-дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

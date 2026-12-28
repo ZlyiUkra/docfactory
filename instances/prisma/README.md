@@ -6,7 +6,7 @@ Prisma Migrate, CLI `prisma`) для PostgreSQL, MySQL, MariaDB, SQLite, SQL Ser
 продукту, Prisma 1. Джерела — сайт prisma.io/docs (репозиторій prisma/web, раніше prisma/docs), монорепозиторій
 prisma/orm (раніше prisma/prisma), архівний репозиторій prisma/prisma1 і реєстр npm, лише англійською й лише стабільні
 версії. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену.
-Загальний устрій фабрики — у [../../README.md](../../README.md).
+Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

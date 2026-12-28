@@ -13,4 +13,4 @@
 описи інструментів, промпт агента й текст відмови — у `prompts/`, запити й очікування для `smoke`, `check`, `raw` і
 `quality` — у `checks.json` примірника. Читає їх `../common/profile.py`.
 
-Загальний опис і фази — у [../README.md](../README.md).
+Загальний опис і фази — у [../README.ua.md](../README.ua.md).

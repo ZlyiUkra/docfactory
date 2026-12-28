@@ -7,7 +7,7 @@
 claude-code-action, Claude Tag (Claude у Slack), офіційні скіли й плагіни Anthropic і довідник спільноти Claude
 Code Handbook російською. Код
 спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

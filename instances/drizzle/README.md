@@ -5,7 +5,7 @@ SQLite, SingleStore) разом із CLI міграцій drizzle-kit, Drizzle S
 генераторами схем валідації (drizzle-zod, drizzle-typebox, drizzle-valibot, drizzle-arktype). Джерела — сайт
 orm.drizzle.team (репозиторій drizzle-team/drizzle-orm-docs), монорепозиторій drizzle-team/drizzle-orm і реєстр npm,
 лише англійською й лише стабільні версії. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`;
-ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

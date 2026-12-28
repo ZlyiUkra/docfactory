@@ -3,7 +3,7 @@
 Захищений MCP-сервер, що відповідає на питання про три модулі golang.org/x — пакети проєкту Go поза стандартною
 бібліотекою: `golang.org/x/crypto` (лише `argon2` і `bcrypt`), `golang.org/x/sync` (`errgroup`, `semaphore`,
 `singleflight`, `syncmap`) і `golang.org/x/time` (`rate`). Код спільний і лежить у `../../engine/`, `../../server/` та
-`../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+`../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

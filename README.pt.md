@@ -1,8 +1,8 @@
 # docfactory — uma fábrica de servidores MCP de documentação
 
-*Українська: [README.md](README.md) · English: [README.en.md](README.en.md)*
+*Українська: [README.ua.md](README.ua.md) · English: [README.en.md](README.en.md)*
 
-*Esta página é a tradução integral de [README.md](README.md) para português. Os outros documentos para os quais ela
+*Esta página é a tradução integral de [README.ua.md](README.ua.md) para português. Os outros documentos para os quais ela
 remete — [UPDATE.md](UPDATE.md), o README de cada instância, o catálogo de instâncias e o mapa de aprendizagem — estão
 escritos em ucraniano; o [NEW-INSTANCE.md](NEW-INSTANCE.md) tem a sua própria versão em português.*
 

@@ -4,7 +4,7 @@
 Golevelup на amqplib і amqp-connection-manager (репозиторій golevelup/nestjs, пакет `@golevelup/nestjs-rabbitmq` на
 npm) — за сторінкою модуля на сайті, README кожної стабільної версії, журналом змін та історією версій у реєстрі npm.
 Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 
@@ -86,7 +86,7 @@ golevelup/nestjs.
 | `golevelup-nestjs-rabbitmq` | `golevelup-nestjs-rabbitmq-docs` | 8893 | модуль NestJS `@golevelup/nestjs-rabbitmq` з `@RabbitSubscribe` і `@RabbitRPC` |
 
 `prompts/loaded.txt` каже моделі, що цей набір — частина родини, і які сервери її доповнюють. Повний перелік родин — у
-розділі «Родини примірників» кореневого [README](../../README.md).
+розділі «Родини примірників» кореневого [README](../../README.ua.md).
 
 ## Архівний режим: сервер без корпусу
 

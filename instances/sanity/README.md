@@ -4,7 +4,7 @@
 `sanity`), Content Lake (сховище документів у хмарі Sanity), мову запитів GROQ і бібліотеки JavaScript навколо них
 (сайти www.sanity.io/docs і reference.sanity.io, репозиторії sanity-io/* на GitHub, реєстр npm). Код спільний і лежить
 у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

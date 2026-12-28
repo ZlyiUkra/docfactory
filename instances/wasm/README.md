@@ -4,7 +4,7 @@
 специфікацією всіх її видань — Core Specification, JavaScript Interface і Web API у виданнях 1.0, 2.0, 3.0 та в
 поточній чернетці — і за обговореннями в issues репозиторію WebAssembly/spec. Код спільний і лежить у
 `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

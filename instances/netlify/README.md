@@ -7,7 +7,7 @@ Blobs, Netlify Database, кеш, Image CDN, переспрямування й `_
 змін, блог і база знань www.netlify.com; довідник Netlify API з OpenAPI; довідник команд Netlify CLI на кожній
 стабільній мінорній лінії; README і журнали змін `netlify-cli` та пакетів `@netlify/*`. Код спільний і лежить у
 `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

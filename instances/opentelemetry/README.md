@@ -9,7 +9,7 @@ opentelemetry-js кожного випуску (README пакетів, посі�
 opentelemetry-js-api, 78 пакетів opentelemetry-js-contrib на кожному своєму випуску, Collector і contrib Collector
 кожного випуску, декларативна конфігурація, OpAMP, `@vercel/otel` і реєстр npm ключових пакетів. Код спільний і лежить
 у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

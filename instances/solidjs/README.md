@@ -8,7 +8,7 @@ Router, SolidStart, Solid Meta і Solid Primitives. Документація —
 solidjs/solid-docs, solidjs/solid-docs-legacy, solidjs/solid, solid-router, solid-start, solid-meta,
 solidjs-community/solid-primitives, пакети й реєстр npm; лише англійською. Код спільний і лежить у `../../engine/`,
 `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

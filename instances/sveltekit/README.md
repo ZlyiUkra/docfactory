@@ -6,7 +6,7 @@
 попередника SvelteKit — Sapper. Документація — з тегу кожної стабільної мінорної версії 1.0–3.1. Джерела —
 репозиторії sveltejs/kit, sveltejs/svelte.dev і sveltejs/sapper, пакети й реєстр npm; лише англійською. Код спільний і
 лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій
-фабрики — у [../../README.md](../../README.md). Сам Svelte, CLI `sv`, vite-plugin-svelte і svelte-check — у примірнику
+фабрики — у [../../README.ua.md](../../README.ua.md). Сам Svelte, CLI `sv`, vite-plugin-svelte і svelte-check — у примірнику
 [`svelte`](../svelte/README.md) тієї самої родини Svelte.
 
 ## Навіщо окремий примірник

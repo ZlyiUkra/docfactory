@@ -6,7 +6,7 @@ string) з типами: `useQueryState` і `useQueryStates` працюють я
 Next.js (app і pages router), React SPA, Remix, React Router v6/v7/v8, TanStack Router і тестів. Документація — усіх
 стабільних версій nuqs разом із попередником next-usequerystate. Код спільний і лежить у `../../engine/`,
 `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

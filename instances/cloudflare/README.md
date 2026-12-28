@@ -6,7 +6,7 @@ Objects, Queues, Workflows, Workers AI, Vectorize, Hyperdrive, AI Gateway, Agent
 SSL/TLS, WAF, захист від DDoS, боти, Zero Trust і Cloudflare One, Tunnel, мережеві сервіси, аналітика, дописи журналу
 змін; README кожної стабільної версії шести пакетів і журнали змін workers-sdk. Код спільний і лежить у
 `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

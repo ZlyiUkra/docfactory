@@ -7,7 +7,7 @@ anvil (локальний вузол) і chisel (REPL Solidity), а ще чит�
 `foundry.toml`. Джерела — сайт getfoundry.sh (Foundry Book, репозиторій foundry-rs/book), репозиторії
 foundry-rs/foundry і foundry-rs/forge-std на GitHub і реєстр npm, лише англійською. Код спільний і лежить у
 `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

@@ -4,7 +4,7 @@
 для Kubernetes (сайт argo-cd.readthedocs.io, репозиторій argoproj/argo-cd), а також про те, що ставлять поруч із ним:
 офіційний Helm-чарт `argo-cd` (argoproj/argo-helm, Artifact Hub), Argo CD Image Updater і argocd-vault-plugin. Код
 спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

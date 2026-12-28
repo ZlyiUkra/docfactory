@@ -5,7 +5,7 @@ nginx.org — поточна (мітка «1.31») і знімки на мить
 кожного випуску від 0.1.0 до 1.31, NGINX Admin Guide, NGINX Ingress Controller (поточний і LTS) і NGINX Gateway Fabric
 з docs.nginx.com та контролер ingress-nginx спільноти Kubernetes кожної мінорної версії від 0.34 до 1.15. Код
 спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 

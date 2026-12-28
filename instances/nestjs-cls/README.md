@@ -8,7 +8,7 @@ papooch.github.io/nestjs-cls) — за документацією всіх йо�
 (`@nestjs-cls/transactional-adapter-prisma`, `-typeorm`, `-drizzle-orm`, `-kysely`, `-knex`, `-mongoose`, `-mongodb`,
 `-pg-promise`): README кожної версії, релізи й реєстр npm кожного пакета.
 Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний
-устрій фабрики — у [../../README.md](../../README.md).
+устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 ## Навіщо окремий примірник
 

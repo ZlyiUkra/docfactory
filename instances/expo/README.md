@@ -5,7 +5,7 @@
 разом з API, довідник `app.json`, посібники docs.expo.dev у стані на кінець кожного SDK (Expo Router, EAS, Expo Modules
 API, config plugins, tutorial), приклади застосунків, шаблони create-expo-app, журнал змін, дописи про випуск SDK і
 історія пакета в реєстрі npm. Код спільний і лежить у `../../engine/`, `../../server/` та `../../common/`; ця тека
-тримає самі дані домену. Загальний устрій фабрики — у [../../README.md](../../README.md).
+тримає самі дані домену. Загальний устрій фабрики — у [../../README.ua.md](../../README.ua.md).
 
 Сам React Native — ядро, компоненти, Turbo Native Modules і Fabric — має власний примірник
 [`react-native`](../react-native/README.md).

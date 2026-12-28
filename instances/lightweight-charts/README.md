@@ -7,7 +7,7 @@
 React, Vue чи веб-компоненті і як він працює в обгортках для Android та iOS. Джерела — офіційний сайт
 tradingview.github.io/lightweight-charts, репозиторій GitHub і реєстр npm, лише англійською. Код спільний і лежить у
 `../../engine/`, `../../server/` та `../../common/`; ця тека тримає самі дані домену. Загальний устрій фабрики — у
-[../../README.md](../../README.md).
+[../../README.ua.md](../../README.ua.md).
 
 ## Навіщо
 
