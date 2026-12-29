@@ -8,8 +8,9 @@
 builds`, `Dockerfile reference` і `Multi-platform builds`. З документації Kubernetes — `Deployments`, `Service`,
 `Configure Liveness, Readiness and Startup Probes`, а з документації k3d — `Overview` і `k3d cluster create`. З
 документації nginx — `Serve Static Content` і два модулі: `ngx_http_core_module` і `ngx_http_headers_module`. З
-документації Vite — `static-deploy`, яку ви читали вчора. Читайте в такому порядку: спершу лекцію, потім Docker, потім
-nginx, потім Kubernetes і k3d. Разом це близько години.
+документації Vite — `static-deploy`, яку ви читали вчора. Ще дві сторінки з переліку, `Build context` і
+`Configuration Best Practices`, розібрано не тут, а в лекції, де йдеться про контекст збірки й тег `latest`. Читайте в
+такому порядку: спершу лекцію, потім Docker, потім nginx, потім Kubernetes і k3d. Разом це близько години.
 
 Сервер `docker-docs` тримає документацію Docker, сервер `kubernetes-docs` — документацію Kubernetes разом з k3s і k3d,
 сервер `nginx-docs` — документацію nginx, сервер `vite-docs` — документацію Vite. У нашому запуску стояли Docker
@@ -87,7 +88,7 @@ Dockerfile — третій випадок у найпростішій форм�
 
 **Що це за текст.** Головна сторінка про Deployment: як створити, оновити, відкотити.
 
-**Якщо часу мало,** прочитайте `Creating a Deployment`. Розділи про оновлення і відкат знадобляться в день 9.
+**Якщо часу мало,** прочитайте `Creating a Deployment`. Розділи про оновлення і відкат знадобляться в день 67.
 
 Розділ починається з прикладу: Deployment `nginx-deployment` з трьома копіями nginx 1.14.2. Його ми запустили дослівно
 в кластері `learn`:
@@ -177,7 +178,7 @@ readiness probes` пояснює різницю з перевіркою живу
 **Якщо часу мало,** з довідника прочитайте прапорці `-p, --port`, `--kubeconfig-update-default` і
 `--kubeconfig-switch-context`.
 
-`--port` знадобиться в день 8: він прокидає порт вашої машини на балансувальник кластера, окремий контейнер k3d,
+`--port` знадобиться в день 66: він прокидає порт вашої машини на балансувальник кластера, окремий контейнер k3d,
 який приймає запити ззовні і передає їх вузлам. Два прапорці про kubeconfig
 керують тим, чи дописує k3d кластер у ваш `~/.kube/config` і чи робить його поточним; за замовчуванням обидва
 ввімкнені. Сторінка `Handling Kubeconfigs` показує ще команду `k3d kubeconfig get`, яка друкує налаштування одного

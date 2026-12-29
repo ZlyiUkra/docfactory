@@ -4,11 +4,11 @@
 шукати, що означають незнайомі слова й навіщо це вашому проєкту. Усі тексти написано англійською, і розбір їх не
 перекладає, а переказує своїми словами. Назви розділів лишено англійською, щоб ви легко їх знайшли.
 
-Сьогодні в читанні чотири сторінки з трьох довідників. З довідки Vite — `Building for Production`. З довідника React
-Router — `Route Object`, розділ `lazy`. З довідника React — сторінка `lazy` і розділ `Code-splitting` сторінки `Build
-a React app from Scratch`. Читайте в такому порядку: спершу лекцію, потім `lazy` довідника React, потім `Route
-Object`, потім розділ `Code-splitting`, а `Building for Production` наостанок. `lazy` займе 15 хвилин, `Route Object`
-5, `Code-splitting` 5, `Building for Production` 10.
+Сьогодні в читанні п'ять сторінок з трьох довідників. З довідки Vite — `Building for Production` і розділ `Build
+Optimizations` сторінки `Features`. З довідника React Router — `Route Object`, розділ `lazy`. З довідника React —
+сторінка `lazy` і розділ `Code-splitting` сторінки `Build a React app from Scratch`. Читайте в такому порядку: спершу
+лекцію, потім `lazy` довідника React, потім `Route Object`, потім розділ `Code-splitting`, а `Building for Production`
+наостанок. `lazy` займе 15 хвилин, `Route Object` 5, `Code-splitting` 5, `Building for Production` 10.
 
 Сервер `react-docs` тримає довідник React 19.3, сервер `react-router-docs` — документацію React Router до версії
 8.4.0, сервер `vite-docs` — документацію Vite 8.3.2. У нашому запуску стояли React 19.3.1, React Router 8.5.3 і Vite
@@ -205,7 +205,7 @@ router-fixed: loader у маршруті після lazy — function
 показав її в числах: у маршруті `effect` запит даних почався на 329-й мілісекунді після клацання, а не на 11-й.
 
 Третій абзац каже, що розділення за маршрутами, поєднане зі збиранням і завантаженням даних, зменшує час до появи
-найбільшого видимого елемента сторінки, Largest Contentful Paint. Цю метрику міряє день 3 фази. Останній абзац
+найбільшого видимого елемента сторінки, Largest Contentful Paint. Цю метрику міряє день 61. Останній абзац
 відсилає до довідки збирача. Для Vite це розділ `Build Optimizations` сторінки `Features`, про який нижче.
 
 ## Vite: `Building for Production`

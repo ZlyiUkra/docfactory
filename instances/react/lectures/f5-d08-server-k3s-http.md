@@ -93,7 +93,7 @@ Kubernetes приймає на ньому запити HTTPS «створи», �
 80 вашої машини веде на балансувальник кластера, а той — на Traefik. На нашому комп'ютері порт 80 уже зайнятий іншою
 програмою, тож ми взяли 8090. Якщо у вас 80 вільний, пишіть як у плані, і в адресах нижче прибирайте `:8090`.
 
-Кластер `learn` з дня 7 був без прокинутого порту, тож ми його видалили і створили наново. Заразом створили місцевий
+Кластер `learn` з дня 65 був без прокинутого порту, тож ми його видалили і створили наново. Заразом створили місцевий
 реєстр образів, щоб пройти шлях образу через реєстр, як з GHCR:
 
 ```text
@@ -475,7 +475,7 @@ curl -sI --resolve app.localhost:8090:127.0.0.1 http://app.localhost:8090/items/
 Друга команда `curl` потрібна, якщо перша відповідає порожньо з кодом виходу 6: тоді ваша система не знає імені
 `app.localhost`, і `--resolve` підставляє адресу сама.
 
-Якщо кластер `learn` з дня 7 існує, спершу `k3d cluster delete learn`: порт додають під час створення. Якщо порт 80 у
+Якщо кластер `learn` з дня 65 існує, спершу `k3d cluster delete learn`: порт додають під час створення. Якщо порт 80 у
 вас вільний, пишіть `-p "80:80@loadbalancer"` і адресу без `:8090`. Досліди теорії працюють у цьому кластері.
 
 ## Типові хибні уявлення
@@ -578,5 +578,5 @@ curl -sI --resolve app.localhost:8090:127.0.0.1 http://app.localhost:8090/items/
 У примірнику `kubernetes`: `K3s: Quick-Start Guide`, `K3s: Networking Services`, `K3s: Helm`, `K3s: Secrets
 Encryption`, `Gateway API` (сторінки `HTTP routing`, `HTTPRoute`, `Gateway`), `Traefik: Traefik Kubernetes Gateway API
 Documentation`. У примірнику `oracle-cloud`: `Free Tier: Always Free Resources`, `Compute: Creating an Instance`,
-`Compute: Connecting to a Linux Instance`, `Networking: Updating Rules in a Security List`. Поза корпусом:
+`Compute: Connecting to a Linux Instance`, `Networking: Updating Rules in a Security List`. Лише в браузері:
 документація GitHub «Working with the Container registry» і сайт Public Suffix List.

@@ -8,7 +8,7 @@
 `Secrets Encryption`, з документації Gateway API сторінки про HTTPRoute і ворота, з документації Traefik `Traefik
 Kubernetes Gateway API Documentation`. Про сервер — з документації Oracle Cloud `Free Tier: Always Free Resources`,
 `Compute: Creating an Instance`, `Compute: Connecting to a Linux Instance` і `Networking: Updating Rules in a Security
-List`. Поза корпусом лишаються документація GitHub про реєстр «Working with the Container registry» і сайт Public
+List`. Лише в браузері читають документацію GitHub про реєстр «Working with the Container registry» і сайт Public
 Suffix List. Читайте в такому порядку: спершу лекцію, потім K3s, потім Gateway API і Traefik, а Oracle Cloud — у день,
 коли створюватимете машину. Разом це близько години.
 

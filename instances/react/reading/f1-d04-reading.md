@@ -76,7 +76,7 @@ Check the render method of `List`. See https://react.dev/link/warning-keys for m
 
 Перші три рядки надрукував React, а останній надрукував тест. Усі п'ять рядків списку на екрані є, тобто без ключа
 список показується правильно. Попередження стосується не першого показу, а того, що станеться, коли масив зміниться.
-Слова `Check the render method of `List`` кажуть, у якому компоненті шукати `map` без ключів.
+Слова `` Check the render method of `List` `` кажуть, у якому компоненті шукати `map` без ключів.
 
 ### `Filtering arrays of items`
 

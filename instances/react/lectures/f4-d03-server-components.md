@@ -826,7 +826,7 @@ untrusted input and authorize any mutations».
 
 ## Вразливості грудня 2025 року
 
-Блог React у корпусі має два записи про вразливості серверних компонентів: «Critical Security Vulnerability in React
+Блог React має два записи про вразливості серверних компонентів: «Critical Security Vulnerability in React
 Server Components» від 3 грудня 2025 року і «Denial of Service and Source Code Exposure in React Server Components»
 від 11 грудня 2025 року. Перший описує віддалене виконання коду без входу в систему: вада була в тому, як React
 розбирає дані, надіслані на адресу Server Function, тобто в тому місці, яке в нашому `entry.rsc.tsx` робить

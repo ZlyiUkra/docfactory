@@ -4,11 +4,12 @@
 шукати, що означають незнайомі слова й навіщо це вашому проєкту. Усі тексти написано англійською, і розбір їх не
 перекладає, а переказує своїми словами. Назви розділів лишено англійською, щоб ви легко їх знайшли.
 
-Сьогодні в читанні чотири тексти з трьох джерел. З документації Vite — `Deploying a Static Site` і розділ
+Сьогодні в читанні п'ять текстів з трьох джерел. З документації Vite — `Deploying a Static Site` і розділ
 `build.sourcemap` сторінки `Build Options`. З RFC 9111 — розділ 5 `Field Definitions`, а з нього підрозділ 5.2
-`Cache-Control`. З web.dev — стаття `Prevent unnecessary network requests with the HTTP Cache`. Читайте в такому
-порядку: спершу лекцію, потім статтю web.dev, потім RFC 9111 як довідник до неї, а сторінки Vite наостанок. Стаття
-займе 20 хвилин, розділ RFC 15, сторінки Vite по 5.
+`Cache-Control`. З web.dev — стаття `Prevent unnecessary network requests with the HTTP Cache` і практичне заняття
+`Configuring HTTP caching behavior`. Читайте в такому порядку: спершу лекцію, потім статтю web.dev і практичне
+заняття, потім RFC 9111 як довідник до них, а сторінки Vite наостанок. Стаття займе 20 хвилин, розділ RFC 15,
+сторінки Vite по 5.
 
 Сервер `vite-docs` тримає документацію Vite 8, сервер `webstandards-docs` — стандарти вебу, серед них RFC 9111, сервер
 `webdev-docs` — статті web.dev. Для свого хостингу є ще сервери `cloudflare-docs`, `netlify-docs` і `vercel-docs`. У
