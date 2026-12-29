@@ -15,9 +15,9 @@ Updates`, а наостанок `useOptimistic`.
 Документація TanStack Query на сервері документації `tanstack-query-docs` доходить до версії 5.103.3, а ваш проєкт
 ставить 5.108.4. Тому ми порівняли обидва посібники в сховищі коду TanStack Query за мітками
 `@tanstack/react-query@5.103.3` і `@tanstack/react-query@5.108.4`. Мітка — це назва, якою сховище позначає стан коду в
-мить випуску певної версії. `Optimistic Updates` однаковий. У `Mutations` змінилися лише два посилання і приклад
-у розділі `Persist mutations`, де `createSyncStoragePersister` замінено на `createAsyncStoragePersister`: цього
-розділу план не вимагає. Коли питаєте сервер `tanstack-query-docs`, передавайте версію `5` і назву розділу, наприклад
+мить випуску певної версії. `Optimistic Updates` однаковий. У `Mutations` змінилися лише два посилання і приклад у
+розділі `Persist mutations`, де `createSyncStoragePersister` замінено на `createAsyncStoragePersister`: цей розділ
+сьогодні не потрібен. Коли питаєте сервер `tanstack-query-docs`, передавайте версію `5` і назву розділу, наприклад
 «Mutation Side Effects onMutate onError onSettled» або «Optimistic Updates via the cache cancelQueries». Сторінку
 `useOptimistic` питайте на сервері `react-docs` з версією `19.3`, наприклад «useOptimistic how optimistic state
 works».
@@ -138,8 +138,9 @@ useMutation({
 Останній аргумент `context` має поле `client`, тобто клієнт запитів: у типах версії 5.108.4 його описано як клієнт, у
 якому працює мутація.
 
-Далі розділ каже: якщо функція повертає проміс, бібліотека чекає на нього, перш ніж викликати наступну. Лекція
-показала наслідок: коли `onSettled` повертає проміс `invalidateQueries`, мутація лишається в стані `pending`, поки
+Далі розділ каже: якщо функція повертає проміс, бібліотека чекає на нього, перш ніж викликати наступну. Наслідок
+показують блок «`onSettled` із промісом тримає мутацію в `pending`» у теорії цієї частини і дослід у частині 2 лекції:
+коли `onSettled` повертає проміс `invalidateQueries`, мутація лишається в стані `pending`, поки
 перелік не прийшов заново, і повідомлення про помилку з'являється лише після цього.
 
 Ще одна можливість: ті самі функції можна передати другим аргументом у `mutate(variables, { onSuccess, … })`. Тоді
@@ -166,19 +167,15 @@ useMutation({
 ### `Persist mutations` і `Mutation Scopes`
 
 Ці розділи про те, як зберегти мутації, що не встигли виконатися, між запусками застосунку, і як змусити мутації з
-однаковою областю `scope` виконуватися по черзі. У плані цього немає, тож розділи можна відкласти. У версії 5.108.4
-приклад збереження використовує `createAsyncStoragePersister` замість `createSyncStoragePersister`.
+однаковою областю `scope` виконуватися по черзі. Сьогодні це не потрібно, тож розділи можна відкласти. У версії
+5.108.4 приклад збереження використовує `createAsyncStoragePersister` замість `createSyncStoragePersister`.
 
 ## `Optimistic Updates`
 
-**Де читати:** [tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates).
-
-**Що це за текст.** Короткий посібник про два способи показати зміну до відповіді сервера: через `variables` і через
-кеш.
-
-**Якщо часу мало,** прочитайте розділи `Via the cache` і `When to use what`.
-
 ### Вступ і `Via the UI`
+
+**Де читати:** [tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates),
+початок сторінки: це той самий посібник, з якого ви читали `Via the cache` у частині 2.
 
 Перше речення називає обидва способи: змінити кеш у `onMutate` або взяти `variables` з результату `useMutation` і
 змінити лише те, що малює компонент. Розділ `Via the UI` описує другий спосіб як простіший, бо він не чіпає кешу:
@@ -218,13 +215,20 @@ const { isPending, submittedAt, variables, mutate, isError } = addTodoMutation
 викликає `mutate(variables)`.
 
 Підрозділ `If the mutation and the query don't live in the same component` розповідає про хук `useMutationState`,
-який дає `variables` усіх мутацій із певним ключем `mutationKey` в іншому компоненті. У плані він не потрібен.
+який дає `variables` усіх мутацій із певним ключем `mutationKey` в іншому компоненті. Сьогодні він не потрібен.
 
 ### `Via the cache`
 
-Головний розділ для практики. Вступ пояснює, коли потрібен відкат. Зазвичай після помилки досить перезапитати дані, і
-кеш сам стане правдивим. Але буває, що помилка мутації означає проблему сервера, і перезапит теж не вдасться. На такий
-випадок `onMutate` повертає значення, яке потім приходить в `onError` і `onSettled`.
+**Де читати:** [tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates).
+
+**Що це за текст.** Короткий посібник про два способи показати зміну до відповіді сервера: через `variables` і через
+кеш. Сьогоднішня частина бере другий спосіб, а перший, розділ `Via the UI`, розбирає частина 3.
+
+**Якщо часу мало,** прочитайте вступ сторінки й розділ `Via the cache`.
+
+Це головний розділ для практики. Вступ пояснює, коли потрібен відкат. Зазвичай після помилки досить перезапитати дані,
+і кеш сам стане правдивим. Але буває, що помилка мутації означає проблему сервера, і перезапит теж не вдасться. На
+такий випадок `onMutate` повертає значення, яке потім приходить в `onError` і `onSettled`.
 
 Приклад для одного запису:
 
@@ -575,7 +579,8 @@ $ npx vitest run src/lab/f3-d05/like/like.test.jsx --reporter=verbose --disable-
 `Adding optimistic state to Action props` показують його разом із пропсом `action`, де `startTransition` не потрібен.
 `Optimistically adding to a list` і `Handling multiple action types` використовують `reducer`. `Optimistic delete
 with error recovery` показує видалення з повідомленням про помилку: при помилці рядок повертається сам, а повідомлення
-компонент кладе у власний стан через `setError`. Ці приклади знадобляться в дні «Форми в React 19».
+компонент кладе у власний стан через `setError`. Сам проп `action` вивчає день «Форми в React 19», тож перші два
+приклади можна відкласти до нього.
 
 ### `Troubleshooting`
 
@@ -623,8 +628,8 @@ with error recovery` показує видалення з повідомленн
 <details><summary>Відповідь</summary>
 
 Перший аргумент `onSettled` є відповіддю сервера. Після помилки її немає, тож `newTodo.id` кидає `TypeError` саме
-тоді, коли перезапит найпотрібніший. У запуску вище перезапиту після помилки не було, а Vitest повідомив про
-необроблену помилку. Номер краще брати з `variables`.
+тоді, коли перезапит найпотрібніший. У запуску з розбору розділу `Via the cache`, у частині 2, перезапиту після
+помилки не було, а Vitest повідомив про необроблену помилку. Номер краще брати з `variables`.
 
 </details>
 
@@ -644,6 +649,7 @@ with error recovery` показує видалення з повідомленн
 <details><summary>Відповідь</summary>
 
 Функції з `useMutation` спрацюють для кожної мутації. Функції з `mutate` спрацюють лише раз, для останнього виклику, і
-лише якщо компонент ще на екрані. Тому перезапит після мутації пишуть у `useMutation`.
+лише якщо компонент ще на екрані. Тут компонент зник, тому з `mutate` не спрацює жодна. Через це перезапит після
+мутації пишуть у `useMutation`.
 
 </details>
