@@ -1505,6 +1505,8 @@ Go, запускаєте ті самі приклади і порівнюєте 
   одному разу і повернутися, витративши на дорогу не більше `k`. До неї зводять задачу про гамільтонів цикл, тобто цикл,
   що проходить кожну вершину графа рівно один раз. Граф доповнюють до повного, ребрам самого графа дають вартість 0, а
   доданим — вартість 1. Гамільтонів цикл є тоді й лише тоді, коли знайдеться маршрут комівояжера вартістю 0.
+- **Лекція:** [Лекція. Фаза 5, день 2. Доведення NP-повноти](lectures/f5-d02-np-completeness-proofs.md).
+- **Розбір читання:** [Розбір читання. Фаза 5, день 2](reading/f5-d02-reading.md).
 - **Читати:** Erickson — `3Sat (from CircuitSat)`, `Maximum Independent Set (from 3Sat)`, `Clique and Vertex Cover (from
   Independent Set)`; CLRS — `34.4 NP-completeness proofs`, `34.5 NP-complete problems`; Skiena — `11.3 Elementary Hardness
   Reductions`, `11.6 The Art of Proving Hardness`; MIT 6.046J — `Lecture 16 Notes`.
