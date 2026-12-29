@@ -207,6 +207,13 @@ web-socket-streams.md](https://github.com/binance/binance-spot-api-docs/blob/mas
 `h`, `l`, `c` — ціни, `v` — обсяг, `x` — чи свічку закрито. Зверніть увагу на літери: `t` і `T` — різні поля, і
 порядок `o`, `c`, `h`, `l` у прикладі не такий, як у запиті `klines`.
 
+**Запасна біржа.** Якщо Binance з вашої мережі не відповідає, прочитайте натомість сторінку Kraken `WebSocket v2:
+Candles (OHLC)` на [docs.kraken.com](https://docs.kraken.com). Розділ `Subscribe` показує повідомлення, яким просять
+свічки: пару `symbol`, довжину `interval` у хвилинах і параметр `snapshot`, тобто чи надсилати спершу кілька останніх
+свічок. Розділ `Snapshot / Update` описує саму свічку: чотири ціни числами й `interval_begin`, час початку текстом.
+Там само сказано, що нове повідомлення приходить після угоди, а не раз на дві секунди. Посібник `Reconnection and
+resilience`, розділ `Re-subscribing after reconnect`, пояснює, чому після обриву підписку треба надіслати знову.
+
 **Навіщо це вам.** За цим прикладом ви пишете `parseKlineMessage`, а за назвою потоку — `klineStreamUrl`.
 
 ## React: `useState`, розділ «Resetting state with a key»

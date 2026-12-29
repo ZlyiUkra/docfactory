@@ -3631,8 +3631,10 @@ NestJS і Next.js.
 - **Читати:** `Synchronizing with Effects` (розділ «Controlling non-React widgets»), `useRef`; у примірнику
   `lightweight-charts` — `Getting started` (розділи «Creating a series», «Setting and updating a data», «License and
   attribution»), `Series`, `Advanced React example`; у примірнику `binance-spot` — `WebSocket Streams for Binance`
-  (розділ «Kline/Candlestick Streams for UTC»).
-- **Сервери MCP:** `react-docs`, `lightweight-charts-docs`, `binance-spot-docs`, `tanstack-query-docs`.
+  (розділ «Kline/Candlestick Streams for UTC»); якщо Binance не відповідає з вашої мережі, у примірнику `kraken-spot`
+  — `WebSocket v2: Candles (OHLC)` і `Reconnection and resilience` (розділ «Re-subscribing after reconnect»).
+- **Сервери MCP:** `react-docs`, `lightweight-charts-docs`, `binance-spot-docs`, `kraken-spot-docs`,
+  `tanstack-query-docs`.
 - **Зробити:** 1) Встановіть `lightweight-charts@5.2.1`, збережіть заготовки в нову теку уроку `src/lessons/k-d02/` і
   напишіть `toBar`: свічка біржі стає свічкою графіка; 2) Напишіть компонент `CandleChart`: він створює графік в
   ефекті, знищує його в прибиранні викликом `chart.remove()` і віддає йому історію методом `setData`; 3) Живі свічки з
@@ -3642,8 +3644,9 @@ NestJS і Next.js.
   5) Запишіть побачене в `observations.ts` і порівняйте командою `node src/lessons/k-d02/compare.ts`.
 - **Перевірити себе:** Команда `npx vitest run src/lessons/k-d02` проходить без жодного падіння. У розробці зі
   `<StrictMode>` на сторінці один графік, а не два. Остання свічка рухається кожні 2 секунди, а щохвилини з'являється
-  нова. За хвилину живих оновлень лічильник показує близько 30 повідомлень і нуль комітів React. Логотип TradingView
-  на місці. Перехід на інший інтервал відкриває одне нове з'єднання, а старе закривається.
+  нова. За хвилину живих оновлень лічильник показує близько 30 повідомлень і нуль комітів React; у копії для Kraken
+  повідомлень стільки, скільки було угод, а комітів теж нуль. Логотип TradingView на місці. Перехід на інший інтервал
+  відкриває одне нове з'єднання, а старе закривається.
 - **Пастка:** `setData` на кожне повідомлення потоку. Бібліотека замінює всю серію заради однієї свічки:
   у нашому вимірі це у 8 разів дорожче на 500 точках і майже у 80 на 20 000, а якщо масив має сталий розмір,
   відгорнута в минуле картинка щохвилини повзе. Історія — `setData` один раз, далі — лише `update`.
