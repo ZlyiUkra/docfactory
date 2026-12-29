@@ -2365,7 +2365,8 @@ Kraken WS v2, `wss://ws.kraken.com/v2` (примірник `kraken-spot`): та�
   (поза корпусом); у примірнику `webdev` — `Optimize input delay` (затримка перед обробником, поки головний потік
   зайнятий іншою роботою); у примірнику `binance-spot` — `Public Rest API for Binance` (розділ «Kline/Candlestick
   data»), `WebSocket Streams for Binance` (розділи «Trade Streams», «Kline/Candlestick Streams for UTC»).
-- **Сервери MCP:** `react-docs`, `mdn-docs`, `tanstack-query-docs`, `webdev-docs`, `binance-spot-docs`.
+- **Сервери MCP:** `react-docs`, `mdn-docs`, `tanstack-query-docs`, `webdev-docs`, `binance-spot-docs`,
+  `kraken-spot-docs`.
 - **Зробити:** 1) Збережіть заготовки в нову теку уроку `src/lessons/f3-d08/` і переведіть список на потік `@trade` для
   п'яти пар: `streamUrl`, `parseMessage` і `applyBuffer` у `data.ts`; `createFrameBuffer` поки віддає кожну угоду
   одразу; 2) На збірці для профілювання з уповільненням процесора 4× відкрийте адресу з `?direct=1`, виконайте в консолі
@@ -3456,7 +3457,7 @@ HTTPS, нова версія викочується без простою, а п
 # Факультатив: крипта — 5 днів
 
 **Сервери MCP фази:** `react-docs`, `tanstack-query-docs`, `mdn-docs`, `zod-docs`, `binance-spot-docs`,
-`lightweight-charts-docs`, `wagmi-docs`, `viem-docs`, `foundry-docs`.
+`kraken-spot-docs`, `lightweight-charts-docs`, `wagmi-docs`, `viem-docs`, `foundry-docs`.
 
 Мета факультативу — розуміти, як влаштована крипта, і вміти написати щось із нею: читати ринкові дані біржі,
 малювати графік, підключати гаманець і надсилати транзакцію. Для роботи фулстеком він не потрібен, і основний
@@ -3590,8 +3591,10 @@ NestJS і Next.js.
 - **Розбір читання:** [Розбір читання. Факультатив, день К1. Свічки й книга заявок через REST](reading/k-d01-reading.md).
 - **Читати:** у примірнику `tanstack-query` — `Infinite Queries`, `Query Keys`; у примірнику `binance-spot` —
   `Public Rest API for Binance` (розділи «General API Information», «IP Limits», «Kline/Candlestick data», «Order
-  book»), `Market Data Only URLs`; документація decimal.js (поза корпусом).
-- **Сервери MCP:** `tanstack-query-docs`, `binance-spot-docs`.
+  book»), `Market Data Only URLs`; якщо Binance не відповідає з вашої мережі, у примірнику `kraken-spot` —
+  `Spot REST: Get OHLC Data`, `Spot REST: Get Order Book` і `Historical data` (розділ «Rate limits for data
+  collection»); документація decimal.js (поза корпусом).
+- **Сервери MCP:** `tanstack-query-docs`, `binance-spot-docs`, `kraken-spot-docs`.
 - **Зробити:** 1) Збережіть заготовки в нову теку уроку `src/lessons/k-d01/` і напишіть `parseKline`, `fetchKlines` і
   `candlesQuery`: 500 хвилинних свічок BTCUSDT через `useQuery` і таблиця з них; 2) Завантажте історію сторінками
   через `useInfiniteQuery` з кнопкою «старіші»: для цього напишіть `olderEndTime`, `historyQuery` і `joinPages`.
@@ -3601,9 +3604,9 @@ NestJS і Next.js.
   Ті самі числа через `parseFloat` сторінка друкує в консоль; 5) Запишіть побачене в `observations.ts` і порівняйте
   командою `node src/lessons/k-d01/compare.ts`.
 - **Перевірити себе:** Команда `npx vitest run src/lessons/k-d01` проходить без жодного падіння. Після трьох натискань
-  «старіші» в таблиці 2000 свічок без пропусків і повторів за часом. У вкладці «Мережа» видно заголовок ваги, що росте
-  з кожним запитом. Спред через decimal.js — точне число без хвостів, а варіант із `parseFloat` хоча б раз показує
-  хвіст на кшталт `0.010000000002037268`.
+  «старіші» в таблиці 2000 свічок без пропусків і повторів за часом; у копії для Kraken вистачає одного натискання, і
+  свічок там 721. У вкладці «Мережа» видно заголовок ваги, що росте з кожним запитом. Спред через decimal.js — точне
+  число без хвостів, а варіант із `parseFloat` хоча б раз показує хвіст на кшталт `0.010000000002037268`.
 - **Пастка:** `limit` понад 1000 чи цикл «вантажимо всю історію одразу». На більший `limit`
   біржа мовчки віддає 1000 свічок, і код вирішує, що історія скінчилася, а цикл
   витрачає вагу, і якщо після відповіді 429 не зупинитися, адресу блокують автоматично (статус 418).
