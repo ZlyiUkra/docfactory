@@ -1539,6 +1539,8 @@ Go, запускаєте ті самі приклади і порівнюєте 
   дерево з дня 9 фази 3 і обійти його пошуком у глибину, записуючи міста в порядку входу. Дерево не довше за найкращий
   маршрут, а обхід уздовж дерева і назад удвічі довший за дерево. Скорочення через уже відвідані міста маршрут не
   подовжує. Christofides покращує коефіцієнт до 3/2.
+- **Лекція:** [Лекція. Фаза 5, день 3. Наближені алгоритми](lectures/f5-d03-approximation-algorithms.md).
+- **Розбір читання:** [Розбір читання. Фаза 5, день 3](reading/f5-d03-reading.md).
 - **Читати:** конспекти Erickson — `Approximation Algorithms`; MIT 6.046J — `Lecture 17 Notes`; Kleinberg — `11.3 Set Cover: A
   General Greedy Heuristic`; Grokking — `The set-covering problem`; CLRS — `35.2 The traveling-salesperson problem`.
 - **Сервери MCP:** `algorithms-docs`.
